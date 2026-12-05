@@ -16,7 +16,7 @@ const config = {
     ],
   },
   transformIgnorePatterns: [
-    "/node_modules/(?!(@bwip-js/|@ionic/|@stencil/|@lit/|lit/|lit-html/|lit-element/|ionicons/))",
+    "/node_modules/(?!(@bwip-js/|@faker-js/|@ionic/|@stencil/|@lit/|lit/|lit-html/|lit-element/|ionicons/))",
   ],
   testEnvironment: "jsdom",
   setupFilesAfterEnv: ["<rootDir>/tests/setup.ts"],
