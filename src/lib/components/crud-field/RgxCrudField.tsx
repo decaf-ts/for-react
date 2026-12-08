@@ -45,6 +45,7 @@ export const RgxCrudField: React.FC<ControlFieldProps> = (props) => {
     disabled,
     description,
     options = [],
+    hidden,
     formProvider,
     children,
   } = props;
@@ -283,7 +284,11 @@ export const RgxCrudField: React.FC<ControlFieldProps> = (props) => {
   };
 
   return (
-    <div className={`dcf-form-field ${className || ""}`}>
+    <div
+      className={`dcf-form-field ${className || ""}`}
+      hidden={hidden === true ? true : undefined}
+      style={hidden === true ? { display: "none" } : undefined}
+    >
       {label && (
         <label htmlFor={fieldId} className="dcf-form-label">
           {translatedLabel} {required && <span className="dcf-required">*</span>}

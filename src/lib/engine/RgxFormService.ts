@@ -36,6 +36,57 @@ export class RgxFormService {
   private static registry = new Map<string, RgxFormService>();
 
   /**
+   * @description Resolves whether a control must be excluded from form participation.
+   * @summary Option B: a control whose props resolve with boolean `hidden === true`
+   * is not registered, validated, or submitted unless the explicit `includeHidden`
+   * opt-in is set. Legacy `CrudOperationKeys[]` operation gates are unaffected.
+   * @param {Partial<FieldProperties>} [props] - Control properties to inspect.
+   * @return {boolean} `true` when the control must be skipped.
+   * @private
+   */
+  private static isHiddenControlProps(
+    props: Partial<FieldProperties> | undefined
+  ): boolean {
+    if (!props) return false;
+    if (props.includeHidden === true) return false;
+    return props.hidden === true;
+  }
+
+  private hiddenControlPaths = new Set<string>();
+
+  /**
+   * @description Marks a field path as hidden for this form.
+   * @summary The renderer records hidden-but-rendered fields so self-registering
+   * field components (which re-add a control on mount) cannot reintroduce a
+   * hidden control. Recording is skipped when the `includeHidden` opt-in is on.
+   * @param {string} [path] - Field path/name to mark as hidden.
+   * @returns {void}
+   */
+  registerHiddenControl(path?: string): void {
+    if (path) this.hiddenControlPaths.add(path);
+  }
+
+  /**
+   * @description Clears a field's hidden marker for this form.
+   * @summary Called when a re-render makes a previously hidden field visible so
+   * it can register its control again.
+   * @param {string} [path] - Field path/name to clear.
+   * @returns {void}
+   */
+  clearHiddenControl(path?: string): void {
+    if (path) this.hiddenControlPaths.delete(path);
+  }
+
+  /**
+   * @description Returns whether a field path was marked hidden for this form.
+   * @param {string} [path] - Field path/name to check.
+   * @returns {boolean} `true` when the path must stay out of form participation.
+   */
+  isHiddenControlPath(path?: string): boolean {
+    return !!path && this.hiddenControlPaths.has(path);
+  }
+
+  /**
    * @description Retrieves or creates the form service for an identifier.
    * @summary Returns the cached instance for `id` (defaulting to `"root"`),
    * creating and registering a new service when none exists.
@@ -135,7 +186,9 @@ export class RgxFormService {
    * @description Registers a control and prepares its validation.
    * @summary Normalises the control path and form ids, delegates to child forms
    * when `childOf` points elsewhere, attaches validators derived from supported
-   * props and input types, and seeds the control's default value.
+   * props and input types, and seeds the control's default value. A control that
+   * is hidden and not opted in via `includeHidden`, or whose path was marked
+   * hidden by the renderer, is returned without being registered.
    * @param {ControlFieldProps} props - Control descriptor to register.
    * @returns {ControlFieldProps} The normalised control descriptor.
    */
@@ -149,6 +202,15 @@ export class RgxFormService {
       formId: this.formId,
       rendererId: props.rendererId ?? this.formId,
     };
+
+    // Option B: keep the descriptor for rendering, but do not register it as a
+    // control when the field is hidden by a boolean flag (or was marked hidden
+    // by the renderer) and not opted in.
+    if (
+      RgxFormService.isHiddenControlProps(control) ||
+      this.isHiddenControlPath(control.path)
+    )
+      return control;
 
     // If control belongs to a child form, delegate creation to that form.
     if (childOf && childOf !== this.formId) {
@@ -331,7 +393,8 @@ export class RgxFormService {
    * @description Validates every control in the form tree.
    * @summary Marks controls touched and dirty, runs their validators, and
    * aggregates any errors into a path-to-message map before notifying
-   * subscribers.
+   * subscribers. Hidden controls that were not opted in via `includeHidden` are
+   * skipped.
    * @returns {FormValidationResult} Overall validity and the collected errors.
    */
   validateFields(): FormValidationResult {
@@ -347,7 +410,9 @@ export class RgxFormService {
         control.validateScope(prefix ? `${prefix}.${key}` : key, errors);
         continue;
       }
+      if (RgxFormService.isHiddenControlProps(control)) continue;
       const path = control.path || (prefix ? `${prefix}.${key}` : key);
+      if (this.isHiddenControlPath(path)) continue;
       const state = this.stateFor(path);
       state.touched = true;
       state.dirty = true;
@@ -439,7 +504,9 @@ export class RgxFormService {
    * @description Produces parsed form data for submission.
    * @summary Walks registered controls, applying defaults where values are
    * missing and converting numbers, dates and strings according to control
-   * type. Nested child forms are included recursively.
+   * type. Nested child forms are included recursively. Hidden controls that were
+   * not opted in via `includeHidden`, or marked hidden by the renderer, are
+   * omitted.
    * @returns {Record<string, unknown>} Parsed form data keyed by control name.
    */
   getParsedData(): Record<string, unknown> {
@@ -449,6 +516,8 @@ export class RgxFormService {
         data[key] = control.getParsedData();
         continue;
       }
+      if (RgxFormService.isHiddenControlProps(control)) continue;
+      if (this.isHiddenControlPath(control.path ?? key)) continue;
       let value = this.getValues(control.path ?? key);
       if (typeof value === "undefined" && typeof control.defaultValue !== "undefined") {
         value = control.defaultValue;

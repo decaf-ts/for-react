@@ -154,17 +154,21 @@ export class RgxRenderingEngine extends RenderingEngine<
 
   private renderChildren(
     children: FieldDefinition<ControlFieldProps>[] | undefined,
-    parentRendererId: string
+    parentRendererId: string,
+    inheritedHidden: boolean = false
   ) {
     if (!children?.length) return null;
     return children.map((child) => {
       const childRendererId =
         child.rendererId ??
         RgxFormService.mountFormIdPath(parentRendererId, child.props.childOf);
-      return this.renderFieldDefinition({
-        ...child,
-        rendererId: childRendererId,
-      });
+      return this.renderFieldDefinition(
+        {
+          ...child,
+          rendererId: childRendererId,
+        },
+        inheritedHidden
+      );
     });
   }
 
@@ -173,13 +177,15 @@ export class RgxRenderingEngine extends RenderingEngine<
    * @summary Delegates to {@link RgxRenderingEngine#renderFieldDefinition} so
    * callers can use the generic engine API to produce React output.
    * @param {FieldDefinition<ControlFieldProps>} def - Field definition to render.
+   * @param {boolean} [inheritedHidden=false] - Whether an ancestor was hidden by a boolean `hidden` flag; passed through to {@link RgxRenderingEngine#renderFieldDefinition}.
    * @returns {React.ReactNode} The rendered React node, or `null` when the tag
    * is unregistered.
    */
   fromFieldDefinition(
-    def: FieldDefinition<ControlFieldProps>
+    def: FieldDefinition<ControlFieldProps>,
+    inheritedHidden: boolean = false
   ): React.ReactNode {
-    return this.renderFieldDefinition(def);
+    return this.renderFieldDefinition(def, inheritedHidden);
   }
 
   /**
@@ -188,11 +194,16 @@ export class RgxRenderingEngine extends RenderingEngine<
    * control metadata, and recursively renders any child definitions. Returns
    * `null` when no component is registered for the definition's tag.
    * @param {FieldDefinition<ControlFieldProps>} def - Field definition to render.
+   * @param {boolean} [inheritedHidden=false] - Whether an ancestor was hidden by
+   * a boolean `hidden` flag; descendants inherit it for form participation.
    * @returns {React.ReactNode} The rendered React element or `null`.
    */
   renderFieldDefinition(
-    def: FieldDefinition<ControlFieldProps>
+    def: FieldDefinition<ControlFieldProps>,
+    inheritedHidden: boolean = false
   ): React.ReactNode {
+    if ((def as { renderSatisfied?: boolean }).renderSatisfied === false)
+      return null;
     const rendererId = def.rendererId || generateRendererId();
     const form = RgxFormService.get(rendererId);
     const propsFromDef = { ...(def.props || {}) } as KeyValue;
@@ -212,7 +223,27 @@ export class RgxRenderingEngine extends RenderingEngine<
       childrenDefinitions: definitionChildren,
     };
 
-    if (componentProps.path || componentProps.name) {
+    // Option B: hidden-but-rendered definitions stay in the tree but do not
+    // register a form control unless the explicit `includeHidden` opt-in is set.
+    const defProps = (def.props || {}) as Partial<
+      import("@decaf-ts/ui-decorators").FieldProperties
+    >;
+    const includeHidden = defProps.includeHidden === true;
+    const definitionHidden =
+      !includeHidden &&
+      (inheritedHidden ||
+        defProps.hidden === true ||
+        (def as { hideSatisfied?: boolean }).hideSatisfied === false);
+    if (definitionHidden) {
+      form.registerHiddenControl(defProps.path || defProps.name);
+    } else {
+      form.clearHiddenControl(defProps.path || defProps.name);
+    }
+
+    if (
+      !definitionHidden &&
+      (componentProps.path || componentProps.name)
+    ) {
       componentProps = form.addFormControl(componentProps);
     }
 
@@ -224,18 +255,28 @@ export class RgxRenderingEngine extends RenderingEngine<
 
     const children = this.renderChildren(
       def.children as FieldDefinition<ControlFieldProps>[],
-      rendererId
+      rendererId,
+      definitionHidden
     );
     const key = [
       rendererId,
       componentProps.path || componentProps.name || def.tag,
     ].join(".");
 
-    return (
+    const rendered = (
       <Component key={key} {...componentProps}>
         {children}
       </Component>
     );
+
+    if ((def as { hideSatisfied?: boolean }).hideSatisfied === false)
+      return (
+        <div key={`${key}.hidden`} hidden>
+          {rendered}
+        </div>
+      );
+
+    return rendered;
   }
 
   /**

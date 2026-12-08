@@ -4,7 +4,7 @@
  * @description Proves the package contract outside the Jest module registry by
  * probing the emitted bundles in child Node processes:
  *
- * - `package.json` declares `@decaf-ts/as-graph@^0.11.5` and marks it optional;
+ * - `package.json` declares `@decaf-ts/as-graph@^0.12.0` and marks it optional;
  * - importing the package root (CJS `require` and ESM dynamic `import`) never
  *   loads `@xyflow/react`/`reactflow`;
  * - the `./diagrams` subpath exports the full diagram surface and is the only
@@ -63,8 +63,8 @@ process.stdout.write(JSON.stringify({ count: Object.keys(mod).length, loaded, ke
     peerDependenciesMeta?: Record<string, { optional?: boolean }>;
   };
 
-  it('declares @decaf-ts/as-graph as an optional ^0.11.5 peer', () => {
-    expect(packageJson.peerDependencies?.['@decaf-ts/as-graph']).toBe('^0.11.5');
+  it('declares @decaf-ts/as-graph as an optional ^0.12.0 peer', () => {
+    expect(packageJson.peerDependencies?.['@decaf-ts/as-graph']).toBe('^0.12.0');
     expect(packageJson.peerDependenciesMeta?.['@decaf-ts/as-graph']?.optional).toBe(true);
   });
 
