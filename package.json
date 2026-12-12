@@ -234,7 +234,7 @@
     "typescript"
   ],
   "author": "Tiago Venceslau",
-  "license": "MIT",
+  "license": "MPL-2.0",
   "peerDependencies": {
     "@bwip-js/browser": "^4.11.4",
     "@cortex-js/compute-engine": "^0.147.0",

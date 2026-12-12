@@ -45,10 +45,14 @@ export const RgxCrudField: React.FC<ControlFieldProps> = (props) => {
     disabled,
     description,
     options = [],
-    hidden,
+    visibility,
     formProvider,
     children,
   } = props;
+
+  // Contract v2: the engine resolves visibility once and exposes it as
+  // `props.visibility.hidden`; consumers read this key and nothing else.
+  const hidden = visibility?.hidden === true;
 
   const fieldId = props.path || name;
   const translatedLabel = label ? translateKey(String(label)) : label;

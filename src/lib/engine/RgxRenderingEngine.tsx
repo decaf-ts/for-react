@@ -223,17 +223,21 @@ export class RgxRenderingEngine extends RenderingEngine<
       childrenDefinitions: definitionChildren,
     };
 
-    // Option B: hidden-but-rendered definitions stay in the tree but do not
-    // register a form control unless the explicit `includeHidden` opt-in is set.
+    // Contract v2: the engine resolved visibility once into
+    // `props.visibility.hidden` and never emits the authored `hidden` input or
+    // a per-render gate union. Read that single boolean here.
     const defProps = (def.props || {}) as Partial<
       import("@decaf-ts/ui-decorators").FieldProperties
     >;
     const includeHidden = defProps.includeHidden === true;
-    const definitionHidden =
-      !includeHidden &&
-      (inheritedHidden ||
-        defProps.hidden === true ||
-        (def as { hideSatisfied?: boolean }).hideSatisfied === false);
+    const ownHidden = defProps.visibility?.hidden === true;
+    // A hidden ancestor (or this node) keeps the subtree visually hidden; the
+    // `includeHidden` opt-in only restores form participation, it does not
+    // reveal the field.
+    const visualHidden = inheritedHidden || ownHidden;
+    // Option B: hidden-but-rendered definitions stay in the tree but do not
+    // register a form control unless the explicit `includeHidden` opt-in is set.
+    const definitionHidden = !includeHidden && visualHidden;
     if (definitionHidden) {
       form.registerHiddenControl(defProps.path || defProps.name);
     } else {
@@ -269,7 +273,7 @@ export class RgxRenderingEngine extends RenderingEngine<
       </Component>
     );
 
-    if ((def as { hideSatisfied?: boolean }).hideSatisfied === false)
+    if (visualHidden)
       return (
         <div key={`${key}.hidden`} hidden>
           {rendered}
