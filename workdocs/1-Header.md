@@ -1,4 +1,4 @@
-[![Banner](./workdocs/assets/decaf-logo.svg)](https://decaf-ts.github.io/ts-workspace/)
-## Typescript Template
+[![Banner](./workdocs/assets/decaf-logo.svg)](https://github.com/decaf-ts/for-react)
+## @decaf-ts/for-react
 
-This repository is meant to provide an enterprise template for any standard Typescript project
+React rendering engine and component kit for the decaf-ts stack: model-driven forms, CRUD views and dashboards, i18n and form services, runtime `ModelBuilder` tooling, and optional subpath exports for editors, diagrams, charts, calendars, boards and agent chat.

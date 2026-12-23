@@ -3,7 +3,7 @@
 - [Initial Setup](./workdocs/tutorials/For%20Developers.md#_initial-setup_)
 - [Installation](./workdocs/tutorials/For%20Developers.md#installation)
 - [Scripts](./workdocs/tutorials/For%20Developers.md#scripts)
-- [Linting](./workdocs/tutorials/For%20Developers.md#testing)
+- [Linting](./workdocs/tutorials/For%20Developers.md#linting)
 - [CI/CD](./workdocs/tutorials/For%20Developers.md#continuous-integrationdeployment)
 - [Publishing](./workdocs/tutorials/For%20Developers.md#publishing)
 - [Structure](./workdocs/tutorials/For%20Developers.md#repository-structure)
@@ -11,6 +11,41 @@
   - [VSCode(ium)](./workdocs/tutorials/For%20Developers.md#visual-studio-code-vscode)
   - [WebStorm](./workdocs/tutorials/For%20Developers.md#webstorm)
 - [Considerations](./workdocs/tutorials/For%20Developers.md#considerations)
+
+### Basic usage (root entry)
+
+```bash
+npm install @decaf-ts/for-react react react-dom
+```
+
+```tsx
+import "@ionic/react/css/core.css";
+import "@decaf-ts/styles/dist/main.min.css";
+import "@decaf-ts/for-react/styles.css";
+import { setupIonicReact } from "@ionic/react";
+import {
+  registerDefaultComponents,
+  RgxI18nProvider,
+  getRgxRenderingEngine,
+} from "@decaf-ts/for-react";
+
+setupIonicReact();
+registerDefaultComponents();
+
+// A decorated Decaf model (for example @uimodel + @uielement fields)
+function UserForm({ user }: { user: UserProfileModel }) {
+  return (
+    <RgxI18nProvider lang="en" fallbackLang="en">
+      {getRgxRenderingEngine().render(user)}
+    </RgxI18nProvider>
+  );
+}
+```
+
+`registerDefaultComponents()` is idempotent and maps the built-in components to
+their `ngx-decaf-*` tags (`ngx-decaf-crud-field`, `ngx-decaf-crud-form`,
+`ngx-decaf-fieldset`, `ngx-decaf-dashboard`, …). The root entry includes no
+heavy third-party engine; import the subpath you need below.
 
 ### Subpath exports
 
@@ -102,12 +137,14 @@ canvas by `GraphRenderer`, with node/edge templates, toolbar and side panels,
 inline editors, catalogue/manifest readers, execution and run surfaces,
 parameter builders and the connection guard around it. See
 [`src/diagrams/README.md`](./src/diagrams/README.md) for the full component and
-service inventory.
+service inventory. The package manifest declares `@decaf-ts/as-graph@^0.12.0` as the
+optional peer (the separate `src/diagrams/README.md` and `src/agent/README.md` files
+still mention `^0.11.5`; trust `package.json`).
 
 Install requirements:
 
 - `react`/`react-dom` `>= 18` are peer dependencies of the whole package.
-- `@decaf-ts/as-graph@^0.11.5` is an **optional peer** of the package and is
+- `@decaf-ts/as-graph@^0.12.0` is an **optional peer** of the package and is
   **required by this subpath**: every diagram document type comes from
   `@decaf-ts/as-graph/shared`, so hosts importing `./diagrams` must install it.
 - `@xyflow/react@^13.0.2` is a regular dependency: it is installed with the
@@ -138,13 +175,9 @@ i18n: the subpath ships no locale files. `GraphTranslateContract` and
 translator, falling back to the supplied default when the translator is absent
 or a key is not loaded.
 
-Dependency line: the package's `@decaf-ts/*` dependencies now track the
-current line (`core ^0.37.0`, `db-decorators ^0.21.0`, `decoration ^0.20.2`,
-`decorator-validation ^1.25.0`, `ui-decorators ^0.23.0`, …) and ship as regular
-dependencies — installed with the package, one copy per app. The peer set is
-unchanged (`react`, `react-dom` `>= 18` plus the optional `@decaf-ts/as-graph`):
-consumers only need their application on the same current `@decaf-ts` line so
-npm resolves a single copy of each module.
+Dependency line: the package's `@decaf-ts/*` dependencies track the current
+line (`core ^1.0.0`, `db-decorators ^1.0.0`, `decoration ^1.0.0`,
+`decorator-validation ^1.26.1`, `ui-decorators ^1.8.2`, `injectable-decorators ^1.23.0` — see `package.json` for the full list) and ship as regular dependencies — installed with the package, one copy per app. `react`/`react-dom` `>= 18` are the required peers; `@decaf-ts/as-graph`, `@bwip-js/browser`, `@cortex-js/compute-engine`, `@date-fns/tz`, `@ionic/react`, `cronstrue`, `date-fns`, `echarts`, `mathlive` and `react-day-picker` are optional peers used only by the subpaths that need them. Keep the application on the same current `@decaf-ts` line so npm resolves a single copy of each module.
 
 ### Barcode
 
@@ -556,5 +589,33 @@ override with `FOR_REACT_E2E_PORT`) and runs the specs under
 `tests/playwright/`; the Jest `test:all` suite excludes that folder. The
 behaviour is additionally covered by `tests/unit/dashboard-parity.spec.tsx` and
 `tests/integration/dashboard-builder-demo.spec.tsx`.
+
+### FAQ / Known issues
+
+- **Component styles are missing.** Import `@decaf-ts/for-react/styles.css`
+  (root components) or the matching `<subpath>/styles.css` for subpaths that export
+  one (`agent`, `diagrams`, `gantt`, `cron`, `calendar`, `kanban`, `scrum`,
+  `storyboard`, `charts`) next to the component, plus `@decaf-ts/styles/dist/main.min.css`
+  and the Ionic CSS files the components rely on. Stylesheets are consumer-wired, never
+  imported by the subpaths; `code-editor`, `barcode` and `math` have no stylesheet export.
+- **`@decaf-ts/for-react/barcode` fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`.**
+  The barcode subpath is ESM-only because `@bwip-js/browser@4.11.4` publishes
+  no `require` condition. CommonJS hosts must use dynamic `import()`.
+- **A subpath throws a missing optional peer error.** Install the peer for that
+  subpath only: `@decaf-ts/as-graph` for `/diagrams` (React Flow is a regular
+  dependency), `@bwip-js/browser` for `/barcode`, `mathlive` for `/math`, `cronstrue` +
+  `@ionic/react` for `/cron`, `react-day-picker` + `date-fns` for `/calendar`,
+  `echarts` + `@cortex-js/compute-engine` for `/charts`, and optional
+  `@decaf-ts/as-graph` for `/agent` (`@ai-sdk/react`, `ai` and `zustand` are regular
+  dependencies).
+- **Rendering on the server fails or initializes a graph.** `/diagrams`,
+  `/barcode` and `/math` are browser-only: SSR emits placeholder markup and no
+  engine is evaluated without `window`.
+- **An unknown component tag renders nothing.** Call
+  `registerDefaultComponents()` once at app startup, and register custom tags
+  in `RgxComponentRegistry` before rendering.
+- **`ModelBuilder` vs `RgxModelBuilder`.** `ModelBuilder` (root export) builds
+  decorated model classes at runtime; `RgxModelBuilder` is the UI component
+  that composes model definitions.
 
 
