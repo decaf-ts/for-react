@@ -1,0 +1,200 @@
+{
+  "schemaVersion": "rendering-bench@1",
+  "issue": "SAA-5403",
+  "module": "@decaf-ts/for-react",
+  "engine": "for-react:rgx-rendering-engine",
+  "environment": {
+    "node": "v24.24.0",
+    "platform": "linux",
+    "arch": "x64",
+    "generatedAt": "2026-12-24T18:01:06.927Z"
+  },
+  "budgets": {
+    "latencyRegressionRatio": 1.5,
+    "bundleGrowthRatio": 1.05,
+    "memoizationExpectedMinRatio": 1.2
+  },
+  "selfChecks": {
+    "definitionBuild.10.children": true,
+    "definitionBuild.50.children": true,
+    "definitionBuild.nested.children": true,
+    "definitionBuild.10.tag": true,
+    "definitionBuild.10.visibility": true,
+    "definitionBuild.50.visibility": true,
+    "definitionBuild.nested.visibility": true,
+    "render.model10.element": true,
+    "render.nested.element": true
+  },
+  "deterministicIds": {
+    "withPk": true,
+    "renderElementKey": true,
+    "withoutRendererId": false,
+    "sample": "RgxBenchModel10-1"
+  },
+  "workloads": {
+    "definitionBuild.10": {
+      "iterations": 300,
+      "warmup": 40,
+      "totalMs": 35.427,
+      "opsPerSec": 8468.1,
+      "p50Ms": 0.11026,
+      "p95Ms": 0.14173,
+      "p99Ms": 0.18047,
+      "meanMs": 0.11809,
+      "minMs": 0.08891,
+      "maxMs": 2.02015
+    },
+    "definitionBuild.50": {
+      "iterations": 120,
+      "warmup": 20,
+      "totalMs": 61.716,
+      "opsPerSec": 1944.4,
+      "p50Ms": 0.42005,
+      "p95Ms": 0.85162,
+      "p99Ms": 0.88956,
+      "meanMs": 0.5143,
+      "minMs": 0.35333,
+      "maxMs": 0.90928
+    },
+    "definitionBuild.nested": {
+      "iterations": 200,
+      "warmup": 30,
+      "totalMs": 23.227,
+      "opsPerSec": 8610.6,
+      "p50Ms": 0.10392,
+      "p95Ms": 0.13116,
+      "p99Ms": 0.15147,
+      "meanMs": 0.11614,
+      "minMs": 0.09608,
+      "maxMs": 1.83373
+    },
+    "repeatRender.10": {
+      "iterations": 200,
+      "warmup": 30,
+      "totalMs": 32.913,
+      "opsPerSec": 6076.5,
+      "p50Ms": 0.15972,
+      "p95Ms": 0.1882,
+      "p99Ms": 0.21201,
+      "meanMs": 0.16457,
+      "minMs": 0.15261,
+      "maxMs": 0.22193
+    },
+    "repeatRender.50": {
+      "iterations": 100,
+      "warmup": 15,
+      "totalMs": 77.539,
+      "opsPerSec": 1289.7,
+      "p50Ms": 0.74857,
+      "p95Ms": 0.81664,
+      "p99Ms": 1.33759,
+      "meanMs": 0.77539,
+      "minMs": 0.71664,
+      "maxMs": 1.58556
+    },
+    "repeatRender.nested": {
+      "iterations": 150,
+      "warmup": 20,
+      "totalMs": 28.019,
+      "opsPerSec": 5353.5,
+      "p50Ms": 0.1833,
+      "p95Ms": 0.21578,
+      "p99Ms": 0.29517,
+      "meanMs": 0.18679,
+      "minMs": 0.13645,
+      "maxMs": 0.9704
+    },
+    "memoizedBuild.10": {
+      "iterations": 300,
+      "warmup": 40,
+      "totalMs": 4.696,
+      "opsPerSec": 63879,
+      "p50Ms": 0.01508,
+      "p95Ms": 0.01808,
+      "p99Ms": 0.02706,
+      "meanMs": 0.01565,
+      "minMs": 0.01397,
+      "maxMs": 0.04628
+    },
+    "memoizedBuild.50": {
+      "iterations": 120,
+      "warmup": 20,
+      "totalMs": 7.628,
+      "opsPerSec": 15731.7,
+      "p50Ms": 0.06307,
+      "p95Ms": 0.068,
+      "p99Ms": 0.06949,
+      "meanMs": 0.06357,
+      "minMs": 0.05991,
+      "maxMs": 0.07056
+    },
+    "memoizedBuild.nested": {
+      "iterations": 200,
+      "warmup": 30,
+      "totalMs": 3.743,
+      "opsPerSec": 53430.6,
+      "p50Ms": 0.01809,
+      "p95Ms": 0.02102,
+      "p99Ms": 0.03317,
+      "meanMs": 0.01872,
+      "minMs": 0.01676,
+      "maxMs": 0.03519
+    },
+    "memoizedRender.10": {
+      "iterations": 200,
+      "warmup": 30,
+      "totalMs": 12.225,
+      "opsPerSec": 16359.7,
+      "p50Ms": 0.05962,
+      "p95Ms": 0.06797,
+      "p99Ms": 0.09535,
+      "meanMs": 0.06113,
+      "minMs": 0.05742,
+      "maxMs": 0.13427
+    },
+    "memoizedRender.50": {
+      "iterations": 100,
+      "warmup": 15,
+      "totalMs": 28.381,
+      "opsPerSec": 3523.5,
+      "p50Ms": 0.27501,
+      "p95Ms": 0.28397,
+      "p99Ms": 0.32457,
+      "meanMs": 0.28381,
+      "minMs": 0.27045,
+      "maxMs": 0.98964
+    },
+    "memoizedRender.nested": {
+      "iterations": 150,
+      "warmup": 20,
+      "totalMs": 10.6,
+      "opsPerSec": 14151.5,
+      "p50Ms": 0.07009,
+      "p95Ms": 0.07383,
+      "p99Ms": 0.08832,
+      "meanMs": 0.07066,
+      "minMs": 0.06873,
+      "maxMs": 0.09401
+    }
+  },
+  "ratios": {
+    "uncachedOverMemoized.build.10": 7.312,
+    "uncachedOverMemoized.build.50": 6.66,
+    "uncachedOverMemoized.build.nested": 5.745,
+    "uncachedOverMemoized.render.10": 2.679,
+    "uncachedOverMemoized.render.50": 2.722,
+    "uncachedOverMemoized.render.nested": 2.615
+  },
+  "bundleSizes": {
+    "lib/cjs/lib/engine/RgxRenderingEngine.cjs": {
+      "bytes": 9029,
+      "gzipBytes": 2644
+    },
+    "lib/esm/lib/engine/RgxRenderingEngine.js": {
+      "bytes": 8512,
+      "gzipBytes": 2517
+    },
+    "lib/cjs/lib/engine": 84590,
+    "lib/esm/lib/engine": 77600
+  }
+}

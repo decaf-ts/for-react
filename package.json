@@ -1,6 +1,6 @@
 {
   "name": "@decaf-ts/for-react",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "React rendering engine for the decaf-ts stack",
   "type": "module",
   "exports": {
@@ -195,6 +195,9 @@
     "test:all": "NODE_ENV=test jest --watchman=false --testPathPatterns=\"/tests\" --testPathIgnorePatterns=\"/tests/playwright/\" --passWithNoTests --detectOpenHandles",
     "test:lib": "node scripts/test-lib.mjs",
     "test:circular": "dpdm -T --no-warning --no-tree --exit-code circular:1 ./src/index.ts",
+    "bench:rendering": "NODE_ENV=test jest --watchman=false --config jest.bench.config.cjs --runInBand",
+    "bench:rendering:check": "RENDERING_BENCH_CHECK=1 npm run bench:rendering",
+    "bench:rendering:update": "RENDERING_BENCH_UPDATE=1 npm run bench:rendering",
     "playwright": "npx playwright test --config=./playwright.config.ts",
     "test:e2e": "npm run playwright",
     "coverage": "rimraf ./workdocs/reports/data/*.json && npm run test:all -- --coverage --config=./workdocs/reports/jest.coverage.config.cjs",
