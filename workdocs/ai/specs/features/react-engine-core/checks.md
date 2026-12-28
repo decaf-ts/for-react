@@ -277,5 +277,5 @@ Proof: run engine | ✓ exports the engine core from the package root
 - **Before the build:** R00 (`AGENTS.md`) is still pending and comes first. Then `npm run do-install`, the gates of POLICY.md, and `validate_checks.py --execute`, which was not run here: the local `node_modules` has no `ts-jest` and no `vite`, so neither the `Build:` line nor any `Run` line could be tried. The proof lines follow the Jest verbose format and are confirmed on the first run
 - **Derived here:** `component` in the sink event is the tag of the node (C44). for-angular sends the class name; a React function name changes when the bundle is minified
 - **Dispatched:** none
-- **Boundary:** no check closed
+- **Boundary:** S1 (C1-C9) closed at ca713b8; S2 (C10-C18) closed at this commit
 - **Abandoned:** none
