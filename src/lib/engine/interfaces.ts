@@ -1,8 +1,18 @@
 import type { OrderDirection } from "@decaf-ts/core";
+import type { Constructor } from "@decaf-ts/decoration";
 import type { FieldProperties, IPagedComponentProperties, CrudOperationKeys } from "@decaf-ts/ui-decorators";
 import type { Model } from "@decaf-ts/decorator-validation";
 import type { ComponentType } from "react";
-import type { FieldUpdateMode, FormServiceControl, KeyValue, StringOrBoolean } from "./types.js";
+import type { RgxComponentKind } from "./ComponentRegistry.js";
+import type {
+  FieldUpdateMode,
+  FormServiceControl,
+  HandlerLike,
+  KeyValue,
+  MapperEntry,
+  ReactFieldDefinition,
+  StringOrBoolean,
+} from "./types.js";
 
 /**
  * @description Marker for outputs that are rendered by a specific renderer.
@@ -338,4 +348,95 @@ export interface ITooltipConfig {
   truncate?: boolean;
   limit?: number;
   trail?: string;
+}
+
+/**
+ * @description Form and list support declared by a model's ui decorations.
+ * @summary `form` is `@uimodel`; `list` is `@uilistmodel`. Undefined when the source
+ * cannot be resolved (unknown registered name or lazy loader).
+ * @memberOf module:for-react
+ */
+export interface IRgxModelSupport {
+  form: boolean;
+  list: boolean;
+}
+
+/**
+ * @description List item tag and mapper declared by a model's decorations.
+ * @summary Copies of the cached decoration data, safe for the caller to mutate.
+ * @memberOf module:for-react
+ */
+export interface IRgxItemDefinition {
+  tag: string;
+  mapper: Record<string, MapperEntry>;
+}
+
+/**
+ * @description Event passed to the session sink when no node callback consumes an output.
+ * @summary Carries the node tag, the output name and the emitted payload.
+ * @memberOf module:for-react
+ */
+export interface IRgxNodeEvent {
+  component: string;
+  name: string;
+  event?: unknown;
+}
+
+/**
+ * @description Normalized request accepted by `RgxRenderingEngine.renderRequest`.
+ * @summary Names the tree, its source (a decorated model or an explicit component) and
+ * the per-request overrides (`operation`, `tag`, `handlers`, `globals`, `sink`).
+ * @memberOf module:for-react
+ */
+export interface IRgxRenderRequest {
+  id: string;
+  source:
+    | { kind: "model"; model: Model | Constructor<Model> | string }
+    | {
+        kind: "component";
+        component: string | ComponentType;
+        props?: KeyValue;
+        children?: ReactFieldDefinition[];
+      };
+  operation?: string;
+  tag?: string | ComponentType;
+  handlers?: Record<string, HandlerLike>;
+  globals?: KeyValue;
+  sink?: (event: IRgxNodeEvent) => void;
+}
+
+/**
+ * @description Session owning a render tree.
+ * @summary Tracks attached nodes and the mount lifecycle of the tree.
+ * @memberOf module:for-react
+ */
+export interface IRgxRenderSession {
+  mount(): () => void;
+  attach(node: IRgxNode): () => void;
+  destroyed: boolean;
+  nodes: readonly IRgxNode[];
+}
+
+/**
+ * @description Handle of one node of a render tree.
+ * @summary Carries the node's identity, tag, kind, props and twice-linked children.
+ * @memberOf module:for-react
+ */
+export interface IRgxNode<P = KeyValue> {
+  id: string;
+  tag: string;
+  name?: string;
+  kind: RgxComponentKind;
+  session: IRgxRenderSession;
+  children: readonly IRgxNode[];
+  props: Readonly<P>;
+}
+
+/**
+ * @description Result of `renderRequest`: the tree session and its optional root node.
+ * @memberOf module:for-react
+ */
+export interface IRgxRenderResult {
+  session: IRgxRenderSession;
+  root?: IRgxNode;
 }

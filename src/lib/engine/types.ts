@@ -1,4 +1,5 @@
 import type React from "react";
+import type { Constructor } from "@decaf-ts/decoration";
 import type { FieldProperties, FieldDefinition } from "@decaf-ts/ui-decorators";
 
 /**
@@ -172,3 +173,24 @@ export interface ControlFieldProps extends RgxCrudFieldProps {
  * @memberOf module:for-react
  */
 export type DecafRepository = unknown;
+
+/**
+ * @description Entry of a list item mapper: a property name or a structured mapping.
+ * @summary Mirrors the for-angular mapper shape: plain string property, or an object
+ * carrying a source property, a column sequence and/or a value parser.
+ * @memberOf module:for-react
+ */
+export type MapperEntry =
+  | string
+  | {
+      property?: string;
+      sequence?: number | string;
+      valueParserFn?: (...args: any[]) => any;
+    };
+
+/**
+ * @description Handler accepted in a render request or a node registry.
+ * @summary A class, a function or a plain record; the engine resolves it to a callback.
+ * @memberOf module:for-react
+ */
+export type HandlerLike = FunctionLike | Constructor<unknown> | Record<string, unknown>;

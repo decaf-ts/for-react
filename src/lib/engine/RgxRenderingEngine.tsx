@@ -1,21 +1,47 @@
 import React from "react";
+import type { ComponentType } from "react";
+import { Metadata, type Constructor } from "@decaf-ts/decoration";
+import { InternalError, OperationKeys } from "@decaf-ts/db-decorators";
 import type { Model } from "@decaf-ts/decorator-validation";
 import type {
   DecafComponent,
   DecafSpinnerOptions,
   DecafToastOptions,
   FieldDefinition,
+  FieldProperties,
   IDecafModal,
   IDecafRouter,
   IDecafSpinner,
   IDecafToast,
+  ResolvedFieldDefinition,
+  UIFunctionLike,
 } from "@decaf-ts/ui-decorators";
-import { RenderingEngine } from "@decaf-ts/ui-decorators";
-import { RgxComponentRegistry } from "./ComponentRegistry.js";
+import { RenderingEngine, UIKeys, getUIAttributeKey } from "@decaf-ts/ui-decorators";
+import {
+  RgxComponentRegistry,
+  type IRgxComponentEntry,
+  type IRgxRegisterComponentOptions,
+} from "./ComponentRegistry.js";
 import { ControlFieldProps } from "./types.js";
 import { RgxFormService } from "./RgxFormService.js";
 import { ReactEngineKeys } from "./constants.js";
-import { KeyValue } from "./types.js";
+import type {
+  IRgxItemDefinition,
+  IRgxModelSupport,
+  IRgxNode,
+  IRgxNodeEvent,
+  IRgxRenderRequest,
+  IRgxRenderResult,
+  IRgxRenderSession,
+} from "./interfaces.js";
+import { KeyValue, MapperEntry } from "./types.js";
+import {
+  modelConstructorOf,
+  uiDecorationOf,
+  uiListModelOf,
+  uiModelOf,
+  uiPropertiesOf,
+} from "./decoration-readers.js";
 import type { RgxModalProps } from "../components/modal/RgxModal.js";
 import { presentRgxModal } from "../components/modal/RgxModal.js";
 import { defaultRouterService } from "../services/RgxRouterService.js";
@@ -83,9 +109,213 @@ function generateRendererId() {
  * @memberOf module:for-react
  */
 export class RgxRenderingEngine extends RenderingEngine<
-  React.ReactNode,
+  FieldProperties,
   React.ReactNode
 > {
+  /**
+   * @description Props key holding the `@hideOn` operations stamped by `toFieldDefinition`.
+   * @summary Engine-internal: read only by the legacy readonly rule; never an authored prop.
+   */
+  static readonly HIDDEN_ON_KEY = "hiddenOn";
+
+  /** @description Fixed selector used when a model declares list mode. */
+  static readonly LIST_CONTAINER_TAG = "ngx-decaf-list";
+
+  /** @description Fallback form renderer for CRUD operations on list-only models. */
+  static readonly FORM_FALLBACK_TAG = "ngx-decaf-crud-form";
+
+  /** @description Cached list item metadata keyed by decorated model class. */
+  private static readonly listItemMetadata = new WeakMap<
+    Constructor<Model>,
+    IRgxItemDefinition
+  >();
+
+  /**
+   * @description Reads the fixed operation declared in a model's `@uimodel` decoration.
+   * @param {Model | Constructor<Model> | string} model - Model instance, constructor or registered name.
+   * @return {string | undefined} The fixed operation, or `undefined` when none is declared.
+   */
+  static getDecoratedOperation(
+    model: Model | Constructor<Model> | string
+  ): string | undefined {
+    const ctor = modelConstructorOf(model);
+    if (!ctor) return undefined;
+    try {
+      return uiModelOf(ctor)?.props?.["operation"] as string | undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * @description Resolves the registered name of a model source.
+   * @param {Model | Constructor<unknown> | string} model - Model instance, constructor or registered name.
+   * @return {string | undefined} Resolved model name, or `undefined` for an unsupported source.
+   */
+  static modelNameOf(
+    model: Model | Constructor<unknown> | string
+  ): string | undefined {
+    if (typeof model === "string") return model;
+    if (typeof model === "function") return model.name;
+    return modelConstructorOf(model)?.name;
+  }
+
+  /**
+   * @description Resolves whether a model declares form and list rendering support.
+   * @param {Model | Constructor<Model> | string} model - Model instance, constructor or registered name.
+   * @return {IRgxModelSupport | undefined} Decoration support, or undefined when unreadable.
+   */
+  static modelSupport(
+    model: Model | Constructor<Model> | string
+  ): IRgxModelSupport | undefined {
+    const ctor = modelConstructorOf(model);
+    if (!ctor) return undefined;
+    try {
+      return { form: !!uiModelOf(ctor), list: !!uiListModelOf(ctor) };
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * @description Resolves the operation for a model source.
+   * @summary An explicit operation wins. Form-only models default to CREATE; models with
+   * a list decoration and unknown models retain the supplied operation unchanged.
+   * @param {Model | Constructor<Model> | string | undefined} model - Model instance, constructor or registered name.
+   * @param {string} [operation] - Explicit operation, when supplied.
+   * @return {string | undefined} The effective operation.
+   */
+  static resolveOperation(
+    model: Model | Constructor<Model> | string | undefined,
+    operation?: string
+  ): string | undefined {
+    if (operation || !model) return operation;
+    const support = RgxRenderingEngine.modelSupport(model);
+    return support?.form && !support.list ? OperationKeys.CREATE : operation;
+  }
+
+  /**
+   * @description Resolves the list item tag and mapper declared by a model's decorations.
+   * @summary Reads list metadata only in the engine and caches it per constructor.
+   * Returned objects and mapper records are copies so callers cannot mutate cached data.
+   * @param {Model | Constructor<Model> | string} model - Model instance, registered name or constructor.
+   * @return {IRgxItemDefinition | undefined} Item metadata, or undefined when the model is unresolved.
+   */
+  static toItemDefinition(
+    model: Model | Constructor<Model> | string
+  ): IRgxItemDefinition | undefined {
+    const ctor = modelConstructorOf(model);
+    if (!ctor) return undefined;
+    let metadata = RgxRenderingEngine.listItemMetadata.get(ctor);
+    if (!metadata) {
+      const listModel = uiListModelOf(ctor);
+      const tag = listModel?.item?.tag ?? "ngx-decaf-list-item";
+      const mapper: Record<string, MapperEntry> = {};
+      for (const key of uiPropertiesOf(ctor)) {
+        const listProp = uiDecorationOf(ctor, key)[UIKeys.UILISTPROP] as
+          | {
+              name?: string;
+              props?: {
+                sequence?: number | string;
+                valueParserFn?: UIFunctionLike;
+              };
+            }
+          | undefined;
+        if (!listProp?.name) continue;
+        const props = listProp.props ?? {};
+        const valueParserFn =
+          typeof props.valueParserFn === "function"
+            ? props.valueParserFn
+            : undefined;
+        if (
+          valueParserFn ||
+          (props.sequence !== undefined && listProp.name === key)
+        ) {
+          mapper[listProp.name] = {
+            ...(listProp.name !== key ? { property: key } : {}),
+            ...(props.sequence !== undefined
+              ? { sequence: props.sequence }
+              : {}),
+            ...(valueParserFn ? { valueParserFn } : {}),
+          };
+        } else {
+          mapper[listProp.name] = key;
+        }
+      }
+      metadata = { tag, mapper };
+      RgxRenderingEngine.listItemMetadata.set(ctor, metadata);
+    }
+    const mapper = Object.entries(metadata.mapper).reduce<
+      Record<string, MapperEntry>
+    >((copy, [key, entry]) => {
+      copy[key] = typeof entry === "string" ? entry : { ...entry };
+      return copy;
+    }, {});
+    return { tag: metadata.tag, mapper };
+  }
+
+  /**
+   * @description Resolves the component selected for a model-backed source.
+   * @summary An explicit tag wins; otherwise CRUD operations select the model's `@uimodel`
+   * tag (or the fallback form for list-only models), and list mode selects the fixed list
+   * container for models with `@uilistmodel`.
+   * @param {Model | Constructor<Model>} model - Model instance or constructor.
+   * @param {Object} [opts] - Selection options.
+   * @param {string | ComponentType} [opts.explicitTag] - Explicit tag, with highest precedence.
+   * @param {string} [opts.operation] - CRUD operation, when active.
+   * @return {string | ComponentType | undefined} Selected tag or component type, or `undefined`.
+   */
+  static resolveModelComponent(
+    model: Model | Constructor<Model>,
+    opts: {
+      explicitTag?: string | ComponentType;
+      operation?: string;
+    } = {}
+  ): string | ComponentType | undefined {
+    if (opts.explicitTag) return opts.explicitTag;
+    const ctor = modelConstructorOf(model);
+    if (!ctor) return undefined;
+    const support = RgxRenderingEngine.modelSupport(ctor);
+    if (!support) return undefined;
+    const tag = uiModelOf(ctor)?.tag;
+    if (opts.operation && (tag || (support.list && !support.form))) {
+      return tag ?? RgxRenderingEngine.FORM_FALLBACK_TAG;
+    }
+    if (support.list) return RgxRenderingEngine.LIST_CONTAINER_TAG;
+    return tag;
+  }
+
+  /**
+   * @description Registers a component under a tag.
+   * @summary Refuses a different component under a tag in use unless `override` is true.
+   * @param {string} tag - Component tag (the for-angular selector).
+   * @param {ComponentType} component - React component implementation.
+   * @param {IRgxRegisterComponentOptions} [options] - Kind and override flags.
+   * @throws {InternalError} When a different component is already registered under the tag.
+   */
+  static registerComponent(
+    tag: string,
+    component: ComponentType,
+    options: IRgxRegisterComponentOptions = {}
+  ): void {
+    RgxComponentRegistry.registerStrict(tag, component, options);
+  }
+
+  /**
+   * @description Returns every registered component entry, or the one under a tag.
+   * @param {string} [tag] - Tag whose registered entry should be returned.
+   * @return {IRgxComponentEntry[] | IRgxComponentEntry} Snapshot or matching entry.
+   * @throws {InternalError} When no component is registered under the tag.
+   */
+  static components(): IRgxComponentEntry[];
+  static components(tag: string): IRgxComponentEntry;
+  static components(
+    tag?: string
+  ): IRgxComponentEntry[] | IRgxComponentEntry {
+    if (tag === undefined) return RgxComponentRegistry.entries();
+    return RgxComponentRegistry.entry(tag);
+  }
+
   /**
    * @description Creates a rendering engine bound to the React engine flavour.
    * @summary Registers the engine under {@link ReactEngineKeys.FLAVOUR} so the
@@ -93,6 +323,197 @@ export class RgxRenderingEngine extends RenderingEngine<
    */
   constructor() {
     super(ReactEngineKeys.FLAVOUR);
+  }
+
+  /**
+   * @description Returns the field definition generated from a model's decorators.
+   * @param {Model} model - Model to inspect.
+   * @param {Record<string, unknown>} globalProps - Global props merged into the definition.
+   * @return {ResolvedFieldDefinition<FieldProperties>} The field definition.
+   */
+  getDecorators(
+    model: Model,
+    globalProps: Record<string, unknown>
+  ): ResolvedFieldDefinition<FieldProperties> {
+    return this.toFieldDefinition(this.definitionModel(model), globalProps);
+  }
+
+  /**
+   * @description Builds the field definition and stamps the `@hideOn` operations of each child.
+   * @param {M} model - Model being converted.
+   * @param {Record<string, unknown>} [globalProps] - Global props.
+   * @param {boolean} [generateId] - Whether ui-decorators generates ids.
+   * @return {ResolvedFieldDefinition<FieldProperties>} The resolved definition.
+   * @protected
+   */
+  protected override toFieldDefinition<M extends Model>(
+    model: M,
+    globalProps?: Record<string, unknown>,
+    generateId?: boolean
+  ): ResolvedFieldDefinition<FieldProperties> {
+    const definition = super.toFieldDefinition(
+      model,
+      globalProps,
+      generateId
+    );
+    const owner = (model as Model | undefined)?.constructor as
+      | Constructor<Model>
+      | undefined;
+    if (!owner) return definition;
+    for (const child of definition.children ?? []) {
+      const childProps = child.props as unknown as KeyValue;
+      const name = childProps?.["name"];
+      if (typeof name !== "string" || !name) continue;
+      const operations = Metadata.get(
+        owner,
+        getUIAttributeKey(name, UIKeys.HIDDEN)
+      );
+      if (Array.isArray(operations) && operations.length)
+        child.props = {
+          ...child.props,
+          [RgxRenderingEngine.HIDDEN_ON_KEY]: [...operations],
+        } as unknown as typeof child.props;
+    }
+    return definition;
+  }
+
+  /**
+   * @description Creates the model view used to derive a decorated field definition.
+   * @summary Array-valued `@uichild` properties hold fieldset data, not a child schema.
+   * @param {Model} model - Model whose decorated definition is requested.
+   * @return {Model} Original model, or a shallow view with collection-valued child data omitted.
+   */
+  private definitionModel(model: Model): Model {
+    let definitionModel = model;
+    const owner = model.constructor as Constructor<Model>;
+    for (const key of uiPropertiesOf(owner)) {
+      const decorations = uiDecorationOf(owner, key);
+      if (!(UIKeys.CHILD in decorations) || !Array.isArray((model as unknown as KeyValue)[key]))
+        continue;
+      if (definitionModel === model) {
+        definitionModel = Object.assign(
+          Object.create(Object.getPrototypeOf(model)),
+          model
+        ) as Model;
+      }
+      (definitionModel as unknown as KeyValue)[key] = undefined;
+    }
+    return definitionModel;
+  }
+
+  /**
+   * @description Normalizes a render request into a session and a pure node tree.
+   * @summary Resolves the source, applies the selection and operation rules and builds the
+   * root node. Throws `InternalError` for a request that cannot be resolved, before any
+   * session is mounted.
+   * @param {IRgxRenderRequest} request - The normalized render request.
+   * @return {IRgxRenderResult} The session and its root node.
+   * @throws {InternalError} When the request is invalid or no component can be resolved.
+   */
+  renderRequest(request: IRgxRenderRequest): IRgxRenderResult {
+    if (!request || !request.source)
+      throw new InternalError("Render request received no source.");
+    const source = request.source;
+    const session = new RgxRenderSession(request.sink);
+    if (source.kind === "model") {
+      if (!source.model)
+        throw new InternalError("Render request received an empty model source.");
+      const ctor = modelConstructorOf(source.model);
+      if (!ctor)
+        throw new InternalError(
+          `No registered model found for ${String(source.model)}`
+        );
+      const model =
+        typeof source.model === "string"
+          ? (new ctor() as Model)
+          : typeof source.model === "function"
+            ? (new (source.model as Constructor<Model>)() as Model)
+            : source.model;
+      const explicit =
+        request.operation ??
+        (request.globals?.["operation"] as string | undefined);
+      const operation = RgxRenderingEngine.resolveOperation(model, explicit);
+      const resolvedTag = RgxRenderingEngine.resolveModelComponent(model, {
+        explicitTag: request.tag,
+        operation,
+      });
+      if (!resolvedTag)
+        throw new InternalError(
+          `No component could be resolved for model ${RgxRenderingEngine.modelNameOf(model) ?? "model"}`
+        );
+      const definition = this.toFieldDefinition(this.definitionModel(model), {
+        ...(request.globals ?? {}),
+        ...(operation !== undefined ? { operation } : {}),
+      });
+      const baseProps = { ...(definition.props as unknown as KeyValue) };
+      if (request.handlers && Object.keys(request.handlers).length > 0)
+        baseProps["handlers"] = {
+          ...((baseProps["handlers"] as KeyValue | undefined) ?? {}),
+          ...request.handlers,
+        };
+      const { tag, kind } = this.resolveEntry(resolvedTag);
+      const node = new RgxRenderNode({
+        id: request.id,
+        tag,
+        name: baseProps["name"] as string | undefined,
+        kind,
+        session,
+        children: [],
+        props: baseProps,
+      });
+      return { session, root: node };
+    }
+    if (!source.component)
+      throw new InternalError(
+        "Render request received an empty component source."
+      );
+    const props: KeyValue = {
+      ...(request.globals ?? {}),
+      ...(source.props ?? {}),
+    };
+    if (request.handlers && Object.keys(request.handlers).length > 0)
+      props["handlers"] = {
+        ...((props["handlers"] as KeyValue | undefined) ?? {}),
+        ...request.handlers,
+      };
+    const { tag, kind } = this.resolveEntry(source.component);
+    const node = new RgxRenderNode({
+      id: request.id,
+      tag,
+      name: props["name"] as string | undefined,
+      kind,
+      session,
+      children: [],
+      props,
+    });
+    return { session, root: node };
+  }
+
+  /**
+   * @description Resolves the tag and kind of a component source or explicit tag.
+   * @param {string | ComponentType} source - Registered tag or component type.
+   * @return {{ tag: string; kind: "field" | "display" }} Resolved tag and kind.
+   * @throws {InternalError} When a string tag is not registered.
+   */
+  private resolveEntry(source: string | ComponentType): {
+    tag: string;
+    kind: "field" | "display";
+  } {
+    if (typeof source !== "string") {
+      const entry = RgxComponentRegistry.entries().find(
+        (candidate) => candidate.component === source
+      );
+      return {
+        tag:
+          entry?.tag ??
+          source.displayName ??
+          source.name ??
+          "component",
+        kind: entry?.kind ?? "display",
+      };
+    }
+    const entry = RgxRenderingEngine.components(source);
+    return { tag: entry.tag, kind: entry.kind };
   }
 
   /**
@@ -301,6 +722,89 @@ export class RgxRenderingEngine extends RenderingEngine<
       globalProps
     ) as unknown as FieldDefinition<ControlFieldProps>;
     return this.renderFieldDefinition(def);
+  }
+}
+
+/**
+ * @description Session owning one render tree.
+ * @summary Tracks attached nodes and its mount lifecycle. Built trees hold no side effects
+ * until a view attaches them.
+ * @implements {IRgxRenderSession}
+ */
+class RgxRenderSession implements IRgxRenderSession {
+  destroyed = false;
+  private readonly attached = new Set<IRgxNode>();
+
+  /**
+   * @description Creates a session with an optional event sink.
+   * @param {(event: IRgxNodeEvent) => void} [sink] - Session event sink.
+   */
+  constructor(readonly sink?: (event: IRgxNodeEvent) => void) {}
+
+  get nodes(): readonly IRgxNode[] {
+    return [...this.attached];
+  }
+
+  /**
+   * @description Marks the session mounted and returns its cleanup.
+   * @return {() => void} Cleanup that destroys the session and clears attached nodes.
+   */
+  mount(): () => void {
+    if (this.destroyed) return () => undefined;
+    return () => {
+      this.destroyed = true;
+      this.attached.clear();
+    };
+  }
+
+  /**
+   * @description Attaches a node to the session while its view is mounted.
+   * @param {IRgxNode} node - Node to attach.
+   * @return {() => void} Detaches the node.
+   */
+  attach(node: IRgxNode): () => void {
+    if (this.destroyed) return () => undefined;
+    this.attached.add(node);
+    return () => {
+      this.attached.delete(node);
+    };
+  }
+}
+
+/**
+ * @description Handle of one node of a render tree.
+ * @summary Carries the node's identity, tag, kind, props and children.
+ * @implements {IRgxNode<P>}
+ */
+class RgxRenderNode<P = KeyValue> implements IRgxNode<P> {
+  readonly id: string;
+  readonly tag: string;
+  readonly name?: string;
+  readonly kind: "field" | "display";
+  readonly session: IRgxRenderSession;
+  readonly children: readonly IRgxNode[];
+  readonly props: Readonly<P>;
+
+  /**
+   * @description Creates a node handle from its resolved fields.
+   * @param init - Node fields.
+   */
+  constructor(init: {
+    id: string;
+    tag: string;
+    name?: string;
+    kind: "field" | "display";
+    session: IRgxRenderSession;
+    children: readonly IRgxNode[];
+    props: P;
+  }) {
+    this.id = init.id;
+    this.tag = init.tag;
+    this.name = init.name;
+    this.kind = init.kind;
+    this.session = init.session;
+    this.children = init.children;
+    this.props = init.props;
   }
 }
 
