@@ -41,7 +41,7 @@ source of behaviour. It is a port of an older for-angular and is only reused whe
 
 ## Component contract
 
-- **C1** One folder per component: `Decaf<Name>Component.tsx`, `theme.ts`, `README.md`, `Decaf<Name>Component.stories.tsx`. Its spec is
+- **C1** One folder per component: `Decaf<Name>.tsx`, `theme.ts`, `README.md`, `Decaf<Name>.stories.tsx`. Its spec is
   `tests/unit/components/<name>.spec.tsx` (Jest only collects `tests/`, and specs inside `src` would enter the build).
 - **C2** `theme.ts` exports `I<Name>Theme` and `<name>Theme` (`as const satisfies I<Name>Theme`). The component takes
   `theme?: ThemeOverride<I<Name>Theme>` and renders from `mergeTheme(<name>Theme, theme)`. Class strings come from for-angular
@@ -49,7 +49,7 @@ source of behaviour. It is a port of an older for-angular and is only reused whe
 - **C3** A `theme.ts` imports only types, and never from React, Ionic or the DOM.
 - **C4** Styling is Tailwind utilities. `dark:` follows the class `dcf-palette-dark`, never `prefers-color-scheme`. Sizes derive
   from `--dcf-control-height` and `--dcf-size-touch`. No color outside the palette. The component's old `.css` file is deleted.
-- **C5** A component composes library controls (`DecafButtonComponent`, the form elements, `DecafIconComponent`), with the same exceptions as the
+- **C5** A component composes library controls (`DecafButton`, the form elements, `DecafIcon`), with the same exceptions as the
   for-angular `decaf-angular-component` skill.
 - **C6** Props keep the for-angular input names, defaults and unions; `className`, `locale` and `uid` are common props.
   Unknown engine props never reach a DOM element.

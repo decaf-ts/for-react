@@ -28,7 +28,7 @@ component, directive, service and module with its action: [inventory.md](invento
 | R09 | `overlays` | modal, modal confirm, offcanvas, toast, spinner and toast services, engine `getModal` / `getToast` / `getSpinner` | `presentModalBridge` in the engine; modal content renders through `RgxComponentRenderer` until R13 | - | R07, R08 | pending |
 | R10 | `form-elements-text` | label, field error, input, password, text area, pin, checkbox, radio, range | - | - | R03, R09 | pending |
 | R11 | `form-elements-pickers` | select, multi select, multi input, date picker, time picker, file input, folder input | - | - | R10 | pending |
-| R12 | `renderer` | `DecafRendererComponent` (`ngx-decaf-renderer`) and `useRgxRenderable`: model, tag and definition sources, record refresh, session ownership; proven with fixture components | nothing; the old renderers feed the old CRUD form until R13 | `renderer-update-read`, `render-hook` | R04, R06 | pending |
+| R12 | `renderer` | `DecafRenderer` (`ngx-decaf-renderer`) and `useRgxRenderable`: model, tag and definition sources, record refresh, session ownership; proven with fixture components | nothing; the old renderers feed the old CRUD form until R13 | `renderer-update-read`, `render-hook` | R04, R06 | pending |
 | R13 | `crud` | crud field, crud form, section, fieldset, crud wizard, add properties, file upload | `RgxSteppedForm`, `RgxComponentRenderer`, `RgxModelRenderer` (also used by the charts, the dashboard, the agent settings drawer and the demo), the legacy engine path and the static form registry | `child-model`, `crud-form-read-hook`, `multiple-fieldset-nesting`, `root-tag` | R11, R12 | pending |
 | R14 | `lists-and-tables` | list, list item, table, editable table, pagination, searchbar, filter | old versions | `list-model-handlers`, `list-row-mapper` | R13 | pending |
 | R15 | `routes-page-shell` | route decorators, `toReactRoutes` on `IonReactRouter` and `IonRouterOutlet`, `RgxGuard`, page, header, shell, menu, imenu, menu list, language and theme toggles, not found | - | `crud-route`, `page-component-selection`, `route-data-precedence`, `route-handlers`, `views-route`, `route-access-doc` | R14 | pending |
@@ -39,7 +39,7 @@ component, directive, service and module with its action: [inventory.md](invento
 | Row | Area | Delivers | Removes | Depends on | Status |
 | --- | --- | --- | --- | --- | --- |
 | R17 | `agent-removal` | nothing | `src/agent` (47 components), `./agent` and `./agent/styles.css` exports, its block in `scripts/bundle-styles.mjs`, `demo/pages/AgentPage.tsx` with its route, menu item and CSS import, `tests/integration/agent`, `tests/playwright/agent-*.spec.ts`, its README sections. Dependencies used only there: `ai`, `@ai-sdk/react`, `zustand`, `zod` (the row re-checks each before removing it) | R16 | pending |
-| R18 | `builders` | new entry `./builders`: dashboard builder and its catalog service, model builder and its structured definition helper | `RgxDashboard` and `DecafModelBuilderComponent` from `src/lib` | R16 | pending |
+| R18 | `builders` | new entry `./builders`: dashboard builder and its catalog service, model builder and its structured definition helper | `RgxDashboard` and `DecafModelBuilder` from `src/lib` | R16 | pending |
 | R19 | `barcode` | barcode | - | R16 | pending |
 | R20 | `math` | math input, virtual keyboard | - | R16 | pending |
 | R21 | `code-editor` | code editor | - | R16 | pending |
