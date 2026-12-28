@@ -144,15 +144,15 @@ export class RgxRenderSession implements IRgxRenderSession {
   }
 
   /**
-   * @description Marks the session mounted, attaches its tree nodes and runs render hooks.
-   * @summary Hooks run after every tree node is attached, handlers registry before events.
-   * Calling mount again after the cleanup (StrictMode) re-attaches nodes without rerunning hooks.
+   * @description Marks the session mounted and runs the render hooks of the tracked nodes.
+   * @summary Views own attachment through `attach`; child effects run before this mount effect,
+   * so every node of the commit is attached before hooks run. Calling mount again after the
+   * cleanup (StrictMode) does not rerun hooks.
    * @return {() => void} Cleanup that marks the session destroyed and drops attached nodes.
    */
   mount(): () => void {
     this.destroyed = false;
     this.mounted = true;
-    for (const node of this.tracked) this.attached.add(node);
     for (const node of this.tracked) node.runRenderHooks();
     return () => {
       this.destroyed = true;
@@ -461,12 +461,8 @@ export class RgxRenderNode<P = KeyValue> implements IRgxNode<P> {
     const props = this.snapshot as KeyValue;
     const name = this.name ?? ((props["name"] as string | undefined) ?? "");
     const model = session.model;
-    const rawId =
-      props["modelId"] !== undefined && props["modelId"] !== null
-        ? props["modelId"]
-        : (model as unknown as KeyValue | undefined)?.["id"];
     const modelId =
-      rawId === undefined || rawId === null ? "" : String(rawId);
+      props["modelId"] == null ? "" : String(props["modelId"]);
     try {
       const result = callback.bind(this)(
         this,

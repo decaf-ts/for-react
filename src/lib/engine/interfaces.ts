@@ -457,7 +457,8 @@ export interface IRgxNode<P = KeyValue> {
 
 /**
  * @description Props a rendered component receives from `RgxNodeView`.
- * @summary Merged with the component's own props; the root DOM element receives `ref`.
+ * @summary Merged with the component's own props; the root DOM element receives `ref` and,
+ * while the node is hidden, `hidden`.
  * @memberOf module:for-react
  */
 export interface IRgxNodeProps {

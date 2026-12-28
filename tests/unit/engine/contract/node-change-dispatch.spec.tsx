@@ -180,7 +180,11 @@ function ContractField(props: Record<string, any>): React.ReactElement {
     value === true || value === "true"
   );
   return (
-    <div data-name={name} ref={ref as React.Ref<HTMLDivElement>}>
+    <div
+      data-name={name}
+      hidden={props.hidden === true ? true : undefined}
+      ref={ref as React.Ref<HTMLDivElement>}
+    >
       <input
         name={name}
         type={type === "checkbox" ? "checkbox" : "text"}

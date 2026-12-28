@@ -72,10 +72,10 @@ export function useRenderTree(request: IRgxRenderRequest): IRgxRenderResult {
     holder.current = { request, result };
   }
   const result = holder.current.result;
-  if (request.sink !== undefined) {
+  useEffect(() => {
     (result.session as unknown as { sink?: IRgxRenderRequest["sink"] }).sink =
       request.sink;
-  }
+  }, [result.session, request.sink]);
   useEffect(() => {
     const cleanup = result.session.mount();
     return () => {

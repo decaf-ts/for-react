@@ -2,7 +2,8 @@
  * @module engine/RgxNodeView
  * @description Renders one render-tree node with its registered component.
  * @summary Passes the node's snapshot props, the `node` prop and the node's children, attaches
- * the node to its session in an effect and mirrors the hidden state onto the root element.
+ * the node to its session in an effect and passes `hidden` declaratively so the component maps
+ * it to its root element (including in server-rendered markup).
  */
 import React, { useEffect, useSyncExternalStore } from "react";
 import type { ComponentType } from "react";
@@ -25,13 +26,6 @@ function NodeViewInner({ node }: { node: IRgxNode }): React.ReactElement {
     return node.session.attach(node);
   }, [node]);
 
-  useEffect(() => {
-    const el = node.element;
-    if (!el) return;
-    if (hidden) el.setAttribute("hidden", "");
-    else el.removeAttribute("hidden");
-  }, [node, hidden, snapshot]);
-
   const component =
     (node as unknown as { componentType?: ComponentType }).componentType ??
     RgxComponentRegistry.get(node.tag);
@@ -39,7 +33,12 @@ function NodeViewInner({ node }: { node: IRgxNode }): React.ReactElement {
     throw new InternalError(`No Component registered under ${node.tag}`);
   }
   const Component = component as ComponentType<KeyValue>;
-  const props: KeyValue = { ...snapshot, node, ref: node.ref };
+  const props: KeyValue = {
+    ...snapshot,
+    node,
+    ref: node.ref,
+    hidden: hidden || snapshot["hidden"] === true ? true : undefined,
+  };
   const children = node.children.map((child) => (
     <RgxNodeView key={child.id} node={child} />
   ));

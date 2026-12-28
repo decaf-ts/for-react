@@ -259,6 +259,31 @@ describe("useRenderTree", () => {
     expect(changeEvent).toHaveBeenCalledWith(latest?.root, payload, "root");
   });
 
+  it("updates the session sink when the request changes or drops it", () => {
+    const modelInstance = new HookModelA();
+    const sinkA = jest.fn();
+    const sinkB = jest.fn();
+    const base: IRgxRenderRequest = {
+      id: "sink-change",
+      source: { kind: "model", model: modelInstance },
+      operation: "create",
+      sink: sinkA,
+    };
+    const host = renderHost(base);
+    const root = host.latest().root!;
+    root.emit("ping", { n: 1 });
+    expect(sinkA).toHaveBeenCalledTimes(1);
+    host.rerender({ ...base, sink: sinkB });
+    expect(host.latest().session).toBe(host.latest().session);
+    root.emit("ping", { n: 2 });
+    expect(sinkB).toHaveBeenCalledTimes(1);
+    expect(sinkA).toHaveBeenCalledTimes(1);
+    host.rerender({ id: base.id, source: base.source, operation: base.operation });
+    root.emit("ping", { n: 3 });
+    expect(sinkB).toHaveBeenCalledTimes(1);
+    expect(sinkA).toHaveBeenCalledTimes(1);
+  });
+
   it("exposes component methods until the unmount", () => {
     const host = renderHost({
       id: "expose-methods",

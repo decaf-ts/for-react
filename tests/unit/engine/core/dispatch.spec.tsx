@@ -47,6 +47,7 @@ function CountingField(props: Record<string, any>): React.ReactElement {
       data-hidden={String(
         (visibility as Record<string, unknown> | undefined)?.hidden === true
       )}
+      hidden={props.hidden === true ? true : undefined}
       ref={ref as React.Ref<HTMLDivElement>}
     />
   );
@@ -767,6 +768,20 @@ describe("handlers, events, hooks and node runtime", () => {
     expect(call.args[3]).toBe("");
     expect(call.args[4]).toBe(modelInstance);
     expect(defaultClicks).toBe(0);
+  });
+
+  it("passes an empty modelId when only the model instance has an id", () => {
+    const modelInstance = new ClickableModel();
+    (modelInstance as unknown as Record<string, unknown>)["id"] = "pk-1";
+    const request: IRgxRenderRequest = {
+      id: "click-model-id",
+      source: { kind: "model", model: modelInstance },
+      operation: "create",
+    };
+    render(<TreeHost request={request} />);
+    fireEvent.click(document.querySelector('[data-click="clickable"]')!);
+    expect(clickCalls).toHaveLength(1);
+    expect(clickCalls[0].args[3]).toBe("");
   });
 
   it("leaves the default click when no callback is declared", () => {

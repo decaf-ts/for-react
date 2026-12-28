@@ -60,4 +60,29 @@ describe("server rendering", () => {
     expect(html).toContain("Beta label");
     expect(html).not.toContain("Hidden label");
   });
+
+  it("renders the hidden attribute of an included hidden field on the server", () => {
+    const request: IRgxRenderRequest = {
+      id: "server-hidden",
+      source: {
+        kind: "component",
+        component: TEST_LAYOUT_TAG,
+        children: [
+          field("shown", "Shown label"),
+          field("included", "Included label", {
+            visibility: { hidden: true },
+            includeHidden: true,
+          }),
+        ],
+      },
+    };
+    const html = renderToString(<ServerHost request={request} />);
+    const included = /<div[^>]*data-name="included"[^>]*>/.exec(html)?.[0] ?? "";
+    expect(included).toBeTruthy();
+    expect(included).toMatch(/\shidden(=""|\s|\/|>)/);
+    expect(html).toContain("Included label");
+    const shown = /<div[^>]*data-name="shown"[^>]*>/.exec(html)?.[0] ?? "";
+    expect(shown).toBeTruthy();
+    expect(shown).not.toMatch(/\shidden(=""|\s|\/|>)/);
+  });
 });

@@ -515,6 +515,10 @@ export class RgxRenderingEngine extends RenderingEngine<
           propsOverride: rootProps,
           tagOverride: tag,
           kindOverride: kind,
+          componentOverride:
+            typeof resolvedTag === "string"
+              ? undefined
+              : (resolvedTag as ComponentType),
         }
       );
       session.root = root;
@@ -747,6 +751,7 @@ export class RgxRenderingEngine extends RenderingEngine<
       (def.children as FieldDefinition<ControlFieldProps>[]) ||
       [];
     delete propsFromDef[ReactEngineKeys.CHILDREN];
+    delete propsFromDef[RgxRenderingEngine.HIDDEN_ON_KEY];
     let componentProps: ControlFieldProps = {
       ...(propsFromDef as ControlFieldProps),
       formProvider: form,

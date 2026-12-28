@@ -46,6 +46,7 @@ export function FieldFixture(props: Record<string, any>): React.ReactElement {
       data-operation={props.operation ?? ""}
       data-handlers={registryKeys(node, "handlers")}
       data-events={registryKeys(node, "events")}
+      hidden={props.hidden === true ? true : undefined}
       ref={ref as React.Ref<HTMLDivElement>}
     >
       <label>{label}</label>
@@ -87,6 +88,7 @@ export function LayoutFixture(props: Record<string, any>): React.ReactElement {
       data-tag={node?.tag}
       data-handlers={registryKeys(node, "handlers")}
       data-events={registryKeys(node, "events")}
+      hidden={props.hidden === true ? true : undefined}
       ref={props.ref as React.Ref<HTMLDivElement>}
     >
       {props.children}
@@ -107,6 +109,7 @@ export function FormFixture(props: Record<string, any>): React.ReactElement {
       data-tag={node?.tag}
       data-handlers={registryKeys(node, "handlers")}
       data-events={registryKeys(node, "events")}
+      hidden={props.hidden === true ? true : undefined}
       ref={props.ref as React.Ref<HTMLFormElement>}
     >
       {props.children}
@@ -121,7 +124,11 @@ export function FormFixture(props: Record<string, any>): React.ReactElement {
  */
 export function TextFixture(props: Record<string, any>): React.ReactElement {
   return (
-    <span data-text="" ref={props.ref as React.Ref<HTMLSpanElement>}>
+    <span
+      data-text=""
+      hidden={props.hidden === true ? true : undefined}
+      ref={props.ref as React.Ref<HTMLSpanElement>}
+    >
       {props.label ?? ""}
     </span>
   );

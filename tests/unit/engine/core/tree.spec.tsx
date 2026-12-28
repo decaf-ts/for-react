@@ -198,6 +198,48 @@ function TreeHost({ request }: { request: IRgxRenderRequest }): React.ReactEleme
   return root ? <RgxNodeView node={root} /> : null;
 }
 
+function CapturingTreeHost({
+  request,
+  onTree,
+}: {
+  request: IRgxRenderRequest;
+  onTree: (result: IRgxRenderResult) => void;
+}): React.ReactElement {
+  const result = useRenderTree(request);
+  onTree(result);
+  return result.root ? <RgxNodeView node={result.root} /> : null;
+}
+
+function UnregisteredModelComponent(
+  props: Record<string, any>
+): React.ReactElement {
+  return (
+    <div data-unregistered-tag="" ref={props.ref as React.Ref<HTMLDivElement>}>
+      {props.children}
+    </div>
+  );
+}
+
+const LEGACY_CAPTURE_TAG = "ngx-decaf-legacy-capture";
+const legacyProps: Array<Record<string, unknown>> = [];
+
+function LegacyCaptureField(props: Record<string, any>): React.ReactElement {
+  legacyProps.push(props);
+  return <div ref={props.ref as React.Ref<HTMLDivElement>} />;
+}
+
+@uimodel(TEST_FORM_TAG, {})
+@model()
+class LegacyHiddenOnModel extends Model {
+  @hideOn(OperationKeys.CREATE)
+  @uielement(LEGACY_CAPTURE_TAG, { label: "a", type: "text" })
+  a!: string;
+
+  constructor(args: ModelArg<LegacyHiddenOnModel> = {}) {
+    super(args);
+  }
+}
+
 function collectIds(node: IRgxNode | undefined): string[] {
   if (!node) return [];
   return [node.id, ...node.children.flatMap((child) => collectIds(child))];
@@ -255,6 +297,63 @@ describe("render tree rules", () => {
     });
     expect(typed.root?.tag).toBe(TEST_LAYOUT_TAG);
     expect(typed.root?.props["title"]).toBe("typed");
+  });
+
+  it("renders a model request with a component-type tag", () => {
+    const engine = getRgxRenderingEngine();
+    const { root } = engine.renderRequest({
+      id: "model-component-tag",
+      source: { kind: "model", model: new PlainModel() },
+      tag: UnregisteredModelComponent,
+    });
+    expect(
+      (root as unknown as { componentType?: unknown })?.componentType
+    ).toBe(UnregisteredModelComponent);
+    const { container } = render(<RgxNodeView node={root!} />);
+    expect(container.querySelector("[data-unregistered-tag]")).toBeTruthy();
+  });
+
+  it("reports session nodes only while their views are mounted", () => {
+    let latest: IRgxRenderResult | undefined;
+    function BareHost({
+      request,
+    }: {
+      request: IRgxRenderRequest;
+    }): React.ReactElement | null {
+      latest = useRenderTree(request);
+      return null;
+    }
+    const request: IRgxRenderRequest = {
+      id: "view-attached-bare",
+      source: { kind: "model", model: new PlainModel() },
+      operation: OperationKeys.CREATE,
+    };
+    const bare = render(<BareHost request={request} />);
+    expect(latest?.session.nodes).toHaveLength(0);
+    expect(latest?.root?.findComponent("a")).toBeUndefined();
+    bare.unmount();
+    let mounted: IRgxRenderResult | undefined;
+    render(
+      <CapturingTreeHost
+        request={{ ...request, id: "view-attached-mounted" }}
+        onTree={(result) => {
+          mounted = result;
+        }}
+      />
+    );
+    expect(mounted?.session.nodes.length).toBeGreaterThan(0);
+    expect(mounted?.root?.findComponent("a")).toBeDefined();
+  });
+
+  it("does not leak the hiddenOn prop on the legacy render path", () => {
+    RgxRenderingEngine.registerComponent(LEGACY_CAPTURE_TAG, LegacyCaptureField, {
+      kind: "field",
+    });
+    legacyProps.length = 0;
+    const engine = getRgxRenderingEngine();
+    render(<>{engine.render(new LegacyHiddenOnModel())}</>);
+    expect(legacyProps.length).toBeGreaterThan(0);
+    expect("hiddenOn" in legacyProps[0]).toBe(false);
   });
 
   it("uses the explicit tag of the request", () => {
