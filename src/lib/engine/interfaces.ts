@@ -2,8 +2,10 @@ import type { OrderDirection } from "@decaf-ts/core";
 import type { Constructor } from "@decaf-ts/decoration";
 import type { FieldProperties, IPagedComponentProperties, CrudOperationKeys } from "@decaf-ts/ui-decorators";
 import type { Model } from "@decaf-ts/decorator-validation";
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { RgxComponentKind } from "./ComponentRegistry.js";
+import type { CallbackRegistry } from "./callback-registry.js";
+import type { UIFunctionLike } from "@decaf-ts/ui-decorators";
 import type {
   FieldUpdateMode,
   FormServiceControl,
@@ -418,8 +420,16 @@ export interface IRgxRenderSession {
 }
 
 /**
+ * @description Function exposed by a mounted component through `node.expose`.
+ * @memberOf module:for-react
+ */
+export type RgxNodeApi = Record<string, (...args: never[]) => unknown>;
+
+/**
  * @description Handle of one node of a render tree.
- * @summary Carries the node's identity, tag, kind, props and twice-linked children.
+ * @summary Carries the node's identity, tag, kind, props, children, callback registries and
+ * runtime operations (snapshot subscription, input updates, output emission, click handling,
+ * exposed API and sibling element/component lookup).
  * @memberOf module:for-react
  */
 export interface IRgxNode<P = KeyValue> {
@@ -430,7 +440,36 @@ export interface IRgxNode<P = KeyValue> {
   session: IRgxRenderSession;
   children: readonly IRgxNode[];
   props: Readonly<P>;
+  events: CallbackRegistry;
+  handlers: CallbackRegistry;
+  element: Element | null;
+  ref(el: Element | null): void;
+  setInput(key: string, value: unknown): void;
+  subscribe(listener: () => void): () => void;
+  getSnapshot(): Readonly<P>;
+  emit(output: string, event?: unknown): void;
+  expose(api: RgxNodeApi): () => void;
+  api: Readonly<RgxNodeApi>;
+  handleClick?(event: unknown): Promise<unknown>;
+  findElement(target: string | IRgxNode): Element | undefined;
+  findComponent(name: string): IRgxNode | undefined;
 }
+
+/**
+ * @description Props a rendered component receives from `RgxNodeView`.
+ * @summary Merged with the component's own props; the root DOM element receives `ref`.
+ * @memberOf module:for-react
+ */
+export interface IRgxNodeProps {
+  node?: IRgxNode;
+  children?: ReactNode;
+}
+
+/**
+ * @description Callback signature accepted by a node registry.
+ * @memberOf module:for-react
+ */
+export type RgxCallback = UIFunctionLike;
 
 /**
  * @description Result of `renderRequest`: the tree session and its optional root node.

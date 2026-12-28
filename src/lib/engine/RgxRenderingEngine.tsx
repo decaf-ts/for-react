@@ -2,7 +2,7 @@ import React from "react";
 import type { ComponentType } from "react";
 import { Metadata, type Constructor } from "@decaf-ts/decoration";
 import { InternalError, OperationKeys } from "@decaf-ts/db-decorators";
-import type { Model } from "@decaf-ts/decorator-validation";
+import { Model } from "@decaf-ts/decorator-validation";
 import type {
   DecafComponent,
   DecafSpinnerOptions,
@@ -25,6 +25,12 @@ import {
 import { ControlFieldProps } from "./types.js";
 import { RgxFormService } from "./RgxFormService.js";
 import { ReactEngineKeys } from "./constants.js";
+import {
+  HIDDEN_ON_KEY,
+  RenderTree,
+  RgxRenderNode,
+  RgxRenderSession,
+} from "./render-tree.js";
 import type {
   IRgxItemDefinition,
   IRgxModelSupport,
@@ -34,7 +40,7 @@ import type {
   IRgxRenderResult,
   IRgxRenderSession,
 } from "./interfaces.js";
-import { KeyValue, MapperEntry } from "./types.js";
+import { KeyValue, MapperEntry, ReactFieldDefinition } from "./types.js";
 import {
   modelConstructorOf,
   uiDecorationOf,
@@ -116,7 +122,7 @@ export class RgxRenderingEngine extends RenderingEngine<
    * @description Props key holding the `@hideOn` operations stamped by `toFieldDefinition`.
    * @summary Engine-internal: read only by the legacy readonly rule; never an authored prop.
    */
-  static readonly HIDDEN_ON_KEY = "hiddenOn";
+  static readonly HIDDEN_ON_KEY = HIDDEN_ON_KEY;
 
   /** @description Fixed selector used when a model declares list mode. */
   static readonly LIST_CONTAINER_TAG = "ngx-decaf-list";
@@ -383,13 +389,18 @@ export class RgxRenderingEngine extends RenderingEngine<
    * @param {Model} model - Model whose decorated definition is requested.
    * @return {Model} Original model, or a shallow view with collection-valued child data omitted.
    */
-  private definitionModel(model: Model): Model {
+  private definitionModel(
+    model: Model,
+    collectionChildValues?: KeyValue
+  ): Model {
     let definitionModel = model;
     const owner = model.constructor as Constructor<Model>;
     for (const key of uiPropertiesOf(owner)) {
       const decorations = uiDecorationOf(owner, key);
       if (!(UIKeys.CHILD in decorations) || !Array.isArray((model as unknown as KeyValue)[key]))
         continue;
+      if (collectionChildValues)
+        collectionChildValues[key] = (model as unknown as KeyValue)[key];
       if (definitionModel === model) {
         definitionModel = Object.assign(
           Object.create(Object.getPrototypeOf(model)),
@@ -414,10 +425,12 @@ export class RgxRenderingEngine extends RenderingEngine<
     if (!request || !request.source)
       throw new InternalError("Render request received no source.");
     const source = request.source;
-    const session = new RgxRenderSession(request.sink);
+    const globals = (request.globals ?? {}) as KeyValue;
     if (source.kind === "model") {
       if (!source.model)
-        throw new InternalError("Render request received an empty model source.");
+        throw new InternalError(
+          "Render request received an empty model source."
+        );
       const ctor = modelConstructorOf(source.model);
       if (!ctor)
         throw new InternalError(
@@ -431,7 +444,7 @@ export class RgxRenderingEngine extends RenderingEngine<
             : source.model;
       const explicit =
         request.operation ??
-        (request.globals?.["operation"] as string | undefined);
+        (globals["operation"] as string | undefined);
       const operation = RgxRenderingEngine.resolveOperation(model, explicit);
       const resolvedTag = RgxRenderingEngine.resolveModelComponent(model, {
         explicitTag: request.tag,
@@ -441,52 +454,149 @@ export class RgxRenderingEngine extends RenderingEngine<
         throw new InternalError(
           `No component could be resolved for model ${RgxRenderingEngine.modelNameOf(model) ?? "model"}`
         );
-      const definition = this.toFieldDefinition(this.definitionModel(model), {
-        ...(request.globals ?? {}),
-        ...(operation !== undefined ? { operation } : {}),
-      });
-      const baseProps = { ...(definition.props as unknown as KeyValue) };
-      if (request.handlers && Object.keys(request.handlers).length > 0)
-        baseProps["handlers"] = {
-          ...((baseProps["handlers"] as KeyValue | undefined) ?? {}),
+      const { tag, kind } = this.resolveEntry(resolvedTag);
+      const collectionChildValues: KeyValue = {};
+      const definitionModel = this.definitionModel(model, collectionChildValues);
+      const gateGlobals: KeyValue = {};
+      for (const key of ["operation", "namespace", "namespaces", "evaluateFlag"])
+        if (key in globals) gateGlobals[key] = globals[key];
+      if (operation !== undefined) gateGlobals["operation"] = operation;
+      const definition = this.toFieldDefinition(
+        definitionModel,
+        gateGlobals,
+        false
+      );
+      for (const [key, value] of Object.entries(collectionChildValues)) {
+        const child = (definition.children ?? []).find(
+          (candidate) =>
+            ((candidate.props as unknown) as KeyValue | undefined)?.["name"] === key ||
+            ((candidate.props as unknown) as KeyValue | undefined)?.["childOf"] === key
+        );
+        if (!child) continue;
+        const childModel = Array.isArray(value)
+          ? value.find((entry) => entry instanceof Model)
+          : undefined;
+        const mapper = childModel
+          ? RgxRenderingEngine.toItemDefinition(childModel)?.mapper
+          : undefined;
+        child.props = {
+          ...((child.props as unknown) as KeyValue),
+          _data: value,
+          ...(mapper ? { mapper } : {}),
+        } as unknown as typeof child.props;
+      }
+      const rootProps: KeyValue = {
+        ...(((definition.props as unknown) as KeyValue | undefined) ?? {}),
+        ...globals,
+      };
+      if (operation !== undefined) rootProps["operation"] = operation;
+      const decoratedHandlers = ((definition.props as unknown) as KeyValue | undefined)?.[
+        "handlers"
+      ] as KeyValue | undefined;
+      if (request.handlers && Object.keys(request.handlers).length > 0) {
+        rootProps["handlers"] = {
+          ...(decoratedHandlers ?? {}),
           ...request.handlers,
         };
-      const { tag, kind } = this.resolveEntry(resolvedTag);
-      const node = new RgxRenderNode({
-        id: request.id,
-        tag,
-        name: baseProps["name"] as string | undefined,
-        kind,
-        session,
-        children: [],
-        props: baseProps,
+      } else if (decoratedHandlers) {
+        rootProps["handlers"] = { ...decoratedHandlers };
+      }
+      const session = new RgxRenderSession(request.sink, {
+        operation,
+        model,
+        globals,
+        baseId: request.id,
       });
-      return { session, root: node };
+      const tree = new RenderTree(session);
+      const root = tree.build(
+        definition as unknown as ReactFieldDefinition,
+        {
+          isRoot: true,
+          id: request.id,
+          propsOverride: rootProps,
+          tagOverride: tag,
+          kindOverride: kind,
+        }
+      );
+      session.root = root;
+      return { session, root };
     }
     if (!source.component)
       throw new InternalError(
         "Render request received an empty component source."
       );
+    const { tag, kind } = this.resolveEntry(source.component);
     const props: KeyValue = {
-      ...(request.globals ?? {}),
+      ...globals,
       ...(source.props ?? {}),
     };
-    if (request.handlers && Object.keys(request.handlers).length > 0)
+    const operation =
+      request.operation ??
+      (globals["operation"] as string | undefined);
+    if (props["operation"] === undefined && operation !== undefined)
+      props["operation"] = operation;
+    const sourceHandlers = (source.props as KeyValue | undefined)?.[
+      "handlers"
+    ] as KeyValue | undefined;
+    if (request.handlers && Object.keys(request.handlers).length > 0) {
       props["handlers"] = {
-        ...((props["handlers"] as KeyValue | undefined) ?? {}),
+        ...(sourceHandlers ?? {}),
         ...request.handlers,
       };
-    const { tag, kind } = this.resolveEntry(source.component);
-    const node = new RgxRenderNode({
-      id: request.id,
-      tag,
-      name: props["name"] as string | undefined,
-      kind,
-      session,
-      children: [],
-      props,
+    }
+    const session = new RgxRenderSession(request.sink, {
+      operation,
+      globals,
+      baseId: request.id,
     });
-    return { session, root: node };
+    const tree = new RenderTree(session);
+    const definition = {
+      tag,
+      props,
+      children: source.children,
+    } as unknown as ReactFieldDefinition;
+    const root = tree.build(definition, {
+      isRoot: true,
+      id: request.id,
+      tagOverride: tag,
+      kindOverride: kind,
+      componentOverride:
+        typeof source.component === "string"
+          ? undefined
+          : (source.component as ComponentType),
+      propsOverride: props,
+    });
+    session.root = root;
+    return { session, root };
+  }
+
+  /**
+   * @description Builds a node for a definition added while a tree is open.
+   * @summary The new node follows the same tree rules as the request tree, inheriting the
+   * session operation and context globals. It joins `session.nodes` only while its view is mounted.
+   * @param {ReactFieldDefinition} definition - Child definition to add.
+   * @param {Object} ctx - Owning session and optional parent node.
+   * @param {IRgxRenderSession} ctx.session - Session that owns the tree.
+   * @param {IRgxNode} [ctx.parent] - Parent node the definition attaches under.
+   * @return {IRgxNode | undefined} The created node, or `undefined` when the tree rules omit it.
+   * @throws {InternalError} When the supplied session was not created by the engine.
+   */
+  renderNode(
+    definition: ReactFieldDefinition,
+    ctx: { session: IRgxRenderSession; parent?: IRgxNode }
+  ): IRgxNode | undefined {
+    if (!ctx || !(ctx.session instanceof RgxRenderSession))
+      throw new InternalError(
+        "renderNode requires a session created by renderRequest."
+      );
+    const session = ctx.session as RgxRenderSession;
+    const parent = ctx.parent as RgxRenderNode | undefined;
+    const tree = new RenderTree(session);
+    return tree.build(definition, {
+      parent,
+      isRoot: !parent,
+      track: !session.mounted,
+    });
   }
 
   /**
@@ -722,89 +832,6 @@ export class RgxRenderingEngine extends RenderingEngine<
       globalProps
     ) as unknown as FieldDefinition<ControlFieldProps>;
     return this.renderFieldDefinition(def);
-  }
-}
-
-/**
- * @description Session owning one render tree.
- * @summary Tracks attached nodes and its mount lifecycle. Built trees hold no side effects
- * until a view attaches them.
- * @implements {IRgxRenderSession}
- */
-class RgxRenderSession implements IRgxRenderSession {
-  destroyed = false;
-  private readonly attached = new Set<IRgxNode>();
-
-  /**
-   * @description Creates a session with an optional event sink.
-   * @param {(event: IRgxNodeEvent) => void} [sink] - Session event sink.
-   */
-  constructor(readonly sink?: (event: IRgxNodeEvent) => void) {}
-
-  get nodes(): readonly IRgxNode[] {
-    return [...this.attached];
-  }
-
-  /**
-   * @description Marks the session mounted and returns its cleanup.
-   * @return {() => void} Cleanup that destroys the session and clears attached nodes.
-   */
-  mount(): () => void {
-    if (this.destroyed) return () => undefined;
-    return () => {
-      this.destroyed = true;
-      this.attached.clear();
-    };
-  }
-
-  /**
-   * @description Attaches a node to the session while its view is mounted.
-   * @param {IRgxNode} node - Node to attach.
-   * @return {() => void} Detaches the node.
-   */
-  attach(node: IRgxNode): () => void {
-    if (this.destroyed) return () => undefined;
-    this.attached.add(node);
-    return () => {
-      this.attached.delete(node);
-    };
-  }
-}
-
-/**
- * @description Handle of one node of a render tree.
- * @summary Carries the node's identity, tag, kind, props and children.
- * @implements {IRgxNode<P>}
- */
-class RgxRenderNode<P = KeyValue> implements IRgxNode<P> {
-  readonly id: string;
-  readonly tag: string;
-  readonly name?: string;
-  readonly kind: "field" | "display";
-  readonly session: IRgxRenderSession;
-  readonly children: readonly IRgxNode[];
-  readonly props: Readonly<P>;
-
-  /**
-   * @description Creates a node handle from its resolved fields.
-   * @param init - Node fields.
-   */
-  constructor(init: {
-    id: string;
-    tag: string;
-    name?: string;
-    kind: "field" | "display";
-    session: IRgxRenderSession;
-    children: readonly IRgxNode[];
-    props: P;
-  }) {
-    this.id = init.id;
-    this.tag = init.tag;
-    this.name = init.name;
-    this.kind = init.kind;
-    this.session = init.session;
-    this.children = init.children;
-    this.props = init.props;
   }
 }
 
