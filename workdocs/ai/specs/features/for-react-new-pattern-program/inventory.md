@@ -13,6 +13,8 @@ It is all of `src/diagrams` in both repositories: the `./diagrams` entry of for-
 `components/graph`. The one module beside the editor is the helper `diagrams/structured-output.ts`, which has no component.
 In for-react it lives in `src/lib/utils` and the model builder imports it, so it stays in the program, in R18.
 
+The Ionic elements of each component are listed in POLICY.md, section Ionic (AD-014). They change no action or count.
+
 ## Totals
 
 | Kind | for-angular | rewrite | create |

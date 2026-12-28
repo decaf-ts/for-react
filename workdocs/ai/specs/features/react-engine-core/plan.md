@@ -176,6 +176,7 @@ A caller knows the component, the operation and the list item of a model without
 | Loading a record, submit and transactions | R04 and R12 |
 | `RgxRenderer` as a public component | R12 |
 | Removing `renderFieldDefinition` and its callers | R13, when the CRUD components move |
+| Ionic, its peers and its setup (AD-014) | R05; this row renders fixtures only and adds no dependency |
 | Route decorators, and the route case of contract `model-support` | R15 |
 | Enabling and disabling the sibling's form control in contract `node-change-dispatch` | R03, with the form store |
 | Default `render`-hook cases that load a record (contract `render-hook`) | R12 closes that file; this row proves the hook itself |

@@ -32,7 +32,7 @@ source of behaviour. It is a port of an older for-angular and is only reused whe
 | E12 | pipe | function, plus a hook when it depends on the language |
 | E13 | service from DI | class instance supplied by `RgxServicesProvider` and read by a hook |
 | E14 | `NgxTransactionHandler` pipeline and its `ctx` | the same pipeline and `ctx`; `ctx.instance` is the node |
-| E15 | `@uiroutes` / `@uipage` / `@uiguard`, `toAngularRoutes`, `DcfGuard` | the same decorators, `toReactRoutes` for React Router, `RgxGuard` (row R15) |
+| E15 | `@uiroutes` / `@uipage` / `@uiguard`, `toAngularRoutes`, `DcfGuard` | the same decorators, `toReactRoutes` for React Router inside `IonReactRouter`, `RgxGuard` (row R15) |
 | E16 | ICU and catalogs in `src/lib/i18n/data/*.json` | the same keys and catalogs, copied whole in R02, so later rows do not edit them |
 
 ## Component contract
@@ -41,7 +41,7 @@ source of behaviour. It is a port of an older for-angular and is only reused whe
   `tests/unit/components/<name>.spec.tsx` (Jest only collects `tests/`, and specs inside `src` would enter the build).
 - **C2** `theme.ts` exports `I<Name>Theme` and `<name>Theme` (`as const satisfies I<Name>Theme`). The component takes
   `theme?: ThemeOverride<I<Name>Theme>` and renders from `mergeTheme(<name>Theme, theme)`. Class strings come from for-angular
-  byte for byte, minus classes that only target Ionic internals.
+  byte for byte.
 - **C3** A `theme.ts` imports only types, and never from React, Ionic or the DOM.
 - **C4** Styling is Tailwind utilities. `dark:` follows the class `dcf-palette-dark`, never `prefers-color-scheme`. Sizes derive
   from `--dcf-control-height` and `--dcf-size-touch`. No color outside the palette. The component's old `.css` file is deleted.
@@ -56,7 +56,44 @@ source of behaviour. It is a port of an older for-angular and is only reused whe
 - **C10** The tag stays the for-angular selector, `ngx-decaf-*`, because models carry it in their decorators.
 - **C11** The spec walks every theme slot and union key through the DOM, reading classes from the theme constant, and covers the
   for-angular cases of that component. A case that cannot apply to React is listed in the row's report with the reason.
-- **C12** No Ionic in `src/lib` (AD-007): native and top-layer elements replace the Ionic ones of for-angular.
+- **C12** Ionic 9 is used exactly where for-angular uses it (AD-014): the same `ion-*` element becomes its `Ion*` component
+  from `@ionic/react`. A component without Ionic in for-angular does not gain it. See the Ionic section.
+
+## Ionic
+
+for-react uses the same major as for-angular, so select, lists, modals, menu and shell keep their mobile behaviour (AD-014).
+
+- **I1** `@ionic/react` and `@ionic/react-router` at `>=9.1` (below 10), with `react-router` and `react-router-dom` at `>=7.15 <8`.
+  `@ionic/react-router` 9.0 accepts React Router below 7 only; 9.1 is the first that also accepts 7.15 and later (npm registry,
+  2026-12-28). The lockfile has `@ionic/react` 9.0.12 today and no `@ionic/react-router`.
+- **I2** Ionic stops being an optional peer: R05 removes `@ionic/react` from `peerDependenciesMeta` and declares both packages as
+  required peers. The React Router packages become required peers in the same change.
+- **I3** Ionic elements by area in for-angular; the row reads the templates again, because the reference branch moves:
+
+| Row | Component | Ionic elements |
+| --- | --- | --- |
+| R07 | empty state | spinner |
+| R09 | modal, modal confirm | modal |
+| R11 | select | select, select option |
+| R11 | multi input | reorder, reorder group |
+| R13 | fieldset | list, reorder, reorder group, input, spinner |
+| R13 | file upload | label, skeleton text |
+| R14 | list, list item | content, list, list header, item, item sliding, item options, label, thumbnail, skeleton text, popover, refresher, infinite scroll |
+| R14 | table, editable table | infinite scroll |
+| R14 | filter | chip |
+| R15 | page, imenu, shell | content; menu; split pane, router outlet |
+| R18 | model builder | reorder, reorder group |
+| R30, R31 | camera, scanner | spinner; modal, spinner |
+
+- **I4** The cron components of for-angular have no Ionic element, so R25 removes the Ionic controls that `CronBuilder` and
+  `CronSelectorField` use today.
+- **I5** Ionic overrides of for-angular (`src/assets/theme/overrides/ionic.scss`) are ported in R05 with the core CSS, in the same
+  layer order. A component styles Ionic through its CSS variables and parts, never through its shadow DOM.
+- **I6** Specs assert the props given to an `Ion*` component and the events it emits; behaviour inside its shadow DOM (menu gesture,
+  sheet, popover) is proven in the browser. C9 still holds: importing the library on the server does not read `window`.
+- **I7** Measured cost, for the record: the `@ionic/core` custom elements for app, select, menu, split pane, button, checkbox, item,
+  label, list, modal and popover are about 110 KB gzip of JS plus about 2.5 KB of core CSS, without the React wrappers. Import by
+  name, so an application only pays for the elements it reaches.
 
 ## Security
 

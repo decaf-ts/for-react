@@ -20,7 +20,7 @@ component, directive, service and module with its action: [inventory.md](invento
 | R02 | `services-i18n-storage` | media (scheme, `dcf-palette-dark`), menu, router and translate services, whole catalogs, pipes, storage, rest of the shared helpers, `useRgxBase` | `utils/window.ts` | - | R01 | pending |
 | R03 | `forms` | form store owned by the session, validators, control kinds, `useRgxForm`, `useRgxField`, `useRgxSelectorField`, `useRgxParent` | nothing; the static form registry stays beside the new store until R13 | `form-display-elements`, `read-delete-no-form-group` | R01, R02 | pending |
 | R04 | `data-and-transactions` | repository, model and list hooks, event handler base, transaction pipeline, adapters, providers, service and repository injection as hooks | `RgxRepositoryDirective`, no-op `Dynamic`, `DecafAxiosHttpAdapter` | - | R03 | pending |
-| R05 | `styling-foundation` | Tailwind 4 theme and tokens, dark variant, compiled `styles.css`, a script that reports drift between the copied themes and for-angular, icons sprite, `expectThemeOverrideRendered` for React, Storybook | nothing yet; each component deletes its own CSS | - | R02 | pending |
+| R05 | `styling-foundation` | Ionic base (`@ionic/react` and `@ionic/react-router` `>=9.1`, React Router `>=7.15 <8`, all required peers; `setupIonicReact`, core CSS and the for-angular Ionic overrides), Tailwind 4 theme and tokens, dark variant, compiled `styles.css`, a script that reports drift between the copied themes and for-angular, icons sprite, `expectThemeOverrideRendered` for React, Storybook | nothing yet; each component deletes its own CSS | - | R02 | pending |
 | R06 | `primitives` | button, icon, badge, spinner, loading, progress, text, link, logo, `useRgxSvg`. The button is the pattern every later component copies. Also the React peers at `>=19` and the skill `workdocs/ai/skills/decaf-react-component`, written from the finished button | `RgxSvgDirective` | - | R05 | pending |
 | R07 | `surfaces` | card and its four parts, container, alert, empty state, image and its four grids | old markup of card, container, empty state | - | R06 | pending |
 | R08 | `layout-and-positioning` | layout, grid, flex, col, `useRgxGrid`, overlay panel, tooltip, visible-when, dropdown and item, tab | old tooltip and layout markup; the new layout still accepts legacy `childrenDefinitions` until R13 | - | R06 | pending |
@@ -30,7 +30,7 @@ component, directive, service and module with its action: [inventory.md](invento
 | R12 | `renderer` | `RgxRenderer` (`ngx-decaf-renderer`) and `useRgxRenderable`: model, tag and definition sources, record refresh, session ownership; proven with fixture components | nothing; the old renderers feed the old CRUD form until R13 | `renderer-update-read`, `render-hook` | R04, R06 | pending |
 | R13 | `crud` | crud field, crud form, section, fieldset, crud wizard, add properties, file upload | `RgxSteppedForm`, `RgxComponentRenderer`, `RgxModelRenderer` (also used by the charts, the dashboard, the agent settings drawer and the demo), the legacy engine path and the static form registry | `child-model`, `crud-form-read-hook`, `multiple-fieldset-nesting`, `root-tag` | R11, R12 | pending |
 | R14 | `lists-and-tables` | list, list item, table, editable table, pagination, searchbar, filter | old versions | `list-model-handlers`, `list-row-mapper` | R13 | pending |
-| R15 | `routes-page-shell` | route decorators, `toReactRoutes`, `RgxGuard`, page, header, shell, menu, imenu, menu list, language and theme toggles, not found | - | `crud-route`, `page-component-selection`, `route-data-precedence`, `route-handlers`, `views-route`, `route-access-doc` | R14 | pending |
+| R15 | `routes-page-shell` | route decorators, `toReactRoutes` on `IonReactRouter` and `IonRouterOutlet`, `RgxGuard`, page, header, shell, menu, imenu, menu list, language and theme toggles, not found | - | `crud-route`, `page-component-selection`, `route-data-precedence`, `route-handlers`, `views-route`, `route-access-doc` | R14 | pending |
 | R16 | `lib-close` | final barrels, `registerDefaultComponents`, surface spec, `workdocs/5-HowToUse.md`, scan for leftovers of the old pattern | the seven `Rgx*Directive` classes with `RgxEventEmitter` (one inheritance chain, extended by no component), `DynamicModule`, any remaining old file or CSS in `src/lib` | - | R15 | pending |
 
 ## Rows - other folders of `src`
@@ -45,7 +45,7 @@ component, directive, service and module with its action: [inventory.md](invento
 | R22 | `charts-echarts` | chart base, bar, line, pie, scatter, curve editor, presets, sanitize | - | R16 | pending |
 | R23 | `charts-apex` | new family: apex base and nine charts | - | R22 | pending |
 | R24 | `calendar` | calendar | - | R16 | pending |
-| R25 | `cron` | cron builder, cron selector field | `CronSelector` | R16 | pending |
+| R25 | `cron` | cron builder, cron selector field, without Ionic as in for-angular | `CronSelector`, the Ionic controls of the current cron components | R16 | pending |
 | R26 | `kanban` | board, column, card, render props | - | R16 | pending |
 | R27 | `scrum` | backlog, sprint board, sprint selector | - | R26 | pending |
 | R28 | `gantt` | gantt, task detail handler and model, render props | - | R16 | pending |
@@ -82,7 +82,7 @@ All questions of this program were answered on 2026-12-28. The decisions are in 
 | Q1 | Handlers receive the plain node handle | AD-004 | R01 |
 | Q2 | `Rgx` prefix without aliases; tags stay `ngx-decaf-*` | AD-005 | R01, every component row |
 | Q3 | Themes and tokens are copied from for-angular | AD-006 | R05 |
-| Q4 | No Ionic in `src/lib` | AD-007 | R05 and every row of `src/lib` with a screen |
+| Q4 | Ionic 9.1 or later in `src/lib`, where for-angular uses it (changed the same day; the first answer was no Ionic) | AD-014, replaces AD-007 | R05, R07, R09, R11, R13, R14, R15 |
 | Q5 | Storybook, one story per component | AD-008 | R05 |
 | Q6 | React 19 is required | AD-009 | R06 |
 | Q7 | The graph editor is out | AD-010 | none |
