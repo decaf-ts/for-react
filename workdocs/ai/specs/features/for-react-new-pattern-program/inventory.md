@@ -6,7 +6,7 @@ left out. `node check-program.mjs` proves that no decorated for-angular class an
 
 Actions: `rewrite` = a counterpart exists and is rebuilt to the contract in [POLICY.md](POLICY.md); `create` = no
 counterpart; `delete` = no for-angular equivalent (AD-001); `merge` = the content moves into another file. Names in
-`Target` follow AD-005.
+`Target` follow AD-015.
 
 The graph editor is out of the program (AD-010), so its 63 decorated classes and 46 other modules are not listed or counted.
 It is all of `src/diagrams` in both repositories: the `./diagrams` entry of for-angular exports only
@@ -35,171 +35,171 @@ No for-react component meets the new contract today: the tree has no `theme.ts`,
 
 | for-angular class | Kind | Selector | File | for-react today | Action | Target | Row |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `DcfAddPropertiesComponent` | component | `ngx-decaf-add-properties` | `lib/components/add-properties/add-properties.component.ts` | none | create | component `RgxAddProperties` | R13 |
-| `DcfAlertComponent` | component | `ngx-decaf-alert` | `lib/components/alert/alert.component.ts` | none | create | component `RgxAlert` | R07 |
-| `DcfBadgeComponent` | component | `ngx-decaf-badge` | `lib/components/badge/badge.component.ts` | none | create | component `RgxBadge` | R06 |
-| `DcfButtonComponent` | component | `ngx-decaf-button` | `lib/components/button/button.component.ts` | none | create | component `RgxButton` | R06 |
-| `DcfCardMetaComponent` | component | `ngx-decaf-card-meta` | `lib/components/card/card.component.ts` | none | create | component `RgxCardMeta` | R07 |
-| `DcfCardSubtitleComponent` | component | `ngx-decaf-card-subtitle` | `lib/components/card/card.component.ts` | none | create | component `RgxCardSubtitle` | R07 |
-| `DcfCardTitleComponent` | component | `ngx-decaf-card-title` | `lib/components/card/card.component.ts` | none | create | component `RgxCardTitle` | R07 |
-| `DcfCardDescriptionComponent` | component | `ngx-decaf-card-description` | `lib/components/card/card.component.ts` | none | create | component `RgxCardDescription` | R07 |
-| `DcfCardComponent` | component | `ngx-decaf-card` | `lib/components/card/card.component.ts` | `RgxCard` (`lib/components/card/RgxCard.tsx`) | rewrite | component `RgxCard` | R07 |
-| `DcfContainerComponent` | component | `ngx-decaf-container` | `lib/components/container/container.component.ts` | `RgxContainer` (`lib/components/container/RgxContainer.tsx`) | rewrite | component `RgxContainer` | R07 |
-| `DcfCrudFieldComponent` | component | `ngx-decaf-crud-field` | `lib/components/crud-field/crud-field.component.ts` | `RgxCrudField` (`lib/components/crud-field/RgxCrudField.tsx`) | rewrite | component `RgxCrudField` | R13 |
-| `DcfCrudFormComponent` | component | `ngx-decaf-crud-form` | `lib/components/crud-form/crud-form.component.ts` | `RgxCrudForm` (`lib/components/crud-form/RgxCrudForm.tsx`) | rewrite | component `RgxCrudForm` | R13 |
-| `DcfCrudWizardComponent` | component | `ngx-decaf-crud-wizard` | `lib/components/crud-wizard/crud-wizard.component.ts` | `RgxSteppedForm` (`lib/components/stepped-form/RgxSteppedForm.tsx`) | rewrite | component `RgxCrudWizard` | R13 |
-| `DcfDropdownComponent` | component | `ngx-decaf-dropdown` | `lib/components/dropdown/dropdown.component.ts` | none | create | component `RgxDropdown` | R08 |
-| `DcfDropdownItemComponent` | component | `ngx-decaf-dropdown-item` | `lib/components/dropdown/item/dropdown-item.component.ts` | none | create | component `RgxDropdownItem` | R08 |
-| `DcfEditableTableComponent` | component | `ngx-decaf-editable-table` | `lib/components/editable-table/editable-table.component.ts` | none | create | component `RgxEditableTable` | R14 |
-| `DcfEmptyStateComponent` | component | `ngx-decaf-empty-state` | `lib/components/empty-state/empty-state.component.ts` | `RgxEmptyState` (`lib/components/empty-state/RgxEmptyState.tsx`) | rewrite | component `RgxEmptyState` | R07 |
-| `DcfFieldsetComponent` | component | `ngx-decaf-fieldset` | `lib/components/fieldset/fieldset.component.ts` | `RgxFieldset` (`lib/components/fieldset/RgxFieldset.tsx`) | rewrite | component `RgxFieldset` | R13 |
-| `DcfFileUploadComponent` | component | `ngx-decaf-file-upload` | `lib/components/file-upload/file-upload.component.ts` | `RgxFileUpload` (`lib/components/file-upload/RgxFileUpload.tsx`) | rewrite | component `RgxFileUpload` | R13 |
-| `DcfFilterComponent` | component | `ngx-decaf-filter` | `lib/components/filter/filter.component.ts` | `RgxFilter` (`lib/components/filter/RgxFilter.tsx`) | rewrite | component `RgxFilter` | R14 |
-| `DcfCheckboxComponent` | component | `ngx-decaf-checkbox` | `lib/components/form-elements/checkbox/checkbox.component.ts` | none | create | component `RgxCheckbox` | R10 |
-| `DcfDatePickerComponent` | component | `ngx-decaf-date-picker` | `lib/components/form-elements/date-picker/date-picker.component.ts` | none | create | component `RgxDatePicker` | R11 |
-| `DcfFieldErrorComponent` | component | `ngx-decaf-field-error` | `lib/components/form-elements/error-message/error.component.ts` | none | create | component `RgxFieldError` | R10 |
-| `DcfFileInputComponent` | component | `ngx-decaf-file-input` | `lib/components/form-elements/file-input/file-input.component.ts` | none | create | component `RgxFileInput` | R11 |
-| `DcfFolderInputComponent` | component | `ngx-decaf-folder-input` | `lib/components/form-elements/folder-input/folder-input.component.ts` | none | create | component `RgxFolderInput` | R11 |
-| `DcfInputFieldComponent` | component | `ngx-decaf-input` | `lib/components/form-elements/input-field/input-field.component.ts` | none | create | component `RgxInputField` | R10 |
-| `DcfLabelComponent` | component | `ngx-decaf-label` | `lib/components/form-elements/label/label.component.ts` | none | create | component `RgxLabel` | R10 |
-| `DcfMultiInputComponent` | component | `ngx-decaf-multi-input` | `lib/components/form-elements/multi-input/multi-input.component.ts` | none | create | component `RgxMultiInput` | R11 |
-| `DcfMultiSelectComponent` | component | `ngx-decaf-multi-select` | `lib/components/form-elements/multi-select/multi-select.component.ts` | none | create | component `RgxMultiSelect` | R11 |
-| `DcfPasswordFieldComponent` | component | `ngx-decaf-password-field` | `lib/components/form-elements/password-field/password-field.component.ts` | none | create | component `RgxPasswordField` | R10 |
-| `DcfPinComponent` | component | `ngx-decaf-pin` | `lib/components/form-elements/pin/pin.component.ts` | none | create | component `RgxPin` | R10 |
-| `DcfRadioComponent` | component | `ngx-decaf-radio` | `lib/components/form-elements/radio/radio.component.ts` | none | create | component `RgxRadio` | R10 |
-| `DcfRangeComponent` | component | `ngx-decaf-range` | `lib/components/form-elements/range/range.component.ts` | none | create | component `RgxRange` | R10 |
-| `DcfSelectComponent` | component | `ngx-decaf-select` | `lib/components/form-elements/select/select.component.ts` | none | create | component `RgxSelect` | R11 |
-| `DcfTextAreaComponent` | component | `ngx-decaf-text-area` | `lib/components/form-elements/text-area/text-area.component.ts` | none | create | component `RgxTextArea` | R10 |
-| `DcfTimePickerComponent` | component | `ngx-decaf-time-picker` | `lib/components/form-elements/time-picker/time-picker.component.ts` | none | create | component `RgxTimePicker` | R11 |
-| `DcfIconComponent` | component | `ngx-decaf-icon` | `lib/components/icon/icon.component.ts` | `RgxIcon` (`lib/components/icon/RgxIcon.tsx`) | rewrite | component `RgxIcon` | R06 |
-| `DcfImageComponent` | component | `ngx-decaf-image` | `lib/components/image/image.component.ts` | none | create | component `RgxImage` | R07 |
-| `DcfImageGridComponent` | component | `ngx-decaf-image-grid` | `lib/components/image/image.component.ts` | none | create | component `RgxImageGrid` | R07 |
-| `DcfResponsiveImageComponent` | component | `ngx-decaf-responsive-image` | `lib/components/image/responsive-image/responsive-image.component.ts` | none | create | component `RgxResponsiveImage` | R07 |
-| `DcfThreeColumnImageGridComponent` | component | `ngx-decaf-three-column-image-grid` | `lib/components/image/three-column-image-grid/three-column-image-grid.component.ts` | none | create | component `RgxThreeColumnImageGrid` | R07 |
-| `DcfTwoColumnImageGridComponent` | component | `ngx-decaf-two-column-image-grid` | `lib/components/image/two-column-image-grid/two-column-image-grid.component.ts` | none | create | component `RgxTwoColumnImageGrid` | R07 |
-| `DcfIMenuComponent` | component | `ngx-decaf-imenu` | `lib/components/imenu/imenu.component.ts` | none | create | component `RgxIMenu` | R15 |
-| `DcfColComponent` | component | `ngx-decaf-col` | `lib/components/layout/col/col.component.ts` | none | create | component `RgxCol` | R08 |
-| `DcfFlexComponent` | component | `ngx-decaf-flex` | `lib/components/layout/flex/flex.component.ts` | none | create | component `RgxFlex` | R08 |
-| `DcfGridComponent` | component | `ngx-decaf-grid` | `lib/components/layout/grid/grid.component.ts` | none | create | component `RgxGrid` | R08 |
-| `DcfLayoutComponent` | component | `ngx-decaf-layout` | `lib/components/layout/layout.component.ts` | `RgxLayout` (`lib/components/layout/RgxLayout.tsx`) | rewrite | component `RgxLayout` | R08 |
-| `DcfListItemComponent` | component | `ngx-decaf-list-item` | `lib/components/list/list-item/list-item.component.ts` | `RgxListItem` (`lib/components/list-item/RgxListItem.tsx`) | rewrite | component `RgxListItem` | R14 |
-| `DcfListComponent` | component | `ngx-decaf-list` | `lib/components/list/list.component.ts` | `RgxList` (`lib/components/list/RgxList.tsx`) | rewrite | component `RgxList` | R14 |
-| `DcfLoadingComponent` | component | `ngx-decaf-loading` | `lib/components/loading/loading.component.ts` | `markup inside RgxSpinner` (`lib/utils/RgxSpinner.ts`) | rewrite | component `RgxLoading` | R06 |
-| `DcfMenuListComponent` | component | `ngx-decaf-menu-list` | `lib/components/menu/menu-list.component.ts` | none | create | component `RgxMenuList` | R15 |
-| `DcfMenuComponent` | component | `ngx-decaf-menu` | `lib/components/menu/menu.component.ts` | none | create | component `RgxMenu` | R15 |
-| `DcfModalConfirmComponent` | component | `ngx-decaf-modal-confirm` | `lib/components/modal/modal-confirm.component.ts` | `RgxModalConfirm` (`lib/components/modal/RgxModal.tsx`) | rewrite | component `RgxModalConfirm` | R09 |
-| `DcfModalComponent` | component | `ngx-decaf-modal` | `lib/components/modal/modal.component.ts` | `RgxModal` (`lib/components/modal/RgxModal.tsx`) | rewrite | component `RgxModal` | R09 |
-| `DcfOffcanvasComponent` | component | `ngx-decaf-offcanvas` | `lib/components/offcanvas/offcanvas.component.ts` | none | create | component `RgxOffcanvas` | R09 |
-| `DcfPageComponent` | component | `ngx-decaf-page` | `lib/components/page/page.component.ts` | none | create | component `RgxPage` | R15 |
-| `DcfPaginationComponent` | component | `ngx-decaf-pagination` | `lib/components/pagination/pagination.component.ts` | `RgxPagination` (`lib/components/pagination/RgxPagination.tsx`) | rewrite | component `RgxPagination` | R14 |
-| `DcfProgressComponent` | component | `ngx-decaf-progress` | `lib/components/progress/progress.component.ts` | none | create | component `RgxProgress` | R06 |
-| `DcfRendererComponent` | component | `ngx-decaf-renderer` | `lib/components/renderer/renderer.component.ts` | `RgxComponentRenderer + RgxModelRenderer` (`lib/components/component-renderer/RgxComponentRenderer.tsx`) | rewrite | component `RgxRenderer` | R12 |
-| `DcfSearchbarComponent` | component | `ngx-decaf-searchbar` | `lib/components/searchbar/searchbar.component.ts` | `RgxSearchbar` (`lib/components/searchbar/RgxSearchbar.tsx`) | rewrite | component `RgxSearchbar` | R14 |
-| `DcfSectionComponent` | component | `ngx-decaf-section` | `lib/components/section/section.component.ts` | none | create | component `RgxSection` | R13 |
-| `DcfSpinnerComponent` | component | `ngx-decaf-spinner` | `lib/components/spinner/spinner.component.ts` | none | create | component `RgxSpinner` | R06 |
-| `DcfHeaderComponent` | component | `ngx-decaf-header` | `lib/components/structure/header/header.component.ts` | none | create | component `RgxHeader` | R15 |
-| `DcfShellComponent` | component | `ngx-decaf-shell` | `lib/components/structure/shell/shell.component.ts` | none | create | component `RgxShell` | R15 |
-| `DcfTabComponent` | component | `ngx-decaf-tab` | `lib/components/tab/tab.component.ts` | none | create | component `RgxTab` | R08 |
-| `DcfTableComponent` | component | `ngx-decaf-table` | `lib/components/table/table.component.ts` | `RgxTable` (`lib/components/table/RgxTable.tsx`) | rewrite | component `RgxTable` | R14 |
-| `DcfToastComponent` | component | `ngx-decaf-toast` | `lib/components/toast/toast.component.ts` | `markup inside RgxToast` (`lib/utils/RgxToast.ts`) | rewrite | component `RgxToast` | R09 |
-| `DcfLangToggleButtonComponent` | component | `ngx-decaf-lang-toggle-button` | `lib/components/utils/lang-toggle/lang-toggle-button.component.ts` | none | create | component `RgxLangToggleButton` | R15 |
-| `DcfLogoComponent` | component | `ngx-decaf-logo` | `lib/components/utils/logo/logo.component.ts` | none | create | component `RgxLogo` | R06 |
-| `DcfNotFoundComponent` | component | `ngx-decaf-not-found` | `lib/components/utils/not-found/not-found.component.ts` | none | create | component `RgxNotFound` | R15 |
-| `DcfThemeToggleButtonComponent` | component | `ngx-decaf-theme-toggle-button` | `lib/components/utils/theme-toggle/theme-toggle-button.component.ts` | none | create | component `RgxThemeToggleButton` | R15 |
-| `DcfBaseDirective` | directive | - | `lib/directives/base/base.directive.ts` | `RgxComponentDirective` (`lib/engine/RgxComponentDirective.ts`) | rewrite | hook `useRgxBase` | R02 |
-| `DcfFormDirective` | directive | - | `lib/directives/form/form.directive.ts` | `RgxFormDirective` (`lib/engine/RgxFormDirective.ts`) | rewrite | hook `useRgxForm` | R03 |
-| `DcfFormFieldDirective` | directive | - | `lib/directives/form-field/form-field.directive.ts` | `RgxFormFieldDirective` (`lib/engine/RgxFormFieldDirective.ts`) | rewrite | hook `useRgxField` | R03 |
-| `DcfFormSelectorFieldDirective` | directive | - | `lib/directives/form-selector-field/form-selector-field.directive.ts` | none | create | hook `useRgxSelectorField` | R03 |
-| `DcfGridDirective` | directive | `[dcf-grid], .dcf-grid` | `lib/directives/grid/grid.directive.ts` | none | create | hook `useRgxGrid` | R08 |
-| `DcfListDirective` | directive | - | `lib/directives/list/list.directive.ts` | none | create | hook `useRgxList` | R04 |
-| `DcfModelDirective` | directive | - | `lib/directives/model/model.directive.ts` | `RgxModelPageDirective` (`lib/engine/RgxModelPageDirective.ts`) | rewrite | hook `useRgxModel` | R04 |
-| `DcfOverlayPanelDirective` | directive | `[dcfOverlayPanel]` | `lib/directives/overlay-panel/overlay-panel.directive.ts` | none | create | hook `useRgxOverlayPanel` | R08 |
-| `DcfPageDirective` | directive | - | `lib/directives/page/page.directive.ts` | `RgxPageDirective` (`lib/engine/RgxPageDirective.ts`) | rewrite | hook `useRgxPage` | R15 |
-| `DcfParentComponentDirective` | directive | - | `lib/directives/parent-component/parent-component.directive.ts` | `RgxParentComponentDirective` (`lib/engine/RgxParentComponentDirective.ts`) | rewrite | hook `useRgxParent` | R03 |
-| `DcfRenderableComponentDirective` | directive | - | `lib/directives/renderable-component/renderable-component.directive.ts` | `RgxRenderableComponentDirective` (`lib/engine/RgxRenderableComponentDirective.ts`) | rewrite | hook `useRgxRenderable` | R12 |
-| `DcfRepositoryDirective` | directive | - | `lib/directives/repository/repository.directive.ts` | `RgxRepositoryDirective` (`lib/engine/RgxRepositoryDirective.ts`) | rewrite | hook `useRgxRepository` | R04 |
-| `DcfSvgDirective` | directive | `[ngx-decaf-svg]` | `lib/directives/svg/svg.directive.ts` | `RgxSvgDirective` (`lib/directives/RgxSvgDirective.ts`) | rewrite | hook `useRgxSvg` | R06 |
-| `DcfTooltipDirective` | directive | `[ngx-decaf-tooltip]` | `lib/directives/tooltip/tooltip.directive.ts` | `RgxTooltip` (`lib/directives/RgxTooltip.tsx`) | rewrite | component `RgxTooltip` | R08 |
-| `DcfVisibleWhenDirective` | directive | `[visibleWhen]` | `lib/directives/visible-when/visible-when.directive.ts` | none | create | component `RgxVisibleWhen` | R08 |
-| `DcfGuard` | service | - | `lib/guards/DcfGuard.ts` | none | create | class `RgxGuard` | R15 |
+| `DcfAddPropertiesComponent` | component | `ngx-decaf-add-properties` | `lib/components/add-properties/add-properties.component.ts` | none | create | component `DecafAddProperties` | R13 |
+| `DcfAlertComponent` | component | `ngx-decaf-alert` | `lib/components/alert/alert.component.ts` | none | create | component `DecafAlert` | R07 |
+| `DcfBadgeComponent` | component | `ngx-decaf-badge` | `lib/components/badge/badge.component.ts` | none | create | component `DecafBadge` | R06 |
+| `DcfButtonComponent` | component | `ngx-decaf-button` | `lib/components/button/button.component.ts` | none | create | component `DecafButton` | R06 |
+| `DcfCardMetaComponent` | component | `ngx-decaf-card-meta` | `lib/components/card/card.component.ts` | none | create | component `DecafCardMeta` | R07 |
+| `DcfCardSubtitleComponent` | component | `ngx-decaf-card-subtitle` | `lib/components/card/card.component.ts` | none | create | component `DecafCardSubtitle` | R07 |
+| `DcfCardTitleComponent` | component | `ngx-decaf-card-title` | `lib/components/card/card.component.ts` | none | create | component `DecafCardTitle` | R07 |
+| `DcfCardDescriptionComponent` | component | `ngx-decaf-card-description` | `lib/components/card/card.component.ts` | none | create | component `DecafCardDescription` | R07 |
+| `DcfCardComponent` | component | `ngx-decaf-card` | `lib/components/card/card.component.ts` | `RgxCard` (`lib/components/card/RgxCard.tsx`) | rewrite | component `DecafCard` | R07 |
+| `DcfContainerComponent` | component | `ngx-decaf-container` | `lib/components/container/container.component.ts` | `RgxContainer` (`lib/components/container/RgxContainer.tsx`) | rewrite | component `DecafContainer` | R07 |
+| `DcfCrudFieldComponent` | component | `ngx-decaf-crud-field` | `lib/components/crud-field/crud-field.component.ts` | `RgxCrudField` (`lib/components/crud-field/RgxCrudField.tsx`) | rewrite | component `DecafCrudField` | R13 |
+| `DcfCrudFormComponent` | component | `ngx-decaf-crud-form` | `lib/components/crud-form/crud-form.component.ts` | `RgxCrudForm` (`lib/components/crud-form/RgxCrudForm.tsx`) | rewrite | component `DecafCrudForm` | R13 |
+| `DcfCrudWizardComponent` | component | `ngx-decaf-crud-wizard` | `lib/components/crud-wizard/crud-wizard.component.ts` | `RgxSteppedForm` (`lib/components/stepped-form/RgxSteppedForm.tsx`) | rewrite | component `DecafCrudWizard` | R13 |
+| `DcfDropdownComponent` | component | `ngx-decaf-dropdown` | `lib/components/dropdown/dropdown.component.ts` | none | create | component `DecafDropdown` | R08 |
+| `DcfDropdownItemComponent` | component | `ngx-decaf-dropdown-item` | `lib/components/dropdown/item/dropdown-item.component.ts` | none | create | component `DecafDropdownItem` | R08 |
+| `DcfEditableTableComponent` | component | `ngx-decaf-editable-table` | `lib/components/editable-table/editable-table.component.ts` | none | create | component `DecafEditableTable` | R14 |
+| `DcfEmptyStateComponent` | component | `ngx-decaf-empty-state` | `lib/components/empty-state/empty-state.component.ts` | `RgxEmptyState` (`lib/components/empty-state/RgxEmptyState.tsx`) | rewrite | component `DecafEmptyState` | R07 |
+| `DcfFieldsetComponent` | component | `ngx-decaf-fieldset` | `lib/components/fieldset/fieldset.component.ts` | `RgxFieldset` (`lib/components/fieldset/RgxFieldset.tsx`) | rewrite | component `DecafFieldset` | R13 |
+| `DcfFileUploadComponent` | component | `ngx-decaf-file-upload` | `lib/components/file-upload/file-upload.component.ts` | `RgxFileUpload` (`lib/components/file-upload/RgxFileUpload.tsx`) | rewrite | component `DecafFileUpload` | R13 |
+| `DcfFilterComponent` | component | `ngx-decaf-filter` | `lib/components/filter/filter.component.ts` | `RgxFilter` (`lib/components/filter/RgxFilter.tsx`) | rewrite | component `DecafFilter` | R14 |
+| `DcfCheckboxComponent` | component | `ngx-decaf-checkbox` | `lib/components/form-elements/checkbox/checkbox.component.ts` | none | create | component `DecafCheckbox` | R10 |
+| `DcfDatePickerComponent` | component | `ngx-decaf-date-picker` | `lib/components/form-elements/date-picker/date-picker.component.ts` | none | create | component `DecafDatePicker` | R11 |
+| `DcfFieldErrorComponent` | component | `ngx-decaf-field-error` | `lib/components/form-elements/error-message/error.component.ts` | none | create | component `DecafFieldError` | R10 |
+| `DcfFileInputComponent` | component | `ngx-decaf-file-input` | `lib/components/form-elements/file-input/file-input.component.ts` | none | create | component `DecafFileInput` | R11 |
+| `DcfFolderInputComponent` | component | `ngx-decaf-folder-input` | `lib/components/form-elements/folder-input/folder-input.component.ts` | none | create | component `DecafFolderInput` | R11 |
+| `DcfInputFieldComponent` | component | `ngx-decaf-input` | `lib/components/form-elements/input-field/input-field.component.ts` | none | create | component `DecafInputField` | R10 |
+| `DcfLabelComponent` | component | `ngx-decaf-label` | `lib/components/form-elements/label/label.component.ts` | none | create | component `DecafLabel` | R10 |
+| `DcfMultiInputComponent` | component | `ngx-decaf-multi-input` | `lib/components/form-elements/multi-input/multi-input.component.ts` | none | create | component `DecafMultiInput` | R11 |
+| `DcfMultiSelectComponent` | component | `ngx-decaf-multi-select` | `lib/components/form-elements/multi-select/multi-select.component.ts` | none | create | component `DecafMultiSelect` | R11 |
+| `DcfPasswordFieldComponent` | component | `ngx-decaf-password-field` | `lib/components/form-elements/password-field/password-field.component.ts` | none | create | component `DecafPasswordField` | R10 |
+| `DcfPinComponent` | component | `ngx-decaf-pin` | `lib/components/form-elements/pin/pin.component.ts` | none | create | component `DecafPin` | R10 |
+| `DcfRadioComponent` | component | `ngx-decaf-radio` | `lib/components/form-elements/radio/radio.component.ts` | none | create | component `DecafRadio` | R10 |
+| `DcfRangeComponent` | component | `ngx-decaf-range` | `lib/components/form-elements/range/range.component.ts` | none | create | component `DecafRange` | R10 |
+| `DcfSelectComponent` | component | `ngx-decaf-select` | `lib/components/form-elements/select/select.component.ts` | none | create | component `DecafSelect` | R11 |
+| `DcfTextAreaComponent` | component | `ngx-decaf-text-area` | `lib/components/form-elements/text-area/text-area.component.ts` | none | create | component `DecafTextArea` | R10 |
+| `DcfTimePickerComponent` | component | `ngx-decaf-time-picker` | `lib/components/form-elements/time-picker/time-picker.component.ts` | none | create | component `DecafTimePicker` | R11 |
+| `DcfIconComponent` | component | `ngx-decaf-icon` | `lib/components/icon/icon.component.ts` | `RgxIcon` (`lib/components/icon/RgxIcon.tsx`) | rewrite | component `DecafIcon` | R06 |
+| `DcfImageComponent` | component | `ngx-decaf-image` | `lib/components/image/image.component.ts` | none | create | component `DecafImage` | R07 |
+| `DcfImageGridComponent` | component | `ngx-decaf-image-grid` | `lib/components/image/image.component.ts` | none | create | component `DecafImageGrid` | R07 |
+| `DcfResponsiveImageComponent` | component | `ngx-decaf-responsive-image` | `lib/components/image/responsive-image/responsive-image.component.ts` | none | create | component `DecafResponsiveImage` | R07 |
+| `DcfThreeColumnImageGridComponent` | component | `ngx-decaf-three-column-image-grid` | `lib/components/image/three-column-image-grid/three-column-image-grid.component.ts` | none | create | component `DecafThreeColumnImageGrid` | R07 |
+| `DcfTwoColumnImageGridComponent` | component | `ngx-decaf-two-column-image-grid` | `lib/components/image/two-column-image-grid/two-column-image-grid.component.ts` | none | create | component `DecafTwoColumnImageGrid` | R07 |
+| `DcfIMenuComponent` | component | `ngx-decaf-imenu` | `lib/components/imenu/imenu.component.ts` | none | create | component `DecafIMenu` | R15 |
+| `DcfColComponent` | component | `ngx-decaf-col` | `lib/components/layout/col/col.component.ts` | none | create | component `DecafCol` | R08 |
+| `DcfFlexComponent` | component | `ngx-decaf-flex` | `lib/components/layout/flex/flex.component.ts` | none | create | component `DecafFlex` | R08 |
+| `DcfGridComponent` | component | `ngx-decaf-grid` | `lib/components/layout/grid/grid.component.ts` | none | create | component `DecafGrid` | R08 |
+| `DcfLayoutComponent` | component | `ngx-decaf-layout` | `lib/components/layout/layout.component.ts` | `RgxLayout` (`lib/components/layout/RgxLayout.tsx`) | rewrite | component `DecafLayout` | R08 |
+| `DcfListItemComponent` | component | `ngx-decaf-list-item` | `lib/components/list/list-item/list-item.component.ts` | `RgxListItem` (`lib/components/list-item/RgxListItem.tsx`) | rewrite | component `DecafListItem` | R14 |
+| `DcfListComponent` | component | `ngx-decaf-list` | `lib/components/list/list.component.ts` | `RgxList` (`lib/components/list/RgxList.tsx`) | rewrite | component `DecafList` | R14 |
+| `DcfLoadingComponent` | component | `ngx-decaf-loading` | `lib/components/loading/loading.component.ts` | `markup inside RgxSpinner` (`lib/utils/RgxSpinner.ts`) | rewrite | component `DecafLoading` | R06 |
+| `DcfMenuListComponent` | component | `ngx-decaf-menu-list` | `lib/components/menu/menu-list.component.ts` | none | create | component `DecafMenuList` | R15 |
+| `DcfMenuComponent` | component | `ngx-decaf-menu` | `lib/components/menu/menu.component.ts` | none | create | component `DecafMenu` | R15 |
+| `DcfModalConfirmComponent` | component | `ngx-decaf-modal-confirm` | `lib/components/modal/modal-confirm.component.ts` | `RgxModalConfirm` (`lib/components/modal/RgxModal.tsx`) | rewrite | component `DecafModalConfirm` | R09 |
+| `DcfModalComponent` | component | `ngx-decaf-modal` | `lib/components/modal/modal.component.ts` | `RgxModal` (`lib/components/modal/RgxModal.tsx`) | rewrite | component `DecafModal` | R09 |
+| `DcfOffcanvasComponent` | component | `ngx-decaf-offcanvas` | `lib/components/offcanvas/offcanvas.component.ts` | none | create | component `DecafOffcanvas` | R09 |
+| `DcfPageComponent` | component | `ngx-decaf-page` | `lib/components/page/page.component.ts` | none | create | component `DecafPage` | R15 |
+| `DcfPaginationComponent` | component | `ngx-decaf-pagination` | `lib/components/pagination/pagination.component.ts` | `RgxPagination` (`lib/components/pagination/RgxPagination.tsx`) | rewrite | component `DecafPagination` | R14 |
+| `DcfProgressComponent` | component | `ngx-decaf-progress` | `lib/components/progress/progress.component.ts` | none | create | component `DecafProgress` | R06 |
+| `DcfRendererComponent` | component | `ngx-decaf-renderer` | `lib/components/renderer/renderer.component.ts` | `RgxComponentRenderer + RgxModelRenderer` (`lib/components/component-renderer/RgxComponentRenderer.tsx`) | rewrite | component `DecafRenderer` | R12 |
+| `DcfSearchbarComponent` | component | `ngx-decaf-searchbar` | `lib/components/searchbar/searchbar.component.ts` | `RgxSearchbar` (`lib/components/searchbar/RgxSearchbar.tsx`) | rewrite | component `DecafSearchbar` | R14 |
+| `DcfSectionComponent` | component | `ngx-decaf-section` | `lib/components/section/section.component.ts` | none | create | component `DecafSection` | R13 |
+| `DcfSpinnerComponent` | component | `ngx-decaf-spinner` | `lib/components/spinner/spinner.component.ts` | none | create | component `DecafSpinner` | R06 |
+| `DcfHeaderComponent` | component | `ngx-decaf-header` | `lib/components/structure/header/header.component.ts` | none | create | component `DecafHeader` | R15 |
+| `DcfShellComponent` | component | `ngx-decaf-shell` | `lib/components/structure/shell/shell.component.ts` | none | create | component `DecafShell` | R15 |
+| `DcfTabComponent` | component | `ngx-decaf-tab` | `lib/components/tab/tab.component.ts` | none | create | component `DecafTab` | R08 |
+| `DcfTableComponent` | component | `ngx-decaf-table` | `lib/components/table/table.component.ts` | `RgxTable` (`lib/components/table/RgxTable.tsx`) | rewrite | component `DecafTable` | R14 |
+| `DcfToastComponent` | component | `ngx-decaf-toast` | `lib/components/toast/toast.component.ts` | `markup inside RgxToast` (`lib/utils/RgxToast.ts`) | rewrite | component `DecafToast` | R09 |
+| `DcfLangToggleButtonComponent` | component | `ngx-decaf-lang-toggle-button` | `lib/components/utils/lang-toggle/lang-toggle-button.component.ts` | none | create | component `DecafLangToggleButton` | R15 |
+| `DcfLogoComponent` | component | `ngx-decaf-logo` | `lib/components/utils/logo/logo.component.ts` | none | create | component `DecafLogo` | R06 |
+| `DcfNotFoundComponent` | component | `ngx-decaf-not-found` | `lib/components/utils/not-found/not-found.component.ts` | none | create | component `DecafNotFound` | R15 |
+| `DcfThemeToggleButtonComponent` | component | `ngx-decaf-theme-toggle-button` | `lib/components/utils/theme-toggle/theme-toggle-button.component.ts` | none | create | component `DecafThemeToggleButton` | R15 |
+| `DcfBaseDirective` | directive | - | `lib/directives/base/base.directive.ts` | `RgxComponentDirective` (`lib/engine/RgxComponentDirective.ts`) | rewrite | hook `useDecafBase` | R02 |
+| `DcfFormDirective` | directive | - | `lib/directives/form/form.directive.ts` | `RgxFormDirective` (`lib/engine/RgxFormDirective.ts`) | rewrite | hook `useDecafForm` | R03 |
+| `DcfFormFieldDirective` | directive | - | `lib/directives/form-field/form-field.directive.ts` | `RgxFormFieldDirective` (`lib/engine/RgxFormFieldDirective.ts`) | rewrite | hook `useDecafField` | R03 |
+| `DcfFormSelectorFieldDirective` | directive | - | `lib/directives/form-selector-field/form-selector-field.directive.ts` | none | create | hook `useDecafSelectorField` | R03 |
+| `DcfGridDirective` | directive | `[dcf-grid], .dcf-grid` | `lib/directives/grid/grid.directive.ts` | none | create | hook `useDecafGrid` | R08 |
+| `DcfListDirective` | directive | - | `lib/directives/list/list.directive.ts` | none | create | hook `useDecafList` | R04 |
+| `DcfModelDirective` | directive | - | `lib/directives/model/model.directive.ts` | `RgxModelPageDirective` (`lib/engine/RgxModelPageDirective.ts`) | rewrite | hook `useDecafModel` | R04 |
+| `DcfOverlayPanelDirective` | directive | `[dcfOverlayPanel]` | `lib/directives/overlay-panel/overlay-panel.directive.ts` | none | create | hook `useDecafOverlayPanel` | R08 |
+| `DcfPageDirective` | directive | - | `lib/directives/page/page.directive.ts` | `RgxPageDirective` (`lib/engine/RgxPageDirective.ts`) | rewrite | hook `useDecafPage` | R15 |
+| `DcfParentComponentDirective` | directive | - | `lib/directives/parent-component/parent-component.directive.ts` | `RgxParentComponentDirective` (`lib/engine/RgxParentComponentDirective.ts`) | rewrite | hook `useDecafParent` | R03 |
+| `DcfRenderableComponentDirective` | directive | - | `lib/directives/renderable-component/renderable-component.directive.ts` | `RgxRenderableComponentDirective` (`lib/engine/RgxRenderableComponentDirective.ts`) | rewrite | hook `useDecafRenderable` | R12 |
+| `DcfRepositoryDirective` | directive | - | `lib/directives/repository/repository.directive.ts` | `RgxRepositoryDirective` (`lib/engine/RgxRepositoryDirective.ts`) | rewrite | hook `useDecafRepository` | R04 |
+| `DcfSvgDirective` | directive | `[ngx-decaf-svg]` | `lib/directives/svg/svg.directive.ts` | `RgxSvgDirective` (`lib/directives/RgxSvgDirective.ts`) | rewrite | hook `useDecafSvg` | R06 |
+| `DcfTooltipDirective` | directive | `[ngx-decaf-tooltip]` | `lib/directives/tooltip/tooltip.directive.ts` | `RgxTooltip` (`lib/directives/RgxTooltip.tsx`) | rewrite | component `DecafTooltip` | R08 |
+| `DcfVisibleWhenDirective` | directive | `[visibleWhen]` | `lib/directives/visible-when/visible-when.directive.ts` | none | create | component `DecafVisibleWhen` | R08 |
+| `DcfGuard` | service | - | `lib/guards/DcfGuard.ts` | none | create | class `DecafGuard` | R15 |
 | `AgentTranslateFallbackPipe` | pipe | `translateFallback` | `lib/i18n/agent-translate-fallback.pipe.ts` | none | create | function `translateFallback` | R02 |
-| `DcfLinkComponent` | component | `ngx-decaf-link` | `lib/link/link.component.ts` | none | create | component `RgxLink` | R06 |
+| `DcfLinkComponent` | component | `ngx-decaf-link` | `lib/link/link.component.ts` | none | create | component `DecafLink` | R06 |
 | `DcfSafeHtmlPipe` | pipe | `safeHtml` | `lib/pipes/safe-html/safe-html.pipe.ts` | `safeHtml, DecafSafeHtml` (`lib/pipes/safe-html.tsx`) | rewrite | component `DecafSafeHtml` (sanitizing, POLICY S1) | R02 |
 | `DcfTranslatePipe` | pipe | `translate` | `lib/pipes/translate/translate.pipe.ts` | `translate, useTranslated` (`lib/pipes/translate.ts`) | rewrite | function `translate`, hook `useTranslate` | R02 |
 | `DcfTruncatePipe` | pipe | `truncate` | `lib/pipes/truncate/truncate.pipe.ts` | `truncate` (`lib/pipes/truncate.ts`) | rewrite | function `truncate` | R02 |
-| `NgxMediaService` | service | - | `lib/services/media/media.service.ts` | `RgxMediaService` (`lib/services/RgxMediaService.ts`) | rewrite | class `RgxMediaService` | R02 |
-| `NgxMenuService` | service | - | `lib/services/menu/menu.service.ts` | none | create | class `RgxMenuService` | R02 |
-| `NgxRouterService` | service | - | `lib/services/router/router.service.ts` | `RgxRouterService` (`lib/services/RgxRouterService.ts`) | rewrite | class `RgxRouterService` | R02 |
-| `NgxTranslateService` | service | - | `lib/services/translate/translate.service.ts` | `RgxTranslateService` (`lib/services/RgxTranslateService.ts`) | rewrite | class `RgxTranslateService` | R02 |
-| `DcfTextComponent` | component | `ngx-decaf-text` | `lib/text/text.component.ts` | none | create | component `RgxText` | R06 |
+| `NgxMediaService` | service | - | `lib/services/media/media.service.ts` | `RgxMediaService` (`lib/services/RgxMediaService.ts`) | rewrite | class `DecafMediaService` | R02 |
+| `NgxMenuService` | service | - | `lib/services/menu/menu.service.ts` | none | create | class `DecafMenuService` | R02 |
+| `NgxRouterService` | service | - | `lib/services/router/router.service.ts` | `RgxRouterService` (`lib/services/RgxRouterService.ts`) | rewrite | class `DecafRouterService` | R02 |
+| `NgxTranslateService` | service | - | `lib/services/translate/translate.service.ts` | `RgxTranslateService` (`lib/services/RgxTranslateService.ts`) | rewrite | class `DecafTranslateService` | R02 |
+| `DcfTextComponent` | component | `ngx-decaf-text` | `lib/text/text.component.ts` | none | create | component `DecafText` | R06 |
 
 ### builders
 
 | for-angular class | Kind | Selector | File | for-react today | Action | Target | Row |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `DcfBuilderDashboardComponent` | component | `ngx-decaf-builder-dashboard` | `builders/dashboard/builder-dashboard.component.ts` | `RgxDashboard` (`lib/components/dashboard/RgxDashboard.tsx`) | rewrite | component `RgxBuilderDashboard` | R18 |
-| `DcfDashboardCatalogService` | service | - | `builders/dashboard/dashboard-catalog.service.ts` | none | create | class `RgxDashboardCatalogService` | R18 |
-| `DcfModelBuilderComponent` | component | `ngx-decaf-model-builder` | `builders/model/model-builder.component.ts` | `RgxModelBuilder` (`lib/components/model-builder/RgxModelBuilder.tsx`) | rewrite | component `RgxModelBuilder` | R18 |
+| `DcfBuilderDashboardComponent` | component | `ngx-decaf-builder-dashboard` | `builders/dashboard/builder-dashboard.component.ts` | `RgxDashboard` (`lib/components/dashboard/RgxDashboard.tsx`) | rewrite | component `DecafBuilderDashboard` | R18 |
+| `DcfDashboardCatalogService` | service | - | `builders/dashboard/dashboard-catalog.service.ts` | none | create | class `DecafDashboardCatalogService` | R18 |
+| `DcfModelBuilderComponent` | component | `ngx-decaf-model-builder` | `builders/model/model-builder.component.ts` | `RgxModelBuilder` (`lib/components/model-builder/RgxModelBuilder.tsx`) | rewrite | component `DecafModelBuilder` | R18 |
 
 ### barcode
 
 | for-angular class | Kind | Selector | File | for-react today | Action | Target | Row |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `DcfBarcodeComponent` | component | `ngx-decaf-barcode` | `barcode/components/barcode/barcode.component.ts` | `Barcode` (`barcode/components/Barcode.tsx`) | rewrite | component `RgxBarcode` | R19 |
+| `DcfBarcodeComponent` | component | `ngx-decaf-barcode` | `barcode/components/barcode/barcode.component.ts` | `Barcode` (`barcode/components/Barcode.tsx`) | rewrite | component `DecafBarcode` | R19 |
 
 ### math
 
 | for-angular class | Kind | Selector | File | for-react today | Action | Target | Row |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `DcfMathInputComponent` | component | `ngx-decaf-math-input` | `math/components/math-input/math-input.component.ts` | `MathInput` (`math/components/math-input/MathInput.tsx`) | rewrite | component `RgxMathInput` | R20 |
+| `DcfMathInputComponent` | component | `ngx-decaf-math-input` | `math/components/math-input/math-input.component.ts` | `MathInput` (`math/components/math-input/MathInput.tsx`) | rewrite | component `DecafMathInput` | R20 |
 
 ### code-editor
 
 | for-angular class | Kind | Selector | File | for-react today | Action | Target | Row |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `DcfCodeEditorComponent` | component | `ngx-decaf-code-editor` | `code-editor/components/code-editor/code-editor.component.ts` | `CodeEditor` (`code-editor/components/code-editor/CodeEditor.tsx`) | rewrite | component `RgxCodeEditor` | R21 |
+| `DcfCodeEditorComponent` | component | `ngx-decaf-code-editor` | `code-editor/components/code-editor/code-editor.component.ts` | `CodeEditor` (`code-editor/components/code-editor/CodeEditor.tsx`) | rewrite | component `DecafCodeEditor` | R21 |
 
 ### charts
 
 | for-angular class | Kind | Selector | File | for-react today | Action | Target | Row |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `DcfApexChartComponent` | component | `ngx-decaf-apex-chart` | `charts/components/apex/apex-chart/apex-chart.component.ts` | none | create | component `RgxApexChart` | R23 |
-| `DcfApexBarChartComponent` | component | `ngx-decaf-apex-bar-chart` | `charts/components/apex/bar/apex-bar-chart.component.ts` | none | create | component `RgxApexBarChart` | R23 |
-| `DcfApexFunnelChartComponent` | component | `ngx-decaf-apex-funnel-chart` | `charts/components/apex/funnel/apex-funnel-chart.component.ts` | none | create | component `RgxApexFunnelChart` | R23 |
-| `DcfApexHeatmapChartComponent` | component | `ngx-decaf-apex-heatmap-chart` | `charts/components/apex/heatmap/apex-heatmap-chart.component.ts` | none | create | component `RgxApexHeatmapChart` | R23 |
-| `DcfApexLineChartComponent` | component | `ngx-decaf-apex-line-chart` | `charts/components/apex/line/apex-line-chart.component.ts` | none | create | component `RgxApexLineChart` | R23 |
-| `DcfApexPieChartComponent` | component | `ngx-decaf-apex-pie-chart` | `charts/components/apex/pie/apex-pie-chart.component.ts` | none | create | component `RgxApexPieChart` | R23 |
-| `DcfApexRadarChartComponent` | component | `ngx-decaf-apex-radar-chart` | `charts/components/apex/radar/apex-radar-chart.component.ts` | none | create | component `RgxApexRadarChart` | R23 |
-| `DcfApexRadialChartComponent` | component | `ngx-decaf-apex-radial-chart` | `charts/components/apex/radial/apex-radial-chart.component.ts` | none | create | component `RgxApexRadialChart` | R23 |
-| `DcfApexScatterChartComponent` | component | `ngx-decaf-apex-scatter-chart` | `charts/components/apex/scatter/apex-scatter-chart.component.ts` | none | create | component `RgxApexScatterChart` | R23 |
-| `DcfApexTreemapChartComponent` | component | `ngx-decaf-apex-treemap-chart` | `charts/components/apex/treemap/apex-treemap-chart.component.ts` | none | create | component `RgxApexTreemapChart` | R23 |
-| `DcfBarChartComponent` | component | `ngx-decaf-bar-chart` | `charts/components/echarts/bar/bar-chart.component.ts` | `BarChart` (`charts/components/BaseChart.tsx`) | rewrite | component `RgxBarChart` | R22 |
-| `DcfChartComponent` | component | `ngx-decaf-chart` | `charts/components/echarts/chart/chart.component.ts` | `BaseChart` (`charts/components/BaseChart.tsx`) | rewrite | component `RgxChart` | R22 |
-| `DcfCurveEditorComponent` | component | `ngx-decaf-curve-editor` | `charts/components/echarts/curve-editor/curve-editor.component.ts` | `CurveEditor` (`charts/components/CurveEditor.tsx`) | rewrite | component `RgxCurveEditor` | R22 |
-| `DcfLineChartComponent` | component | `ngx-decaf-line-chart` | `charts/components/echarts/line/line-chart.component.ts` | `LineChart` (`charts/components/BaseChart.tsx`) | rewrite | component `RgxLineChart` | R22 |
-| `DcfPieChartComponent` | component | `ngx-decaf-pie-chart` | `charts/components/echarts/pie/pie-chart.component.ts` | `PieChart` (`charts/components/BaseChart.tsx`) | rewrite | component `RgxPieChart` | R22 |
-| `DcfScatterChartComponent` | component | `ngx-decaf-scatter-chart` | `charts/components/echarts/scatter/scatter-chart.component.ts` | `ScatterChart` (`charts/components/BaseChart.tsx`) | rewrite | component `RgxScatterChart` | R22 |
+| `DcfApexChartComponent` | component | `ngx-decaf-apex-chart` | `charts/components/apex/apex-chart/apex-chart.component.ts` | none | create | component `DecafApexChart` | R23 |
+| `DcfApexBarChartComponent` | component | `ngx-decaf-apex-bar-chart` | `charts/components/apex/bar/apex-bar-chart.component.ts` | none | create | component `DecafApexBarChart` | R23 |
+| `DcfApexFunnelChartComponent` | component | `ngx-decaf-apex-funnel-chart` | `charts/components/apex/funnel/apex-funnel-chart.component.ts` | none | create | component `DecafApexFunnelChart` | R23 |
+| `DcfApexHeatmapChartComponent` | component | `ngx-decaf-apex-heatmap-chart` | `charts/components/apex/heatmap/apex-heatmap-chart.component.ts` | none | create | component `DecafApexHeatmapChart` | R23 |
+| `DcfApexLineChartComponent` | component | `ngx-decaf-apex-line-chart` | `charts/components/apex/line/apex-line-chart.component.ts` | none | create | component `DecafApexLineChart` | R23 |
+| `DcfApexPieChartComponent` | component | `ngx-decaf-apex-pie-chart` | `charts/components/apex/pie/apex-pie-chart.component.ts` | none | create | component `DecafApexPieChart` | R23 |
+| `DcfApexRadarChartComponent` | component | `ngx-decaf-apex-radar-chart` | `charts/components/apex/radar/apex-radar-chart.component.ts` | none | create | component `DecafApexRadarChart` | R23 |
+| `DcfApexRadialChartComponent` | component | `ngx-decaf-apex-radial-chart` | `charts/components/apex/radial/apex-radial-chart.component.ts` | none | create | component `DecafApexRadialChart` | R23 |
+| `DcfApexScatterChartComponent` | component | `ngx-decaf-apex-scatter-chart` | `charts/components/apex/scatter/apex-scatter-chart.component.ts` | none | create | component `DecafApexScatterChart` | R23 |
+| `DcfApexTreemapChartComponent` | component | `ngx-decaf-apex-treemap-chart` | `charts/components/apex/treemap/apex-treemap-chart.component.ts` | none | create | component `DecafApexTreemapChart` | R23 |
+| `DcfBarChartComponent` | component | `ngx-decaf-bar-chart` | `charts/components/echarts/bar/bar-chart.component.ts` | `BarChart` (`charts/components/BaseChart.tsx`) | rewrite | component `DecafBarChart` | R22 |
+| `DcfChartComponent` | component | `ngx-decaf-chart` | `charts/components/echarts/chart/chart.component.ts` | `BaseChart` (`charts/components/BaseChart.tsx`) | rewrite | component `DecafChart` | R22 |
+| `DcfCurveEditorComponent` | component | `ngx-decaf-curve-editor` | `charts/components/echarts/curve-editor/curve-editor.component.ts` | `CurveEditor` (`charts/components/CurveEditor.tsx`) | rewrite | component `DecafCurveEditor` | R22 |
+| `DcfLineChartComponent` | component | `ngx-decaf-line-chart` | `charts/components/echarts/line/line-chart.component.ts` | `LineChart` (`charts/components/BaseChart.tsx`) | rewrite | component `DecafLineChart` | R22 |
+| `DcfPieChartComponent` | component | `ngx-decaf-pie-chart` | `charts/components/echarts/pie/pie-chart.component.ts` | `PieChart` (`charts/components/BaseChart.tsx`) | rewrite | component `DecafPieChart` | R22 |
+| `DcfScatterChartComponent` | component | `ngx-decaf-scatter-chart` | `charts/components/echarts/scatter/scatter-chart.component.ts` | `ScatterChart` (`charts/components/BaseChart.tsx`) | rewrite | component `DecafScatterChart` | R22 |
 
 ### calendar
 
 | for-angular class | Kind | Selector | File | for-react today | Action | Target | Row |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `DcfCalendarComponent` | component | `ngx-decaf-calendar` | `calendar/components/calendar/calendar.component.ts` | `Calendar` (`calendar/Calendar.tsx`) | rewrite | component `RgxCalendar` | R24 |
+| `DcfCalendarComponent` | component | `ngx-decaf-calendar` | `calendar/components/calendar/calendar.component.ts` | `Calendar` (`calendar/Calendar.tsx`) | rewrite | component `DecafCalendar` | R24 |
 
 ### cron
 
 | for-angular class | Kind | Selector | File | for-react today | Action | Target | Row |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `DcfCronBuilderComponent` | component | `ngx-decaf-cron-builder` | `cron/components/cron-builder/cron-builder.component.ts` | `CronBuilder` (`cron/CronBuilder.tsx`) | rewrite | component `RgxCronBuilder` | R25 |
-| `DcfCronSelectorFieldComponent` | component | `ngx-decaf-cron-selector-field` | `cron/components/cron-selector-field/cron-selector-field.component.ts` | `CronSelectorField` (`cron/CronSelectorField.tsx`) | rewrite | component `RgxCronSelectorField` | R25 |
+| `DcfCronBuilderComponent` | component | `ngx-decaf-cron-builder` | `cron/components/cron-builder/cron-builder.component.ts` | `CronBuilder` (`cron/CronBuilder.tsx`) | rewrite | component `DecafCronBuilder` | R25 |
+| `DcfCronSelectorFieldComponent` | component | `ngx-decaf-cron-selector-field` | `cron/components/cron-selector-field/cron-selector-field.component.ts` | `CronSelectorField` (`cron/CronSelectorField.tsx`) | rewrite | component `DecafCronSelectorField` | R25 |
 
 ### kanban
 
 | for-angular class | Kind | Selector | File | for-react today | Action | Target | Row |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `DcfKanbanBoardComponent` | component | `ngx-decaf-kanban-board` | `kanban/components/kanban-board/kanban-board.component.ts` | `KanbanBoard` (`kanban/KanbanBoard.tsx`) | rewrite | component `RgxKanbanBoard` | R26 |
-| `DcfKanbanCardComponent` | component | `ngx-decaf-kanban-card` | `kanban/components/kanban-card/kanban-card.component.ts` | `KanbanCard` (`kanban/KanbanCard.tsx`) | rewrite | component `RgxKanbanCard` | R26 |
-| `DcfKanbanColumnComponent` | component | `ngx-decaf-kanban-column` | `kanban/components/kanban-column/kanban-column.component.ts` | `KanbanColumn` (`kanban/KanbanColumn.tsx`) | rewrite | component `RgxKanbanColumn` | R26 |
+| `DcfKanbanBoardComponent` | component | `ngx-decaf-kanban-board` | `kanban/components/kanban-board/kanban-board.component.ts` | `KanbanBoard` (`kanban/KanbanBoard.tsx`) | rewrite | component `DecafKanbanBoard` | R26 |
+| `DcfKanbanCardComponent` | component | `ngx-decaf-kanban-card` | `kanban/components/kanban-card/kanban-card.component.ts` | `KanbanCard` (`kanban/KanbanCard.tsx`) | rewrite | component `DecafKanbanCard` | R26 |
+| `DcfKanbanColumnComponent` | component | `ngx-decaf-kanban-column` | `kanban/components/kanban-column/kanban-column.component.ts` | `KanbanColumn` (`kanban/KanbanColumn.tsx`) | rewrite | component `DecafKanbanColumn` | R26 |
 | `DcfKanbanCardDirective` | directive | `[ngx-decaf-kanban-card]` | `kanban/directives/kanban-template.directives.ts` | none | create | render prop `renderCard` | R26 |
 | `DcfKanbanColumnHeaderDirective` | directive | `[ngx-decaf-kanban-column-header]` | `kanban/directives/kanban-template.directives.ts` | none | create | render prop `renderColumnHeader` | R26 |
 | `DcfKanbanEmptyDirective` | directive | `[ngx-decaf-kanban-empty]` | `kanban/directives/kanban-template.directives.ts` | none | create | render prop `renderEmpty` | R26 |
@@ -208,15 +208,15 @@ No for-react component meets the new contract today: the tree has no `theme.ts`,
 
 | for-angular class | Kind | Selector | File | for-react today | Action | Target | Row |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `DcfScrumBacklogComponent` | component | `ngx-decaf-scrum-backlog` | `scrum/components/scrum-backlog/scrum-backlog.component.ts` | `Backlog` (`scrum/Backlog.tsx`) | rewrite | component `RgxScrumBacklog` | R27 |
-| `DcfScrumSprintBoardComponent` | component | `ngx-decaf-scrum-sprint-board` | `scrum/components/scrum-sprint-board/scrum-sprint-board.component.ts` | `SprintBoard` (`scrum/SprintBoard.tsx`) | rewrite | component `RgxScrumSprintBoard` | R27 |
-| `DcfSprintSelectorComponent` | component | `ngx-decaf-sprint-selector` | `scrum/components/sprint-selector/sprint-selector.component.ts` | `SprintSelector` (`scrum/SprintSelector.tsx`) | rewrite | component `RgxSprintSelector` | R27 |
+| `DcfScrumBacklogComponent` | component | `ngx-decaf-scrum-backlog` | `scrum/components/scrum-backlog/scrum-backlog.component.ts` | `Backlog` (`scrum/Backlog.tsx`) | rewrite | component `DecafScrumBacklog` | R27 |
+| `DcfScrumSprintBoardComponent` | component | `ngx-decaf-scrum-sprint-board` | `scrum/components/scrum-sprint-board/scrum-sprint-board.component.ts` | `SprintBoard` (`scrum/SprintBoard.tsx`) | rewrite | component `DecafScrumSprintBoard` | R27 |
+| `DcfSprintSelectorComponent` | component | `ngx-decaf-sprint-selector` | `scrum/components/sprint-selector/sprint-selector.component.ts` | `SprintSelector` (`scrum/SprintSelector.tsx`) | rewrite | component `DecafSprintSelector` | R27 |
 
 ### gantt
 
 | for-angular class | Kind | Selector | File | for-react today | Action | Target | Row |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `DcfGanttComponent` | component | `ngx-decaf-gantt` | `gantt/components/gantt/gantt.component.ts` | `Gantt` (`gantt/components/gantt/Gantt.tsx`) | rewrite | component `RgxGantt` | R28 |
+| `DcfGanttComponent` | component | `ngx-decaf-gantt` | `gantt/components/gantt/gantt.component.ts` | `Gantt` (`gantt/components/gantt/Gantt.tsx`) | rewrite | component `DecafGantt` | R28 |
 | `DcfGanttBarDirective` | directive | `[ngx-decaf-gantt-bar]` | `gantt/directives/gantt-template.directives.ts` | none | create | render prop `renderBar` | R28 |
 | `DcfGanttTaskDetailDirective` | directive | `[ngx-decaf-gantt-task-detail]` | `gantt/directives/gantt-template.directives.ts` | none | create | render prop `renderTaskDetail` | R28 |
 | `DcfGanttEmptyDirective` | directive | `[ngx-decaf-gantt-empty]` | `gantt/directives/gantt-template.directives.ts` | none | create | render prop `renderEmpty` | R28 |
@@ -225,29 +225,29 @@ No for-react component meets the new contract today: the tree has no `theme.ts`,
 
 | for-angular class | Kind | Selector | File | for-react today | Action | Target | Row |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `DcfStoryboardTutorialComponent` | component | `ngx-decaf-storyboard-tutorial` | `storyboard/components/storyboard-tutorial/storyboard-tutorial.component.ts` | `StoryboardTutorial` (`storyboard/StoryboardTutorial.tsx`) | rewrite | component `RgxStoryboardTutorial` | R29 |
+| `DcfStoryboardTutorialComponent` | component | `ngx-decaf-storyboard-tutorial` | `storyboard/components/storyboard-tutorial/storyboard-tutorial.component.ts` | `StoryboardTutorial` (`storyboard/StoryboardTutorial.tsx`) | rewrite | component `DecafStoryboardTutorial` | R29 |
 | `StoryboardTutorialService` | service | - | `storyboard/components/storyboard-tutorial/storyboard-tutorial.service.ts` | `StoryboardTutorialStore` (`storyboard/storyboard.store.ts`) | rewrite | class `StoryboardTutorialService` | R29 |
 
 ### camera
 
 | for-angular class | Kind | Selector | File | for-react today | Action | Target | Row |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `DcfCameraComponent` | component | `ngx-decaf-camera` | `camera/camera/camera.component.ts` | none | create | component `RgxCamera` | R30 |
+| `DcfCameraComponent` | component | `ngx-decaf-camera` | `camera/camera/camera.component.ts` | none | create | component `DecafCamera` | R30 |
 
 ### scanner
 
 | for-angular class | Kind | Selector | File | for-react today | Action | Target | Row |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `DcfScannerComponent` | component | `ngx-decaf-scanner` | `scanner/scanner/scanner.component.ts` | none | create | component `RgxScanner` | R31 |
+| `DcfScannerComponent` | component | `ngx-decaf-scanner` | `scanner/scanner/scanner.component.ts` | none | create | component `DecafScanner` | R31 |
 
 ### terminal
 
 | for-angular class | Kind | Selector | File | for-react today | Action | Target | Row |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `TerminalApprovalComponent` | component | `ngx-decaf-terminal-approval` | `terminal/components/terminal-approval/terminal-approval.component.ts` | none | create | component `RgxTerminalApproval` | R32 |
-| `TerminalEmulatorComponent` | component | `ngx-decaf-terminal-emulator` | `terminal/components/terminal-emulator/terminal-emulator.component.ts` | none | create | component `RgxTerminalEmulator` | R32 |
-| `TerminalQuestionComponent` | component | `ngx-decaf-terminal-question` | `terminal/components/terminal-question/terminal-question.component.ts` | none | create | component `RgxTerminalQuestion` | R32 |
-| `TerminalSurfaceComponent` | component | `ngx-decaf-terminal-surface` | `terminal/components/terminal-surface/terminal-surface.component.ts` | none | create | component `RgxTerminalSurface` | R32 |
+| `TerminalApprovalComponent` | component | `ngx-decaf-terminal-approval` | `terminal/components/terminal-approval/terminal-approval.component.ts` | none | create | component `DecafTerminalApproval` | R32 |
+| `TerminalEmulatorComponent` | component | `ngx-decaf-terminal-emulator` | `terminal/components/terminal-emulator/terminal-emulator.component.ts` | none | create | component `DecafTerminalEmulator` | R32 |
+| `TerminalQuestionComponent` | component | `ngx-decaf-terminal-question` | `terminal/components/terminal-question/terminal-question.component.ts` | none | create | component `DecafTerminalQuestion` | R32 |
+| `TerminalSurfaceComponent` | component | `ngx-decaf-terminal-surface` | `terminal/components/terminal-surface/terminal-surface.component.ts` | none | create | component `DecafTerminalSurface` | R32 |
 
 ## 2. Other for-angular source modules
 
@@ -421,13 +421,13 @@ plus the wiring listed in the R17 row of [roadmap.md](roadmap.md).
 
 | for-react today | Replaced by | Row |
 | --- | --- | --- |
-| `RgxComponentRenderer` (`ngx-decaf-component-renderer`) and `RgxModelRenderer` (`ngx-decaf-model-renderer`) | `RgxRenderer` (`ngx-decaf-renderer`), delivered by R12; the old pair leaves with the legacy engine path | R13 |
-| `RgxSteppedForm` (`ngx-decaf-stepped-form`) | `RgxCrudWizard` (`ngx-decaf-crud-wizard`) | R13 |
-| `RgxDashboard` (`ngx-decaf-dashboard`) in `src/lib` | `RgxBuilderDashboard` (`ngx-decaf-builder-dashboard`) in `src/builders` | R18 |
+| `RgxComponentRenderer` (`ngx-decaf-component-renderer`) and `RgxModelRenderer` (`ngx-decaf-model-renderer`) | `DecafRenderer` (`ngx-decaf-renderer`), delivered by R12; the old pair leaves with the legacy engine path | R13 |
+| `RgxSteppedForm` (`ngx-decaf-stepped-form`) | `DecafCrudWizard` (`ngx-decaf-crud-wizard`) | R13 |
+| `RgxDashboard` (`ngx-decaf-dashboard`) in `src/lib` | `DecafBuilderDashboard` (`ngx-decaf-builder-dashboard`) in `src/builders` | R18 |
 | `RgxModelBuilder` in `src/lib` | the same component in `src/builders` | R18 |
 | the seven abstract `Rgx*Directive` classes of `src/lib/engine` that no component extends | the hooks of section 1, delivered by R02, R03, R04, R12 and R15. The classes extend each other and use `RgxEventEmitter`, so all of them leave together | R16 |
-| `RgxRepositoryDirective` / `RgxSvgDirective` | `useRgxRepository` / `useRgxSvg` | R04 / R06 |
-| `*Component` and unprefixed aliases in the entries (`KanbanBoardComponent`, `RgxKanban`, ...) | one name per component (AD-005) | each entry row |
+| `RgxRepositoryDirective` / `RgxSvgDirective` | `useDecafRepository` / `useDecafSvg` | R04 / R06 |
+| `*Component` and unprefixed aliases in the entries (`KanbanBoardComponent`, `RgxKanban`, ...) | one name per component (AD-015) | each entry row |
 
 ### 3.3 Other files
 
