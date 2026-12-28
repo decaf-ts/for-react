@@ -55,10 +55,10 @@ flowchart TD
 
 | Front | What changes |
 | --- | --- |
-| domain | "render" meant one pass that creates form state and elements. It now means: build a pure tree, then mount its session. `RgxModelRenderer` and `RgxLayout` use the old pass until R12 and R13 |
+| domain | "render" meant one pass that creates form state and elements. It now means: build a pure tree, then mount its session. `RgxModelRenderer`, `RgxComponentRenderer` and `RgxLayout` use the old pass until R13 |
 | domain | new code registers through `registerComponent`, which refuses a second component for a tag. `RgxComponentRegistry.register` writes to the same map and keeps replacing silently until R16, because the charts, the cron entry and the demo call it today |
 | stored data | nothing to migrate |
-| readers | `RgxModelRenderer` (`render`), `RgxLayout` (`renderFieldDefinition`) and the demo screens built on them; criterion 28 covers them |
+| readers | `RgxModelRenderer` (`render`), `RgxLayout` (`renderFieldDefinition`) and the demo screens built on them; criterion 30 covers them |
 
 Data: none - the engine keeps its state in memory; no persisted entity is read or written.
 
@@ -129,39 +129,44 @@ A caller knows the component, the operation and the list item of a model without
 12. WHEN a request carries `globals`, `handlers` and a model THEN the root props SHALL contain the class props overridden by the globals, and `handlers` with the request winning by key over `@uihandlers`
 13. WHEN a child declares its own `operation`, `model` or `handlers` THEN its node SHALL keep them, and a missing `operation` SHALL come from the session
     - child declared `read` under a `create` root → `read`; child without operation → `create`
-14. The tree SHALL pass only the globals `locale`, `colorScheme` and `context` to descendants, and a value the child declares SHALL win
+14. The tree SHALL copy the globals `locale`, `colorScheme` and `context`, and no other global, into the props of descendants, and a value the child declares SHALL win
 15. IF a definition has `renderSatisfied: false`, or `props.visibility.hidden: true` without `includeHidden: true`, THEN the tree SHALL NOT create its node or any descendant
 16. WHERE `includeHidden` is `true` the tree SHALL create a hidden field and its descendants, each marked hidden, and `RgxNodeView` SHALL put the `hidden` attribute on the outer element of that field
+    - `includeHidden: true` on the field, on an ancestor, or in the request globals → created and hidden; on none → not created
 17. WHILE the operation is `read` or `delete` every field node SHALL have `readonly: true`
 18. WHILE the operation is `update` a field declared `@hideOn(OperationKeys.CREATE)` SHALL be a readonly node of type `text`, unless its `@uielement` declares `readonly: false`
 19. WHEN `renderRequest` runs twice with the same request THEN both trees SHALL have the same node ids in the same order, `session.nodes` SHALL be empty until `RgxNodeView` mounts, and no handler, event, subscription or registry SHALL change because of the calls
 20. WHEN a mounted container calls `renderNode` with its session and its own node as parent THEN the new node SHALL follow criteria 13 to 18, and SHALL be in `session.nodes` only WHILE its view is mounted
     - row added, then removed → `findComponent` finds it, then returns `undefined`
+21. WHEN a `@uichild` property holds an array THEN the tree SHALL build the child from the linked model class, and its node SHALL receive the same array as `props._data` and, when an entry is a model, the `mapper` of `toItemDefinition` for it
+    - the source model → its array is unchanged after `renderRequest`; an empty array → `_data` is that array and no `mapper` is set
 
 ### S4: handlers and events run (P1)
 
 **Acceptance Criteria**
 
-21. WHEN a handler is a class THEN the engine SHALL call its member named like the key, or `handle` when there is no such member, bound to the node
-22. WHEN an event factory returns a class, or a promise of one, THEN the engine SHALL call the member named like the event; for any other result it SHALL call the original function
-23. WHEN a session mounts THEN the `render` hook of each node that declares one SHALL run once as `(node, name, value)`, handlers before events and after every node of the same commit is attached, including under `StrictMode`
+22. WHEN a handler is a class THEN the engine SHALL call its member named like the key, or `handle` when there is no such member, bound to the node
+23. WHEN an event factory returns a class, or a promise of one, THEN the engine SHALL call the member named like the event; for any other result it SHALL call the original function
+24. WHEN a session mounts THEN the `render` hook of each node that declares one SHALL run once as `(node, name, value)`, handlers before events and after every node of the same commit is attached, including under `StrictMode`
     - a node added after the mount → its own hook runs once; a hook that calls `findComponent('b')` for a sibling → finds it
     - `includeHidden` field with a `render` hook → not called; a child without handlers → the root hook is not called for it
-24. WHEN a node emits an output that its own events or handlers declare THEN the engine SHALL call that callback as `(node, event, name)` and SHALL NOT pass the event to the sink
+25. WHEN a node emits an output that its own events or handlers declare THEN the engine SHALL call that callback as `(node, event, name)` and SHALL NOT pass the event to the sink
     - `changeEvent` also accepts the key `ChangeEvent`; no other output does
-25. WHEN a node emits an output nobody declares, or `submitEvent`, THEN the session sink SHALL receive `{ component, name, event }`
+26. WHEN a node emits an output nobody declares, or `submitEvent`, THEN the session sink SHALL receive `{ component, name, event }`
     - `submitEvent` with a `submitEvent` handler on the node → the sink still receives it, and the node callback is not called
-26. WHEN a handler calls `node.findComponent('b')?.setInput('visibility', { hidden: true })` THEN node `b` SHALL be hidden, `{ hidden: false }` SHALL show it again, and its siblings SHALL NOT render again
-27. IF an event or an async result arrives after the session was unmounted THEN the engine SHALL drop it; IF a hook or callback throws THEN the engine SHALL log the error and the tree SHALL stay rendered
+27. WHEN a handler calls `node.findComponent('b')?.setInput('visibility', { hidden: true })` THEN node `b` SHALL be hidden, `{ hidden: false }` SHALL show it again, and its siblings SHALL NOT render again
+28. IF an event or an async result arrives after the session was unmounted THEN the engine SHALL drop it; IF a hook or callback throws THEN the engine SHALL log the error and the tree SHALL stay rendered
+29. WHERE a property declares `@uionclick` the node SHALL have `handleClick`, and WHEN the component calls it THEN the engine SHALL call the callback bound to the node as `(node, event, name, modelId, model)`, with `''` when there is no model id
+    - no `@uionclick` → `handleClick` is `undefined` and the component runs its default click; a callback that rejects → the error is logged and the default does not run
 
 ### S5: React applications keep working (P1)
 
 **Acceptance Criteria**
 
-28. The specs `tests/unit/engine.spec.ts`, `tests/unit/visibility.spec.tsx`, `tests/unit/rendering.spec.tsx` and `tests/unit/surface.spec.ts` SHALL pass with no change to their assertions
-29. WHEN `RgxNodeView` renders on the server with `renderToString` THEN it SHALL return the markup of the tree without reading `window` or `document`, and hydration SHALL report no mismatch
-30. WHEN the model, operation, tag, handlers or globals of the request change THEN `useRenderTree` SHALL build a new tree and unmount the previous session; WHEN the parent renders again with equal values THEN it SHALL keep the same session
-31. WHEN a component calls `node.expose({ focus })` in an effect THEN `node.findComponent(name)?.api.focus` SHALL be that function until the component unmounts
+30. The specs `tests/unit/engine.spec.ts`, `tests/unit/visibility.spec.tsx`, `tests/unit/rendering.spec.tsx` and `tests/unit/surface.spec.ts` SHALL pass with no change to their assertions
+31. WHEN `RgxNodeView` renders on the server with `renderToString` THEN it SHALL return the markup of the tree without reading `window` or `document`, and hydration SHALL report no mismatch
+32. WHEN the model, operation, tag, handlers or globals of the request change THEN `useRenderTree` SHALL build a new tree and unmount the previous session; WHEN the parent renders again with equal values THEN it SHALL keep the same session
+33. WHEN a component calls `node.expose({ focus })` in an effect THEN `node.findComponent(name)?.api.focus` SHALL be that function until the component unmounts
 
 ## Out of scope
 
@@ -172,6 +177,7 @@ A caller knows the component, the operation and the list item of a model without
 | `RgxRenderer` as a public component | R12 |
 | Removing `renderFieldDefinition` and its callers | R13, when the CRUD components move |
 | Route decorators, and the route case of contract `model-support` | R15 |
+| Enabling and disabling the sibling's form control in contract `node-change-dispatch` | R03, with the form store |
 | Default `render`-hook cases that load a record (contract `render-hook`) | R12 closes that file; this row proves the hook itself |
 | `checks.md` for this row | spec-lean writes it after the owner approves this plan |
 

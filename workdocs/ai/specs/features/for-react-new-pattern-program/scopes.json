@@ -4,28 +4,28 @@
     {
       "id": "R01",
       "name": "engine-core",
-      "target": ["src/lib/engine/", "src/lib/shared/"],
+      "target": ["src/lib/engine/", "src/lib/shared/", "src/lib/engine/RgxRenderingEngine.tsx"],
       "reference": ["src/lib/engine/", "src/lib/engine/uidecorators/DecafComponent.ts", "src/lib/engine/uidecorators/readers.ts", "src/lib/shared/", "src/lib/directives/index.ts"],
       "contracts": ["ui-decorators", "ui-decorators-fields", "ui-decorators-modes", "ui-decorators-child-instance", "engine-selection", "model-support", "node-change-dispatch", "base-directive-findelement", "operation-visibility"]
     },
     {
       "id": "R02",
       "name": "services-i18n-storage",
-      "target": ["src/lib/services/", "src/lib/i18n/", "src/lib/pipes/", "src/lib/storage/", "src/lib/utils/", "src/lib/engine/RgxComponentDirective.ts", "src/lib/hooks/"],
+      "target": ["src/lib/services/", "src/lib/i18n/", "src/lib/pipes/", "src/lib/storage/", "src/lib/utils/", "src/lib/hooks/"],
       "reference": ["src/lib/services/", "src/lib/i18n/", "src/lib/pipes/", "src/lib/storage/", "src/lib/utils/index.ts", "src/lib/directives/base/"],
       "contracts": []
     },
     {
       "id": "R03",
       "name": "forms",
-      "target": ["src/lib/engine/RgxFormService.ts", "src/lib/engine/ValidatorFactory.ts", "src/lib/engine/RgxFormDirective.ts", "src/lib/engine/RgxFormFieldDirective.ts", "src/lib/engine/RgxParentComponentDirective.ts", "src/lib/hooks/useRgxForm", "src/lib/hooks/useRgxField", "src/lib/hooks/useRgxSelectorField", "src/lib/hooks/useRgxParent"],
+      "target": ["src/lib/engine/RgxFormService.ts", "src/lib/engine/ValidatorFactory.ts", "src/lib/hooks/useRgxForm", "src/lib/hooks/useRgxField", "src/lib/hooks/useRgxSelectorField", "src/lib/hooks/useRgxParent"],
       "reference": ["src/lib/services/NgxFormService/", "src/lib/shared/ValidatorFactory.ts", "src/lib/shared/tokens.ts", "src/lib/directives/form/", "src/lib/directives/form-field/", "src/lib/directives/form-selector-field/", "src/lib/directives/parent-component/"],
       "contracts": ["form-display-elements", "read-delete-no-form-group"]
     },
     {
       "id": "R04",
       "name": "data-and-transactions",
-      "target": ["src/lib/engine/RgxRepositoryDirective.ts", "src/lib/engine/SessionRamAdapter.ts", "src/lib/engine/RgxEventHandler.ts", "src/lib/engine/helpers.ts", "src/lib/engine/providers.tsx", "src/lib/engine/overrides.ts", "src/lib/utils/DecafFakerRepository.ts", "src/lib/for-react-common.ts", "src/lib/handlers/", "src/lib/hooks/useRgxRepository", "src/lib/hooks/useRgxModel", "src/lib/hooks/useRgxList"],
+      "target": ["src/lib/engine/RgxRepositoryDirective.ts", "src/lib/engine/SessionRamAdapter.ts", "src/lib/engine/helpers.ts", "src/lib/engine/providers.tsx", "src/lib/engine/overrides.ts", "src/lib/utils/DecafFakerRepository.ts", "src/lib/for-react-common.ts", "src/lib/handlers/", "src/lib/hooks/useRgxRepository", "src/lib/hooks/useRgxModel", "src/lib/hooks/useRgxList", "src/lib/engine/decorators.ts"],
       "reference": ["src/lib/handlers/", "src/lib/directives/repository/", "src/lib/directives/model/", "src/lib/directives/list/", "src/lib/engine/helpers.ts", "src/lib/engine/decorators.ts", "src/lib/shared/SessionRamAdapter.ts", "src/lib/shared/providers.ts", "src/lib/utils/DecafFakerRepository.ts"],
       "contracts": []
     },
@@ -81,14 +81,14 @@
     {
       "id": "R12",
       "name": "renderer",
-      "target": ["src/lib/components/component-renderer/", "src/lib/components/model-renderer/", "src/lib/components/renderer/", "src/lib/engine/RgxRenderableComponentDirective.ts", "src/lib/hooks/useRgxRenderable"],
+      "target": ["src/lib/components/renderer/", "src/lib/hooks/useRgxRenderable"],
       "reference": ["src/lib/components/renderer/", "src/lib/directives/renderable-component/"],
       "contracts": ["renderer-update-read", "render-hook"]
     },
     {
       "id": "R13",
       "name": "crud",
-      "target": ["src/lib/components/crud-field/", "src/lib/components/crud-form/", "src/lib/components/fieldset/", "src/lib/components/stepped-form/", "src/lib/components/file-upload/", "src/lib/components/section/", "src/lib/components/crud-wizard/", "src/lib/components/add-properties/"],
+      "target": ["src/lib/components/crud-field/", "src/lib/components/crud-form/", "src/lib/components/fieldset/", "src/lib/components/stepped-form/", "src/lib/components/file-upload/", "src/lib/components/section/", "src/lib/components/crud-wizard/", "src/lib/components/add-properties/", "src/lib/components/component-renderer/", "src/lib/components/model-renderer/"],
       "reference": ["src/lib/components/crud-field/", "src/lib/components/crud-form/", "src/lib/components/section/", "src/lib/components/fieldset/", "src/lib/components/crud-wizard/", "src/lib/components/add-properties/", "src/lib/components/file-upload/"],
       "contracts": ["child-model", "crud-form-read-hook", "multiple-fieldset-nesting", "root-tag"]
     },
@@ -102,14 +102,14 @@
     {
       "id": "R15",
       "name": "routes-page-shell",
-      "target": ["src/lib/engine/RgxPageDirective.ts", "src/lib/engine/RgxModelPageDirective.ts", "src/lib/guards/", "src/lib/components/page/", "src/lib/components/structure/", "src/lib/components/menu/", "src/lib/components/imenu/", "src/lib/components/utils/", "src/lib/hooks/useRgxPage", "src/lib/engine/routes", "src/lib/engine/uidecorators/"],
+      "target": ["src/lib/guards/", "src/lib/components/page/", "src/lib/components/structure/", "src/lib/components/menu/", "src/lib/components/imenu/", "src/lib/components/utils/", "src/lib/hooks/useRgxPage", "src/lib/engine/routes", "src/lib/engine/uidecorators/"],
       "reference": ["src/lib/engine/routes.ts", "src/lib/engine/uidecorators/", "src/lib/guards/", "src/lib/directives/page/", "src/lib/components/page/", "src/lib/components/structure/", "src/lib/components/menu/", "src/lib/components/imenu/", "src/lib/components/utils/"],
       "contracts": ["crud-route", "page-component-selection", "route-data-precedence", "route-handlers", "views-route", "route-access-doc"]
     },
     {
       "id": "R16",
       "name": "lib-close",
-      "target": ["src/lib/index.ts", "src/lib/public-apis.ts", "src/lib/components/index.ts", "src/lib/components/register-defaults.ts", "src/lib/engine/DynamicModule.ts", "src/lib/model-builder/", "src/index.ts", "src/global.d.ts"],
+      "target": ["src/lib/index.ts", "src/lib/public-apis.ts", "src/lib/components/index.ts", "src/lib/components/register-defaults.ts", "src/lib/engine/DynamicModule.ts", "src/lib/model-builder/", "src/index.ts", "src/global.d.ts", "src/lib/engine/RgxComponentDirective.ts", "src/lib/engine/RgxFormDirective.ts", "src/lib/engine/RgxFormFieldDirective.ts", "src/lib/engine/RgxParentComponentDirective.ts", "src/lib/engine/RgxRenderableComponentDirective.ts", "src/lib/engine/RgxPageDirective.ts", "src/lib/engine/RgxModelPageDirective.ts", "src/lib/engine/RgxEventHandler.ts"],
       "reference": ["src/lib/public-apis.ts", "src/lib/components/index.ts", "src/lib/for-angular-common.module.ts"],
       "contracts": []
     },

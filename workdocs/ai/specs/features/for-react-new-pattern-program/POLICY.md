@@ -78,14 +78,19 @@ source of behaviour. It is a port of an older for-angular and is only reused whe
 
 - **W1** One row, one spec: `features/<spec>/plan.md`, approved by the owner, then `checks.md`, build, independent Verifier. A
   row too large for one review is split into several specs by component; the roadmap records each.
-- **W2** File ownership is `scopes.json` (longest prefix wins). A row edits only its own files, its specs, and the shared
-  files of W3.
-- **W3** Shared files: `package.json`, `package-lock.json`, `tsconfig*.json`, `src/lib/shared/**`, the barrels, `register-defaults.ts`,
+- **W2** File ownership is `scopes.json` (longest prefix wins). A row edits its own files, its specs and the shared files of W3.
+  When it moves, renames or deletes a symbol it also updates the import and the call in files of other rows, and nothing else
+  there. Before a deletion it greps every importer, `demo/` and `tests/` included.
+- **W3** Shared files: `package.json`, `package-lock.json`, `tsconfig*.json`, `src/lib/shared/**`,
+  `src/lib/engine/RgxRenderingEngine.tsx`, the barrels, `register-defaults.ts`,
   `scripts/**`, `tests/unit/surface.spec.ts`, `demo/App.tsx`, `demo/constants.ts`, `README.md` and `workdocs/*.md`. They are
   edited in the last commit of the row, on top of the branch tip.
 - **W4** R01 to R16 run in order. After R16, rows without a dependency between them may run in parallel, except for W3.
 - **W5** The branch stays green at every commit. A row adds the new code, moves the callers, and deletes what it replaces with
-  the tests that proved it. Row R01 is additive: the old `renderFieldDefinition` path leaves with R13.
+  the tests that proved it. Row R01 is additive. The old path
+  (`renderFieldDefinition`, `render`, the static form registry, `RgxModelRenderer`, `RgxComponentRenderer`) works until R13, which
+  moves the last component that needs it and deletes it. A component rewritten before R13 and still used by the old path, such
+  as the layout, keeps accepting `childrenDefinitions` and `formProvider` until then.
 - **W6** No compatibility alias for a removed or renamed component (version 0.0.1, no dependent package in the workspace).
 - **W7** Commits: `DECAF-895: <type>(<scope>): <summary>`, no co-author or tool attribution line. Push only when the owner asks.
 

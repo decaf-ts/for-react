@@ -16,21 +16,21 @@ component, directive, service and module with its action: [inventory.md](invento
 | Row | Area | Delivers | Removes | Contract specs closed | Depends on | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | R01 | `engine-core` | decoration readers and selection statics, registry, pure render tree, session, node handle, handler and event resolution, visibility, React binding, `src/lib/shared` | nothing (additive) | `ui-decorators`, `ui-decorators-fields`, `ui-decorators-modes`, `ui-decorators-child-instance`, `engine-selection`, `model-support`, `node-change-dispatch`, `base-directive-findelement`, `operation-visibility` | Q1, Q2 | planned react-engine-core |
-| R02 | `services-i18n-storage` | media (scheme, `dcf-palette-dark`), menu, router and translate services, whole catalogs, pipes, storage, rest of the shared helpers, `useRgxBase` | `RgxComponentDirective`, `utils/window.ts` | - | R01 | pending |
-| R03 | `forms` | form store owned by the session, validators, control kinds, `useRgxForm`, `useRgxField`, `useRgxSelectorField`, `useRgxParent` | static form registry, the form directive classes | `form-display-elements`, `read-delete-no-form-group` | R01, R02 | pending |
-| R04 | `data-and-transactions` | repository, model and list hooks, event handler base, transaction pipeline, adapters, providers, `Dynamic`-era injection helpers as hooks | `RgxEventEmitter`, `RgxRepositoryDirective`, no-op `Dynamic` | - | R03 | pending |
+| R02 | `services-i18n-storage` | media (scheme, `dcf-palette-dark`), menu, router and translate services, whole catalogs, pipes, storage, rest of the shared helpers, `useRgxBase` | `utils/window.ts` | - | R01 | pending |
+| R03 | `forms` | form store owned by the session, validators, control kinds, `useRgxForm`, `useRgxField`, `useRgxSelectorField`, `useRgxParent` | nothing; the static form registry stays beside the new store until R13 | `form-display-elements`, `read-delete-no-form-group` | R01, R02 | pending |
+| R04 | `data-and-transactions` | repository, model and list hooks, event handler base, transaction pipeline, adapters, providers, service and repository injection as hooks | `RgxRepositoryDirective`, no-op `Dynamic`, `DecafAxiosHttpAdapter` (Q9) | - | R03, Q9 | pending |
 | R05 | `styling-foundation` | Tailwind 4 theme and tokens, dark variant, compiled `styles.css`, icons sprite, `expectThemeOverrideRendered` for React, Storybook | nothing yet; each component deletes its own CSS | - | R02, Q3, Q4, Q5 | pending |
 | R06 | `primitives` | button, icon, badge, spinner, loading, progress, text, link, logo, `useRgxSvg`. The button is the pattern every later component copies | `RgxSvgDirective` | - | R05, Q6 | pending |
 | R07 | `surfaces` | card and its four parts, container, alert, empty state, image and its four grids | old markup of card, container, empty state | - | R06 | pending |
-| R08 | `layout-and-positioning` | layout, grid, flex, col, `useRgxGrid`, overlay panel, tooltip, visible-when, dropdown and item, tab | old layout and tooltip | - | R06 | pending |
-| R09 | `overlays` | modal, modal confirm, offcanvas, toast, spinner and toast services, engine `getModal` / `getToast` / `getSpinner` | `presentModalBridge` in the engine | - | R07, R08 | pending |
+| R08 | `layout-and-positioning` | layout, grid, flex, col, `useRgxGrid`, overlay panel, tooltip, visible-when, dropdown and item, tab | old tooltip and layout markup; the new layout still accepts legacy `childrenDefinitions` until R13 | - | R06 | pending |
+| R09 | `overlays` | modal, modal confirm, offcanvas, toast, spinner and toast services, engine `getModal` / `getToast` / `getSpinner` | `presentModalBridge` in the engine; modal content renders through `RgxComponentRenderer` until R13 | - | R07, R08 | pending |
 | R10 | `form-elements-text` | label, field error, input, password, text area, pin, checkbox, radio, range | - | - | R03, R09 | pending |
 | R11 | `form-elements-pickers` | select, multi select, multi input, date picker, time picker, file input, folder input | - | - | R10 | pending |
-| R12 | `renderer` | `RgxRenderer` (`ngx-decaf-renderer`) and `useRgxRenderable`: model, tag and definition sources, record refresh, session ownership | `RgxComponentRenderer`, `RgxModelRenderer` | `renderer-update-read`, `render-hook` | R04, R06 | pending |
-| R13 | `crud` | crud field, crud form, section, fieldset, crud wizard, add properties, file upload | `RgxSteppedForm`, the legacy engine path (`renderFieldDefinition`) | `child-model`, `crud-form-read-hook`, `multiple-fieldset-nesting`, `root-tag` | R11, R12 | pending |
+| R12 | `renderer` | `RgxRenderer` (`ngx-decaf-renderer`) and `useRgxRenderable`: model, tag and definition sources, record refresh, session ownership; proven with fixture components | nothing; the old renderers feed the old CRUD form until R13 | `renderer-update-read`, `render-hook` | R04, R06 | pending |
+| R13 | `crud` | crud field, crud form, section, fieldset, crud wizard, add properties, file upload | `RgxSteppedForm`, `RgxComponentRenderer`, `RgxModelRenderer` (also used by the charts, the dashboard, the agent settings drawer and the demo), the legacy engine path and the static form registry | `child-model`, `crud-form-read-hook`, `multiple-fieldset-nesting`, `root-tag` | R11, R12 | pending |
 | R14 | `lists-and-tables` | list, list item, table, editable table, pagination, searchbar, filter | old versions | `list-model-handlers`, `list-row-mapper` | R13 | pending |
-| R15 | `routes-page-shell` | route decorators, `toReactRoutes`, `RgxGuard`, page, header, shell, menu, imenu, menu list, language and theme toggles, not found | page directive classes | `crud-route`, `page-component-selection`, `route-data-precedence`, `route-handlers`, `views-route`, `route-access-doc` | R14 | pending |
-| R16 | `lib-close` | final barrels, `registerDefaultComponents`, surface spec, `workdocs/5-HowToUse.md`, scan for leftovers of the old pattern | `DynamicModule`, any remaining old file or CSS in `src/lib` | - | R15 | pending |
+| R15 | `routes-page-shell` | route decorators, `toReactRoutes`, `RgxGuard`, page, header, shell, menu, imenu, menu list, language and theme toggles, not found | - | `crud-route`, `page-component-selection`, `route-data-precedence`, `route-handlers`, `views-route`, `route-access-doc` | R14 | pending |
+| R16 | `lib-close` | final barrels, `registerDefaultComponents`, surface spec, `workdocs/5-HowToUse.md`, scan for leftovers of the old pattern | the seven `Rgx*Directive` classes with `RgxEventEmitter` (one inheritance chain, extended by no component), `DynamicModule`, any remaining old file or CSS in `src/lib` | - | R15, Q9 | pending |
 
 ## Rows - other folders of `src`
 
@@ -56,8 +56,9 @@ component, directive, service and module with its action: [inventory.md](invento
 | R34 | `diagrams-ui` | graph editor components, parameter renderers, design tokens | `diagrams.css` rules replaced by themes | R33 | pending |
 | R35 | `demo-and-release-close` | demo rebuilt on the new shell and routes, docs, clean-consumer check, archive of the program | old demo layouts and pages | every other row | pending |
 
-All 25 contract specs of for-angular are closed by exactly one row. One case of `model-support` ("expands list-only models to
-CRUD routes") needs routes, so R01 ports the rest of that file and R15 adds the case.
+All 25 contract specs of for-angular are closed by exactly one row. Two files have a part that waits for a later row: the route
+case of `model-support` ("expands list-only models to CRUD routes") is added by R15, and the enabling and disabling of the
+sibling's form control in `node-change-dispatch` is added by R03. R01 ports the rest of both.
 
 ## Engine adaptation by row
 

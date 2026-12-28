@@ -2,7 +2,7 @@
 
 Snapshot of 2026-12-28: for-angular `b618a724` (`DECAF-26_newForAngular`), for-react `9b91152` (`master`). Paths are relative to
 `src/` of each repository. Test fixtures of for-angular (five `Fixture*Component`, the `ZXingScannerComponent` stub) are
-left out. `node check-program.mjs` proves that no decorated for-angular class and no for-react source file is missing.
+left out. `node check-program.mjs` proves that no decorated for-angular class and no for-react source file lacks a row.
 
 Actions: `rewrite` = a counterpart exists and is rebuilt to the contract in [POLICY.md](POLICY.md); `create` = no
 counterpart; `delete` = no for-angular equivalent (AD-001); `merge` = the content moves into another file. Names in
@@ -529,11 +529,12 @@ plus the wiring listed in the R17 row of [roadmap.md](roadmap.md).
 
 | for-react today | Replaced by | Row |
 | --- | --- | --- |
-| `RgxComponentRenderer` (`ngx-decaf-component-renderer`) and `RgxModelRenderer` (`ngx-decaf-model-renderer`) | `RgxRenderer` (`ngx-decaf-renderer`) | R12 |
+| `RgxComponentRenderer` (`ngx-decaf-component-renderer`) and `RgxModelRenderer` (`ngx-decaf-model-renderer`) | `RgxRenderer` (`ngx-decaf-renderer`), delivered by R12; the old pair leaves with the legacy engine path | R13 |
 | `RgxSteppedForm` (`ngx-decaf-stepped-form`) | `RgxCrudWizard` (`ngx-decaf-crud-wizard`) | R13 |
 | `RgxDashboard` (`ngx-decaf-dashboard`) in `src/lib` | `RgxBuilderDashboard` (`ngx-decaf-builder-dashboard`) in `src/builders` | R18 |
 | `RgxModelBuilder` in `src/lib` | the same component in `src/builders` | R18 |
-| the seven abstract `Rgx*Directive` classes of `src/lib/engine` that no component extends, and `RgxSvgDirective` | the hooks of section 1 | R02, R03, R04, R06, R12, R15 |
+| the seven abstract `Rgx*Directive` classes of `src/lib/engine` that no component extends | the hooks of section 1, delivered by R02, R03, R04, R12 and R15. The classes extend each other and use `RgxEventEmitter`, so all of them leave together | R16 |
+| `RgxRepositoryDirective` / `RgxSvgDirective` | `useRgxRepository` / `useRgxSvg` | R04 / R06 |
 | `*Component` and unprefixed aliases in the entries (`KanbanBoardComponent`, `RgxKanban`, ...) | one name per component (Q2) | each entry row |
 
 ### 3.3 Other files
@@ -557,7 +558,7 @@ plus the wiring listed in the R17 row of [roadmap.md](roadmap.md).
 | `index.ts` | keep | package entry | R16 |
 | `lib/components/register-defaults.ts` | rewrite | React-only: replaces `@Dynamic()` self-registration; stays | R16 |
 | `lib/engine/DynamicModule.ts` | delete | placeholder with no behaviour; no NgModule in React | R16 |
-| `lib/engine/RgxEventHandler.ts` | delete | `RgxEventEmitter`: outputs become callback props plus `node.emit`; the name is freed for the event handler base | R04 |
+| `lib/engine/RgxEventHandler.ts` | delete | `RgxEventEmitter`: outputs become callback props plus `node.emit`; the name is freed for the event handler base | R16 |
 | `lib/engine/overrides.ts` | ask owner (Q9) | `DecafAxiosHttpAdapter`: no counterpart in for-angular `src/`; not a component | R04 |
 | `lib/i18n/data/en.ts` | rewrite | from `src/lib/i18n/data/en.json` of for-angular (whole catalog, 3085 lines) | R02 |
 | `lib/i18n/data/pt.ts` | rewrite | from `src/lib/i18n/data/pt.json` of for-angular (whole catalog, 3085 lines) | R02 |
