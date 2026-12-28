@@ -23,9 +23,9 @@ source of behaviour. It is a port of an older for-angular and is only reused whe
 | Id | for-angular | for-react |
 | --- | --- | --- |
 | E1 | `@decaf-ts/ui-decorators` metadata, read through `uidecorators/readers.ts` and the engine statics | the same package and the same statics. The engine stays the only reader of decorations; components and hooks never read `Metadata` |
-| E2 | `@Dynamic()` registers a class when its module is loaded | explicit `DecafRenderingEngine.registerComponent(tag, component, { kind })`. `registerDefaultComponents()` registers the library; each entry exports its own `register<Entry>Components()`. No registration as an import side effect |
+| E2 | `@Dynamic()` registers a class when its module is loaded | explicit `RgxRenderingEngine.registerComponent(tag, component, { kind })`. `registerDefaultComponents()` registers the library; each entry exports its own `register<Entry>Components()`. No registration as an import side effect |
 | E3 | `reflectComponentType` tells a field from a display element | `kind: 'field' \| 'display'`, declared at registration |
-| E4 | component instance (`this`, signals, `ComponentRef.setInput`) | node handle `IDecafNode` (row R01). Handlers and events run bound to the node |
+| E4 | component instance (`this`, signals, `ComponentRef.setInput`) | node handle `IRgxNode` (row R01). Handlers and events run bound to the node |
 | E5 | `RenderSession` creates and destroys component refs | a session owns a tree of nodes. Building the tree is pure; subscriptions and `render` hooks start in an effect |
 | E6 | `FormGroup` / `FormArray` owned by the session | a form store owned by the session, created only for CREATE and UPDATE (row R03). No registry of forms by id |
 | E7 | signals, `computed`, `effect` | props and derived values in render; `useSyncExternalStore` for a store, with a cached immutable snapshot; effects only to talk to something outside React |
@@ -34,14 +34,14 @@ source of behaviour. It is a port of an older for-angular and is only reused whe
 | E10 | attribute directive | a hook, or a wrapper component when it renders markup |
 | E11 | structural or template directive, `<ng-content select>` | render prop; one named `ReactNode` prop per projected region |
 | E12 | pipe | function, plus a hook when it depends on the language |
-| E13 | service from DI | class instance supplied by `DecafServicesProvider` and read by a hook |
+| E13 | service from DI | class instance supplied by `RgxServicesProvider` and read by a hook |
 | E14 | `NgxTransactionHandler` pipeline and its `ctx` | the same pipeline and `ctx`; `ctx.instance` is the node |
-| E15 | `@uiroutes` / `@uipage` / `@uiguard`, `toAngularRoutes`, `DcfGuard` | the same decorators, `toReactRoutes` for React Router inside `IonReactRouter`, `DecafGuard` (row R15) |
+| E15 | `@uiroutes` / `@uipage` / `@uiguard`, `toAngularRoutes`, `DcfGuard` | the same decorators, `toReactRoutes` for React Router inside `IonReactRouter`, `RgxGuard` (row R15) |
 | E16 | ICU and catalogs in `src/lib/i18n/data/*.json` | the same keys and catalogs, copied whole in R02, so later rows do not edit them |
 
 ## Component contract
 
-- **C1** One folder per component: `Decaf<Name>.tsx`, `theme.ts`, `README.md`, `Decaf<Name>.stories.tsx`. Its spec is
+- **C1** One folder per component: `Decaf<Name>Component.tsx`, `theme.ts`, `README.md`, `Decaf<Name>Component.stories.tsx`. Its spec is
   `tests/unit/components/<name>.spec.tsx` (Jest only collects `tests/`, and specs inside `src` would enter the build).
 - **C2** `theme.ts` exports `I<Name>Theme` and `<name>Theme` (`as const satisfies I<Name>Theme`). The component takes
   `theme?: ThemeOverride<I<Name>Theme>` and renders from `mergeTheme(<name>Theme, theme)`. Class strings come from for-angular
@@ -49,7 +49,7 @@ source of behaviour. It is a port of an older for-angular and is only reused whe
 - **C3** A `theme.ts` imports only types, and never from React, Ionic or the DOM.
 - **C4** Styling is Tailwind utilities. `dark:` follows the class `dcf-palette-dark`, never `prefers-color-scheme`. Sizes derive
   from `--dcf-control-height` and `--dcf-size-touch`. No color outside the palette. The component's old `.css` file is deleted.
-- **C5** A component composes library controls (`DecafButton`, the form elements, `DecafIcon`), with the same exceptions as the
+- **C5** A component composes library controls (`DecafButtonComponent`, the form elements, `DecafIconComponent`), with the same exceptions as the
   for-angular `decaf-angular-component` skill.
 - **C6** Props keep the for-angular input names, defaults and unions; `className`, `locale` and `uid` are common props.
   Unknown engine props never reach a DOM element.
