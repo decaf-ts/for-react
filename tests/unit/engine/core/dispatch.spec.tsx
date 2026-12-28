@@ -9,7 +9,6 @@ import {
   uielement,
   uihandlers,
   uimodel,
-  uion,
   uionclick,
   uionrender,
 } from "@decaf-ts/ui-decorators";
@@ -26,7 +25,6 @@ import type {
 } from "../../../../src/lib/engine/interfaces";
 import type { ReactFieldDefinition } from "../../../../src/lib/engine/types";
 import {
-  FieldFixture,
   registerCoreFixtures,
   TEST_FIELD_TAG,
   TEST_FORM_TAG,
@@ -41,7 +39,7 @@ const SIMPLE_INPUT_TAG = "ngx-decaf-simple-input";
 
 const renderCounts: Record<string, number> = {};
 function CountingField(props: Record<string, any>): React.ReactElement {
-  const { node, name, visibility, ref } = props;
+  const { name, visibility, ref } = props;
   renderCounts[name] = (renderCounts[name] ?? 0) + 1;
   return (
     <div
@@ -146,9 +144,6 @@ class FocusEventClass {
 }
 
 const hookOrder: string[] = [];
-function renderHandlerHook(): void {
-  hookOrder.push("handler");
-}
 class EventRenderHook {
   render(): void {
     hookOrder.push("event");
@@ -178,7 +173,7 @@ class SiblingModel extends Model {
 }
 
 class ChangeOnlyClass {
-  ChangeEvent(this: unknown, _node: unknown, _event: unknown, _name: unknown): void {
+  ChangeEvent(this: unknown): void {
     changeOnlyCalls.push({ thisNode: this });
   }
 }
@@ -786,7 +781,7 @@ describe("handlers, events, hooks and node runtime", () => {
     expect(field.handleClick).toBeUndefined();
     fireEvent.click(document.querySelector('[data-click="plain"]')!);
     expect(defaultClicks).toBe(1);
-    expect(jsonClickCalls()).toHaveLength(0);
+    expect(clickCalls).toHaveLength(0);
   });
 
   it("logs a failing click callback without the default", async () => {
@@ -843,10 +838,3 @@ describe("handlers, events, hooks and node runtime", () => {
   });
 });
 
-function jsonClickCalls(): unknown[] {
-  return clickCalls;
-}
-
-void fieldDefinition;
-void TEST_FIELD_TAG;
-void FieldFixture;

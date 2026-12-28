@@ -29,6 +29,7 @@ import type {
 } from "../../../../src/lib/engine/interfaces";
 import type { ReactFieldDefinition } from "../../../../src/lib/engine/types";
 import {
+  LayoutFixture,
   registerCoreFixtures,
   TEST_FIELD_TAG,
   TEST_FORM_TAG,
@@ -244,6 +245,16 @@ describe("render tree rules", () => {
     expect(root?.children[0].tag).toBe(TEST_FIELD_TAG);
     expect(root?.children[0].name).toBe("x");
     expect(root?.children[0].props["label"]).toBe("X");
+    const typed = engine.renderRequest({
+      id: "component-type-tree",
+      source: {
+        kind: "component",
+        component: LayoutFixture,
+        props: { title: "typed" },
+      },
+    });
+    expect(typed.root?.tag).toBe(TEST_LAYOUT_TAG);
+    expect(typed.root?.props["title"]).toBe("typed");
   });
 
   it("uses the explicit tag of the request", () => {

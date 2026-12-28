@@ -25,15 +25,13 @@ function registryKeys(node: unknown, key: "handlers" | "events"): string {
  * @return {React.ReactElement} The field host element.
  */
 export function FieldFixture(props: Record<string, any>): React.ReactElement {
-  const {
-    node,
-    label,
-    name,
-    type,
-    value,
-    readonly,
-    ref,
-  } = props;
+  const node = props.node;
+  const label = props.label;
+  const name = props.name;
+  const type = props.type;
+  const value = props.value;
+  const readonly = props.readonly;
+  const ref = props.ref;
   const [checked, setChecked] = React.useState(
     value === true || value === "true"
   );
@@ -82,52 +80,36 @@ export function FieldFixture(props: Record<string, any>): React.ReactElement {
  * @return {React.ReactElement} The layout host element.
  */
 export function LayoutFixture(props: Record<string, any>): React.ReactElement {
-  const {
-    node,
-    children,
-    handlers: _handlers,
-    events: _events,
-    visibility: _visibility,
-    includeHidden: _includeHidden,
-    ref,
-  } = props;
+  const node = props.node;
   return (
     <div
       data-layout=""
       data-tag={node?.tag}
       data-handlers={registryKeys(node, "handlers")}
       data-events={registryKeys(node, "events")}
-      ref={ref as React.Ref<HTMLDivElement>}
+      ref={props.ref as React.Ref<HTMLDivElement>}
     >
-      {children}
+      {props.children}
     </div>
   );
 }
 
 /**
- * @description Form fixture rendering its children and a submit control.
+ * @description Form fixture rendering its children.
  * @param props - Engine props plus the node handle.
  * @return {React.ReactElement} The form host element.
  */
 export function FormFixture(props: Record<string, any>): React.ReactElement {
-  const {
-    node,
-    children,
-    handlers: _handlers,
-    events: _events,
-    visibility: _visibility,
-    includeHidden: _includeHidden,
-    ref,
-  } = props;
+  const node = props.node;
   return (
     <form
       data-form=""
       data-tag={node?.tag}
       data-handlers={registryKeys(node, "handlers")}
       data-events={registryKeys(node, "events")}
-      ref={ref as React.Ref<HTMLFormElement>}
+      ref={props.ref as React.Ref<HTMLFormElement>}
     >
-      {children}
+      {props.children}
     </form>
   );
 }
@@ -138,10 +120,9 @@ export function FormFixture(props: Record<string, any>): React.ReactElement {
  * @return {React.ReactElement} The text host element.
  */
 export function TextFixture(props: Record<string, any>): React.ReactElement {
-  const { node: _node, children: _children, handlers: _handlers, events: _events, visibility: _visibility, includeHidden: _includeHidden, ref, label } = props;
   return (
-    <span data-text="" ref={ref as React.Ref<HTMLSpanElement>}>
-      {label ?? ""}
+    <span data-text="" ref={props.ref as React.Ref<HTMLSpanElement>}>
+      {props.label ?? ""}
     </span>
   );
 }

@@ -35,7 +35,6 @@ import type {
   IRgxItemDefinition,
   IRgxModelSupport,
   IRgxNode,
-  IRgxNodeEvent,
   IRgxRenderRequest,
   IRgxRenderResult,
   IRgxRenderSession,
