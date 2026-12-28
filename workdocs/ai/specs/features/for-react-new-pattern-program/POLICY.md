@@ -3,6 +3,10 @@
 Rules for every row of [roadmap.md](roadmap.md). A row's `plan.md` cites a rule by its id instead of repeating it. The
 reference is `@decaf-ts/for-angular`, branch `DECAF-26_newForAngular`, read only.
 
+## Approval
+
+On 2026-12-28 the owner approved all remaining row plans in advance. Each row still writes plan.md and checks.md, then builds and verifies without waiting. A choice that changes scope, public API or behaviour and is not already decided is still asked.
+
 ## Sources of truth
 
 1. The owner decisions in `workdocs/ai/specs/STATE.md`.

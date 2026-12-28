@@ -10,6 +10,7 @@ component, directive, service and module with its action: [inventory.md](invento
   row's reference paths with this commit, updates the inventory, and records the new commit in the row's plan.
 - **Status.** `pending`, `planned <spec>`, `in progress <spec>`, `done <commit>`. The planner takes the first `pending` row whose
   dependencies are `done`.
+- **Approval.** On 2026-12-28 the owner approved all remaining row plans in advance. Each row still writes plan.md and checks.md, then builds and verifies without waiting. A choice that changes scope, public API or behaviour and is not already decided is still asked.
 
 ## Rows - `src/lib`
 
