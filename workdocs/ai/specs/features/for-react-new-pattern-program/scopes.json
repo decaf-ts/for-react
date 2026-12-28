@@ -1,0 +1,250 @@
+{
+  "$comment": "Path prefixes owned by each roadmap row. The longest matching prefix wins, so ownership is unique. `target` = for-react paths, existing or to create; `reference` = for-angular sources to port; `contracts` = for-angular src/lib/engine/contract/<name>-contract.spec.ts closed by the row.",
+  "rows": [
+    {
+      "id": "R01",
+      "name": "engine-core",
+      "target": ["src/lib/engine/", "src/lib/shared/"],
+      "reference": ["src/lib/engine/", "src/lib/engine/uidecorators/DecafComponent.ts", "src/lib/engine/uidecorators/readers.ts", "src/lib/shared/", "src/lib/directives/index.ts"],
+      "contracts": ["ui-decorators", "ui-decorators-fields", "ui-decorators-modes", "ui-decorators-child-instance", "engine-selection", "model-support", "node-change-dispatch", "base-directive-findelement", "operation-visibility"]
+    },
+    {
+      "id": "R02",
+      "name": "services-i18n-storage",
+      "target": ["src/lib/services/", "src/lib/i18n/", "src/lib/pipes/", "src/lib/storage/", "src/lib/utils/", "src/lib/engine/RgxComponentDirective.ts", "src/lib/hooks/"],
+      "reference": ["src/lib/services/", "src/lib/i18n/", "src/lib/pipes/", "src/lib/storage/", "src/lib/utils/index.ts", "src/lib/directives/base/"],
+      "contracts": []
+    },
+    {
+      "id": "R03",
+      "name": "forms",
+      "target": ["src/lib/engine/RgxFormService.ts", "src/lib/engine/ValidatorFactory.ts", "src/lib/engine/RgxFormDirective.ts", "src/lib/engine/RgxFormFieldDirective.ts", "src/lib/engine/RgxParentComponentDirective.ts", "src/lib/hooks/useRgxForm", "src/lib/hooks/useRgxField", "src/lib/hooks/useRgxSelectorField", "src/lib/hooks/useRgxParent"],
+      "reference": ["src/lib/services/NgxFormService/", "src/lib/shared/ValidatorFactory.ts", "src/lib/shared/tokens.ts", "src/lib/directives/form/", "src/lib/directives/form-field/", "src/lib/directives/form-selector-field/", "src/lib/directives/parent-component/"],
+      "contracts": ["form-display-elements", "read-delete-no-form-group"]
+    },
+    {
+      "id": "R04",
+      "name": "data-and-transactions",
+      "target": ["src/lib/engine/RgxRepositoryDirective.ts", "src/lib/engine/SessionRamAdapter.ts", "src/lib/engine/RgxEventHandler.ts", "src/lib/engine/helpers.ts", "src/lib/engine/providers.tsx", "src/lib/engine/overrides.ts", "src/lib/utils/DecafFakerRepository.ts", "src/lib/for-react-common.ts", "src/lib/handlers/", "src/lib/hooks/useRgxRepository", "src/lib/hooks/useRgxModel", "src/lib/hooks/useRgxList"],
+      "reference": ["src/lib/handlers/", "src/lib/directives/repository/", "src/lib/directives/model/", "src/lib/directives/list/", "src/lib/engine/helpers.ts", "src/lib/engine/decorators.ts", "src/lib/shared/SessionRamAdapter.ts", "src/lib/shared/providers.ts", "src/lib/utils/DecafFakerRepository.ts"],
+      "contracts": []
+    },
+    {
+      "id": "R05",
+      "name": "styling-foundation",
+      "target": ["src/assets/", "src/tailwind", ".storybook/", "scripts/bundle-styles.mjs"],
+      "reference": ["src/tailwind", "src/theme/", "src/assets/", "src/lib/shared/theme-testing.ts", "src/lib/tailwind.lib.css"],
+      "contracts": []
+    },
+    {
+      "id": "R06",
+      "name": "primitives",
+      "target": ["src/lib/components/icon/", "src/lib/directives/RgxSvgDirective.ts", "src/lib/components/button/", "src/lib/components/badge/", "src/lib/components/spinner/", "src/lib/components/loading/", "src/lib/components/progress/", "src/lib/components/utils/logo/", "src/lib/text/", "src/lib/link/", "src/lib/hooks/useRgxSvg"],
+      "reference": ["src/lib/components/button/", "src/lib/components/icon/", "src/lib/components/badge/", "src/lib/components/spinner/", "src/lib/components/loading/", "src/lib/components/progress/", "src/lib/components/utils/logo/", "src/lib/directives/svg/", "src/lib/text/", "src/lib/link/"],
+      "contracts": []
+    },
+    {
+      "id": "R07",
+      "name": "surfaces",
+      "target": ["src/lib/components/card/", "src/lib/components/container/", "src/lib/components/empty-state/", "src/lib/components/alert/", "src/lib/components/image/"],
+      "reference": ["src/lib/components/card/", "src/lib/components/container/", "src/lib/components/alert/", "src/lib/components/empty-state/", "src/lib/components/image/"],
+      "contracts": []
+    },
+    {
+      "id": "R08",
+      "name": "layout-and-positioning",
+      "target": ["src/lib/components/layout/", "src/lib/directives/", "src/lib/components/dropdown/", "src/lib/components/tab/", "src/lib/hooks/useRgxGrid", "src/lib/hooks/useRgxOverlayPanel"],
+      "reference": ["src/lib/components/layout/", "src/lib/components/dropdown/", "src/lib/components/tab/", "src/lib/directives/grid/", "src/lib/directives/overlay-panel/", "src/lib/directives/tooltip/", "src/lib/directives/visible-when/"],
+      "contracts": []
+    },
+    {
+      "id": "R09",
+      "name": "overlays",
+      "target": ["src/lib/components/modal/", "src/lib/utils/RgxSpinner.ts", "src/lib/utils/RgxToast.ts", "src/lib/components/offcanvas/", "src/lib/components/toast/"],
+      "reference": ["src/lib/components/modal/", "src/lib/components/offcanvas/", "src/lib/components/toast/", "src/lib/utils/NgxSpinner.ts", "src/lib/utils/NgxToast.ts"],
+      "contracts": []
+    },
+    {
+      "id": "R10",
+      "name": "form-elements-text",
+      "target": ["src/lib/components/form-elements/", "src/lib/components/form-elements/label/", "src/lib/components/form-elements/error-message/", "src/lib/components/form-elements/input-field/", "src/lib/components/form-elements/password-field/", "src/lib/components/form-elements/text-area/", "src/lib/components/form-elements/pin/", "src/lib/components/form-elements/checkbox/", "src/lib/components/form-elements/radio/", "src/lib/components/form-elements/range/"],
+      "reference": ["src/lib/components/form-elements/", "src/lib/components/form-elements/label/", "src/lib/components/form-elements/error-message/", "src/lib/components/form-elements/input-field/", "src/lib/components/form-elements/password-field/", "src/lib/components/form-elements/text-area/", "src/lib/components/form-elements/pin/", "src/lib/components/form-elements/checkbox/", "src/lib/components/form-elements/radio/", "src/lib/components/form-elements/range/"],
+      "contracts": []
+    },
+    {
+      "id": "R11",
+      "name": "form-elements-pickers",
+      "target": ["src/lib/components/form-elements/select/", "src/lib/components/form-elements/multi-select/", "src/lib/components/form-elements/multi-input/", "src/lib/components/form-elements/date-picker/", "src/lib/components/form-elements/time-picker/", "src/lib/components/form-elements/file-input/", "src/lib/components/form-elements/folder-input/"],
+      "reference": ["src/lib/components/form-elements/select/", "src/lib/components/form-elements/multi-select/", "src/lib/components/form-elements/multi-input/", "src/lib/components/form-elements/date-picker/", "src/lib/components/form-elements/time-picker/", "src/lib/components/form-elements/file-input/", "src/lib/components/form-elements/folder-input/"],
+      "contracts": []
+    },
+    {
+      "id": "R12",
+      "name": "renderer",
+      "target": ["src/lib/components/component-renderer/", "src/lib/components/model-renderer/", "src/lib/components/renderer/", "src/lib/engine/RgxRenderableComponentDirective.ts", "src/lib/hooks/useRgxRenderable"],
+      "reference": ["src/lib/components/renderer/", "src/lib/directives/renderable-component/"],
+      "contracts": ["renderer-update-read", "render-hook"]
+    },
+    {
+      "id": "R13",
+      "name": "crud",
+      "target": ["src/lib/components/crud-field/", "src/lib/components/crud-form/", "src/lib/components/fieldset/", "src/lib/components/stepped-form/", "src/lib/components/file-upload/", "src/lib/components/section/", "src/lib/components/crud-wizard/", "src/lib/components/add-properties/"],
+      "reference": ["src/lib/components/crud-field/", "src/lib/components/crud-form/", "src/lib/components/section/", "src/lib/components/fieldset/", "src/lib/components/crud-wizard/", "src/lib/components/add-properties/", "src/lib/components/file-upload/"],
+      "contracts": ["child-model", "crud-form-read-hook", "multiple-fieldset-nesting", "root-tag"]
+    },
+    {
+      "id": "R14",
+      "name": "lists-and-tables",
+      "target": ["src/lib/components/list/", "src/lib/components/list-item/", "src/lib/components/table/", "src/lib/components/pagination/", "src/lib/components/searchbar/", "src/lib/components/filter/", "src/lib/components/editable-table/"],
+      "reference": ["src/lib/components/list/", "src/lib/components/table/", "src/lib/components/editable-table/", "src/lib/components/pagination/", "src/lib/components/searchbar/", "src/lib/components/filter/"],
+      "contracts": ["list-model-handlers", "list-row-mapper"]
+    },
+    {
+      "id": "R15",
+      "name": "routes-page-shell",
+      "target": ["src/lib/engine/RgxPageDirective.ts", "src/lib/engine/RgxModelPageDirective.ts", "src/lib/guards/", "src/lib/components/page/", "src/lib/components/structure/", "src/lib/components/menu/", "src/lib/components/imenu/", "src/lib/components/utils/", "src/lib/hooks/useRgxPage", "src/lib/engine/routes", "src/lib/engine/uidecorators/"],
+      "reference": ["src/lib/engine/routes.ts", "src/lib/engine/uidecorators/", "src/lib/guards/", "src/lib/directives/page/", "src/lib/components/page/", "src/lib/components/structure/", "src/lib/components/menu/", "src/lib/components/imenu/", "src/lib/components/utils/"],
+      "contracts": ["crud-route", "page-component-selection", "route-data-precedence", "route-handlers", "views-route", "route-access-doc"]
+    },
+    {
+      "id": "R16",
+      "name": "lib-close",
+      "target": ["src/lib/index.ts", "src/lib/public-apis.ts", "src/lib/components/index.ts", "src/lib/components/register-defaults.ts", "src/lib/engine/DynamicModule.ts", "src/lib/model-builder/", "src/index.ts", "src/global.d.ts"],
+      "reference": ["src/lib/public-apis.ts", "src/lib/components/index.ts", "src/lib/for-angular-common.module.ts"],
+      "contracts": []
+    },
+    {
+      "id": "R17",
+      "name": "agent-removal",
+      "target": ["src/agent/"],
+      "reference": [],
+      "contracts": []
+    },
+    {
+      "id": "R18",
+      "name": "builders",
+      "target": ["src/builders/", "src/lib/components/dashboard/", "src/lib/components/model-builder/"],
+      "reference": ["src/builders/"],
+      "contracts": []
+    },
+    {
+      "id": "R19",
+      "name": "barcode",
+      "target": ["src/barcode/"],
+      "reference": ["src/barcode/"],
+      "contracts": []
+    },
+    {
+      "id": "R20",
+      "name": "math",
+      "target": ["src/math/"],
+      "reference": ["src/math/"],
+      "contracts": []
+    },
+    {
+      "id": "R21",
+      "name": "code-editor",
+      "target": ["src/code-editor/"],
+      "reference": ["src/code-editor/"],
+      "contracts": []
+    },
+    {
+      "id": "R22",
+      "name": "charts-echarts",
+      "target": ["src/charts/"],
+      "reference": ["src/charts/"],
+      "contracts": []
+    },
+    {
+      "id": "R23",
+      "name": "charts-apex",
+      "target": ["src/charts/components/apex/"],
+      "reference": ["src/charts/components/apex/"],
+      "contracts": []
+    },
+    {
+      "id": "R24",
+      "name": "calendar",
+      "target": ["src/calendar/"],
+      "reference": ["src/calendar/"],
+      "contracts": []
+    },
+    {
+      "id": "R25",
+      "name": "cron",
+      "target": ["src/cron/"],
+      "reference": ["src/cron/"],
+      "contracts": []
+    },
+    {
+      "id": "R26",
+      "name": "kanban",
+      "target": ["src/kanban/"],
+      "reference": ["src/kanban/"],
+      "contracts": []
+    },
+    {
+      "id": "R27",
+      "name": "scrum",
+      "target": ["src/scrum/"],
+      "reference": ["src/scrum/"],
+      "contracts": []
+    },
+    {
+      "id": "R28",
+      "name": "gantt",
+      "target": ["src/gantt/"],
+      "reference": ["src/gantt/"],
+      "contracts": []
+    },
+    {
+      "id": "R29",
+      "name": "storyboard",
+      "target": ["src/storyboard/"],
+      "reference": ["src/storyboard/"],
+      "contracts": []
+    },
+    {
+      "id": "R30",
+      "name": "camera",
+      "target": ["src/camera/"],
+      "reference": ["src/camera/"],
+      "contracts": []
+    },
+    {
+      "id": "R31",
+      "name": "scanner",
+      "target": ["src/scanner/"],
+      "reference": ["src/scanner/"],
+      "contracts": []
+    },
+    {
+      "id": "R32",
+      "name": "terminal",
+      "target": ["src/terminal/"],
+      "reference": ["src/terminal/"],
+      "contracts": []
+    },
+    {
+      "id": "R33",
+      "name": "diagrams-data",
+      "target": ["src/diagrams/", "src/lib/utils/structured-output.ts"],
+      "reference": ["src/diagrams/"],
+      "contracts": []
+    },
+    {
+      "id": "R34",
+      "name": "diagrams-ui",
+      "target": ["src/diagrams/components/", "src/diagrams/parameters/components/", "src/diagrams/diagrams.css"],
+      "reference": ["src/diagrams/components/graph/components/", "src/diagrams/components/graph/parameters/components/", "src/diagrams/components/graph/NgxGraphDirective.ts", "src/diagrams/components/graph/tokens/"],
+      "contracts": []
+    },
+    {
+      "id": "R35",
+      "name": "demo-and-release-close",
+      "target": ["demo/"],
+      "reference": [],
+      "contracts": []
+    }
+  ]
+}
