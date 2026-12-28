@@ -90,7 +90,7 @@ All questions of this program were answered on 2026-12-28. The decisions are in 
 | Q9 | The adapter goes, the `ModelBuilder` re-export stays | AD-012 | R04, R16 |
 | Q10 | `AGENTS.md` and a React component skill | AD-013 | R00, R06 |
 
-The answers do not approve the plan of R01. That approval is still open.
+The plan of R01 was approved on the same day; its `checks.md` is written and the build has not started.
 
 ## Out of the program
 

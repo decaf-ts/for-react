@@ -21,7 +21,7 @@ Criado em 28/12/2026 às 13:25 por `claude/opus-5.6`.
 
 ## O que eu preciso ver
 
-- A aprovação do plano da R01, nas suas palavras. Ela vai para a linha `**Approved**` do arquivo.
+- O plano da R01 foi aprovado em 28/12/2026 ("aprovado").
 - As suposições marcadas com `n` no fim do plano. Se discordar de alguma, o plano muda antes da implementação.
 
 ## Contexto

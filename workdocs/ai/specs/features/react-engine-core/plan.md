@@ -1,7 +1,9 @@
 # React engine core
 
+**Approved**: 2026-12-28 - user: "aprovado"
+
 Row R01 of [the program roadmap](../for-react-new-pattern-program/roadmap.md). Rules: [POLICY.md](../for-react-new-pattern-program/POLICY.md).
-Not approved yet: the `**Approved**:` line is written only with the owner's words, and `checks.md` comes after it.
+Checks: [checks.md](checks.md).
 
 ## Problem
 
@@ -180,7 +182,6 @@ A caller knows the component, the operation and the list item of a model without
 | Route decorators, and the route case of contract `model-support` | R15 |
 | Enabling and disabling the sibling's form control in contract `node-change-dispatch` | R03, with the form store |
 | Default `render`-hook cases that load a record (contract `render-hook`) | R12 closes that file; this row proves the hook itself |
-| `checks.md` for this row | spec-lean writes it after the owner approves this plan |
 
 ## Assumptions
 
