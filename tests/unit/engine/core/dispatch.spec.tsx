@@ -54,6 +54,7 @@ function CountingField(props: Record<string, any>): React.ReactElement {
 }
 
 let defaultClicks = 0;
+let lastClickEvent: unknown;
 function ClickField(props: Record<string, any>): React.ReactElement {
   const { node, name, ref } = props;
   return (
@@ -62,8 +63,17 @@ function ClickField(props: Record<string, any>): React.ReactElement {
       data-click={name}
       ref={ref as React.Ref<HTMLButtonElement>}
       onClick={(event) => {
-        if (node?.handleClick) void node.handleClick(event);
-        else defaultClicks += 1;
+        lastClickEvent = event;
+        if (!node?.handleClick) {
+          defaultClicks += 1;
+          return;
+        }
+        Promise.resolve(node.handleClick(event)).then(
+          () => undefined,
+          () => {
+            defaultClicks += 1;
+          }
+        );
       }}
     >
       {name}
@@ -755,19 +765,43 @@ describe("handlers, events, hooks and node runtime", () => {
       operation: "create",
     };
     let latest: IRgxRenderResult | undefined;
-    render(<CapturingHost request={request} onTree={(result) => (latest = result)} />);
+    const first = render(
+      <CapturingHost request={request} onTree={(result) => (latest = result)} />
+    );
     const field = latest!.root!.findComponent("clickable")!;
     expect(field.handleClick).toBeDefined();
     const button = document.querySelector('[data-click="clickable"]')!;
+    lastClickEvent = undefined;
     fireEvent.click(button);
     expect(clickCalls).toHaveLength(1);
     const call = clickCalls[0];
     expect(call.thisNode).toBe(field);
     expect(call.args[0]).toBe(field);
+    expect(lastClickEvent).toBeDefined();
+    expect(call.args[1]).toBe(lastClickEvent);
     expect(call.args[2]).toBe("clickable");
     expect(call.args[3]).toBe("");
     expect(call.args[4]).toBe(modelInstance);
     expect(defaultClicks).toBe(0);
+    first.unmount();
+    clickCalls.length = 0;
+    const idRequest: IRgxRenderRequest = {
+      id: "click-props-model-id",
+      source: {
+        kind: "component",
+        component: CLICK_FIELD_TAG,
+        props: {
+          name: "row",
+          modelId: "row-7",
+          events: { handleClick: () => ClickHandler },
+        },
+      },
+    };
+    const { container } = render(<TreeHost request={idRequest} />);
+    fireEvent.click(container.querySelector('[data-click="row"]')!);
+    expect(clickCalls).toHaveLength(1);
+    expect(clickCalls[0].args[2]).toBe("row");
+    expect(clickCalls[0].args[3]).toBe("row-7");
   });
 
   it("passes an empty modelId when only the model instance has an id", () => {

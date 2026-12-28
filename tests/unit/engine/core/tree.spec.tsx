@@ -293,10 +293,14 @@ describe("render tree rules", () => {
         kind: "component",
         component: LayoutFixture,
         props: { title: "typed" },
+        children: [fieldDefinition("typed-child", { label: "Typed child" })],
       },
     });
     expect(typed.root?.tag).toBe(TEST_LAYOUT_TAG);
     expect(typed.root?.props["title"]).toBe("typed");
+    expect(typed.root?.children).toHaveLength(1);
+    expect(typed.root?.children[0].name).toBe("typed-child");
+    expect(typed.root?.children[0].props["label"]).toBe("Typed child");
   });
 
   it("renders a model request with a component-type tag", () => {
@@ -490,10 +494,14 @@ describe("render tree rules", () => {
         kind: "component",
         component: TEST_LAYOUT_TAG,
         children: [
-          fieldDefinition("hidden-field", {
-            visibility: { hidden: true },
-            includeHidden: true,
-          }),
+          fieldDefinition(
+            "hidden-field",
+            {
+              visibility: { hidden: true },
+              includeHidden: true,
+            },
+            [fieldDefinition("hidden-child")]
+          ),
         ],
       },
     });
@@ -502,6 +510,13 @@ describe("render tree rules", () => {
     expect((hidden?.props["visibility"] as Record<string, unknown>)["hidden"]).toBe(
       true
     );
+    const child = hidden?.children[0];
+    expect(child).toBeDefined();
+    expect(child?.name).toBe("hidden-child");
+    expect(
+      (child?.props["visibility"] as Record<string, unknown>)["hidden"]
+    ).toBe(true);
+    expect(child?.props["includeHidden"]).toBe(true);
   });
 
   it("creates a hidden node when includeHidden is on an ancestor", () => {

@@ -10,7 +10,6 @@ import { model, Model, type ModelArg } from "@decaf-ts/decorator-validation";
 import {
   uielement,
   uilayout,
-  uimodel,
 } from "@decaf-ts/ui-decorators";
 import { RgxRenderingEngine } from "../../../../src/lib/engine/RgxRenderingEngine";
 import { RgxNodeView } from "../../../../src/lib/engine/RgxNodeView";
@@ -36,7 +35,6 @@ function ContractField(props: Record<string, any>): React.ReactElement {
 }
 
 /** @description Layout root with two CRUD-field leaves, one per model property. */
-@uimodel("ngx-decaf-layout", {})
 @uilayout("ngx-decaf-layout", true, 1)
 @model()
 class FindElementContractModel extends Model {

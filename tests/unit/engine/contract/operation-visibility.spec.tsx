@@ -16,7 +16,6 @@ import {
   uihandlers,
   uilayout,
   uilayoutprop,
-  uimodel,
 } from "@decaf-ts/ui-decorators";
 import { RgxRenderingEngine } from "../../../../src/lib/engine/RgxRenderingEngine";
 import { RgxNodeView } from "../../../../src/lib/engine/RgxNodeView";
@@ -58,7 +57,6 @@ function ContractField(props: Record<string, any>): React.ReactElement {
 }
 
 /** @description Flex model with one normal, one audit-like and one create-only field. */
-@uimodel("ngx-decaf-layout", {})
 @uilayout("ngx-decaf-layout", true, 1)
 @uihandlers({ submit: VisibilityHandler })
 @model()
