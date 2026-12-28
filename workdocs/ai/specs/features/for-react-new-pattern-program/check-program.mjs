@@ -13,10 +13,12 @@ import path from "node:path";
 const here = import.meta.dirname;
 const target = process.cwd();
 const reference = path.resolve(process.argv[2] ?? "../for-angular");
-const { rows } = JSON.parse(fs.readFileSync(path.join(here, "scopes.json"), "utf8"));
+const { rows, excluded } = JSON.parse(fs.readFileSync(path.join(here, "scopes.json"), "utf8"));
 const inventory = fs.readFileSync(path.join(here, "inventory.md"), "utf8");
 const roadmap = fs.readFileSync(path.join(here, "roadmap.md"), "utf8");
 const errors = [];
+/** Pseudo row that owns what the owner left out of the program. */
+const EXCLUDED = "excluded";
 
 const files = (root) =>
   execFileSync("git", ["ls-files", "src"], { cwd: root, encoding: "utf8" })
@@ -30,7 +32,7 @@ for (const key of ["target", "reference"]) {
 
 /** Ids of the rows whose longest matching prefix wins; more than one id is an ownership conflict. */
 const owners = (file, key) => {
-  const hits = rows.flatMap((row) =>
+  const hits = [...rows, { id: EXCLUDED, ...excluded }].flatMap((row) =>
     row[key].filter((prefix) => file.startsWith(prefix)).map((prefix) => [prefix.length, row.id])
   );
   const longest = Math.max(0, ...hits.map(([length]) => length));
@@ -43,7 +45,7 @@ const isReference = (f) =>
   !/\.d\.ts$|\.(spec|stories|test)\.ts$|\/testing\/|security-probes/.test(f);
 
 const angular = files(reference);
-const sources = angular.filter(isReference);
+const sources = angular.filter(isReference).filter((f) => !owners(f, "reference").includes(EXCLUDED));
 for (const file of sources) {
   const ids = owners(file, "reference");
   if (ids.length !== 1) errors.push(`for-angular ${file}: owned by ${ids.length} rows`);

@@ -51,11 +51,12 @@ source of behaviour. It is a port of an older for-angular and is only reused whe
   Unknown engine props never reach a DOM element.
 - **C7** Every visible string is a translation key. The component follows the language and the color scheme when they change.
 - **C8** WCAG 2.2 AA: the for-angular roles, names, keyboard paths and focus return are kept and proven by gestures.
-- **C9** Function components, no `forwardRef` when Q6 is answered with React 19, stable keys, no `Math.random` and no mutation
+- **C9** Function components, no `forwardRef` (React 19, AD-009), stable keys, no `Math.random` and no mutation
   during render. Every component works under `StrictMode` and renders on the server without `window`.
 - **C10** The tag stays the for-angular selector, `ngx-decaf-*`, because models carry it in their decorators.
 - **C11** The spec walks every theme slot and union key through the DOM, reading classes from the theme constant, and covers the
   for-angular cases of that component. A case that cannot apply to React is listed in the row's report with the reason.
+- **C12** No Ionic in `src/lib` (AD-007): native and top-layer elements replace the Ionic ones of for-angular.
 
 ## Security
 
@@ -70,8 +71,7 @@ source of behaviour. It is a port of an older for-angular and is only reused whe
 - **P1** An entry imports the library through `@decaf-ts/for-react`, or a relative path only where today's build requires it;
   it never imports another entry except through its public path. The isolation and packaging specs of each entry stay green.
 - **P2** The vendor of an entry may differ from for-angular when the contract holds. for-react keeps its own:
-  `@dnd-kit` for `@angular/cdk/drag-drop`, `react-day-picker` for the calendar, `dhtmlx-gantt` for `@worktile/gantt`,
-  `@xyflow/react` for `ng-diagram`. Heavy vendors load lazily.
+  `@dnd-kit` for `@angular/cdk/drag-drop`, `react-day-picker` for the calendar, `dhtmlx-gantt` for `@worktile/gantt`. Heavy vendors load lazily.
 - **P3** An optional vendor belongs to its entry only and is an optional peer dependency.
 
 ## How rows run
@@ -85,7 +85,7 @@ source of behaviour. It is a port of an older for-angular and is only reused whe
   `src/lib/engine/RgxRenderingEngine.tsx`, the barrels, `register-defaults.ts`,
   `scripts/**`, `tests/unit/surface.spec.ts`, `demo/App.tsx`, `demo/constants.ts`, `README.md` and `workdocs/*.md`. They are
   edited in the last commit of the row, on top of the branch tip.
-- **W4** R01 to R16 run in order. After R16, rows without a dependency between them may run in parallel, except for W3.
+- **W4** R00 to R16 run in order. After R16, rows without a dependency between them may run in parallel, except for W3.
 - **W5** The branch stays green at every commit. A row adds the new code, moves the callers, and deletes what it replaces with
   the tests that proved it. Row R01 is additive. The old path
   (`renderFieldDefinition`, `render`, the static form registry, `RgxModelRenderer`, `RgxComponentRenderer`) works until R13, which
@@ -93,6 +93,8 @@ source of behaviour. It is a port of an older for-angular and is only reused whe
   as the layout, keeps accepting `childrenDefinitions` and `formProvider` until then.
 - **W6** No compatibility alias for a removed or renamed component (version 0.0.1, no dependent package in the workspace).
 - **W7** Commits: `DECAF-895: <type>(<scope>): <summary>`, no co-author or tool attribution line. Push only when the owner asks.
+- **W8** The graph editor, `src/diagrams/**` with its specs, is out of the program (AD-010). It stays as it is and its specs stay
+  green. A row touches it only to update an import of a symbol that the row moves or deletes.
 
 ## Gates of every row
 
@@ -114,7 +116,8 @@ change; a gate that is already red is reported to the owner before it is touched
 
 ## Skills
 
-There is no React skill in the global catalog, in for-angular or here. for-react has no `AGENTS.md` and no local skills (Q10).
+There is no React skill in the global catalog, in for-angular or here. for-react has no `AGENTS.md` and no local skills: R00 creates `AGENTS.md` and R06 the
+`decaf-react-component` skill (AD-013). From then on both columns below load them first.
 
 | Skill | Implementer | Reviewer | Why |
 | --- | --- | --- | --- |
@@ -128,7 +131,7 @@ There is no React skill in the global catalog, in for-angular or here. for-react
 | for-angular `decaf-angular-route-access`, `decaf-angular-providers`, `decaf-angular-pages` | R15 | R15 | guards, providers, page types |
 | `frontend-design`, `accessibility-audit` | every UI row | every UI row | quality floor and WCAG 2.2 AA |
 | `playwright-cli`, `playwright-tests` | rows with a screen | same | visual check and e2e |
-| `security-check` | R02, R05-R07, R19, R31, R33 | same | HTML, SVG and URL sinks |
+| `security-check` | R02, R05-R07, R19, R31 | same | HTML, SVG and URL sinks |
 | `code-reviewer` | no | yes | review of each row |
 
 The for-angular skills live in `/home/demerson/development/pdm/decaf/decaf-ts/for-angular/workdocs/ai/skills/<name>/SKILL.md`.

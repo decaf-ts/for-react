@@ -14,16 +14,13 @@ Criado em 28/12/2026 às 13:25 por `claude/opus-5.6`.
 
 ## O que revisar
 
-- [roadmap.md](file:///home/demerson/development/pdm/decaf/decaf-ts/for-react/workdocs/ai/specs/features/for-react-new-pattern-program/roadmap.md) — a ordem das 35 linhas e, no fim, as perguntas Q1 a Q10.
+- [roadmap.md](file:///home/demerson/development/pdm/decaf/decaf-ts/for-react/workdocs/ai/specs/features/for-react-new-pattern-program/roadmap.md) — a ordem das linhas (R00 a R33). As dez perguntas já foram respondidas e estão registradas.
 - [plan.md da linha R01](file:///home/demerson/development/pdm/decaf/decaf-ts/for-react/workdocs/ai/specs/features/react-engine-core/plan.md) — as cinco portas de mão única em `Landing` e os 33 critérios.
 - [inventory.md](file:///home/demerson/development/pdm/decaf/decaf-ts/for-react/workdocs/ai/specs/features/for-react-new-pattern-program/inventory.md) — a seção 3, com o que sai do for-react.
 - [POLICY.md](file:///home/demerson/development/pdm/decaf/decaf-ts/for-react/workdocs/ai/specs/features/for-react-new-pattern-program/POLICY.md) — como cada peça do Angular vira React.
 
 ## O que eu preciso ver
 
-- As respostas de Q1 (o objeto que os handlers recebem) e Q2 (nomes e tags). Sem elas a linha R01 não começa.
-- As respostas de Q3 a Q6 antes da parte visual (R05 e R06). Q9 trava a R04 e a R16. Q7 e Q8 só
-  travam as linhas do editor de grafos e da remoção do `agent`. Q10 não trava nada.
 - A aprovação do plano da R01, nas suas palavras. Ela vai para a linha `**Approved**` do arquivo.
 - As suposições marcadas com `n` no fim do plano. Se discordar de alguma, o plano muda antes da implementação.
 

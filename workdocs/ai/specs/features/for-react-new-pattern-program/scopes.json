@@ -1,6 +1,14 @@
 {
-  "$comment": "Path prefixes owned by each roadmap row. The longest matching prefix wins, so ownership is unique. `target` = for-react paths, existing or to create; `reference` = for-angular sources to port; `contracts` = for-angular src/lib/engine/contract/<name>-contract.spec.ts closed by the row.",
+  "$comment": "Path prefixes owned by each roadmap row. The longest matching prefix wins, so ownership is unique. `target` = for-react paths, existing or to create; `reference` = for-angular sources to port; `contracts` = for-angular src/lib/engine/contract/<name>-contract.spec.ts closed by the row. `excluded` = the graph editor, out of the program (AD-010).",
+  "excluded": { "target": ["src/diagrams/"], "reference": ["src/diagrams/"] },
   "rows": [
+    {
+      "id": "R00",
+      "name": "repository-guidance",
+      "target": ["AGENTS.md", "workdocs/ai/skills/"],
+      "reference": [],
+      "contracts": []
+    },
     {
       "id": "R01",
       "name": "engine-core",
@@ -123,8 +131,8 @@
     {
       "id": "R18",
       "name": "builders",
-      "target": ["src/builders/", "src/lib/components/dashboard/", "src/lib/components/model-builder/"],
-      "reference": ["src/builders/"],
+      "target": ["src/builders/", "src/lib/components/dashboard/", "src/lib/components/model-builder/", "src/lib/utils/structured-output.ts"],
+      "reference": ["src/builders/", "src/diagrams/structured-output.ts"],
       "contracts": []
     },
     {
@@ -227,20 +235,6 @@
     },
     {
       "id": "R33",
-      "name": "diagrams-data",
-      "target": ["src/diagrams/", "src/lib/utils/structured-output.ts"],
-      "reference": ["src/diagrams/"],
-      "contracts": []
-    },
-    {
-      "id": "R34",
-      "name": "diagrams-ui",
-      "target": ["src/diagrams/components/", "src/diagrams/parameters/components/", "src/diagrams/diagrams.css"],
-      "reference": ["src/diagrams/components/graph/components/", "src/diagrams/components/graph/parameters/components/", "src/diagrams/components/graph/NgxGraphDirective.ts", "src/diagrams/components/graph/tokens/"],
-      "contracts": []
-    },
-    {
-      "id": "R35",
       "name": "demo-and-release-close",
       "target": ["demo/"],
       "reference": [],

@@ -6,18 +6,23 @@ left out. `node check-program.mjs` proves that no decorated for-angular class an
 
 Actions: `rewrite` = a counterpart exists and is rebuilt to the contract in [POLICY.md](POLICY.md); `create` = no
 counterpart; `delete` = no for-angular equivalent (AD-001); `merge` = the content moves into another file. Names in
-`Target` assume the answer recommended for Q2.
+`Target` follow AD-005.
+
+The graph editor is out of the program (AD-010), so its 63 decorated classes and 46 other modules are not listed or counted.
+It is all of `src/diagrams` in both repositories: the `./diagrams` entry of for-angular exports only
+`components/graph`. The one module beside the editor is the helper `diagrams/structured-output.ts`, which has no component.
+In for-react it lives in `src/lib/utils` and the model builder imports it, so it stays in the program, in R18.
 
 ## Totals
 
 | Kind | for-angular | rewrite | create |
 | --- | ---: | ---: | ---: |
-| component | 148 | 79 | 69 |
-| directive | 22 | 10 | 12 |
-| service | 32 | 25 | 7 |
+| component | 111 | 43 | 68 |
+| directive | 21 | 10 | 11 |
+| service | 7 | 4 | 3 |
 | pipe | 4 | 3 | 1 |
-| **decorated classes** | **206** | **117** | **89** |
-| other source modules (section 2) | 146 | 73 | 70 (plus 3 not ported) |
+| **decorated classes** | **143** | **60** | **83** |
+| other source modules (section 2) | 100 | 40 | 59 (plus 1 not ported) |
 
 No for-react component meets the new contract today: the tree has no `theme.ts`, no story and no component `README.md` under
 `src/lib/components`, so nothing is marked as done.
@@ -242,74 +247,6 @@ No for-react component meets the new contract today: the tree has no `theme.ts`,
 | `TerminalQuestionComponent` | component | `ngx-decaf-terminal-question` | `terminal/components/terminal-question/terminal-question.component.ts` | none | create | component `RgxTerminalQuestion` | R32 |
 | `TerminalSurfaceComponent` | component | `ngx-decaf-terminal-surface` | `terminal/components/terminal-surface/terminal-surface.component.ts` | none | create | component `RgxTerminalSurface` | R32 |
 
-### diagrams
-
-| for-angular class | Kind | Selector | File | for-react today | Action | Target | Row |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `NgxGraphDirective` | directive | - | `diagrams/components/graph/NgxGraphDirective.ts` | none | create | hook `useGraphEditor` | R34 |
-| `GraphEngineCapabilityApi` | service | - | `diagrams/components/graph/capabilities/GraphEngineCapabilityApi.ts` | `GraphEngineCapabilityApi` (`diagrams/capabilities/GraphEngineCapabilityApi.ts`) | rewrite | class `GraphEngineCapabilityApi` | R33 |
-| `GraphEngineCapabilityService` | service | - | `diagrams/components/graph/capabilities/GraphEngineCapabilityService.ts` | `GraphEngineCapabilityService` (`diagrams/capabilities/GraphEngineCapabilityService.ts`) | rewrite | class `GraphEngineCapabilityService` | R33 |
-| `GraphEngineCapabilityStore` | service | - | `diagrams/components/graph/capabilities/GraphEngineCapabilityStore.ts` | `GraphEngineCapabilityStore` (`diagrams/capabilities/GraphEngineCapabilityStore.ts`) | rewrite | class `GraphEngineCapabilityStore` | R33 |
-| `GraphNodeCatalogApi` | service | - | `diagrams/components/graph/catalog/GraphNodeCatalogApi.ts` | `GraphNodeCatalogApi` (`diagrams/catalog/GraphNodeCatalogApi.ts`) | rewrite | class `GraphNodeCatalogApi` | R33 |
-| `GraphNodeCatalogCompositeSource` | service | - | `diagrams/components/graph/catalog/GraphNodeCatalogCompositeSource.ts` | `GraphNodeCatalogCompositeSource` (`diagrams/catalog/GraphNodeCatalogCompositeSource.ts`) | rewrite | class `GraphNodeCatalogCompositeSource` | R33 |
-| `GraphNodeCatalogService` | service | - | `diagrams/components/graph/catalog/GraphNodeCatalogService.ts` | `GraphNodeCatalogService` (`diagrams/catalog/GraphNodeCatalogService.ts`) | rewrite | class `GraphNodeCatalogService` | R33 |
-| `GraphNodeCatalogStore` | service | - | `diagrams/components/graph/catalog/GraphNodeCatalogStore.ts` | `GraphNodeCatalogStore` (`diagrams/catalog/GraphNodeCatalogStore.ts`) | rewrite | class `GraphNodeCatalogStore` | R33 |
-| `GraphNodeCatalogFixtureSource` | service | - | `diagrams/components/graph/catalog/GraphNodeManifestFixtures.ts` | `GraphNodeCatalogFixtureSource` (`diagrams/catalog/GraphNodeManifestFixtures.ts`) | rewrite | class `GraphNodeCatalogFixtureSource` | R33 |
-| `GraphBoundaryNodeTemplateComponent` | component | `app-graph-boundary-node-template` | `diagrams/components/graph/components/boundary-node-template/boundary-node-template.component.ts` | `BoundaryNodeTemplate` (`diagrams/components/graph/BoundaryNodeTemplate.tsx`) | rewrite | component `GraphBoundaryNodeTemplate` | R34 |
-| `GraphChatComponent` | component | `ngx-decaf-graph-chat` | `diagrams/components/graph/components/chat/chat.component.ts` | `GraphChatComponent` (`diagrams/components/graph/GraphChat.tsx`) | rewrite | component `GraphChat` | R34 |
-| `GraphCodeEditorHostComponent` | component | `app-code-editor` | `diagrams/components/graph/components/feature-host/graph-code-editor-host.component.ts` | `GraphCodeEditorHostComponent` (`diagrams/components/graph/GraphFeatureHosts.tsx`) | rewrite | component `GraphCodeEditorHost` | R34 |
-| `GraphModelBuilderHostComponent` | component | `ngx-decaf-model-builder` | `diagrams/components/graph/components/feature-host/graph-model-builder-host.component.ts` | `GraphModelBuilderHostComponent` (`diagrams/components/graph/GraphFeatureHosts.tsx`) | rewrite | component `GraphModelBuilderHost` | R34 |
-| `GraphConditionEditorComponent` | component | `app-graph-condition-editor` | `diagrams/components/graph/components/graph-condition-editor/graph-condition-editor.component.ts` | `GraphConditionEditorComponent` (`diagrams/components/graph/GraphConditionEditor.tsx`) | rewrite | component `GraphConditionEditor` | R34 |
-| `GraphEdgeTemplateComponent` | component | `ngx-decaf-graph-edge-template` | `diagrams/components/graph/components/graph-edge-template/graph-edge-template.component.ts` | `GraphEdgeTemplateComponent` (`diagrams/components/graph/GraphEdgeTemplate.tsx`) | rewrite | component `GraphEdgeTemplate` | R34 |
-| `GraphEngineWorkflowPickerComponent` | component | `app-graph-engine-workflow-picker` | `diagrams/components/graph/components/graph-engine-workflow-picker/graph-engine-workflow-picker.component.ts` | `GraphEngineWorkflowPickerComponent` (`diagrams/components/graph/GraphEngineWorkflowPicker.tsx`) | rewrite | component `GraphEngineWorkflowPicker` | R34 |
-| `GraphGhostNodeTemplateComponent` | component | `app-graph-ghost-node-template` | `diagrams/components/graph/components/graph-ghost-node-template/graph-ghost-node-template.component.ts` | `GraphGhostNodeTemplateComponent` (`diagrams/components/graph/GraphGhostNodeTemplate.tsx`) | rewrite | component `GraphGhostNodeTemplate` | R34 |
-| `GraphHeaderbarComponent` | component | `ngx-decaf-graph-headerbar` | `diagrams/components/graph/components/graph-headerbar/graph-headerbar.component.ts` | `GraphHeaderbarComponent` (`diagrams/components/graph/GraphHeaderbar.tsx`) | rewrite | component `GraphHeaderbar` | R34 |
-| `GraphIoViewerComponent` | component | `app-graph-io-viewer` | `diagrams/components/graph/components/graph-io-viewer/graph-io-viewer.component.ts` | `GraphIoViewerComponent` (`diagrams/components/graph/graph-io-viewer.component.tsx`) | rewrite | component `GraphIoViewer` | R34 |
-| `GraphLogsWidgetComponent` | component | `app-graph-logs-widget` | `diagrams/components/graph/components/graph-logs-widget/graph-logs-widget.component.ts` | `GraphLogsWidgetComponent` (`diagrams/components/graph/graph-logs-widget.component.tsx`) | rewrite | component `GraphLogsWidget` | R34 |
-| `GraphNodeEditModalComponent` | component | `app-graph-node-edit-modal` | `diagrams/components/graph/components/graph-node-edit-modal/graph-node-edit-modal.component.ts` | `GraphNodeEditModalComponent` (`diagrams/components/graph/GraphNodeEditModal.tsx`) | rewrite | component `GraphNodeEditModal` | R34 |
-| `GraphNodeInlineEditorComponent` | component | `app-graph-node-inline-editor` | `diagrams/components/graph/components/graph-node-inspection/graph-node-inline-editor.component.ts` | `GraphNodeInlineEditorComponent` (`diagrams/components/graph/GraphInlineEditors.tsx`) | rewrite | component `GraphNodeInlineEditor` | R34 |
-| `GraphNodeInspectionComponent` | component | `app-graph-node-inspection` | `diagrams/components/graph/components/graph-node-inspection/graph-node-inspection.component.ts` | `GraphNodeInspectionComponent` (`diagrams/components/graph/GraphNodeInspection.tsx`) | rewrite | component `GraphNodeInspection` | R34 |
-| `GraphNodePinningService` | service | - | `diagrams/components/graph/components/graph-node-inspection/graph-node-pinning.service.ts` | none | create | class `GraphNodePinningService` | R34 |
-| `GraphWorkflowInputEditorComponent` | component | `app-graph-workflow-input-editor` | `diagrams/components/graph/components/graph-node-inspection/graph-workflow-input-editor.component.ts` | `GraphWorkflowInputEditorComponent` (`diagrams/components/graph/GraphInlineEditors.tsx`) | rewrite | component `GraphWorkflowInputEditor` | R34 |
-| `GraphNodeTemplateComponent` | component | `app-graph-node-template` | `diagrams/components/graph/components/graph-node-template/graph-node-template.component.ts` | `GraphNodeTemplateComponent` (`diagrams/components/graph/GraphNodeTemplate.tsx`) | rewrite | component `GraphNodeTemplate` | R34 |
-| `GraphPortFieldComponent` | component | `app-graph-port-field` | `diagrams/components/graph/components/graph-port-field/graph-port-field.component.ts` | `GraphPortFieldComponent` (`diagrams/components/graph/GraphPortField.tsx`) | rewrite | component `GraphPortField` | R34 |
-| `GraphCanvasControlService` | service | - | `diagrams/components/graph/components/graph-renderer/graph-canvas-control.service.ts` | none | create | class `GraphCanvasControlService` | R34 |
-| `GraphRendererComponent` | component | `app-graph-renderer` | `diagrams/components/graph/components/graph-renderer/graph-renderer.component.ts` | `GraphRendererComponent` (`diagrams/components/graph/GraphRenderer.tsx`) | rewrite | component `GraphRenderer` | R34 |
-| `GraphSwitchEditModalComponent` | component | `app-graph-switch-edit-modal` | `diagrams/components/graph/components/graph-switch-edit-modal/graph-switch-edit-modal.component.ts` | `GraphSwitchEditModalComponent` (`diagrams/components/graph/GraphSwitchEditModal.tsx`) | rewrite | component `GraphSwitchEditModal` | R34 |
-| `GraphTemplatesGalleryComponent` | component | `ngx-decaf-graph-templates-gallery` | `diagrams/components/graph/components/graph-templates-gallery/graph-templates-gallery.component.ts` | none | create | component `GraphTemplatesGallery` | R34 |
-| `GraphToolbarComponent` | component | `app-graph-toolbar` | `diagrams/components/graph/components/graph-toolbar/graph-toolbar.component.ts` | `GraphToolbarComponent` (`diagrams/components/graph/GraphToolbar.tsx`) | rewrite | component `GraphToolbar` | R34 |
-| `GraphHomeComponent` | component | `ngx-decaf-graph-home` | `diagrams/components/graph/components/home/home.component.ts` | `GraphHomeComponent` (`diagrams/components/graph/GraphHome.tsx`) | rewrite | component `GraphHome` | R34 |
-| `GraphSidebarMenuComponent` | component | `ngx-decaf-graph-sidebar-menu` | `diagrams/components/graph/components/sidebar-menu/sidebar-menu.component.ts` | `GraphSidebarMenuComponent` (`diagrams/components/graph/GraphSidebarMenu.tsx`) | rewrite | component `GraphSidebarMenu` | R34 |
-| `GraphWorkflowDocumentStore` | service | - | `diagrams/components/graph/document/GraphWorkflowDocumentStore.ts` | `GraphWorkflowDocumentStore` (`diagrams/document/GraphWorkflowDocumentStore.ts`) | rewrite | class `GraphWorkflowDocumentStore` | R33 |
-| `GraphExecutionService` | service | - | `diagrams/components/graph/execution/GraphExecutionService.ts` | `GraphExecutionService` (`diagrams/execution/GraphExecutionService.ts`) | rewrite | class `GraphExecutionService` | R33 |
-| `GraphNodeExecutionService` | service | - | `diagrams/components/graph/execution/GraphNodeExecutionService.ts` | none | create | class `GraphNodeExecutionService` | R33 |
-| `GraphTranslateService` | service | - | `diagrams/components/graph/i18n/graph-translate.service.ts` | `GraphTranslateService` (`diagrams/i18n/GraphTranslate.ts`) | rewrite | class `GraphTranslateService` | R33 |
-| `GraphParameterFormBuilder` | service | - | `diagrams/components/graph/parameters/GraphParameterFormBuilder.ts` | `GraphParameterFormBuilder` (`diagrams/parameters/GraphParameterFormBuilder.ts`) | rewrite | class `GraphParameterFormBuilder` | R33 |
-| `GraphParameterRendererRegistry` | service | - | `diagrams/components/graph/parameters/GraphParameterRendererRegistry.ts` | `GraphParameterRendererRegistry` (`diagrams/parameters/GraphParameterRendererRegistry.ts`) | rewrite | class `GraphParameterRendererRegistry` | R33 |
-| `GraphBooleanParameterComponent` | component | `app-graph-boolean-parameter` | `diagrams/components/graph/parameters/components/graph-boolean-parameter.component.ts` | `GraphBooleanParameterComponent` (`diagrams/parameters/components/graph-boolean-parameter.component.tsx`) | rewrite | component `GraphBooleanParameter` | R34 |
-| `GraphCodeParameterComponent` | component | `app-graph-code-parameter` | `diagrams/components/graph/parameters/components/graph-code-parameter.component.ts` | `GraphCodeParameterComponent` (`diagrams/parameters/components/graph-code-parameter.component.tsx`) | rewrite | component `GraphCodeParameter` | R34 |
-| `GraphCollectionParameterComponent` | component | `app-graph-collection-parameter` | `diagrams/components/graph/parameters/components/graph-collection-parameter.component.ts` | `GraphCollectionParameterComponent` (`diagrams/parameters/components/graph-collection-parameter.component.tsx`) | rewrite | component `GraphCollectionParameter` | R34 |
-| `GraphCredentialParameterComponent` | component | `app-graph-credential-parameter` | `diagrams/components/graph/parameters/components/graph-credential-parameter.component.ts` | `GraphCredentialParameterComponent` (`diagrams/parameters/components/graph-credential-parameter.component.tsx`) | rewrite | component `GraphCredentialParameter` | R34 |
-| `GraphExpressionParameterComponent` | component | `app-graph-expression-parameter` | `diagrams/components/graph/parameters/components/graph-expression-parameter.component.ts` | `GraphExpressionParameterComponent` (`diagrams/parameters/components/graph-expression-parameter.component.tsx`) | rewrite | component `GraphExpressionParameter` | R34 |
-| `GraphGenericParameterComponent` | component | `app-graph-generic-parameter` | `diagrams/components/graph/parameters/components/graph-generic-parameter.component.ts` | `GraphGenericParameterComponent` (`diagrams/parameters/components/graph-generic-parameter.component.tsx`) | rewrite | component `GraphGenericParameter` | R34 |
-| `GraphHiddenParameterComponent` | component | `app-graph-hidden-parameter` | `diagrams/components/graph/parameters/components/graph-hidden-parameter.component.ts` | `GraphHiddenParameterComponent` (`diagrams/parameters/components/graph-hidden-parameter.component.tsx`) | rewrite | component `GraphHiddenParameter` | R34 |
-| `GraphNoticeParameterComponent` | component | `app-graph-notice-parameter` | `diagrams/components/graph/parameters/components/graph-notice-parameter.component.ts` | `GraphNoticeParameterComponent` (`diagrams/parameters/components/graph-notice-parameter.component.tsx`) | rewrite | component `GraphNoticeParameter` | R34 |
-| `GraphNumberParameterComponent` | component | `app-graph-number-parameter` | `diagrams/components/graph/parameters/components/graph-number-parameter.component.ts` | `GraphNumberParameterComponent` (`diagrams/parameters/components/graph-number-parameter.component.tsx`) | rewrite | component `GraphNumberParameter` | R34 |
-| `GraphObjectParameterComponent` | component | `app-graph-object-parameter` | `diagrams/components/graph/parameters/components/graph-object-parameter.component.ts` | `GraphObjectParameterComponent` (`diagrams/parameters/components/graph-object-parameter.component.tsx`) | rewrite | component `GraphObjectParameter` | R34 |
-| `GraphOptionsParameterComponent` | component | `app-graph-options-parameter` | `diagrams/components/graph/parameters/components/graph-options-parameter.component.ts` | `GraphOptionsParameterComponent` (`diagrams/parameters/components/graph-options-parameter.component.tsx`) | rewrite | component `GraphOptionsParameter` | R34 |
-| `GraphParameterFieldComponent` | component | `app-graph-parameter-field` | `diagrams/components/graph/parameters/components/graph-parameter-field.component.ts` | `GraphParameterFieldComponent` (`diagrams/parameters/components/graph-parameter-field.component.tsx`) | rewrite | component `GraphParameterField` | R34 |
-| `GraphResourceLocatorParameterComponent` | component | `app-graph-resource-locator-parameter` | `diagrams/components/graph/parameters/components/graph-resource-locator-parameter.component.ts` | `GraphResourceLocatorParameterComponent` (`diagrams/parameters/components/graph-resource-locator-parameter.component.tsx`) | rewrite | component `GraphResourceLocatorParameter` | R34 |
-| `GraphTextParameterComponent` | component | `app-graph-text-parameter` | `diagrams/components/graph/parameters/components/graph-text-parameter.component.ts` | `GraphTextParameterComponent` (`diagrams/parameters/components/graph-text-parameter.component.tsx`) | rewrite | component `GraphTextParameter` | R34 |
-| `GraphRunClient` | service | - | `diagrams/components/graph/runs/GraphRunClient.ts` | `GraphRunClient` (`diagrams/runs/GraphRunClient.ts`) | rewrite | class `GraphRunClient` | R33 |
-| `GraphRunEventClient` | service | - | `diagrams/components/graph/runs/GraphRunEventClient.ts` | `GraphRunEventClient` (`diagrams/runs/GraphRunEventClient.ts`) | rewrite | class `GraphRunEventClient` | R33 |
-| `GraphAutoSaveService` | service | - | `diagrams/components/graph/services/GraphAutoSaveService.ts` | `GraphAutoSaveService` (`diagrams/services/GraphAutoSaveService.ts`) | rewrite | class `GraphAutoSaveService` | R33 |
-| `GraphHistoryService` | service | - | `diagrams/components/graph/services/GraphHistoryService.ts` | `GraphHistoryService` (`diagrams/services/GraphHistoryService.ts`) | rewrite | class `GraphHistoryService` | R33 |
-| `GraphKeyboardShortcutsService` | service | - | `diagrams/components/graph/services/GraphKeyboardShortcutsService.ts` | `GraphKeyboardShortcutsService` (`diagrams/services/GraphKeyboardShortcutsService.ts`) | rewrite | class `GraphKeyboardShortcutsService` | R33 |
-| `GraphMutationDetectorService` | service | - | `diagrams/components/graph/services/GraphMutationDetectorService.ts` | `GraphMutationDetectorService` (`diagrams/services/GraphMutationDetectorService.ts`) | rewrite | class `GraphMutationDetectorService` | R33 |
-| `GraphSaveService` | service | - | `diagrams/components/graph/services/GraphSaveService.ts` | `GraphSaveService` (`diagrams/services/GraphSaveService.ts`) | rewrite | class `GraphSaveService` | R33 |
-| `GraphWorkflowTransferService` | service | - | `diagrams/components/graph/services/GraphWorkflowTransferService.ts` | none | create | class `GraphWorkflowTransferService` | R33 |
-| `GraphWorkflowValidateClient` | service | - | `diagrams/components/graph/validation/GraphWorkflowValidateClient.ts` | `GraphWorkflowValidateClient` (`diagrams/validation/GraphWorkflowValidateClient.ts`) | rewrite | class `GraphWorkflowValidateClient` | R33 |
-
 ## 2. Other for-angular source modules
 
 Engine, handlers, stores, helpers and types that carry no Angular class decorator. Barrels and `theme.ts` files are not listed:
@@ -336,53 +273,7 @@ a barrel follows its folder and a `theme.ts` follows its component.
 | `charts/components/echarts/echarts-theme.ts` | none | create | R22 |
 | `charts/components/echarts/virtual-dataset.ts` | `charts/virtual-dataset.ts` | rewrite | R22 |
 | `cron/components/cron-builder/half-hour-step.ts` | none | create | R25 |
-| `diagrams/components/graph/capabilities/GraphEngineCapability.ts` | `diagrams/capabilities/GraphEngineCapability.ts` | rewrite | R33 |
-| `diagrams/components/graph/capabilities/GraphEngineCapabilityGates.ts` | `diagrams/capabilities/GraphEngineCapabilityGates.ts` | rewrite | R33 |
-| `diagrams/components/graph/catalog/GraphNodeBackendCatalogueKinds.ts` | none | create | R33 |
-| `diagrams/components/graph/catalog/GraphNodeCatalogReader.ts` | `diagrams/catalog/GraphNodeCatalogReader.ts` | rewrite | R33 |
-| `diagrams/components/graph/catalog/GraphNodeManifestSnapshot.ts` | `diagrams/catalog/GraphNodeManifestSnapshot.ts` | rewrite | R33 |
-| `diagrams/components/graph/catalog/GraphNodeResolution.ts` | `diagrams/catalog/GraphNodeResolution.ts` | rewrite | R33 |
-| `diagrams/components/graph/components/feature-host/graph-feature-components.ts` | none | create | R34 |
-| `diagrams/components/graph/components/feature-host/graph-feature-host-helpers.ts` | none | create | R34 |
-| `diagrams/components/graph/components/for-angular-graph-components.module.ts` | none | do not port | R34 |
-| `diagrams/components/graph/components/graph-node-template/graph-node-status.ts` | none | create | R34 |
-| `diagrams/components/graph/components/graph-port-field/graph-port-value.ts` | `diagrams/components/graph/graph-port-value.ts` | rewrite | R34 |
-| `diagrams/components/graph/components/graph-port-field/graph-preview.ts` | none | create | R34 |
-| `diagrams/components/graph/components/graph-renderer/graph-node-picker.ts` | none | create | R34 |
-| `diagrams/components/graph/document/GraphCanvasAnnotations.ts` | none | create | R33 |
-| `diagrams/components/graph/document/GraphCanvasPortIds.ts` | none | create | R33 |
-| `diagrams/components/graph/document/GraphDiagramAdapter.ts` | `diagrams/document/GraphDiagramAdapter.ts` | rewrite | R33 |
-| `diagrams/components/graph/document/GraphDiagramMutationTranslator.ts` | `diagrams/document/GraphDiagramMutationTranslator.ts` | rewrite | R33 |
-| `diagrams/components/graph/document/GraphDocumentCommands.ts` | `diagrams/document/GraphDocumentCommands.ts` | rewrite | R33 |
-| `diagrams/components/graph/document/GraphDocumentMutation.ts` | `diagrams/document/GraphDocumentMutation.ts` | rewrite | R33 |
-| `diagrams/components/graph/document/GraphDocumentSelectors.ts` | `diagrams/document/GraphDocumentSelectors.ts` | rewrite | R33 |
-| `diagrams/components/graph/document/GraphNodePaletteFactory.ts` | `diagrams/document/GraphNodePaletteFactory.ts` | rewrite | R33 |
-| `diagrams/components/graph/document/GraphNodeValueHydration.ts` | `diagrams/document/GraphNodeValueHydration.ts` | rewrite | R33 |
-| `diagrams/components/graph/document/GraphWorkflowLayoutLoader.ts` | `diagrams/document/GraphWorkflowLayoutLoader.ts` | rewrite | R33 |
-| `diagrams/components/graph/document/LoopChainRepair.ts` | `diagrams/document/LoopChainRepair.ts` | rewrite | R33 |
-| `diagrams/components/graph/execution/GhostNodeStore.ts` | `diagrams/execution/GhostNodeStore.ts` | rewrite | R33 |
-| `diagrams/components/graph/execution/GraphExecutionStateMapper.ts` | `diagrams/execution/GraphExecutionStateMapper.ts` | rewrite | R33 |
-| `diagrams/components/graph/execution/GraphExecutionStateService.ts` | `diagrams/execution/GraphExecutionStateService.ts` | rewrite | R33 |
-| `diagrams/components/graph/execution/GraphInspectionStore.ts` | `diagrams/execution/GraphInspectionStore.ts` | rewrite | R33 |
-| `diagrams/components/graph/execution/GraphRunLogStore.ts` | `diagrams/execution/GraphRunLogStore.ts` | rewrite | R33 |
-| `diagrams/components/graph/execution/GraphSelectionStore.ts` | `diagrams/execution/GraphSelectionStore.ts` | rewrite | R33 |
-| `diagrams/components/graph/interfaces.ts` | `diagrams/interfaces.ts` | rewrite | R33 |
-| `diagrams/components/graph/n8n/GraphN8nImport.ts` | none | create | R33 |
-| `diagrams/components/graph/parameters/GraphParameterRendererContract.ts` | `diagrams/parameters/GraphParameterRendererContract.ts` | rewrite | R33 |
-| `diagrams/components/graph/parameters/GraphParameterValidationMapper.ts` | `diagrams/parameters/GraphParameterValidationMapper.ts` | rewrite | R33 |
-| `diagrams/components/graph/parameters/GraphParameterVisibilityEvaluator.ts` | `diagrams/parameters/GraphParameterVisibilityEvaluator.ts` | rewrite | R33 |
-| `diagrams/components/graph/port-zones.ts` | `diagrams/port-zones.ts` | rewrite | R33 |
-| `diagrams/components/graph/runs/GraphRunPresentation.ts` | `diagrams/runs/GraphRunPresentation.ts` | rewrite | R33 |
-| `diagrams/components/graph/runs/GraphRunStateStore.ts` | `diagrams/runs/GraphRunStateStore.ts` | rewrite | R33 |
-| `diagrams/components/graph/templates/GraphWorkflowTemplates.ts` | none | create | R33 |
-| `diagrams/components/graph/tokens/graph-configuration.tokens.ts` | `diagrams/tokens/graph-configuration.tokens.ts` | rewrite | R34 |
-| `diagrams/components/graph/tokens/graph-design.tokens.ts` | none | create | R34 |
-| `diagrams/components/graph/types.ts` | `diagrams/types.ts` | rewrite | R33 |
-| `diagrams/components/graph/utils.ts` | `diagrams/utils.ts` | rewrite | R33 |
-| `diagrams/components/graph/utils/graphAngularServiceShare.ts` | none | do not port | R33 |
-| `diagrams/components/graph/validation/GraphWorkflowValidityStore.ts` | `diagrams/validation/GraphWorkflowValidityStore.ts` | rewrite | R33 |
-| `diagrams/components/graph/workflow-inputs.ts` | `diagrams/workflow-inputs.ts` | rewrite | R33 |
-| `diagrams/structured-output.ts` | `lib/utils/structured-output.ts` | rewrite | R33 |
+| `diagrams/structured-output.ts` | `lib/utils/structured-output.ts` | rewrite | R18 |
 | `gantt/components/gantt/gantt-locale.ts` | none | create | R28 |
 | `gantt/components/gantt/gantt-mapping.ts` | `gantt/components/gantt/gantt-mapping.ts` | rewrite | R28 |
 | `gantt/components/gantt/gantt-task-detail.handler.ts` | none | create | R28 |
@@ -464,8 +355,7 @@ a barrel follows its folder and a `theme.ts` follows its component.
 | `terminal/components/terminal-emulator/terminal-theme.ts` | none | create | R32 |
 | `terminal/types.ts` | none | create | R32 |
 
-`do not port`: `ForAngularCommonModule`, `ForAngularGraphComponentsModule` and `graphAngularServiceShare` exist only for
-Angular modules and dependency injection.
+`do not port`: `ForAngularCommonModule` exists only for Angular modules and dependency injection.
 
 ## 3. for-react without a for-angular equivalent
 
@@ -535,7 +425,7 @@ plus the wiring listed in the R17 row of [roadmap.md](roadmap.md).
 | `RgxModelBuilder` in `src/lib` | the same component in `src/builders` | R18 |
 | the seven abstract `Rgx*Directive` classes of `src/lib/engine` that no component extends | the hooks of section 1, delivered by R02, R03, R04, R12 and R15. The classes extend each other and use `RgxEventEmitter`, so all of them leave together | R16 |
 | `RgxRepositoryDirective` / `RgxSvgDirective` | `useRgxRepository` / `useRgxSvg` | R04 / R06 |
-| `*Component` and unprefixed aliases in the entries (`KanbanBoardComponent`, `RgxKanban`, ...) | one name per component (Q2) | each entry row |
+| `*Component` and unprefixed aliases in the entries (`KanbanBoardComponent`, `RgxKanban`, ...) | one name per component (AD-005) | each entry row |
 
 ### 3.3 Other files
 
@@ -547,22 +437,16 @@ plus the wiring listed in the R17 row of [roadmap.md](roadmap.md).
 | `charts/hooks/useECharts.ts` | rewrite | React-only lifecycle hook; stays | R22 |
 | `cron/CronSelector.tsx` | delete | for-angular has only `ngx-decaf-cron-builder` and `ngx-decaf-cron-selector-field`; `CronSelectorField` and `CronBuilder` import from it today, so R25 cuts those imports first | R25 |
 | `cron/cron-utils.ts` | merge | into the cron builder folder | R25 |
-| `diagrams/components/graph/GraphCanvasContext.ts` | rewrite | React-only context that replaces `GraphCanvasControlService` injection; stays | R34 |
-| `diagrams/components/graph/graph-node-utils.ts` | merge | helpers that for-angular keeps inside the renderer, adapter or template component; the row confirms the destination | R34 |
-| `diagrams/document/GraphConnectionGuard.ts` | merge | helpers that for-angular keeps inside the renderer, adapter or template component; the row confirms the destination | R33 |
-| `diagrams/internal/config.ts` | rewrite | React-only replacement of Angular signals/RxJS; R33 decides if it survives | R33 |
-| `diagrams/internal/observable.ts` | rewrite | React-only replacement of Angular signals/RxJS; R33 decides if it survives | R33 |
-| `diagrams/internal/reactive.ts` | rewrite | React-only replacement of Angular signals/RxJS; R33 decides if it survives | R33 |
 | `gantt/components/gantt/gantt.types.ts` | merge | into the gantt `theme.ts` and entry types | R28 |
 | `global.d.ts` | keep | ambient types | R16 |
 | `index.ts` | keep | package entry | R16 |
 | `lib/components/register-defaults.ts` | rewrite | React-only: replaces `@Dynamic()` self-registration; stays | R16 |
 | `lib/engine/DynamicModule.ts` | delete | placeholder with no behaviour; no NgModule in React | R16 |
 | `lib/engine/RgxEventHandler.ts` | delete | `RgxEventEmitter`: outputs become callback props plus `node.emit`; the name is freed for the event handler base | R16 |
-| `lib/engine/overrides.ts` | ask owner (Q9) | `DecafAxiosHttpAdapter`: no counterpart in for-angular `src/`; not a component | R04 |
+| `lib/engine/overrides.ts` | delete | `DecafAxiosHttpAdapter`: no counterpart in for-angular `src/` (AD-012) | R04 |
 | `lib/i18n/data/en.ts` | rewrite | from `src/lib/i18n/data/en.json` of for-angular (whole catalog, 3085 lines) | R02 |
 | `lib/i18n/data/pt.ts` | rewrite | from `src/lib/i18n/data/pt.json` of for-angular (whole catalog, 3085 lines) | R02 |
 | `lib/index.ts` | keep | barrel | R16 |
-| `lib/model-builder/index.ts` | ask owner (Q9) | re-exports `ModelBuilder`/`AttributeBuilder` of `@decaf-ts/decorator-validation`; for-angular has no such export; not a component | R16 |
+| `lib/model-builder/index.ts` | keep | re-exports `ModelBuilder`/`AttributeBuilder` of `@decaf-ts/decorator-validation`; for-angular has no such export (AD-012) | R16 |
 | `lib/services/RgxContext.tsx` | rewrite | React-only: providers and hooks that replace Angular DI; stays | R02 |
 | `lib/utils/window.ts` | merge | into `src/lib/shared/helpers.ts`, as in for-angular | R02 |
