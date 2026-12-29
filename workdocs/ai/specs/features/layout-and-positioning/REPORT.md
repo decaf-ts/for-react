@@ -115,3 +115,294 @@ exit 0 (`ok: 34 rows, 357 for-angular sources, 25 contracts`). No gate was red b
 ## Tokens
 
 planner: not available
+implementer: not available
+
+## Implementer report - S1 to S3
+
+Code index: not used - no CodeGraph index (`.codegraph/` absent) and no Graphify index
+(`graphify-out/` absent) in this checkout; the `First query:` line in the prompt was `no index - use
+the paths below`.
+
+### What was built
+
+- **S1 (`831f138`):** `TooltipColor` and `LayoutGridGap` in `src/lib/shared/types.ts` (W3 early edit,
+  Landing door 1); the for-angular `ITooltipConfig` shape in `src/lib/engine/interfaces.ts`;
+  `layout.helpers.ts` (`resolveGridWidth`, `resolveFlexWidth`); `DecafGrid`, `DecafFlex` and `DecafCol`
+  with their type-only themes, READMEs and CSF3 stories; ported plain-CSS utility sheets `width.css`,
+  `grid.css`, `flex.css`, `visibility.css` with literal breakpoints/spacing and no `:root` palette;
+  specs `layout-helpers.spec.ts`, `grid.spec.tsx`, `flex.spec.tsx`, `col.spec.tsx`.
+- **S2 (`33e845b`):** `DecafLayout` with the for-angular row builder (rows normalization, `UIKeys.LAST`
+  placement, flex single-row growth, grid clamping, declared-count denominator, flex row-weight sum,
+  `maxColsLength`, raw fractions), engine `node.children` path rendering `<RgxNodeView node={child}/>`,
+  legacy `childrenDefinitions` path with `resolveDefinitionVisibility`, `operation` forwarding,
+  `ngx-decaf-crud-form` `DecafCard` wrap and deep-frozen input support, `wrapItems` `dcf-list-item`
+  wrapper, `layout.css` ported to the React column DOM, `layoutTheme`, README, story and
+  `layout.spec.tsx`; the legacy `RgxLayout` block and imports dropped from
+  `tests/unit/components-behavior.spec.tsx` (criterion 18).
+- **S2 story fix (`c3bd0d9`):** moved `registerDefaultComponents()` out of module evaluation into the
+  story render function so Storybook module loading has no registration side effect.
+- **S3 (`81b6760`):** `directives/grid/{constants,interfaces,helpers}.ts` (`getRows` ported),
+  `hooks/useRgxGrid.ts`, `directives/overlay-panel/overlay-panel.helpers.ts` (`openOverlayPanel`
+  verbatim) and `hooks/useRgxOverlayPanel.ts`; specs `use-rgx-grid.spec.tsx` and
+  `use-rgx-overlay-panel.spec.tsx`. Both hooks are SSR-safe (effects and guarded reads only).
+
+### Data shape
+
+`DecafLayout` consumes either `node.children` (engine path) or `childrenDefinitions: KeyValue[]`
+(legacy path, entries carrying `props.row`, `props.col`, `props.order`, `props.visibility`,
+`props.includeHidden`). Row definitions normalize to `{ title: string }`; built rows carry
+`{ title, cols: [{ key, width, hidden, definition?, node? }] }`. No persisted schema or storage key
+changes.
+
+### Deviations from the plan and flagged decisions
+
+DECISION FLAGGED FOR REVIEW: the `@uilayout` engine models in `layout.spec.tsx` pass
+`{ breakpoint: "medium" }` to reproduce criterion 15's `1-2@m` / `1-1@m` / `1-2@m` and
+`1-6@m` / `2-6@m` / `1-2@m` widths vs relying on the engine default breakpoint - `ui-decorators`
+stamps `breakpoint: UIMediaBreakPoints.LARGE` on `@uilayout` definition props, and `RgxNodeView`
+forwards every snapshot prop to `DecafLayout`, so the unadorned decorator yields `@l` widths.
+`DecafLayout` honors the breakpoint prop it receives; the test pins `medium` to match the
+criterion's exact widths (the for-angular decorator spec only forwarded selected props, omitting
+the engine's `breakpoint`).
+
+DECISION FLAGGED FOR REVIEW: legacy `operation` forwarding through `renderFieldDefinition` merges
+`operation` into the definition `props` before calling the engine vs passing it as a second
+argument - `renderFieldDefinition(def, inheritedHidden)` has no operation parameter and spreads
+`def.props` into the rendered component, so the merge is the only non-invasive way to forward the
+layout operation; `formProvider` and `parentForm` are accepted and merged the same way (the engine
+still supplies its own `formProvider` from `RgxFormService`).
+
+Implementation choices recorded for review:
+
+- `DecafGrid`, `DecafFlex` and `DecafCol` accept the common `locale` and `uid` props and render no
+  DOM attributes for them, matching the `DecafContainer` kit pattern (no criterion requires an id).
+- `DecafLayout` accepts `hidden` and maps it to the root section's `hidden` attribute, following the
+  `RgxNodeView` contract (the node view passes `hidden` declaratively to registered components).
+- Raw React `children` are not distributed into rows; they render after the built rows only when
+  neither `node` nor `childrenDefinitions` is present.
+- `layout.css` adapts the bordered/match selectors to `> div > :not(.dcf-grid)` so a nested grid
+  rendered as column content is not framed by an outer grid rule.
+- S1-S3 proofs that reference the S6 deliverables (`layout-contract.spec.tsx`,
+  `layout-theme-parity.spec.ts`, `npm run test:all`, `build:prod && test:lib`, `test:circular`,
+  `check-program.mjs`, `build-storybook`) are deferred to S6; they were not created or run in this
+  partial run.
+
+### Proofs run (verbatim results)
+
+S1 - `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/layout-helpers.spec.ts tests/unit/components/grid.spec.tsx tests/unit/components/flex.spec.tsx tests/unit/components/col.spec.tsx`
+```
+PASS tests/unit/components/layout-helpers.spec.ts
+  layout width resolvers (upstream contract)
+    ✓ emits raw grid fractions and collapses at the declared count
+    ✓ passes declared strings through in grid mode (only half/full alias)
+    ✓ supplies defaults for absent and zero columns
+    ✓ resolves flex weights against the row total and normalizes 2-4 and 3-6
+  layout width classes (width.css)
+    ✓ sizes every fraction up to six columns in width.css breakpoint blocks
+PASS tests/unit/components/grid.spec.tsx
+  DecafGrid
+    ✓ renders a single root with the base and default gap classes
+    ✓ walks every gap value from the grid theme
+    ✓ applies the match divider bordered and childWidth modifiers
+    ✓ drops the gap modifier when gap is empty
+    ✓ appends caller classes and attaches the ref to the root
+    ✓ overrides every theme slot through the theme prop
+    ✓ ships the ported grid utilities without a palette declaration
+PASS tests/unit/components/flex.spec.tsx
+  DecafFlex
+    ✓ renders only the base class by default
+    ✓ applies only configured flex modifier classes for every union key
+    ✓ emits the grid gap class for gap and caller classes
+    ✓ overrides every theme slot through the theme prop
+    ✓ ships the ported flex utilities without a palette declaration
+PASS tests/unit/components/col.spec.tsx
+  DecafCol
+    ✓ maps width aliases and named breakpoints from the theme map
+    ✓ emits no width class without a width
+    ✓ applies first and hidden classes and caller classes
+    ✓ attaches the ref to the root
+    ✓ overrides every theme slot through the theme prop
+    ✓ ships the ported visibility utilities without a palette declaration
+Test Suites: 4 passed, 4 total
+Tests:       23 passed, 23 total
+```
+
+S2 - `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/layout.spec.tsx`
+```
+PASS tests/unit/components/layout.spec.tsx
+  DecafLayout
+    ✓ adds the dark palette class on the root and ignores it when enableDarkMode is false
+    ✓ renders the layout section root and forwards the ref
+    ✓ places a LAST child without a row on the last declared row in grid and flex mode
+    ✓ keeps an explicit row on a LAST child
+    ✓ places an unordered child without a row on row one
+    ✓ groups multiple LAST children without rows on the last row
+    ✓ clamps children whose row exceeds the declared rows into the last row
+    ✓ flex mode grows the declared row from the children row props
+    ✓ omits row containers without children
+    ✓ derives grid widths from the declared column count
+    ✓ resolves flex weights for mixed columns and single-row full columns
+    ✓ uses full width when a child column is at least the row length
+    ✓ renders rows with the caller className and flex marker on the grid host
+    ✓ renders translated row titles as the first full-width column
+    ✓ translates the row title and follows language changes
+    ✓ passes breakpoint first and resolved visibility to cols
+    ✓ renders plain row blocks when grid is disabled
+    ✓ keeps the flex-mode marker on a plain row when the grid is disabled
+    ✓ renders engine-materialized layout rows from the node children with session lookup
+    ✓ reproduces the uilayout decorator grid contract through the engine
+    ✓ reproduces the uilayout decorator flex contract and row growth through the engine
+    ✓ groups children definitions into ordered rows and renderer columns
+    ✓ omits skipped definitions and keeps explicit visibility hidden false
+    ✓ widens children definitions into dcf-hidden columns when includeHidden is set
+    ✓ accepts a deep-frozen children definitions array without mutation
+    ✓ wraps crud form columns in a card and forwards cardBody and cardType
+    ✓ wraps cell content in a dcf-list-item element when wrapItems is true
+    ✓ renders no Ionic elements
+    ✓ overrides every theme slot through the theme prop
+    ✓ ships the ported layout utilities without a palette declaration
+Test Suites: 1 passed, 1 total
+Tests:       30 passed, 30 total
+```
+
+S3 - `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/hooks/use-rgx-grid.spec.tsx tests/unit/hooks/use-rgx-overlay-panel.spec.tsx`
+```
+PASS tests/unit/hooks/use-rgx-overlay-panel.spec.tsx
+  useRgxOverlayPanel / openOverlayPanel
+    ✓ does nothing without the Popover API
+    ✓ shows the panel below the anchor at its left edge at least as wide
+    ✓ leaves the width alone when matchWidth is false
+    ✓ closes when open becomes false and reopens when it becomes true
+    ✓ flips above when there is no room below and more room above
+    ✓ clamps horizontally inside the viewport
+    ✓ constrains the height and scrolls when neither side fits
+    ✓ reads placement alignment and gap from the panel CSS when auto
+    ✓ omits the inherited colour when inheritColor is false
+    ✓ reports the used side left and anchor rect through onPlace
+    ✓ repositions on window resize and on scroll of composed ancestors
+    ✓ ignores scrolls inside the panel
+    ✓ cleans up listeners observers and the popover style on close and unmount
+    ✓ does nothing on the server without window
+PASS tests/unit/hooks/use-rgx-grid.spec.tsx
+  getRows
+    ✓ groups visible children into rows with a 1px tolerance
+    ✓ sorts each row left to right and omits invisible children
+    ✓ normalizes offsets through the offsetParent chain when siblings differ
+    ✓ always returns at least one row
+  useRgxGrid
+    ✓ adds the base class to a host that is not skipped
+    ✓ toggles the margin class on later rows and the first-column class per row
+    ✓ toggles the last child of each row as first when document dir is rtl
+    ✓ skips hosts matching the grid skip selectors
+    ✓ skips missing observer implementations
+    ✓ bails out when the host is disconnected
+    ✓ disconnects observers and cancels the pending frame on unmount
+    ✓ renders on the server without window
+Test Suites: 2 passed, 2 total
+Tests:       26 passed, 26 total
+```
+
+Legacy (C18/C23/C46/C47 compatibility surface at head `c3bd0d9`) - `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/surface.spec.ts tests/unit/rendering.spec.tsx tests/unit/components.spec.tsx tests/unit/components-behavior.spec.tsx tests/unit/components/theme-contract.spec.tsx tests/unit/engine/core/exports.spec.ts tests/unit/styling/styles-bundle.spec.ts`
+```
+Test Suites: 7 passed, 7 total
+Tests:       67 passed, 67 total
+Time:        2.571 s
+```
+(`tests/unit/components-behavior.spec.tsx` passes after the legacy `RgxLayout` block removal.)
+
+Type-check - `npx tsc --noEmit -p tsconfig.json` -> exit 0, no diagnostics (run after each slice and
+after the story fix).
+Lint - `npm run lint` -> exit 0, no findings (run after each slice and after the story fix).
+
+### Reference Map
+
+- Target: `src/lib/components/layout/DecafLayout.tsx:1`, `src/lib/components/layout/layout.helpers.ts:1`,
+  `src/lib/components/layout/grid/DecafGrid.tsx:1`, `src/lib/components/layout/flex/DecafFlex.tsx:1`,
+  `src/lib/components/layout/col/DecafCol.tsx:1`, `src/lib/hooks/useRgxGrid.ts:1`,
+  `src/lib/hooks/useRgxOverlayPanel.ts:1`.
+- Analog (for-angular `dade7939`, read-only): `src/lib/components/layout/layout.component.ts:54`
+  (inputs `:56,62,64,66,68,71`, `buildRows` `:152`), `layout.component.html:1`,
+  `layout.component.scss:1`, `layout.helpers.ts:42,60`, `layout/theme.ts:28`,
+  `layout/grid/grid.component.ts:24`, `grid/theme.ts:20`, `grid/grid.component.html:1`,
+  `flex/flex.component.ts:24`, `flex/theme.ts:20`, `col/col.component.ts:24`, `col/theme.ts:8,31`,
+  `src/lib/directives/grid/constants.ts:17,26,35,48`, `grid/helpers.ts:23`, `grid/interfaces.ts:16,38`,
+  `overlay-panel/overlay-panel.helpers.ts:53`,
+  `src/assets/theme/utils/{width,grid,flex,visibility}.scss`,
+  `src/assets/theme/breakpoints.scss:14-21`, `src/assets/theme/variables.scss:104-109`.
+- Kit primitives used: `src/lib/components/button/DecafButton.tsx:156` (component pattern),
+  `src/lib/components/container/DecafContainer.tsx:55` (simple root),
+  `src/lib/components/card/DecafCard.tsx:170` (crud-form card wrap),
+  `src/lib/components/icon/DecafIcon.tsx:86`, `src/lib/components/card/theme.ts:104`.
+- Styles and tokens inherited: `src/lib/components/container/container.css:1` (component-owned CSS
+  with literal breakpoints and no palette), `src/lib/components/container/DecafContainer.stories.tsx:11`
+  (CSS import in stories), `src/lib/components/layout/visibility.css:1`,
+  `src/assets/theme/breakpoints.scss:14-21`, `src/assets/theme/variables.scss:104-109`.
+- Engine and helpers composed: `src/lib/engine/RgxRenderingEngine.tsx:340,741`,
+  `src/lib/engine/RgxNodeView.tsx:24`, `src/lib/engine/render-tree.ts:219`,
+  `src/lib/hooks/useRenderTree.ts:57`, `src/lib/component-renderer/RgxComponentRenderer.tsx:30`,
+  `src/lib/utils/helpers.ts:1005` (`mergeTheme`), `src/lib/shared/theme-testing.ts:65`,
+  `src/lib/hooks/useRgxBase.ts:74`, `src/lib/services/RgxContext.tsx:161`,
+  `src/lib/engine/constants.ts:26`.
+- Repository rules and skills applied:
+  `workdocs/ai/skills/decaf-react-component/SKILL.md:1` (folder layout, type-only theme, props/ref,
+  README/story/spec, SSR), `workdocs/ai/specs/features/for-react-new-pattern-program/POLICY.md:42`
+  (C1-C12), `AGENTS.md` repository guidance.
+- Gaps: no Graphify/CodeGraph index; theme parity and contract specs land in S6; the story visual
+  check is deferred to S6 (below).
+
+### Frontend report
+
+- **Deviations from analog and why:** `DecafGrid`/`DecafFlex`/`DecafCol` bind their classes to a
+  plain root `div` instead of an Angular host element (React 19 components render DOM); `DecafLayout`
+  adds the React `children`/`node`/`ref` props and `wrapItems` uses a `div.dcf-list-item` stopgap
+  until R14 (Landing door/assumptions); `layout.css` targets React column `div`s with
+  `> div > :not(.dcf-grid)` so nested grids are untouched; `DecafLayout` reads `useRgxBase` for the
+  dark palette class and `useTranslate` for row titles.
+- **Quality checklist:** decoration (no reflex ornament, tokens only): verified by class contract
+  specs; states and feedback (dropdown/tab/tooltip/visible-when states are S4-S6): not checked for
+  R08 beyond layout empty-row omission; accessibility (WCAG 2.2 AA): layout/grid/flex/col are
+  structural containers with no interactivity; native section/div semantics, dark class and
+  ref/className contracts verified by layout/grid/flex/col specs; keyboard/ARIA of the remaining
+  S4-S6 components: not checked in this partial run.
+- **Visual verification:** `not visually verified - check Layout/Grid (Default, Bordered, Gaps,
+  Child width, Dark mode, Theme override), Layout/Flex (Default, Column, Justify, Dark mode, Theme
+  override), Layout/Col (Default, Widths, Breakpoints, Dark mode, Theme override) and
+  Layout/Layout (Default, Titled rows, Flex mode, Plain rows, Wrap items, Dark mode, Theme
+  override) in light and dark at 375 px and 1280 px; S6 runs the full Storybook visual check and
+  records it here. Screenshots are not committed (POLICY gates).`
+- **Kit findings worth a ticket:** none found in S1-S3; the R07-noted missing `dcf-flex*` utilities
+  are closed by `src/lib/components/layout/flex.css`.
+- **Flagged decisions:** see the two `DECISION FLAGGED FOR REVIEW` entries above.
+
+### Documented symbols (JSDoc/TSDoc added or updated)
+
+`TooltipColor`, `LayoutGridGap` (`src/lib/shared/types.ts`), `ITooltipConfig`
+(`src/lib/engine/interfaces.ts`), `resolveGridWidth`, `resolveFlexWidth`
+(`src/lib/components/layout/layout.helpers.ts`), `ILayoutTheme`, `layoutTheme`
+(`src/lib/components/layout/theme.ts`), `IGridTheme`, `gridTheme`
+(`src/lib/components/layout/grid/theme.ts`), `IFlexTheme`, `flexTheme`
+(`src/lib/components/layout/flex/theme.ts`), `ColBreakPointSuffix`, `IColTheme`, `colTheme`
+(`src/lib/components/layout/col/theme.ts`), `DecafGridProps`, `DecafGrid`,
+`DecafFlexProps`, `FlexJustify`, `FlexAlign`, `FlexDirection`, `FlexWrap`, `DecafFlex`,
+`DecafColProps`, `resolveColWidth`, `DecafCol`, `DecafLayoutProps`, `DecafLayout`,
+`GRID_CLASS`, `GRID_MARGIN_CLASS`, `FIRST_COLUMN_CLASS`, `GRID_SKIP_SELECTORS`,
+`IGridRowItem`, `IGridOffset`, `getRows`, `useRgxGrid`, `OverlayAlign`, `OverlayPanelAlign`,
+`OverlayPlacement`, `IOverlayPanelOptions`, `openOverlayPanel`, `composedAncestors`,
+`IUseRgxOverlayPanelOptions`, `useRgxOverlayPanel`.
+
+### Files created/changed/deleted (S1 to S3)
+
+- Created: `src/lib/components/layout/layout.helpers.ts`, `theme.ts`, `width.css`, `grid.css`,
+  `flex.css`, `visibility.css`, `DecafLayout.tsx`, `layout.css`, `README.md`,
+  `DecafLayout.stories.tsx`, `grid/{DecafGrid.tsx,theme.ts,README.md,DecafGrid.stories.tsx}`,
+  `flex/{DecafFlex.tsx,theme.ts,README.md,DecafFlex.stories.tsx}`,
+  `col/{DecafCol.tsx,theme.ts,README.md,DecafCol.stories.tsx}`,
+  `src/lib/directives/grid/{constants.ts,interfaces.ts,helpers.ts}`,
+  `src/lib/directives/overlay-panel/overlay-panel.helpers.ts`, `src/lib/hooks/useRgxGrid.ts`,
+  `src/lib/hooks/useRgxOverlayPanel.ts`, `tests/unit/components/{layout-helpers.spec.ts,grid.spec.tsx,flex.spec.tsx,col.spec.tsx,layout.spec.tsx}`,
+  `tests/unit/hooks/{use-rgx-grid.spec.tsx,use-rgx-overlay-panel.spec.tsx}`.
+- Changed: `src/lib/shared/types.ts` (two shared types), `src/lib/engine/interfaces.ts`
+  (`ITooltipConfig` for-angular shape), `tests/unit/components-behavior.spec.tsx` (removed legacy
+  `RgxLayout` block and imports).
+- Deleted: none in S1-S3 (`RgxLayout.tsx`, `layout.component.css` and `RgxTooltip.tsx` remain for
+  the S6 removals).
