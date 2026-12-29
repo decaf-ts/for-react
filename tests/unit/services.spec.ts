@@ -1,4 +1,6 @@
-import { Condition, OrderDirection } from "@decaf-ts/core";
+import { Condition, Context, OrderDirection, pk } from "@decaf-ts/core";
+import type { RamFlags } from "@decaf-ts/core/ram";
+import { Model, model, required, type ModelArg } from "@decaf-ts/decorator-validation";
 import { WindowColorSchemes } from "../../src/lib/engine/constants";
 import { SessionRamAdapter } from "../../src/lib/engine/SessionRamAdapter";
 import { RgxRepositoryDirective } from "../../src/lib/engine/RgxRepositoryDirective";
@@ -164,6 +166,19 @@ describe("I18nLoader", () => {
   });
 });
 
+@model()
+class SessionSpecRecord extends Model {
+  @pk({ type: String })
+  id!: string;
+
+  @required()
+  name!: string;
+
+  constructor(args: ModelArg<SessionSpecRecord> = {}) {
+    super(args);
+  }
+}
+
 describe("SessionRamAdapter", () => {
   const dbName = "for-react-session-test";
 
@@ -171,27 +186,30 @@ describe("SessionRamAdapter", () => {
 
   it("persists create, update and delete snapshots to localStorage", async () => {
     const adapter = new SessionRamAdapter({ user: "tester", dbName }, "session-persist");
-    await adapter.create("users", "1", { name: "A" });
-    expect(JSON.parse(localStorage.getItem(dbName) as string).users).toEqual([
-      ["1", { name: "A" }],
+    const context = new Context<RamFlags>();
+    await adapter.create(SessionSpecRecord, "1", { id: "1", name: "A" }, context);
+    expect(JSON.parse(localStorage.getItem(dbName) as string).SessionSpecRecord).toEqual([
+      ["1", { id: "1", name: "A" }],
     ]);
 
-    await adapter.update("users", "1", { name: "B" });
-    expect(JSON.parse(localStorage.getItem(dbName) as string).users).toEqual([
-      ["1", { name: "B" }],
+    await adapter.update(SessionSpecRecord, "1", { id: "1", name: "B" }, context);
+    expect(JSON.parse(localStorage.getItem(dbName) as string).SessionSpecRecord).toEqual([
+      ["1", { id: "1", name: "B" }],
     ]);
 
-    await adapter.delete("users", "1");
-    expect(JSON.parse(localStorage.getItem(dbName) as string).users).toEqual([]);
+    await adapter.delete(SessionSpecRecord, "1", context);
+    expect(JSON.parse(localStorage.getItem(dbName) as string).SessionSpecRecord).toEqual([]);
   });
 
   it("restores previously persisted records on construction", async () => {
     localStorage.setItem(
       dbName,
-      JSON.stringify({ users: [["1", { name: "Restored" }]] })
+      JSON.stringify({ SessionSpecRecord: [["1", { name: "Restored" }]] })
     );
     const adapter = new SessionRamAdapter({ user: "tester", dbName }, "session-restore");
-    await expect(adapter.read("users", "1")).resolves.toEqual({
+    await expect(
+      adapter.read(SessionSpecRecord, "1", new Context<RamFlags>())
+    ).resolves.toEqual({
       name: "Restored",
     });
   });
@@ -199,7 +217,9 @@ describe("SessionRamAdapter", () => {
   it("recovers from corrupt snapshots and clears the bad entry", async () => {
     localStorage.setItem(dbName, "not-json");
     const adapter = new SessionRamAdapter({ user: "tester", dbName }, "session-corrupt");
-    await expect(adapter.read("users", "1")).rejects.toBeDefined();
+    await expect(
+      adapter.read(SessionSpecRecord, "1", new Context<RamFlags>())
+    ).rejects.toBeDefined();
     expect(localStorage.getItem(dbName)).toBeNull();
   });
 });

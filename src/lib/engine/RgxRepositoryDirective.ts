@@ -138,7 +138,7 @@ export class RgxRepositoryDirective<M extends Model> {
     if (!source) return;
     const resolved = getModelAndRepository(source as Model | string);
     if (resolved) {
-      this._repository = resolved.repository as RepositoryLike;
+      this._repository = resolved.repository as unknown as RepositoryLike;
       this.model = resolved.model;
       this.pk = resolved.pk;
       this.pkType = resolved.pkType;
@@ -173,7 +173,7 @@ export class RgxRepositoryDirective<M extends Model> {
    * @memberOf module:for-react
    */
   from(repository: DecafRepository): this {
-    this._repository = repository as RepositoryLike;
+    this._repository = repository as unknown as RepositoryLike;
     return this;
   }
 
@@ -320,7 +320,7 @@ export class RgxRepositoryDirective<M extends Model> {
     data: KeyValue,
     operation: OperationKeys
   ): Promise<unknown> {
-    const repo = repository as RepositoryLike;
+    const repo = repository as unknown as RepositoryLike;
     if (operation === OperationKeys.CREATE && repo.create) {
       return repo.create(data);
     }

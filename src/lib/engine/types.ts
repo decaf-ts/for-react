@@ -1,6 +1,8 @@
 import type React from "react";
+import type { Adapter, Repository as CoreRepository } from "@decaf-ts/core";
+import type { Context, RepositoryFlags } from "@decaf-ts/db-decorators";
 import type { Constructor } from "@decaf-ts/decoration";
-import { ComparisonValidationKeys } from "@decaf-ts/decorator-validation";
+import type { Model, ComparisonValidationKeys } from "@decaf-ts/decorator-validation";
 import type { FieldProperties, FieldDefinition } from "@decaf-ts/ui-decorators";
 
 /**
@@ -178,12 +180,39 @@ export interface ControlFieldProps extends RgxCrudFieldProps {
 }
 
 /**
- * @description Opaque alias for a decaf repository reference.
- * @summary Used where components hold a repository without depending on its
- * concrete type.
+ * @description Adapter contract used by Decaf repositories in React.
+ * @summary Specialises the core {@link Adapter} type without a remote HTTP client;
+ * the React program ships no dependency on a specific transport adapter.
+ * @template F - Repository feature flags.
+ * @template C - Adapter context type.
+ * @typeDef DecafRepositoryAdapter
  * @memberOf module:for-react
  */
-export type DecafRepository = unknown;
+export type DecafRepositoryAdapter<
+  F extends RepositoryFlags = RepositoryFlags,
+  C extends Context<F> = Context<F>,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+> = Adapter<any, C, any, any>;
+
+/**
+ * @description Repository contract backed by a {@link DecafRepositoryAdapter}.
+ * @summary Specialises the core repository with the shared React adapter type.
+ * @template M - Model managed by the repository.
+ * @typeDef DecafRepository
+ * @memberOf module:for-react
+ */
+export type DecafRepository<M extends Model = Model> = CoreRepository<
+  M,
+  DecafRepositoryAdapter<RepositoryFlags, Context>
+>;
+
+/**
+ * @description Lazy loader returning a model constructor.
+ * @summary A loader is a function without a prototype, resolved asynchronously by the engine.
+ * @typeDef ModelLoader
+ * @memberOf module:for-react
+ */
+export type ModelLoader = () => Promise<Constructor<unknown>>;
 
 /**
  * @description Entry of a list item mapper: a property name or a structured mapping.
