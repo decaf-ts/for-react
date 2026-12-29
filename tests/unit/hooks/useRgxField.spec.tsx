@@ -193,7 +193,11 @@ describe("useRgxField", () => {
       control.setValue("external");
     });
     expect(result.current.value).toBe("external");
-    expect(result.current.getValue()).toBe("external");
+    let readValue: unknown;
+    act(() => {
+      readValue = result.current.getValue();
+    });
+    expect(readValue).toBe("external");
   });
 
   it("clears the value sets null and marks dirty", () => {
