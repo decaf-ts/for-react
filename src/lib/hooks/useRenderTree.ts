@@ -58,29 +58,42 @@ function requestsEqual(
 
 /**
  * @description Builds and owns the render tree of a request.
+ * @summary An absent request releases the current tree and returns `undefined`, so callers
+ * that wait for asynchronous data can defer building the tree without violating the hook
+ * rules. When the request returns, a fresh session is built and mounted.
  * @param {IRgxRenderRequest} request - Normalized render request.
  * @return {IRgxRenderResult} The session and its root node.
  * @memberOf module:for-react
  */
-export function useRenderTree(request: IRgxRenderRequest): IRgxRenderResult {
+export function useRenderTree(request: IRgxRenderRequest): IRgxRenderResult;
+export function useRenderTree(
+  request: IRgxRenderRequest | undefined
+): IRgxRenderResult | undefined;
+export function useRenderTree(
+  request: IRgxRenderRequest | undefined
+): IRgxRenderResult | undefined {
   const holder = useRef<{
     request: IRgxRenderRequest;
     result: IRgxRenderResult;
   } | null>(null);
-  if (!holder.current || !requestsEqual(holder.current.request, request)) {
+  if (!request) {
+    holder.current = null;
+  } else if (!holder.current || !requestsEqual(holder.current.request, request)) {
     const result = getRgxRenderingEngine().renderRequest(request);
     holder.current = { request, result };
   }
-  const result = holder.current.result;
+  const result = request ? holder.current?.result : undefined;
   useEffect(() => {
+    if (!result) return;
     (result.session as unknown as { sink?: IRgxRenderRequest["sink"] }).sink =
-      request.sink;
-  }, [result.session, request.sink]);
+      request?.sink;
+  }, [result, request?.sink]);
   useEffect(() => {
+    if (!result) return undefined;
     const cleanup = result.session.mount();
     return () => {
       cleanup();
     };
-  }, [result.session]);
+  }, [result?.session]);
   return result;
 }
