@@ -343,3 +343,74 @@ All `checks.md` runs executed one at a time from the work folder:
 ### Tokens
 
 The harness exposed no token figures for this run; the `implementer:` line above stays `not available`.
+
+## Fix round 1
+
+**Fix commit:** `b100ac1` - `DECAF-895: fix(engine): bind leaf parent forms and coalesce form notifications`
+
+### Findings fixed
+
+- **R1 - a `RgxFormControl` supplied as `parentForm` breaks create/update renders.**
+  - `src/lib/engine/RgxFormService.ts`: `addControlFromProps` now handles a leaf
+    `RgxFormControl` form: it registers the leaf with the child props (unless hidden), sets
+    `props.formControl = form`, applies the display mark, and drops `props.formGroup`. Flat and
+    nested children no longer leave `props.formControl = null` or throw
+    `currentGroup.addControl is not a function`. `interfaces.ts` request doc now states the leaf
+    binding.
+  - `tests/unit/engine/contract/read-delete-no-form-group.spec.tsx`: added
+    `binds flat and nested children of a leaf parentForm control for create/update` (fails before:
+    `props.formControl` null and nested TypeError; passes after).
+  - `tests/unit/engine/forms/form-service.spec.ts`: added `binds a direct child to a leaf control
+    passed as parent form`.
+- **R2 - group/array `setValue` notifies subscribers N+1 times and ignores `emitEvent: false`.**
+  - `src/lib/engine/form-controls.ts`: `childChanged(emitEvent = true)` and
+    `notifyParent(emitEvent = true)` now carry the event flag, and `publish` forwards it when
+    propagating. `setValue` children run with `{ emitEvent: false }` and propagate snapshots
+    upward without notifying listeners; the group/array's final `refresh` notifies once (or zero
+    with `{ emitEvent: false }`).
+  - `tests/unit/engine/forms/form-controls.spec.ts`: added `notifies group and array subscribers
+    once per setValue and respects emitEvent false` (fails before: 3/2/2/1 calls; passes after:
+    1/0/1/0 and nested propagation once/zero).
+
+### Probes at new head (against `lib/cjs` rebuilt by `npm run build:prod`)
+
+- Probe 1 (leaf parentForm, create):
+  ```
+  leaf-parent-flat: ok, root props.formGroup is parentForm=true, child props.formControl=[object Object], parent controls=n/a
+  leaf-parent-nested: ok, root props.formGroup is parentForm=true, child props.formControl=[object Object], parent controls=n/a
+  group-parent-nested: ok, root props.formGroup is parentForm=true, child props.formControl=[object Object], parent controls=user
+  ```
+- Probe 2 (group subscriber notifications):
+  ```
+  group.setValue({a,b}) -> group subscriber calls: 1
+  group.setValue emitEvent:false -> group subscriber calls: 0
+  1-child group setValue -> group calls: 1
+  1-child emitEvent:false -> group calls: 0
+  ```
+
+### Affected gates at fix head
+
+- `npm run lint`: exit 0.
+- `npx tsc --noEmit -p tsconfig.json`: exit 0.
+- Forms specs (`tests/unit/engine/forms/*.spec.ts` and the three forms contract specs):
+  `PASS (89) FAIL (0)`.
+- Hooks specs (`tests/unit/hooks/useRgxField|SelectorField|Parent|Form.spec.tsx`):
+  `PASS (24) FAIL (0)`.
+- Engine-core + contract + the eight legacy specs: `PASS (268) FAIL (0)`.
+- `npm run build:prod`: exit 0.
+- `npm run test:lib`: exit 0 (`test:lib OK — 13 esm, 12 cjs and 50 declared targets verified`).
+
+### Flagged decision (fix round 1)
+
+- DECISION FLAGGED FOR REVIEW: a leaf `RgxFormControl` supplied as `parentForm` binds rendered
+  children by assigning that leaf to each child's `props.formControl` (no child map exists on a
+  leaf, and AC8 keeps `session.formGroup` equal to the supplied control) vs changing plan door 2
+  to disallow `RgxFormControl` in `parentForm` — the door wording already allows the leaf and
+  requires children to carry `props.formControl`, so the implementation keeps the planned public
+  shape and renders flat and nested children without crashing.
+
+### Documented symbols (fix round 1)
+
+`RgxFormService.ts`: updated `addControlFromProps` doc for the leaf-control binding.
+`interfaces.ts`: updated `IRgxRenderRequest` doc. `form-controls.ts`: updated `childChanged`,
+`notifyParent` and `publish` docs.
