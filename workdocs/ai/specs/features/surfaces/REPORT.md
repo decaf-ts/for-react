@@ -405,4 +405,26 @@ on the empty-state title/subtitle per `## Decision`).
 `three-column-image-grid.spec`, `surfaces-contract.spec`, `surfaces-theme-parity.spec` and the updated security
 spec headers.
 
+## Fix round 1 - F1 demo entry imports the deleted surface stylesheets
+
+- **Review:** `evidence/REVIEW.md` (CHANGES REQUESTED, one refusing finding F1) and
+  `evidence/review-head-demo-build.md`.
+- **Fix commit:** `6908b10` `DECAF-895: fix(surfaces): drop deleted surface stylesheet imports from the demo entry`
+- **Change:** removed `import "../src/lib/components/card/card.component.css";` and
+  `import "../src/lib/components/empty-state/empty-state.component.css";` from `demo/main.tsx` (the two stylesheets
+  were deleted by S6 `9a76386`, AC 52). `grep -rn "card.component.css\|empty-state.component.css\|RgxCard\|RgxContainer\|RgxEmptyState" demo`
+  returns no matches; no other demo importer of the deleted files or components remains.
+- DECISION FLAGGED FOR REVIEW: `demo/main.tsx` edited outside the prompt's `## Files to change` list vs leaving the
+  demo entry broken — S6 deleted both stylesheets and `demo/main.tsx` still imported them, so `npm run build:demo`
+  failed with `Could not resolve "../src/lib/components/card/card.component.css" from "demo/main.tsx"`; the card
+  and empty-state styling now live in the copied `theme.ts` classes and the component sheets.
+- Proofs at head `6908b10`:
+  - `npm run build:demo`: exit 0 (`✓ built in 19.95s`; 20.522 s wall; the only messages are the existing chunk-size
+    and dynamic-import notices).
+  - `npx tsc --noEmit -p tsconfig.demo.json`: exit 0, no output (3.923 s).
+  - `npm run lint`: exit 0, `eslint .` clean (4.686 s).
+  - `npx tsc --noEmit -p tsconfig.json`: exit 0, no output (4.211 s).
+- Documented symbols changed in this round: none (`demo/main.tsx` has no documentation comments).
+
+
 
