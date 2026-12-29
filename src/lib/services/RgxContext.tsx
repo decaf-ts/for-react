@@ -205,6 +205,8 @@ export interface RgxI18nProviderProps {
   children?: React.ReactNode;
 }
 
+const EMPTY_RESOURCES: I18nResourceConfig[] = [];
+
 /**
  * @description Initialises translations and exposes them to the component tree.
  * @summary Reads `dcf-lang` through {@link RgxStorage} before selecting a
@@ -217,8 +219,6 @@ export interface RgxI18nProviderProps {
  * @returns {React.ReactElement} The services and i18n-loaded context providers wrapping the children.
  * @memberOf module:for-react
  */
-const EMPTY_RESOURCES: I18nResourceConfig[] = [];
-
 export const RgxI18nProvider: React.FC<RgxI18nProviderProps> = ({
   lang = "en",
   fallbackLang = "en",

@@ -234,7 +234,7 @@ export function isNotUndefined(prop: StringOrBoolean | undefined): boolean {
  * (string, function, or object) and applies formatting rules to generate a consistent
  * locale identifier. For short names (less than 3 parts), it reverses the dot-separated
  * string. For longer names, it uses the last part as a prefix and joins the rest with
- * underscores.
+ * underscores. A string that already contains a dot is returned unchanged.
  *
  * @param {string|FunctionLike|object} instance - The input to generate the locale from (class name, constructor, or instance)
  * @param {string} [suffix] - Optional string to append to the instance name before processing
@@ -378,14 +378,15 @@ export function isValidDate(date: string | Date | number): boolean {
  * @summary This function converts a date value into a formatted string according to a specified
  * or system locale. It accepts multiple input formats (Date objects, timestamps, or date strings)
  * and returns a consistently formatted date string in DD/MM/YYYY format. If the input date is
- * invalid, the function returns the original input as a string. The function automatically
+ * invalid, an invalid `Date` instance returns an empty string and any other input returns its
+ * string form. The function automatically
  * uses the system locale if none is provided and handles string format conversions by replacing
  * forward slashes with hyphens for proper Date parsing.
  *
  * @param {string | Date | number} date - The date to format. Can be a Date object, a timestamp number, or a date string
  * @param {string} [locale] - The locale to use for formatting. If not provided, the system's locale will be used
  * @returns {Date | string} A formatted date string in the format DD/MM/YYYY according to the specified locale,
- *                          or the original input as a string if the date is invalid
+ *                          or `""` for an invalid `Date` instance, or the string form of any other invalid input
  *
  * @function formatDate
  * @memberOf module:for-react
