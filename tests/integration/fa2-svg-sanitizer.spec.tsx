@@ -12,8 +12,10 @@
  * property (dangerous markup never reaches the live DOM, benign SVG still
  * loads) rather than a particular implementation.
  */
+import React from "react";
+import { act, render, waitFor } from "@testing-library/react";
+import { useRgxSvg } from "../../src/lib/hooks/useRgxSvg";
 import { RgxMediaService } from "../../src/lib/services/RgxMediaService";
-import { RgxSvgDirective } from "../../src/lib/directives/RgxSvgDirective";
 
 const XSS = "window.__fa2Executed=true";
 
@@ -61,16 +63,6 @@ function expectNoExecutableSvg(target: HTMLElement): void {
   }
 
   expect((window as WindowWithFlag).__fa2Executed).toBe(false);
-}
-
-class ProbeSvgDirective extends RgxSvgDirective {
-  constructor(mediaService: RgxMediaService) {
-    super(mediaService);
-  }
-
-  load(element: HTMLElement, path: string): Promise<void> {
-    return this.injectSvg(element, path);
-  }
 }
 
 describe("[SAA-1803 F3] SVG load path rejects dangerous content (for-react)", () => {
@@ -162,15 +154,27 @@ describe("[SAA-1803 F3] SVG load path rejects dangerous content (for-react)", ()
     expectNoExecutableSvg(target);
   });
 
-  it("RgxSvgDirective.injectSvg applies the same rejection through loadSvg", async () => {
+  it("useRgxSvg applies the same rejection through loadSvg", async () => {
     mockSvg(
       `<svg xmlns="http://www.w3.org/2000/svg"><script>${XSS}</script><rect width="1" height="1"/></svg>`
     );
-    const target = document.createElement("div");
-    const directive = new ProbeSvgDirective(service);
-
-    await directive.load(target, "/assets/hostile.svg").catch(() => undefined);
-
-    expectNoExecutableSvg(target);
+    let host: HTMLElement | null = null;
+    function SvgProbe() {
+      const svg = useRgxSvg({ path: "/assets/hostile.svg", mediaService: service });
+      return (
+        <div
+          ref={(node) => {
+            host = node;
+            svg.ref(node);
+          }}
+        />
+      );
+    }
+    render(<SvgProbe />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(host?.querySelector("rect")).toBeTruthy());
+    expectNoExecutableSvg(host as HTMLElement);
   });
 });

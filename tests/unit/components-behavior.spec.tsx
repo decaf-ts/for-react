@@ -8,24 +8,10 @@ import { RgxLayout } from "../../src/lib/components/layout/RgxLayout";
 import { RgxFileUpload } from "../../src/lib/components/file-upload/RgxFileUpload";
 import { registerDefaultComponents } from "../../src/lib/components/register-defaults";
 import { resolveTooltip, RgxTooltip } from "../../src/lib/directives/RgxTooltip";
-import { RgxSvgDirective } from "../../src/lib/directives/RgxSvgDirective";
 import { RgxFormService } from "../../src/lib/engine/RgxFormService";
-import { RgxMediaService } from "../../src/lib/services/RgxMediaService";
 import { I18nLoader } from "../../src/lib/i18n/Loader";
 
 const formFor = (id: string) => RgxFormService.get(`behavior-${id}`);
-
-const originalFetch = (globalThis as unknown as Record<string, unknown>).fetch;
-
-function installFetch(implementation: (...args: unknown[]) => Promise<unknown>) {
-  const mock = jest.fn(implementation);
-  (globalThis as unknown as Record<string, unknown>).fetch = mock;
-  return mock;
-}
-
-afterAll(() => {
-  (globalThis as unknown as Record<string, unknown>).fetch = originalFetch;
-});
 
 describe("RgxCrudField", () => {
   it("binds text inputs to the form provider and reflects the typed value", () => {
@@ -392,41 +378,6 @@ describe("RgxTooltip", () => {
       </RgxTooltip>
     );
     expect(screen.getByRole("button", { name: "Details" })).toBeInTheDocument();
-  });
-});
-
-class ExposedSvgDirective extends RgxSvgDirective {
-  constructor(media: RgxMediaService) {
-    super(media);
-  }
-
-  async run(element: HTMLElement, path: string) {
-    return this.injectSvg(element, path);
-  }
-}
-
-describe("RgxSvgDirective", () => {
-  it("delegates svg loading to the media service", async () => {
-    const loadSvg = jest.fn().mockResolvedValue(undefined);
-    const directive = new ExposedSvgDirective({
-      loadSvg,
-    } as unknown as RgxMediaService);
-    const element = document.createElement("div");
-    await directive.run(element, "/icons/logo.svg");
-    expect(loadSvg).toHaveBeenCalledWith("/icons/logo.svg", element);
-    await directive.run(element, "");
-    expect(loadSvg).toHaveBeenCalledTimes(1);
-  });
-
-  it("writes fetched svg markup into the host element", async () => {
-    const fetch = installFetch(async () => ({
-      text: async () => "<svg id='injected'></svg>",
-    }));
-    const directive = new ExposedSvgDirective(new RgxMediaService());
-    const element = document.createElement("div");
-    await directive.run(element, "/icons/logo.svg");
-    expect(fetch).toHaveBeenCalledWith("/icons/logo.svg");
-    expect(element.querySelector("#injected")).toBeTruthy();
   });
 });
 
