@@ -1,0 +1,13 @@
+/*
+ * Error message stylesheet ported from the for-angular
+ * `error-message/error.component.scss`. React has no host element, so the
+ * `:host` display/width rules move onto the `.dcf-error-message` wrapper,
+ * which carries the theme wrapper classes and this class on the same element.
+ */
+.dcf-error-message {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--dcf-color-danger);
+  font-size: var(--text-xs);
+}

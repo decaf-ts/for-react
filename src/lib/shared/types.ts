@@ -251,3 +251,13 @@ export type TooltipColor = Extract<
  * @memberOf module:lib/shared/types
  */
 export type LayoutGridGap = (typeof LayoutGridGaps)[keyof typeof LayoutGridGaps];
+
+/**
+ * @description Size scale accepted by the input field.
+ * @summary Selects the height and font size emitted by the `inputFieldTheme` `size` map:
+ * `small` subtracts 0.5rem from `--dcf-control-height`, `default` uses it and `large` adds
+ * 0.75rem.
+ * @typeDef InputFieldSize
+ * @memberOf module:lib/shared/types
+ */
+export type InputFieldSize = "small" | "default" | "large";
