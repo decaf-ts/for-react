@@ -16,14 +16,45 @@ import {
 import { passwordFieldTheme } from "../../../src/lib/components/form-elements/password-field/theme";
 import { textAreaTheme } from "../../../src/lib/components/form-elements/text-area/theme";
 import { rangeTheme } from "../../../src/lib/components/form-elements/range/theme";
+import { pinTheme } from "../../../src/lib/components/form-elements/pin/theme";
 
 const REFERENCE = path.join(__dirname, "../../../../for-angular");
 
 /**
- * Transpiles and evaluates a for-angular theme module, eliding its import statements so the
- * pure class-string constants can be compared without loading the Angular reference tree.
+ * Reads the shared disabled class constants from the for-angular constants module.
+ * @description Evaluates the two constant declarations so the reference theme values can be
+ * compared after the React themes expand the shared constants inline.
  */
-function loadReference(relativePath: string): Record<string, unknown> {
+function referenceConstants(): Record<string, string> {
+  const source = fs.readFileSync(
+    path.join(REFERENCE, "src/lib/shared/constants.ts"),
+    "utf8"
+  );
+  const textMatch = /export const DISABLED_TEXT_CLASSES\s*=\s*'([^']*)'/.exec(
+    source
+  );
+  const fieldMatch =
+    /export const DISABLED_FIELD_CLASSES\s*=\s*`([^`]*)`/.exec(source);
+  if (!textMatch || !fieldMatch) {
+    throw new Error("reference disabled class constants not found");
+  }
+  const text = textMatch[1];
+  const field = fieldMatch[1].replace("${DISABLED_TEXT_CLASSES}", text);
+  return {
+    DISABLED_TEXT_CLASSES: text,
+    DISABLED_FIELD_CLASSES: field,
+  };
+}
+
+/**
+ * Transpiles and evaluates a for-angular theme module, eliding its import statements and
+ * injecting the referenced identifiers through function parameters so the pure class-string
+ * constants can be compared without loading the Angular reference tree.
+ */
+function loadReference(
+  relativePath: string,
+  deps: Record<string, unknown> = {}
+): Record<string, unknown> {
   const source = fs
     .readFileSync(path.join(REFERENCE, relativePath), "utf8")
     .replace(/^import\s+.*;\s*$/gm, "");
@@ -35,7 +66,9 @@ function loadReference(relativePath: string): Record<string, unknown> {
   }).outputText;
   const exportsObj: Record<string, unknown> = {};
   const moduleObj = { exports: exportsObj };
-  new Function("exports", "require", "module", js)(
+  const depNames = Object.keys(deps);
+  new Function(...depNames, "exports", "require", "module", js)(
+    ...depNames.map((name) => deps[name]),
     exportsObj,
     () => ({}),
     moduleObj
@@ -74,6 +107,13 @@ describe("R10 form elements theme parity", () => {
       "src/lib/components/form-elements/range/theme.ts"
     );
     expect(rangeTheme).toEqual(range["rangeTheme"]);
+
+    const constants = referenceConstants();
+    const pin = loadReference(
+      "src/lib/components/form-elements/pin/theme.ts",
+      constants
+    );
+    expect(pinTheme).toEqual(pin["pinTheme"]);
   });
 
   it("matches INPUT_FIELD_CLEAR_BUTTON_TYPES and radioModes to the for-angular reference", () => {

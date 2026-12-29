@@ -26,6 +26,10 @@ import {
 import { DecafPasswordField } from "../../../src/lib/components/form-elements/password-field/DecafPasswordField";
 import { DecafTextArea } from "../../../src/lib/components/form-elements/text-area/DecafTextArea";
 import { DecafRange } from "../../../src/lib/components/form-elements/range/DecafRange";
+import {
+  DecafPin,
+  type DecafPinHandle,
+} from "../../../src/lib/components/form-elements/pin/DecafPin";
 
 const ROOT = path.join(__dirname, "../../..");
 
@@ -39,6 +43,7 @@ interface IR10Component {
   spec: string;
   css?: string;
   cssImport?: string;
+  extra?: string[];
 }
 
 const COMPONENTS: IR10Component[] = [
@@ -103,6 +108,16 @@ const COMPONENTS: IR10Component[] = [
     spec: "tests/unit/components/range.spec.tsx",
     css: "src/lib/components/form-elements/range/range.css",
     cssImport: "./range.css",
+  },
+  {
+    name: "DecafPin",
+    folder: "src/lib/components/form-elements/pin",
+    component: "DecafPin.tsx",
+    theme: "src/lib/components/form-elements/pin/theme.ts",
+    readme: "src/lib/components/form-elements/pin/README.md",
+    story: "src/lib/components/form-elements/pin/DecafPin.stories.tsx",
+    spec: "tests/unit/components/pin.spec.tsx",
+    extra: ["src/lib/components/form-elements/pin/pin-modal.ts"],
   },
 ];
 
@@ -255,6 +270,7 @@ describe("R10 form elements contract", () => {
         entry.readme,
         entry.story,
         entry.spec,
+        ...(entry.extra ?? []),
       ]) {
         expect([file, exists(file)]).toEqual([file, true]);
         expect([file, read(file).trim().length > 0]).toEqual([file, true]);
@@ -281,6 +297,7 @@ describe("R10 form elements contract", () => {
   });
 
   it("renders every R10 component under StrictMode and on the server without window", () => {
+    const pinRef = React.createRef<DecafPinHandle>();
     const all = (
       <RgxServicesProvider>
         <DecafLabel label="Contract" for="contract-input" required />
@@ -289,6 +306,7 @@ describe("R10 form elements contract", () => {
         <DecafPasswordField name="contract-password" label="Password" required />
         <DecafTextArea name="contract-bio" label="Bio" rows={2} />
         <DecafRange name="contract-range" label="Range" value={35} />
+        <DecafPin key="contract-pin" ref={pinRef} name="contract-pin" label="PIN" />
       </RgxServicesProvider>
     );
     const result = render(<React.StrictMode>{all}</React.StrictMode>);
@@ -297,6 +315,7 @@ describe("R10 form elements contract", () => {
     expect(result.container.querySelector("input[type='password']")).toBeTruthy();
     expect(result.container.querySelector("textarea")).toBeTruthy();
     expect(result.container.querySelector("input[type='range']")).toBeTruthy();
+    expect(result.container.querySelector("input[autocomplete='one-time-code']")).toBeTruthy();
     result.unmount();
 
     const win = (globalThis as unknown as { window?: unknown }).window;
@@ -309,6 +328,7 @@ describe("R10 form elements contract", () => {
       expect(html).toContain('type="password"');
       expect(html).toContain("<textarea");
       expect(html).toContain('type="range"');
+      expect(html).toContain("one-time-code");
     } finally {
       (globalThis as unknown as { window?: unknown }).window = win;
     }
@@ -371,6 +391,17 @@ describe("R10 form elements contract", () => {
     );
   });
 
+  it("renders label text from label or text as text never as markup", () => {
+    const result = render(
+      <RgxServicesProvider>
+        <DecafLabel label="<em>Contract label</em>" />
+      </RgxServicesProvider>
+    );
+    const label = result.container.querySelector("label") as HTMLElement;
+    expect(label.textContent).toContain("<em>Contract label</em>");
+    expect(result.container.querySelector("em")).toBeNull();
+  });
+
   it("uses only shipped catalog keys for visible strings", () => {
     const en = JSON.parse(read("src/lib/i18n/data/en.json"));
     const pt = JSON.parse(read("src/lib/i18n/data/pt.json"));
@@ -392,6 +423,12 @@ describe("R10 form elements contract", () => {
         ["common.show_password", "common.hide_password"],
       "src/lib/components/form-elements/range/DecafRange.tsx": [
         "component.range.aria_label",
+      ],
+      "src/lib/components/form-elements/pin/DecafPin.tsx": [
+        "component.pin.intro",
+        "component.pin.confirm",
+        "component.pin.mismatch",
+        "component.pin.digit",
       ],
     };
     for (const [file, keys] of Object.entries(keysByFile)) {
