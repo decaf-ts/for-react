@@ -725,3 +725,68 @@ updated on `src/lib/components/index.ts`, `src/lib/directives/index.ts`,
   `workdocs/ai/specs/features/layout-and-positioning/REPORT.md`.
 - Deleted: `src/lib/components/layout/RgxLayout.tsx`,
   `src/lib/components/layout/layout.component.css`, `src/lib/directives/RgxTooltip.tsx`.
+
+## Fix round 1 - R1 (DecafVisibleWhen async rule re-invocation and unhandled rejection)
+
+Fix commit: `a9a30ea` - `DECAF-895: fix(visible-when): evaluate access rules once per dependency state`.
+This report update is the following docs commit.
+
+### What changed
+
+- `src/lib/directives/visible-when/DecafVisibleWhen.tsx`: the rule evaluation moved into a
+  `useMemo` keyed on `[rules, ruleName, requires, operation, data]`, so the rule runs exactly
+  once per dependency identity (including across unrelated re-renders and the re-render caused
+  by an async resolution). The created Promise receives an immediate no-op rejection handler at
+  creation (`void promise.then(() => undefined, () => undefined)`), so no Promise is ever left
+  unobserved even if the effect never attaches or the component unmounts; the effect then
+  subscribes with an `active` flag, stores the settled value keyed to its deps, and discards
+  stale resolutions on dependency change or unmount. Synchronous rules still decide during
+  render (SSR without effects), and the missing-rule warning still runs once per state in the
+  effect.
+- `tests/unit/components/visible-when.spec.tsx`: the async resolution test now asserts one
+  rule call per resolution; the new spec "evaluates the rule once per input state and handles a
+  rejected async rule" proves the rule is called once on mount, once more only on input change,
+  that an unrelated re-render reuses the cached evaluation, that a rejected rule renders the
+  `else` branch, and that no `unhandledRejection` event fires.
+
+### Probe rerun at the new head (verbatim output)
+
+Same probe command as `evidence/review-head-proofs.md`, after `npm run build:prod` (16.6 s, exit
+0; generated `src/assets/core.css` unchanged):
+
+```
+calls 1 text "Denied" unhandled []
+```
+
+Resolving variant:
+
+```
+calls after resolve 1 text "Allowed" unhandled []
+```
+
+### Affected gates (verbatim results)
+
+- `npm run lint` -> exit 0, no findings.
+- `npx tsc --noEmit -p tsconfig.json` -> exit 0, no diagnostics.
+- `NODE_ENV=test npx jest --watchman=false --runInBand tests/unit/components/visible-when.spec.tsx`
+  -> `PASS tests/unit/components/visible-when.spec.tsx` / `Test Suites: 1 passed, 1 total` /
+  `Tests: 14 passed, 14 total`.
+- `NODE_ENV=test npx jest --watchman=false --runInBand tests/unit/components/layout-contract.spec.tsx`
+  -> `PASS tests/unit/components/layout-contract.spec.tsx` / `Test Suites: 1 passed, 1 total` /
+  `Tests: 8 passed, 8 total`.
+- `NODE_ENV=test npx jest --watchman=false --runInBand tests/unit/components/layout.spec.tsx`
+  -> `PASS tests/unit/components/layout.spec.tsx` / `Test Suites: 1 passed, 1 total` /
+  `Tests: 30 passed, 30 total`.
+- Legacy - `NODE_ENV=test npx jest --watchman=false --runInBand tests/unit/surface.spec.ts
+  tests/unit/rendering.spec.tsx tests/unit/components.spec.tsx
+  tests/unit/components-behavior.spec.tsx tests/unit/components/theme-contract.spec.tsx
+  tests/unit/engine/core/exports.spec.ts tests/unit/styling/styles-bundle.spec.ts`
+  -> `Test Suites: 7 passed, 7 total` / `Tests: 62 passed, 62 total`.
+- `npm run build:prod` -> exit 0 (16.6 s).
+
+### Files changed in the fix
+
+- `src/lib/directives/visible-when/DecafVisibleWhen.tsx` (documented symbol updated:
+  `DecafVisibleWhen`, plus the new internal `evaluateRule`, `IEvaluation`, `ISettledDecision`).
+- `tests/unit/components/visible-when.spec.tsx` (new spec + call-count assertions).
+- `workdocs/ai/specs/features/layout-and-positioning/REPORT.md` (this section).
