@@ -14,6 +14,8 @@ import {
 import { multiSelectTheme } from "../../../src/lib/components/form-elements/multi-select/theme";
 import { multiInputTheme } from "../../../src/lib/components/form-elements/multi-input/theme";
 import { fileInputTheme } from "../../../src/lib/components/form-elements/file-input/theme";
+import { datePickerTheme } from "../../../src/lib/components/form-elements/date-picker/theme";
+import { timePickerTheme } from "../../../src/lib/components/form-elements/time-picker/theme";
 
 const REFERENCE = path.join(__dirname, "../../../../for-angular");
 
@@ -104,6 +106,20 @@ describe("R11 pickers theme parity", () => {
       constants
     );
     expect(fileInputTheme).toEqual(referenceFileInput["fileInputTheme"]);
+
+    const referenceDatePicker = loadReference(
+      "src/lib/components/form-elements/date-picker/theme.ts"
+    );
+    expect(datePickerTheme).toEqual(
+      referenceDatePicker["datePickerTheme"]
+    );
+
+    const referenceTimePicker = loadReference(
+      "src/lib/components/form-elements/time-picker/theme.ts"
+    );
+    expect(timePickerTheme).toEqual(
+      referenceTimePicker["timePickerTheme"]
+    );
   });
 
   it("matches SELECT_SEARCH_THRESHOLD to the for-angular reference", () => {

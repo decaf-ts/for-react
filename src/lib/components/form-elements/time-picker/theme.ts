@@ -1,0 +1,68 @@
+/**
+ * @module lib/components/form-elements/time-picker/theme
+ * @description Theme of the time picker component.
+ * @summary Holds the template class slots consumed by {@link DecafTimePicker}: the read-only
+ * branch, the field group wrappers of each editable branch, the clear button with its glyph, the
+ * clock icon and the hint text. Class strings are copied byte for byte from the for-angular
+ * `time-picker/theme.ts` at the pinned reference commit.
+ */
+
+/**
+ * @description Class map describing the visual contract of the time picker component.
+ * @summary Every slot is a plain Tailwind class string or a state record; a class that changes
+ * between palettes carries its `dark:` counterpart in the same string.
+ * @property {string} readonlyGroup - Wrapper of the read-only rendering branch.
+ * @property {string} readonlyText - Wrapper of the read-only selected time text.
+ * @property {Readonly<Record<'form' | 'standalone', string>>} group - Positioning wrapper of the editable field.
+ * @property {string} inputWrap - Wrapper of the control and its overlaid affordances.
+ * @property {string} control - Height classes appended to the input on both editable branches.
+ * @property {string} clearButton - Inline clear button: a full-height strip at the START of the control.
+ * @property {string} controlClearable - Start padding appended to the control while the clear button shows.
+ * @property {string} clearIcon - Class string of the clear icon.
+ * @property {string} iconWrap - Absolutely positioned wrapper of the clock icon.
+ * @property {string} icon - Class string of the clock icon.
+ * @property {string} hint - Helper/hint text below the field.
+ * @interface ITimePickerTheme
+ * @memberOf module:lib/components/form-elements/time-picker/theme
+ */
+export interface ITimePickerTheme {
+  readonly readonlyGroup: string;
+  readonly readonlyText: string;
+  readonly group: Readonly<Record<"form" | "standalone", string>>;
+  readonly inputWrap: string;
+  readonly control: string;
+  readonly clearButton: string;
+  readonly controlClearable: string;
+  readonly clearIcon: string;
+  readonly iconWrap: string;
+  readonly icon: string;
+  readonly hint: string;
+}
+
+/**
+ * @description Theme of the time picker component.
+ * @summary Written with `as const satisfies ITimePickerTheme` so the literal class strings
+ * survive while the compiler checks the slot set against the interface.
+ * @const timePickerTheme
+ * @type {ITimePickerTheme}
+ * @memberOf module:lib/components/form-elements/time-picker/theme
+ */
+export const timePickerTheme = {
+  readonlyGroup: "space-y-1",
+  readonlyText: "text-sm text-gray-900 dark:text-gray-100 font-medium",
+  group: {
+    form: "relative flex flex-col",
+    standalone: "relative",
+  },
+  inputWrap: "relative flex w-full",
+  control: "h-(--dcf-control-height) py-0!",
+  clearButton:
+    "absolute inset-y-px left-px z-10 inline-flex w-[max(2rem,calc(var(--dcf-control-height)*8/9))] cursor-pointer items-center justify-center rounded-l-[calc(0.5rem-1px)] border-r border-gray-300 p-0 text-primary-shade hover:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-shade dark:border-gray-700 dark:text-primary-tint dark:hover:text-primary-tint dark:focus-visible:outline-primary-tint",
+  controlClearable:
+    "pl-[calc(max(2rem,calc(var(--dcf-control-height)*8/9))+0.75rem)]",
+  clearIcon: "leading-none",
+  iconWrap:
+    "absolute inline-flex items-center text-gray-500 -translate-y-1/2 pointer-events-none right-3 top-1/2 dark:text-gray-400",
+  icon: "text-lg leading-none",
+  hint: "mt-1 text-xs text-gray-500 dark:text-gray-400",
+} as const satisfies ITimePickerTheme;

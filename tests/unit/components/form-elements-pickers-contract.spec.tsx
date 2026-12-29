@@ -7,7 +7,7 @@
 import React from "react";
 import fs from "node:fs";
 import path from "node:path";
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, waitFor } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { RgxServicesProvider } from "../../../src/lib/services/RgxContext";
 import {
@@ -17,6 +17,8 @@ import {
 import { DecafMultiSelect } from "../../../src/lib/components/form-elements/multi-select/DecafMultiSelect";
 import { DecafMultiInput } from "../../../src/lib/components/form-elements/multi-input/DecafMultiInput";
 import { DecafFileInput } from "../../../src/lib/components/form-elements/file-input/DecafFileInput";
+import { DecafDatePicker } from "../../../src/lib/components/form-elements/date-picker/DecafDatePicker";
+import { DecafTimePicker } from "../../../src/lib/components/form-elements/time-picker/DecafTimePicker";
 
 const ROOT = path.join(__dirname, "../../..");
 
@@ -75,6 +77,27 @@ const COMPONENTS: IR11Component[] = [
       "src/lib/components/form-elements/file-input/DecafFileInput.stories.tsx",
     spec: "tests/unit/components/file-input.spec.tsx",
   },
+  {
+    name: "DecafDatePicker",
+    folder: "src/lib/components/form-elements/date-picker",
+    component: "DecafDatePicker.tsx",
+    theme: "src/lib/components/form-elements/date-picker/theme.ts",
+    readme: "src/lib/components/form-elements/date-picker/README.md",
+    story:
+      "src/lib/components/form-elements/date-picker/DecafDatePicker.stories.tsx",
+    spec: "tests/unit/components/date-picker.spec.tsx",
+    css: "src/lib/components/form-elements/date-picker/date-picker.css",
+  },
+  {
+    name: "DecafTimePicker",
+    folder: "src/lib/components/form-elements/time-picker",
+    component: "DecafTimePicker.tsx",
+    theme: "src/lib/components/form-elements/time-picker/theme.ts",
+    readme: "src/lib/components/form-elements/time-picker/README.md",
+    story:
+      "src/lib/components/form-elements/time-picker/DecafTimePicker.stories.tsx",
+    spec: "tests/unit/components/time-picker.spec.tsx",
+  },
 ];
 
 const OPTIONS = [
@@ -123,6 +146,10 @@ describe("R11 form elements pickers contract", () => {
         "ion-reorder::part(icon)",
         "display: none",
       ],
+      "src/lib/components/form-elements/date-picker/date-picker.css": [
+        ".flatpickr-wrapper",
+        "width: 100%",
+      ],
     };
     for (const entry of COMPONENTS) {
       if (!entry.css) continue;
@@ -139,6 +166,15 @@ describe("R11 form elements pickers contract", () => {
         ),
       ]).toEqual([entry.component, true]);
     }
+    const dateStory = read(
+      "src/lib/components/form-elements/date-picker/DecafDatePicker.stories.tsx"
+    );
+    expect(dateStory).toContain("flatpickr/dist/flatpickr.min.css");
+    expect(
+      read(
+        "src/lib/components/form-elements/date-picker/README.md"
+      )
+    ).toContain("flatpickr/dist/flatpickr.min.css");
   });
 
   it("keeps every R11 theme module free of runtime imports", () => {
@@ -159,7 +195,7 @@ describe("R11 form elements pickers contract", () => {
     }
   });
 
-  it("renders every R11 component under StrictMode and on the server without window", () => {
+  it("renders every R11 component under StrictMode and on the server without window", async () => {
     const all = (
       <RgxServicesProvider>
         <DecafSelect name="contract-select" label="Select" options={OPTIONS} />
@@ -176,11 +212,21 @@ describe("R11 form elements pickers contract", () => {
         />
         <DecafMultiInput name="contract-multi-input" label="Multi input" maxItems={3} />
         <DecafFileInput name="contract-file" label="File" />
+        <DecafDatePicker name="contract-date" label="Date" value="2024-06-15" />
+        <DecafTimePicker name="contract-time" label="Time" value="09:30" />
       </RgxServicesProvider>
     );
     const result = render(<React.StrictMode>{all}</React.StrictMode>);
     expect(result.container.querySelector("[role='combobox']")).toBeTruthy();
     expect(result.container.querySelector("ion-select")).toBeTruthy();
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll(".flatpickr-calendar").length
+      ).toBeGreaterThanOrEqual(2);
+    });
+    expect(
+      result.container.querySelector("input:not([type='hidden'])")
+    ).toBeTruthy();
     result.unmount();
 
     const win = (globalThis as unknown as { window?: unknown }).window;
@@ -191,6 +237,8 @@ describe("R11 form elements pickers contract", () => {
       expect(html).toContain("ion-select");
       expect(html).toContain("ion-reorder-group");
       expect(html).toContain('type="file"');
+      expect(html).toContain('name="contract-time"');
+      expect(html).not.toContain("flatpickr-calendar");
       expect(html).toContain("Select");
     } finally {
       (globalThis as unknown as { window?: unknown }).window = win;
@@ -235,7 +283,7 @@ describe("R11 form elements pickers contract", () => {
     expect(props.theme).toEqual({ hint: "frozen-hint" });
   });
 
-  it("forwards output events through onListenEvent with the output event name", () => {
+  it("forwards output events through onListenEvent with the output event name", async () => {
     const onListenEvent = jest.fn();
     const select = render(
       <RgxServicesProvider>
@@ -282,6 +330,62 @@ describe("R11 form elements pickers contract", () => {
         value: ["us"],
       })
     );
+    multi.unmount();
+
+    const multiInput = render(
+      <RgxServicesProvider>
+        <DecafMultiInput
+          name="listen-multi-input"
+          onListenEvent={onListenEvent}
+        />
+      </RgxServicesProvider>
+    );
+    fireEvent.change(
+      multiInput.container.querySelector("input") as HTMLInputElement,
+      { target: { value: "alpha" } }
+    );
+    expect(onListenEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "inputEvent",
+        component: "DecafMultiInput",
+        value: "alpha",
+      })
+    );
+    multiInput.unmount();
+
+    const date = render(
+      <RgxServicesProvider>
+        <DecafDatePicker name="listen-date" onListenEvent={onListenEvent} />
+      </RgxServicesProvider>
+    );
+    await waitFor(() => {
+      expect(
+        date.container.querySelector(".flatpickr-calendar")
+      ).toBeTruthy();
+    });
+    const visible = date.container.querySelector(
+      "input:not([type='hidden'])"
+    ) as HTMLInputElement;
+    visible.value = "06/15/2024";
+    fireEvent.input(visible);
+    fireEvent.keyDown(visible, { key: "Enter", keyCode: 13 });
+    await waitFor(() => {
+      expect(onListenEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: "dateChangeEvent",
+          component: "DecafDatePicker",
+          dateStr: "2024-06-15",
+        })
+      );
+    });
+    expect(onListenEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "changeEvent",
+        component: "DecafDatePicker",
+        value: "2024-06-15",
+      })
+    );
+    date.unmount();
   });
 
   it("uses only shipped catalog keys for visible strings", () => {
@@ -310,6 +414,12 @@ describe("R11 form elements pickers contract", () => {
         "component.select.search",
         "component.select.no_results",
         "common.select",
+      ],
+      "src/lib/components/form-elements/date-picker/DecafDatePicker.tsx": [
+        "component.date_picker.clear",
+      ],
+      "src/lib/components/form-elements/time-picker/DecafTimePicker.tsx": [
+        "component.time_picker.clear",
       ],
       "src/lib/components/form-elements/file-input/DecafFileInput.tsx": [
         "component.file_input.chosen",

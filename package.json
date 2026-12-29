@@ -340,6 +340,7 @@
     "@xyflow/react": "^13.0.2",
     "ai": "^7.0.177",
     "dhtmlx-gantt": "^10.0.0",
+    "flatpickr": "^4.6.13",
     "zustand": "^5.1.0"
   },
   "files": [
