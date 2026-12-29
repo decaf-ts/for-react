@@ -202,3 +202,205 @@ JSDoc added or updated on: `src/lib/storage/constants.ts` (`DCF_*` constants),
 S4 (i18n, catalogs and translate service/provider), S5 (pipes, sanitizer and shared helpers) and
 S6 (useRgxBase, services context, barrels, compatibility specs) are not started.
 
+## Completion report - slices S4-S6 (2026-12-29)
+
+Scope of this run: S4, S5 and S6. All slices and every proof/gate are green at final HEAD.
+
+### What was built
+
+- **S4 - i18n, catalogs and translate service/provider**: `src/lib/i18n/data/en.json` and
+  `pt.json` copied byte for byte from for-angular `dade7939` (3085 lines each); the old `en.ts`
+  and `pt.ts` deleted. `I18nLoader` fetches every configured resource with `fetch` (failing
+  resources as `{}`), merges the library catalog first then each resource in order into fresh
+  objects via `recursiveMerge` (plain objects deep-merged, arrays/falsy/scalars replaced
+  wholesale, prototype-polluting keys skipped), caches per language and appends
+  `?version=<year><month><day>` (reference `getMonth`/`getDay` behaviour). `RgxTranslateService`
+  adds `phrase`, normalises a string parameter to `{ "0": value }`, interpolates with `sf` and
+  strips the literal `undefined`, and notifies once per state change. New
+  `translateFallback(key, fallback, translate?)` in `src/lib/i18n/agent-translate-fallback.ts`.
+  `RgxI18nProvider` reads `dcf-lang` through `RgxStorage` before selecting a language, loads
+  only the selected language, sets `I18nLoader.enabled`, fallback and cache, keeps the selected
+  language when its catalog fails, and exposes `useI18nLoaded()`. `DCF_LANG_STORAGE_KEY` landed
+  in `src/lib/utils/constants.ts`.
+- **S5 - sanitizing pipes and shared helpers**: `safeHtml` routes every value through
+  `sanitizeHtmlContent` and `DecafSafeHtml` renders that sanitized value; `sanitizeHtml` moved
+  from `src/lib/pipes/truncate.ts` to `src/lib/utils/helpers.ts`; `truncate` strips tags and
+  trims; `translate(value, ...args)` keeps the disabled/empty short-circuit; `useTranslated`
+  delegates to `useTranslate`. `src/lib/utils/helpers.ts` adds `isFormOperation`,
+  `getComponentFinalTitle`, `sanitizeHtml`, `mapperProperty`, `resolveAcceptAttribute`,
+  `validateFileConstraints`, `copyToClipboard`, `escapeHtml`, `isObject`, `getInObject`,
+  `isDefinitionVisibilityHidden`, `IDefinitionVisibility`, `resolveDefinitionVisibility`,
+  `resolveFormLayoutGap`, `ThemeOverride`, `mergeTheme` and defines `getWindow` itself;
+  `itemMapper` resolves mapper entries through `mapperProperty`; `getLocaleFromClassName`
+  returns dotted names unchanged; `formatDate` returns `""` for an invalid `Date` instance.
+  `src/lib/utils/constants.ts` adds `ComponentKeys`, `FormLayoutGaps`, `FORM_LAYOUT_GAP`,
+  `InputComponentErrors`; `src/lib/utils/index.ts` exports constants; `src/lib/utils/window.ts`
+  is deleted and `for-react-common.ts` and `src/agent/react/useAgentChat.ts` import `getWindow`
+  from `utils/helpers.ts`.
+- **S6 - base hook, services context and compatibility**: `RgxServices` gains `media` and
+  `menu`; `RgxServicesProvider` accepts `mediaService` and `menuService` and defaults each to
+  its singleton (`defaultMediaService`, `defaultMenuService`); new hooks
+  `useRgxMediaService` and `useRgxMenuService`. New `src/lib/hooks/useRgxBase.ts` implementing
+  `IRgxBaseOptions`/`IRgxBase` (services, locale resolution, media/menu/translation
+  subscriptions, operation permission helpers, node lookups, `changeOperation`) plus
+  `src/lib/hooks/helpers.ts` (`isOperationAllowed`). `public-apis.ts` exports the storage
+  module. No existing compatibility or security spec needed a change in this slice.
+
+### Data shape
+
+- Catalogs: `src/lib/i18n/data/en.json` and `pt.json` (`errors.type`, 47 error keys in both).
+- Persisted keys: `dcf-lang` read by `RgxI18nProvider` via `RgxStorage`.
+- `RgxServices`: `{ translate, router, media, menu }`.
+
+### Slice commits
+
+| Slice | Commit sha |
+| --- | --- |
+| S4 i18n/translate | `0f04ba390f850abd5c07d25b670e95ceea036475` |
+| S5 pipes/helpers | `75bec1720b3d9c945b73b7312655db8e858bcacd` |
+| S6 hooks/context/barrels | `7aae1c633e8549416f6ca86ab88b3acccc52c9f9` |
+| Gate fix (json import attributes and cjs catalogs, cycle) | `8616341c6a69ff04249d857d241b13d4e956fa1c` |
+
+### Changed / created files
+
+Created:
+- `src/lib/i18n/data/en.json`
+- `src/lib/i18n/data/pt.json`
+- `src/lib/i18n/agent-translate-fallback.ts`
+- `src/lib/hooks/useRgxBase.ts`
+- `src/lib/hooks/helpers.ts`
+- `scripts/copy-json-assets.mjs`
+- `tests/unit/i18n/loader.spec.ts`
+- `tests/unit/i18n/translate.spec.ts`
+- `tests/unit/i18n/provider.spec.tsx`
+- `tests/unit/pipes/safe-html.spec.tsx`
+- `tests/unit/pipes/safe-html.fallback.spec.ts`
+- `tests/unit/pipes/translate.spec.tsx`
+- `tests/unit/pipes/truncate.spec.ts`
+- `tests/unit/utils/helpers.spec.ts`
+- `tests/unit/hooks/useRgxBase.spec.tsx`
+- `tests/unit/hooks/useRgxBase.ssr.spec.tsx`
+- `tests/unit/services/context.spec.tsx`
+- `tests/unit/services/exports.spec.ts`
+
+Changed:
+- `src/lib/i18n/Loader.ts` (JSON catalogs, `recursiveMerge`, fetch/merge contract)
+- `src/lib/i18n/index.ts` (exports `agent-translate-fallback`)
+- `src/lib/services/RgxTranslateService.ts` (phrase, `sf` interpolation, change-only notify)
+- `src/lib/services/RgxContext.tsx` (provider storage hydration, media/menu services and hooks)
+- `src/lib/services/RgxMediaService.ts` (default singleton export)
+- `src/lib/services/RgxMenuService.ts` (default singleton export)
+- `src/lib/pipes/safe-html.tsx` (sanitized `safeHtml`)
+- `src/lib/pipes/translate.ts` (`translate(value, ...args)`)
+- `src/lib/pipes/truncate.ts` (uses helpers `sanitizeHtml`, trims)
+- `src/lib/utils/helpers.ts` (helper surface, mapper, window, date/locale alignment)
+- `src/lib/utils/constants.ts` (constants surface, `DCF_LANG_STORAGE_KEY`)
+- `src/lib/utils/index.ts` (exports constants)
+- `src/lib/hooks/index.ts` (exports `useRgxBase` and helpers)
+- `src/lib/public-apis.ts` (exports storage module)
+- `src/lib/for-react-common.ts` (`getWindow` import from `utils/helpers.js`)
+- `src/agent/react/useAgentChat.ts` (`getWindow` import from `utils/helpers.js`)
+- `package.json` (`build:prod` runs `scripts/copy-json-assets.mjs`) - flagged below
+- `tests/unit/services.spec.ts` (`recursiveMerge` replaces `mergeTranslations` assertions)
+- `tests/unit/utils.spec.tsx` (`sanitizeHtml` import moved to `utils/helpers`)
+- `workdocs/ai/specs/features/services-i18n-storage/REPORT.md` (this report)
+
+Deleted:
+- `src/lib/i18n/data/en.ts`
+- `src/lib/i18n/data/pt.ts`
+- `src/lib/utils/window.ts`
+
+### Deviations / flagged decisions
+
+- DECISION FLAGGED FOR REVIEW: `package.json` (build:prod) and new
+  `scripts/copy-json-assets.mjs` vs keeping the change inside `src/` only - Node ESM rejects a
+  static JSON import without `with { type: "json" }` and `build-scripts` converts only `.js`
+  files into `lib/cjs`, so `npm run test:lib` failed on both root ESM (`needs an import
+  attribute of "type: json"`) and CJS (`Cannot find module './data/en.json'`). The fix adds the
+  import attribute in `Loader.ts` and mirrors `lib/esm/**/*.json` into `lib/cjs` as a build
+  step; alternative was duplicating the catalogs as TS literals, rejected because the plan
+  requires the JSON files byte-for-byte.
+- DECISION FLAGGED FOR REVIEW: `src/lib/utils/helpers.ts` uses `Logging.for('for-react')`
+  directly instead of importing `getLogger` from `for-react-common.ts` vs leaving the import -
+  AC 54 requires `for-react-common.ts` to import `getWindow` from `utils/helpers.ts`, which
+  created the cycle `helpers -> for-react-common -> helpers` (C118 `test:circular` failed);
+  alternative was moving `getLogger` to a new lower module, rejected to avoid widening the
+  public API.
+- DECISION FLAGGED FOR REVIEW: `useRgxBase.changeOperation` builds `/<route>/<operation>/`
+  (leading slash) vs the for-angular reference `${route}/${operation}/` without a leading
+  slash - AC 59 specifies `/<route>/<operation>/`, so the approved plan wording wins.
+- `copyToClipboard` returns after a successful `navigator.clipboard.writeText` instead of the
+  reference implementation that still runs the textarea fallback afterwards, per AC 55.
+- `recursiveMerge` keeps the for-react prototype-pollution key guard (`__proto__`,
+  `constructor`, `prototype`); the reference does not guard and the existing
+  `services.spec.ts` safety assertion stays green.
+- Open note from the prompt (`IDecafRouter.getPreviousUrl(): string` vs `RgxRouterService`
+  returning `string | undefined`): left unchanged. The plan is silent on the interface
+  (`IDecafRouter` is imported from `@decaf-ts/ui-decorators`) and the engine cast stays.
+- `tests/unit/pipes/safe-html.fallback.spec.ts` and `tests/unit/hooks/useRgxBase.ssr.spec.tsx`
+  use `@jest-environment node` so `document`/`window` are genuinely undefined; `document` is
+  non-configurable in the jsdom environment used by the other specs.
+
+### Proof results (final HEAD `8616341`, run from `/home/demerson/development/pdm/decaf/decaf-ts/for-react`, one command at a time)
+
+- Catalog (`cmp src/lib/i18n/data/en.json ../for-angular/src/lib/i18n/data/en.json && cmp src/lib/i18n/data/pt.json ../for-angular/src/lib/i18n/data/pt.json && echo "catalogs match"`):
+  `catalogs match`
+- Storage: `Test Suites: 3 passed, 3 total` / `Tests: 29 passed, 29 total`
+- Media: `Test Suites: 1 passed, 1 total` / `Tests: 27 passed, 27 total`
+- Menu: `Test Suites: 1 passed, 1 total` / `Tests: 20 passed, 20 total`
+- Router: `Test Suites: 1 passed, 1 total` / `Tests: 12 passed, 12 total`
+- i18n: `Test Suites: 3 passed, 3 total` / `Tests: 25 passed, 25 total` - all C67-C88 and C91
+  proof names passed.
+- Pipes: `Test Suites: 4 passed, 4 total` / `Tests: 8 passed, 8 total` - C92-C99 passed.
+- Helpers: `Test Suites: 1 passed, 1 total` / `Tests: 15 passed, 15 total` - C89, C90,
+  C100-C109 passed.
+- Hooks: `Test Suites: 2 passed, 2 total` / `Tests: 4 passed, 4 total` - C111-C114 passed.
+- Context/exports: `Test Suites: 2 passed, 2 total` / `Tests: 2 passed, 2 total` - C110 and
+  C117 passed.
+- Legacy: `PASS tests/unit/components-behavior.spec.tsx`, `PASS tests/unit/surface.spec.ts`,
+  `PASS tests/unit/services.spec.ts`, `PASS tests/unit/utils.spec.tsx` /
+  `Test Suites: 4 passed, 4 total` / `Tests: 73 passed, 73 total`.
+- Security: `PASS` all five (`barcode-sink-gate`, `security-f2-html-sinks`,
+  `security-f3-url-allowlist`, `fa1-empty-state-xss`, `fa2-svg-sanitizer`) /
+  `Test Suites: 5 passed, 5 total` / `Tests: 41 passed, 41 total`.
+- `npm run lint`: exit 0, `eslint .` clean.
+- `npx tsc --noEmit -p tsconfig.json`: exit 0, `TypeScript: No errors found`.
+- `npm run test:all`: exit 0, `Test Suites: 168 passed, 168 total`,
+  `Tests: 2459 passed, 2459 total`, `Time: 54.356 s`.
+- `npm run build:prod && npm run test:lib`: exit 0, `Command - Scripts built successfully.`,
+  `[copy-json-assets] copied 2 json file(s) to lib/cjs`,
+  `test:lib OK — 13 esm, 12 cjs and 50 declared targets verified`.
+  Before the fix the same chain failed with:
+  `Module ".../lib/esm/lib/i18n/data/en.json" needs an import attribute of "type: json"` and
+  `Cannot find module './data/en.json'` from `lib/cjs/lib/i18n/Loader.cjs`.
+- `npm run test:circular`: exit 0, `no circular dependency was found in your project.`
+  (before the helpers/for-react-common fix: `1) src/lib/utils/helpers.ts -> src/lib/for-react-common.ts`).
+- `node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs`: exit 0,
+  `ok: 34 rows, 357 for-angular sources, 25 contracts`.
+
+Scenario: no screen added by this row; the specs cover the live behaviour in jsdom (SSR base
+hook covered in the node-environment spec).
+
+### Documented symbols
+
+JSDoc added or updated on: `src/lib/i18n/Loader.ts` (`I18nLoader`, `recursiveMerge`,
+`getLocaleContext`, `getLocaleContextByKey`, `provideI18nLoader`, `I18nResourceConfigType`),
+`src/lib/i18n/agent-translate-fallback.ts` (`translateFallback`,
+`TranslateFallbackService`), `src/lib/services/RgxTranslateService.ts`
+(`RgxTranslateService` + `phrase`, `instant`, `translate`, `use`, `setFallbackLang`,
+`setCache`, `TranslateParams`), `src/lib/services/RgxContext.tsx` (`RgxServices`,
+`RgxServicesProvider`, `RgxServicesProviderProps`, `useRgxMediaService`,
+`useRgxMenuService`, `RgxI18nProvider`), `src/lib/services/RgxMediaService.ts`
+(`defaultMediaService`), `src/lib/services/RgxMenuService.ts` (`defaultMenuService`),
+`src/lib/pipes/safe-html.tsx` (`safeHtml`, `DecafSafeHtml`), `src/lib/pipes/translate.ts`
+(`translate`, `useTranslated`), `src/lib/pipes/truncate.ts` (`truncate`),
+`src/lib/utils/helpers.ts` (`getWindow`, `FormLayoutGap`, `ThemeOverride`, `mapperProperty`,
+`itemMapper`, `isFormOperation`, `getComponentFinalTitle`, `sanitizeHtml`,
+`resolveAcceptAttribute`, `validateFileConstraints`, `copyToClipboard`, `escapeHtml`,
+`isObject`, `getInObject`, `isDefinitionVisibilityHidden`, `IDefinitionVisibility`,
+`resolveDefinitionVisibility`, `resolveFormLayoutGap`, `mergeTheme`, `getLocaleFromClassName`,
+`formatDate`), `src/lib/utils/constants.ts` (`ComponentKeys`, `FormLayoutGaps`,
+`FORM_LAYOUT_GAP`, `InputComponentErrors`, `DCF_LANG_STORAGE_KEY`),
+`src/lib/hooks/useRgxBase.ts` (`useRgxBase`, `IRgxBaseOptions`, `IRgxBase`),
+`src/lib/hooks/helpers.ts` (`isOperationAllowed`).
+
