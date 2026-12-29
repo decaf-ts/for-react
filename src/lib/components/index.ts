@@ -84,6 +84,8 @@ export * from "./toast/DecafToast.js";
 export * from "./model-builder/RgxModelBuilder.js";
 export * from "./model-renderer/RgxModelRenderer.js";
 export * from "./progress/DecafProgress.js";
+export * from "./renderer/DecafRenderer.js";
+export * from "./renderer/theme.js";
 export * from "./pagination/RgxPagination.js";
 export * from "./searchbar/RgxSearchbar.js";
 export * from "./spinner/DecafSpinner.js";

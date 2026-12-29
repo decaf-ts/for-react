@@ -49,6 +49,7 @@ import { DecafToast } from "./toast/DecafToast.js";
 import { RgxModelBuilder } from "./model-builder/RgxModelBuilder.js";
 import { RgxModelRenderer } from "./model-renderer/RgxModelRenderer.js";
 import { DecafProgress } from "./progress/DecafProgress.js";
+import { DecafRenderer } from "./renderer/DecafRenderer.js";
 import { RgxPagination } from "./pagination/RgxPagination.js";
 import { RgxSearchbar } from "./searchbar/RgxSearchbar.js";
 import { DecafSpinner } from "./spinner/DecafSpinner.js";
@@ -119,6 +120,7 @@ export function registerDefaultComponents(): void {
   RgxComponentRegistry.register("ngx-decaf-model-builder", RgxModelBuilder);
   RgxComponentRegistry.register("ngx-decaf-model-renderer", RgxModelRenderer);
   RgxComponentRegistry.register("ngx-decaf-progress", DecafProgress);
+  RgxComponentRegistry.register("ngx-decaf-renderer", DecafRenderer);
   RgxComponentRegistry.register("ngx-decaf-pagination", RgxPagination);
   RgxComponentRegistry.register("ngx-decaf-searchbar", RgxSearchbar);
   RgxComponentRegistry.register("ngx-decaf-spinner", DecafSpinner);

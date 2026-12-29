@@ -6,13 +6,19 @@
  * it to its root element (including in server-rendered markup).
  */
 import React, { useEffect, useSyncExternalStore } from "react";
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { InternalError } from "@decaf-ts/db-decorators";
 import { RgxComponentRegistry } from "./ComponentRegistry.js";
 import type { IRgxNode, IRgxNodeProps } from "./interfaces.js";
 import type { KeyValue } from "./types.js";
 
-function NodeViewInner({ node }: { node: IRgxNode }): React.ReactElement {
+function NodeViewInner({
+  node,
+  children: projectedChildren,
+}: {
+  node: IRgxNode;
+  children?: ReactNode;
+}): React.ReactElement {
   const snapshot = useSyncExternalStore(
     node.subscribe,
     node.getSnapshot,
@@ -42,16 +48,26 @@ function NodeViewInner({ node }: { node: IRgxNode }): React.ReactElement {
   const children = node.children.map((child) => (
     <RgxNodeView key={child.id} node={child} />
   ));
-  return <Component {...props}>{children}</Component>;
+  return (
+    <Component {...props}>
+      {children}
+      {projectedChildren}
+    </Component>
+  );
 }
 
 /**
  * @description Renders a node of a render tree through its registered component.
- * @param {IRgxNodeProps} props - Node to render.
+ * @summary Optional `children` are projected inside the resolved component after the node's
+ * own children, so a renderer can project consumer content without a wrapper element.
+ * @param {IRgxNodeProps} props - Node to render and optional projected content.
  * @return {React.ReactElement | null} The rendered component, or `null` without a node.
  * @memberOf module:for-react
  */
-export function RgxNodeView({ node }: IRgxNodeProps): React.ReactElement | null {
+export function RgxNodeView({
+  node,
+  children,
+}: IRgxNodeProps): React.ReactElement | null {
   if (!node) return null;
-  return <NodeViewInner node={node} />;
+  return <NodeViewInner node={node}>{children}</NodeViewInner>;
 }
