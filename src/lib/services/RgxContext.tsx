@@ -15,44 +15,52 @@ import {
   TranslateParams,
 } from "./RgxTranslateService.js";
 import { defaultRouterService, RgxRouterService } from "./RgxRouterService.js";
+import { defaultMediaService, RgxMediaService } from "./RgxMediaService.js";
+import { defaultMenuService, RgxMenuService } from "./RgxMenuService.js";
 import { RgxStorage } from "../storage/RgxStorage.js";
 import { DCF_LANG_STORAGE_KEY } from "../utils/constants.js";
 
 /**
  * @description Services distributed by the React services context.
- * @summary Bundles the translation and routing services consumed by the
- * rendering engine and UI components.
+ * @summary Bundles the translation, routing, media and menu services consumed
+ * by the rendering engine, the base hook and UI components.
  * @memberOf module:for-react
  */
 export interface RgxServices {
   translate: RgxTranslateService;
   router: RgxRouterService;
+  media: RgxMediaService;
+  menu: RgxMenuService;
 }
 
 const defaultServices: RgxServices = {
   translate: defaultTranslateService,
   router: defaultRouterService,
+  media: defaultMediaService,
+  menu: defaultMenuService,
 };
 
 const RgxServicesContext = createContext<RgxServices>(defaultServices);
 
 /**
  * @description Props accepted by {@link RgxServicesProvider}.
- * @summary Allows callers to override the default translation and router
- * services, or to inherit the built-in singletons.
+ * @summary Allows callers to override the default translation, router, media
+ * and menu services, or to inherit the built-in singletons.
  * @memberOf module:for-react
  */
 export interface RgxServicesProviderProps {
   translateService?: RgxTranslateService;
   routerService?: RgxRouterService;
+  mediaService?: RgxMediaService;
+  menuService?: RgxMenuService;
   children?: React.ReactNode;
 }
 
 /**
  * @description Provides the shared React services to the component tree.
- * @summary Places {@link RgxTranslateService} and {@link RgxRouterService}
- * instances on the services context, falling back to the default singletons
- * when overrides are not supplied.
+ * @summary Places {@link RgxTranslateService}, {@link RgxRouterService},
+ * {@link RgxMediaService} and {@link RgxMenuService} instances on the services
+ * context, falling back to the default singletons when overrides are not supplied.
  * @param {RgxServicesProviderProps} props - The provider props containing optional service overrides and children.
  * @returns {React.ReactElement} The context provider wrapping the given children.
  * @memberOf module:for-react
@@ -60,14 +68,18 @@ export interface RgxServicesProviderProps {
 export const RgxServicesProvider: React.FC<RgxServicesProviderProps> = ({
   translateService,
   routerService,
+  mediaService,
+  menuService,
   children,
 }) => {
   const value = useMemo<RgxServices>(
     () => ({
       translate: translateService || defaultTranslateService,
       router: routerService || defaultRouterService,
+      media: mediaService || defaultMediaService,
+      menu: menuService || defaultMenuService,
     }),
-    [translateService, routerService]
+    [translateService, routerService, mediaService, menuService]
   );
   return (
     <RgxServicesContext.Provider value={value}>
@@ -80,7 +92,7 @@ export const RgxServicesProvider: React.FC<RgxServicesProviderProps> = ({
  * @description Returns the shared services from the current context.
  * @summary Reads the nearest {@link RgxServicesProvider} value, or the default
  * services when no provider is present.
- * @returns {RgxServices} The translation and router services in scope.
+ * @returns {RgxServices} The translation, routing, media and menu services in scope.
  * @memberOf module:for-react
  */
 export function useRgxServices(): RgxServices {
@@ -107,6 +119,28 @@ export function useRgxTranslateService(): RgxTranslateService {
  */
 export function useRgxRouterService(): RgxRouterService {
   return useRgxServices().router;
+}
+
+/**
+ * @description Returns the media service from the current context.
+ * @summary Convenience hook that selects the media service from
+ * {@link useRgxServices}.
+ * @returns {RgxMediaService} The active media service.
+ * @memberOf module:for-react
+ */
+export function useRgxMediaService(): RgxMediaService {
+  return useRgxServices().media;
+}
+
+/**
+ * @description Returns the menu service from the current context.
+ * @summary Convenience hook that selects the menu service from
+ * {@link useRgxServices}.
+ * @returns {RgxMenuService} The active menu service.
+ * @memberOf module:for-react
+ */
+export function useRgxMenuService(): RgxMenuService {
+  return useRgxServices().menu;
 }
 
 /**
@@ -234,7 +268,12 @@ export const RgxI18nProvider: React.FC<RgxI18nProviderProps> = ({
   }, [lang, enabled, resources, versionedSuffix, loader, translateService]);
 
   const value = useMemo<RgxServices>(
-    () => ({ translate: translateService, router: defaultRouterService }),
+    () => ({
+      translate: translateService,
+      router: defaultRouterService,
+      media: defaultMediaService,
+      menu: defaultMenuService,
+    }),
     [translateService]
   );
 

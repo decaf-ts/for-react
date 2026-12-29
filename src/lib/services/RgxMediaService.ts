@@ -752,3 +752,11 @@ export class RgxMediaService {
     this.listeners.clear();
   }
 }
+
+/**
+ * @description Shared default media service instance.
+ * @summary Used by {@link RgxServicesProvider} and the base hook when no custom
+ * media service is supplied.
+ * @memberOf module:lib/services/RgxMediaService
+ */
+export const defaultMediaService = new RgxMediaService();

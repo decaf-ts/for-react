@@ -13,6 +13,7 @@ export * from "./directives/index.js";
 export * from "./i18n/index.js";
 export * from "./pipes/index.js";
 export * from "./services/index.js";
+export * from "./storage/index.js";
 export * from "./utils/index.js";
 export * from "./for-react-common.js";
 export * from "./model-builder/index.js";

@@ -427,3 +427,11 @@ export class RgxMenuService {
     }
   }
 }
+
+/**
+ * @description Shared default menu service instance.
+ * @summary Used by {@link RgxServicesProvider} and the base hook when no custom
+ * menu service is supplied.
+ * @memberOf module:lib/services/RgxMenuService
+ */
+export const defaultMenuService = new RgxMenuService();
