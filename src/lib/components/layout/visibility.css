@@ -1,0 +1,87 @@
+/*
+ * Visibility utilities ported from the for-angular `src/assets/theme/utils/visibility.scss`.
+ * Breakpoints are literals taken from `src/assets/theme/breakpoints.scss`
+ * (480px, 640px, 992px, 1024px, 1536px). This sheet never declares a `:root` palette.
+ */
+
+[hidden],
+.dcf-hidden,
+.dcf-hidden-empty:empty {
+  display: none !important;
+}
+
+@media (min-width: 479px) {
+  .dcf-hidden\@s {
+    display: none !important;
+  }
+}
+
+@media (min-width: 639px) {
+  .dcf-hidden\@m {
+    display: none !important;
+  }
+}
+
+@media (min-width: 991px) {
+  .dcf-hidden\@l {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1023px) {
+  .dcf-hidden\@xl {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1535px) {
+  .dcf-hidden\@2xl {
+    display: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .dcf-visible\@s {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .dcf-visible\@m {
+    display: none !important;
+  }
+}
+
+@media (max-width: 992px) {
+  .dcf-visible\@l {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1024px) {
+  .dcf-visible\@xl {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1536px) {
+  .dcf-visible\@2xl {
+    display: none !important;
+  }
+}
+
+.dcf-invisible {
+  visibility: hidden !important;
+}
+
+@media (hover: none) {
+  .dcf-hidden-touch {
+    display: none !important;
+  }
+}
+
+@media (hover) {
+  .dcf-hidden-notouch {
+    display: none !important;
+  }
+}

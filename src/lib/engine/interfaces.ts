@@ -20,6 +20,7 @@ import type {
   ReactFieldDefinition,
   StringOrBoolean,
 } from "./types.js";
+import type { TooltipColor } from "../shared/types.js";
 
 /**
  * @description Marker for outputs that are rendered by a specific renderer.
@@ -354,16 +355,41 @@ export interface FormServiceRegistryEntry {
 
 /**
  * @description Configuration of a tooltip.
- * @summary Defines the tooltip text, placement and optional truncation rules
- * for long content.
+ * @summary Defines the tooltip text, placement, color, announcement and optional truncation
+ * rules, mirroring the for-angular `TooltipConfig` shape.
+ * @property {string} text - Text displayed by the tooltip and used as the truncation source.
+ * @property {boolean} [truncate] - Whether visible host text is truncated to the configured limit.
+ * @property {number} [limit] - Minimum length that renders the balloon; `0` always shows it for
+ * non-empty text.
+ * @property {string} [trail] - Trailing text appended to a truncated value.
+ * @property {'top' | 'bottom' | 'over'} [position] - Tooltip placement relative to the host
+ * element; `over` maps to `top`.
+ * @property {TooltipColor} [color] - Semantic surface color used by the tooltip.
+ * @property {boolean} [announce] - Whether the component writes the host's role and accessible
+ * name. Defaults to `true`; `false` writes no `role`, name or `aria-describedby`.
+ * @interface ITooltipConfig
  * @memberOf module:for-react
  */
 export interface ITooltipConfig {
+  /** @description Text displayed by the tooltip and used as the truncation source. */
   text: string;
-  position?: "top" | "bottom" | "left" | "right";
+  /** @description Whether visible host text is truncated to the configured limit. */
   truncate?: boolean;
+  /** @description Minimum length that renders the balloon; `0` always shows it for non-empty text. */
   limit?: number;
+  /** @description Trailing text appended to a truncated value. */
   trail?: string;
+  /** @description Tooltip placement relative to the host element; `over` maps to `top`. */
+  position?: "top" | "bottom" | "over";
+  /** @description Semantic surface color used by the tooltip. */
+  color?: TooltipColor;
+  /**
+   * @description Whether the component writes the host's role and accessible name.
+   * @summary With the default `true`, a nameless plain host with a balloon gets `role="img"` and
+   * `aria-label`, and an icon-only host is named after render. With `false`, nothing is written
+   * to the host and the balloon is not referenced by `aria-describedby`.
+   */
+  announce?: boolean;
 }
 
 /**

@@ -5,7 +5,7 @@
  * loading event payload shared by the `Decaf*` components, their `theme.ts` modules and their props.
  * Mirrors the for-angular `shared/types` component unions so both libraries accept the same values.
  */
-import { ElementSizes } from "@decaf-ts/ui-decorators";
+import { ElementSizes, LayoutGridGaps } from "@decaf-ts/ui-decorators";
 
 /**
  * @description Semantic palette names accepted by library UI components.
@@ -169,3 +169,25 @@ export interface IToastEventDetail<T = unknown> {
   /** @description Role that caused the event (e.g. `cancel`, `timeout`). */
   role?: string;
 }
+
+/**
+ * @description Semantic palette names accepted by the tooltip surface.
+ * @summary Restricts the tooltip color input to the subset of {@link ElementColor} the tooltip
+ * theme defines; the light palette mirrors the original neutral fills and badge `light` tints
+ * while the dark palette uses the page-derived surface; an unsupported color is a compile
+ * error instead of an `undefined` class string.
+ * @typeDef TooltipColor
+ * @memberOf module:lib/shared/types
+ */
+export type TooltipColor = Extract<
+  ElementColor,
+  "primary" | "success" | "error" | "warning" | "info" | "light" | "dark"
+>;
+
+/**
+ * @description Represents the possible grid gap values for a layout.
+ * @summary Derived from the `LayoutGridGaps` constant: `small | medium | large | collapse | ""`.
+ * @typedef {string} LayoutGridGap
+ * @memberOf module:lib/shared/types
+ */
+export type LayoutGridGap = (typeof LayoutGridGaps)[keyof typeof LayoutGridGaps];
