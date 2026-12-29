@@ -36,6 +36,7 @@ describe(`public api surface (${target})`, () => {
       "DecafPasswordField",
       "DecafPin",
       "DecafRadio",
+      "DecafRenderer",
       "DecafRange",
       "DecafSelect",
       "DecafTextArea",
@@ -87,6 +88,7 @@ describe(`public api surface (${target})`, () => {
     [
       "presentModalPin",
       "labelTheme",
+      "rendererTheme",
       "errorMessageTheme",
       "inputFieldTheme",
       "passwordFieldTheme",
@@ -151,6 +153,7 @@ describe(`public api surface (${target})`, () => {
       "useTranslate",
       "useRgxSvg",
       "useRgxGrid",
+      "useRgxRenderable",
       "useRgxOverlayPanel",
       "useRgxTranslateService",
       "useRgxRouterService",

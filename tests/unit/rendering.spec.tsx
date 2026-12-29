@@ -107,6 +107,7 @@ describe("dynamic model rendering", () => {
       "ngx-decaf-pin",
       "ngx-decaf-checkbox",
       "ngx-decaf-radio",
+      "ngx-decaf-renderer",
       "ngx-decaf-range",
       "ngx-decaf-select",
       "ngx-decaf-multi-select",

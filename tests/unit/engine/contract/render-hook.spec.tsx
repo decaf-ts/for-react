@@ -232,7 +232,6 @@ describe("render hook contract — @uionrender and @uihandlers({ render })", () 
     rerender: (options: IRgxRenderableOptions) => void;
     unmount: () => void;
   }> {
-    let latest: IRgxRenderable | undefined;
     const options: IRgxRenderableOptions = {
       model: source,
       operation,
@@ -240,28 +239,14 @@ describe("render hook contract — @uionrender and @uihandlers({ render })", () 
       props,
       notification: false,
     };
-    const view = render(
-      <RenderHookHost
-        options={options}
-        onHook={(hook) => {
-          latest = hook;
-        }}
-      />
-    );
+    const view = render(<RenderHookHost options={options} />);
     await waitFor(() =>
       expect(view.container.querySelector("[data-testid='field']")).toBeTruthy()
     );
     return {
       container: view.container,
       rerender: (next) => {
-        view.rerender(
-          <RenderHookHost
-            options={next}
-            onHook={(hook) => {
-              latest = hook;
-            }}
-          />
-        );
+        view.rerender(<RenderHookHost options={next} />);
       },
       unmount: view.unmount,
     };
