@@ -81,15 +81,17 @@ export interface DecafRendererProps {
  * merges the theme one level over {@link rendererTheme}, renders the root node through
  * {@link RgxNodeView} inside a host element carrying `id={uid}` and the resolved theme base
  * plus `className`, and renders nothing when no source produces a root.
- * @param {DecafRendererProps} props - Renderer inputs, theme and output callbacks.
+ * @param {DecafRendererProps} rendererProps - Renderer inputs, theme and output callbacks.
  * @returns {React.ReactElement | null} The host element around the rendered tree, or `null`.
  * @memberOf module:for-react
  * @example
  * ```tsx
  * <DecafRenderer model={product} operation="read" onListen={(event) => console.log(event)} />
- * <DecafRenderer tag="ngx-decaf-card" props={{ title: "Rendered by tag" }}>
- *   <p>Projected content</p>
- * </DecafRenderer>
+ * <DecafRenderer
+ *   tag="ngx-decaf-card"
+ *   props={{ title: "Rendered by tag" }}
+ *   content={<p>Projected content</p>}
+ * />
  * ```
  */
 export function DecafRenderer(

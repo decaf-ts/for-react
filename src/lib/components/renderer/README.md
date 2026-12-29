@@ -40,7 +40,7 @@ or a component type; `definition` renders a prepared child definition through a 
   then `props`; the root node merges class props < globals < props.
 - A model source root receives the rendered model as its `model` prop unless the caller supplied
   `model` in `props` or `globals`; a component source keeps a caller `model` prop unchanged.
-- Neither `model`, `tag` nor `definition` renders no element.
+- Without `model`, `tag` or `definition` the renderer renders nothing.
 
 ## Refresh
 
