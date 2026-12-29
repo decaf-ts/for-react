@@ -47,7 +47,11 @@ and `getSnapshot()`. The React 19 `ref` prop is forwarded to the rendered `ion-m
 
 `DecafModalConfirm` accepts every `DecafModal` prop plus `data`, `role`, `message`,
 `alert`, `showCancelButton`, `showConfirmButton`, `buttonColor`, `icon` and
-`requireConfirmCode`.
+`requireConfirmCode`. Standalone it renders its own `DecafModal` with the title once in the
+confirm body; when rendered inside `DecafModal` through the `ngx-decaf-modal-confirm` tag (the
+`presentModalConfirm`/`presentModalAlert` and `engine.getModal` path) it renders only the
+confirm body and routes its actions through the modal's `onListenEvent` bridge. The helpers
+register that tag when the host has not called `registerDefaultComponents` yet.
 
 ## Behavior contracts
 
@@ -91,6 +95,9 @@ and `getSnapshot()`. The React 19 `ref` prop is forwarded to the rendered `ion-m
   mutating them.
 - **Modal teardown**: a presented `IonModal` can be re-attached by Ionic on a deferred frame
   after unmount; the unmount cleanup neutralizes the element and removes it again.
+- **Confirm composition**: never render a nested `DecafModalConfirm` modal inside the modal
+  tag path; the `isModalChild`/`onListenEvent` bridge renders only the confirm body so the
+  opened dialog is not empty and the title is shown once.
 
 ## Testing
 

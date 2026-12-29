@@ -12,11 +12,31 @@ import { ActionRoles } from "../../engine/constants.js";
 import type { ActionRole } from "../../shared/types.js";
 import type { KeyValue } from "../../engine/types.js";
 import { mountOverlay, type OverlayHost } from "../../utils/overlay-host.js";
+import { RgxComponentRegistry } from "../../engine/ComponentRegistry.js";
 import {
   DecafModal,
   type DecafModalHandle,
   type DecafModalProps,
 } from "./DecafModal.js";
+import { DecafModalConfirm } from "./DecafModalConfirm.js";
+
+/**
+ * @description Registers the confirm component tag when the host has not registered defaults.
+ * @summary Lets `presentModalConfirm`/`presentModalAlert` and `engine.getModal({ tag:
+ * "ngx-decaf-modal-confirm" })` render the confirm body without requiring the host to call
+ * `registerDefaultComponents` first.
+ * @return {void}
+ * @function ensureConfirmTagRegistered
+ * @memberOf module:for-react
+ */
+function ensureConfirmTagRegistered(): void {
+  if (!RgxComponentRegistry.get("ngx-decaf-modal-confirm")) {
+    RgxComponentRegistry.register(
+      "ngx-decaf-modal-confirm",
+      DecafModalConfirm
+    );
+  }
+}
 
 /**
  * @description Builds the `IDecafModal` adapter over the mounted modal controller.
@@ -116,6 +136,7 @@ export async function presentModal(
   options: KeyValue = {}
 ): Promise<IDecafModal | undefined> {
   if (typeof document === "undefined") return undefined;
+  if (props.tag === "ngx-decaf-modal-confirm") ensureConfirmTagRegistered();
   const incomingGlobals = props.globals ?? {};
   const globals: KeyValue = { ...incomingGlobals };
   if (!globals["operation"]) globals["operation"] = OperationKeys.CREATE;

@@ -51,15 +51,28 @@ export interface DecafModalConfirmProps extends Omit<DecafModalProps, "theme"> {
   icon?: string;
   /** @description Gates submission behind a typed 6-character confirmation code; default `false`. */
   requireConfirmCode?: boolean;
+  /**
+   * @description Internal modal-child marker set by {@link DecafModal} when it renders this
+   * component as its body content; renders only the confirm body instead of a nested modal.
+   */
+  isModalChild?: boolean;
+  /**
+   * @description Internal child-emission bridge provided by {@link DecafModal}; the confirm
+   * buttons route confirm/cancel events through it when mounted as modal content.
+   */
+  onListenEvent?: (event: unknown) => void | Promise<void>;
 }
 
 /**
  * @description Confirmation and alert dialog built on {@link DecafModal}.
  * @summary Resolves the translated operation message, renders the colored icon badge, the plain
  * or alert title layout, the optional typed confirmation code gate and the action buttons, and
- * confirms or cancels through the inner modal controller.
+ * confirms or cancels through the inner modal controller. Rendered as modal content
+ * (`isModalChild` + `onListenEvent` from {@link DecafModal}) it renders only the confirm body
+ * and routes confirm/cancel through the bridge; standalone it renders a `DecafModal` whose
+ * header has no title so the title shows once in the body.
  * @param {DecafModalConfirmProps} props - Confirm content, role, actions and modal props.
- * @returns {React.ReactElement} The rendered confirm modal.
+ * @returns {React.ReactElement} The rendered confirm body or standalone confirm modal.
  * @memberOf module:for-react
  * @example
  * ```tsx
@@ -93,8 +106,11 @@ export function DecafModalConfirm(
     enableDarkMode = true,
     uid,
     handleRef,
+    isModalChild = false,
+    onListenEvent,
     ...modalProps
   } = props;
+  const childMode = isModalChild === true && typeof onListenEvent === "function";
 
   const translate = useTranslate();
   const { locale: resolvedLocale } = useRgxBase({
@@ -174,16 +190,24 @@ export function DecafModalConfirm(
 
   const handleAction = useCallback(
     async (actionRole: "confirm" | "cancel" = "confirm"): Promise<void> => {
+      const event =
+        actionRole === ActionRoles.confirm
+          ? {
+              name: "ModalConfirmComponent",
+              data: { role: actionRole, data },
+            }
+          : { name: "ModalConfirmComponent" };
+      if (childMode && onListenEvent) {
+        await onListenEvent(event);
+        return;
+      }
       if (actionRole === ActionRoles.confirm) {
-        await ownHandleRef.current?.confirm({
-          name: "ModalConfirmComponent",
-          data: { role: actionRole, data },
-        });
+        await ownHandleRef.current?.confirm(event);
         return;
       }
       await ownHandleRef.current?.cancel();
     },
-    [data]
+    [data, childMode, onListenEvent]
   );
 
   const confirmBody = (
@@ -279,10 +303,12 @@ export function DecafModalConfirm(
     </div>
   );
 
+  if (childMode) return confirmBody;
+
   return (
     <DecafModal
       {...modalProps}
-      title={title}
+      title=""
       translatable={translatable}
       name={name}
       locale={resolvedLocale}

@@ -3,7 +3,7 @@
  * @description Proves the modal presentation helpers: `presentModal` defaults and adapter
  * surface, host cleanup on dismissal, the server-safe `undefined`, and the confirm/alert builders.
  */
-import { act, cleanup, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { OperationKeys } from "@decaf-ts/db-decorators";
 import type { IDecafModal } from "@decaf-ts/ui-decorators";
 import {
@@ -136,7 +136,11 @@ describe("modal presentation helpers", () => {
     let adapter: IDecafModal | undefined;
     await act(async () => {
       adapter = await presentModalConfirm(
-        { data: { uid: "u1" } },
+        {
+          data: { uid: "u1", item: "User", pk: "id" },
+          title: "Delete User",
+          message: "Confirm action?",
+        },
         "delete" as ActionRole
       );
     });
@@ -145,18 +149,60 @@ describe("modal presentation helpers", () => {
     expect(adapter!.headerTransparent).toBe(true);
     expect(adapter!.globals?.["alert"]).toBe(false);
     expect(adapter!.globals?.["role"]).toBe("delete");
-    expect(adapter!.globals?.["data"]).toEqual({ uid: "u1" });
+    expect(adapter!.globals?.["data"]).toEqual({
+      uid: "u1",
+      item: "User",
+      pk: "id",
+    });
     expect(adapter!.globals?.["operation"]).toBe(OperationKeys.CREATE);
     const element = adapter!.modal as HTMLElement;
     expect(element.classList.contains("dcf-modal-confirm")).toBe(true);
     expect(element.classList.contains("dcf-delete")).toBe(true);
+    await waitFor(() =>
+      expect(
+        document.querySelector(
+          "ion-modal.dcf-modal-confirm section.dcf-modal-body .dcf-modal-confirm-body"
+        )
+      ).toBeTruthy()
+    );
+    const body = document.querySelector(
+      "ion-modal.dcf-modal-confirm section.dcf-modal-body .dcf-modal-confirm-body"
+    ) as HTMLElement;
+    expect(body.textContent).toContain("Delete User");
+    expect(body.textContent).toContain("Confirm action?");
+    expect(body.querySelector(".dcf-icon-badge")).toBeTruthy();
+    expect(body.classList.contains("dcf-modal-alert")).toBe(false);
+    const buttons = Array.from(
+      body.querySelectorAll(".dcf-buttons-grid button")
+    ) as HTMLButtonElement[];
+    expect(buttons.length).toBe(2);
+    const titles = Array.from(
+      document.querySelectorAll(
+        "ion-modal.dcf-modal-confirm h2, ion-modal.dcf-modal-confirm h3"
+      )
+    ).filter((heading) => heading.textContent?.includes("Delete User"));
+    expect(titles.length).toBe(1);
+
+    const dismissSpy = jest.fn().mockResolvedValue(true);
+    (element as unknown as { dismiss: jest.Mock }).dismiss = dismissSpy;
+    await act(async () => {
+      fireEvent.click(buttons[1]);
+    });
+    expect(dismissSpy).toHaveBeenCalledWith(
+      { role: "confirm", data: { uid: "u1", item: "User", pk: "id" } },
+      "confirm"
+    );
     await dismiss(adapter!);
   });
 
   it("presentModalAlert builds the alert modal with the alert shape and close default role", async () => {
     let adapter: IDecafModal | undefined;
     await act(async () => {
-      adapter = await presentModalAlert({ data: { uid: "u1" } });
+      adapter = await presentModalAlert({
+        data: { uid: "u1" },
+        title: "Alert title",
+        message: "Alert action?",
+      });
     });
     expect(adapter).toBeDefined();
     expect(adapter!.tag).toBe("ngx-decaf-modal-confirm");
@@ -169,6 +215,24 @@ describe("modal presentation helpers", () => {
     expect(element.classList.contains("dcf-modal-confirm")).toBe(true);
     expect(element.classList.contains("dcf-modal-alert")).toBe(true);
     expect(element.classList.contains("dcf-close")).toBe(true);
+    await waitFor(() =>
+      expect(
+        document.querySelector(
+          "ion-modal.dcf-modal-confirm.dcf-modal-alert section.dcf-modal-body .dcf-modal-confirm-body"
+        )
+      ).toBeTruthy()
+    );
+    const body = document.querySelector(
+      "ion-modal.dcf-modal-confirm.dcf-modal-alert section.dcf-modal-body .dcf-modal-confirm-body"
+    ) as HTMLElement;
+    expect(body.textContent).toContain("Alert title");
+    expect(body.textContent).toContain("Alert action?");
+    expect(body.querySelector(".dcf-icon-badge")).toBeTruthy();
+    expect(body.classList.contains("dcf-modal-alert")).toBe(true);
+    const buttons = Array.from(
+      body.querySelectorAll(".dcf-buttons-grid button")
+    ) as HTMLButtonElement[];
+    expect(buttons.length).toBe(1);
     await dismiss(adapter!);
   });
 });

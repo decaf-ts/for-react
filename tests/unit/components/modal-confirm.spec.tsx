@@ -394,6 +394,12 @@ describe("DecafModalConfirm", () => {
     expect(plainTitle.tagName).toBe("H2");
     expect(plainTitle.textContent).toBe("Plain title");
     expect(
+      Array.from(document.querySelectorAll("h2, h3")).filter(
+        (heading) => heading.textContent === "Plain title"
+      ).length
+    ).toBe(1);
+    expect(document.querySelector("ion-modal h3")).toBeNull();
+    expect(
       elementWithClasses(document.body, modalConfirmTheme.titleContainer)
     ).toBeNull();
 
