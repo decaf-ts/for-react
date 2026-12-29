@@ -5,7 +5,7 @@
  * maps consumed by {@link DecafIcon} at `lib/components/icon`. Shared shapes such as
  * {@link ElementColor} are imported from `src/lib/shared/`, never redeclared here.
  */
-import type { ElementColor, ElementSize, ElementFill } from '../../shared/types';
+import type { ElementColor, ElementSize, ElementFill } from '../../shared/types.js';
 
 /**
  * @description Size accepted by {@link DecafIcon}: an `ion-icon` preset or a pixel value.

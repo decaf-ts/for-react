@@ -4,8 +4,8 @@
  * @summary Holds the class map for the link modes and the palette key subsets consumed by
  * {@link DecafLink}.
  */
-import type { ElementColor } from '../shared/types';
-import type { TextSize } from '../text/theme';
+import type { ElementColor } from '../shared/types.js';
+import type { TextSize } from '../text/theme.js';
 
 /**
  * @description Semantic colors the link component defines a palette for.

@@ -6,7 +6,7 @@
  * Shared shapes such as {@link ElementColor} are imported from `src/lib/shared/`, never
  * redeclared here.
  */
-import type { ElementColor } from '../../shared/types';
+import type { ElementColor } from '../../shared/types.js';
 
 /**
  * @description Spinner designs rendered by {@link DecafSpinner}.

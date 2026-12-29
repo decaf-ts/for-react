@@ -7,8 +7,8 @@
  */
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { DecafSpinner } from "./DecafSpinner";
-import type { ElementColor } from "../../shared/types";
+import { DecafSpinner } from "./DecafSpinner.js";
+import type { ElementColor } from "../../shared/types.js";
 
 const meta = {
   title: "Primitives/Spinner",

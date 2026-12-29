@@ -6,7 +6,7 @@
  */
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { DecafLogo } from "./DecafLogo";
+import { DecafLogo } from "./DecafLogo.js";
 
 const meta = {
   title: "Primitives/Logo",

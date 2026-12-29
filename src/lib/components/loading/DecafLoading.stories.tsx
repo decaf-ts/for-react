@@ -12,7 +12,7 @@ import {
   DecafLoading,
   type DecafLoadingHandle,
   type DecafLoadingProps,
-} from "./DecafLoading";
+} from "./DecafLoading.js";
 
 const meta = {
   title: "Primitives/Loading",

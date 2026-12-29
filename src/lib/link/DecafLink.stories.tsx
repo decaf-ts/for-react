@@ -6,9 +6,9 @@
  */
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { DecafLink } from "./DecafLink";
-import type { LinkColor } from "./theme";
-import type { TextSize } from "../text/theme";
+import { DecafLink } from "./DecafLink.js";
+import type { LinkColor } from "./theme.js";
+import type { TextSize } from "../text/theme.js";
 
 const meta = {
   title: "Primitives/Link",

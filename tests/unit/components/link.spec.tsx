@@ -150,7 +150,7 @@ describe("DecafLink", () => {
       children: "Docs",
     });
     expect(container.querySelector("button")).toBeNull();
-    let anchor = () => container.querySelector("a") as HTMLAnchorElement;
+    const anchor = () => container.querySelector("a") as HTMLAnchorElement;
     expect(anchor().getAttribute("href")).toBe("/docs");
     expect(anchor().getAttribute("target")).toBe("_blank");
     const rel = (anchor().getAttribute("rel") ?? "").split(/\s+/);
@@ -229,7 +229,7 @@ describe("DecafLink", () => {
       href: "/next",
       children: "Next",
     });
-    let anchor = () => container.querySelector("a") as HTMLAnchorElement;
+    const anchor = () => container.querySelector("a") as HTMLAnchorElement;
     expect(anchor().classList.contains(linkTheme.state.enabled)).toBe(true);
     expect(anchor().classList.contains("cursor-pointer")).toBe(true);
     expect(anchor().hasAttribute("aria-disabled")).toBe(false);
@@ -240,7 +240,6 @@ describe("DecafLink", () => {
     expect(linkTheme.base).toContain("focus-visible:ring");
 
     rerender({ href: "/next", disabled: true, children: "Next" });
-    anchor = () => container.querySelector("a") as HTMLAnchorElement;
     expect(anchor().hasAttribute("href")).toBe(false);
     expect(anchor().getAttribute("aria-disabled")).toBe("true");
     expect(anchor().getAttribute("tabindex")).toBe("-1");

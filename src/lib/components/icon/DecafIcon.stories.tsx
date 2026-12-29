@@ -7,9 +7,9 @@
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { DecafIcon } from "./DecafIcon";
-import type { ElementFill } from "../../shared/types";
-import type { IconColor } from "./theme";
+import { DecafIcon } from "./DecafIcon.js";
+import type { ElementFill } from "../../shared/types.js";
+import type { IconColor } from "./theme.js";
 
 const meta = {
   title: "Primitives/Icon",

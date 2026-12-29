@@ -6,9 +6,9 @@
  */
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { DecafBadge } from "./DecafBadge";
-import type { ElementFill } from "../../shared/types";
-import type { BadgeColor } from "./theme";
+import { DecafBadge } from "./DecafBadge.js";
+import type { ElementFill } from "../../shared/types.js";
+import type { BadgeColor } from "./theme.js";
 
 const meta = {
   title: "Primitives/Badge",

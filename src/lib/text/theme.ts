@@ -4,7 +4,7 @@
  * @summary Holds the class map and the semantic color, size and transform unions consumed by
  * {@link DecafText}. Shared shapes are imported from `src/lib/shared/`, never redeclared.
  */
-import type { ElementColor } from '../shared/types';
+import type { ElementColor } from '../shared/types.js';
 
 /**
  * @description Semantic colors the text component defines a palette for.

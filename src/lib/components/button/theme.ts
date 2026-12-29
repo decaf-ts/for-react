@@ -5,7 +5,7 @@
  * consumed by {@link DecafButton}. Shared shapes such as {@link ElementColor} and
  * {@link ElementFill} are imported from `src/lib/shared/`, never redeclared here.
  */
-import type { ElementColor, ElementFill, ElementSize, HTMLFormTarget } from '../../shared/types';
+import type { ElementColor, ElementFill, ElementSize, HTMLFormTarget } from '../../shared/types.js';
 
 /**
  * @description Button width expansion options.

@@ -7,8 +7,8 @@
  */
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { DecafProgress } from "./DecafProgress";
-import type { ProgressSize } from "./theme";
+import { DecafProgress } from "./DecafProgress.js";
+import type { ProgressSize } from "./theme.js";
 
 const meta = {
   title: "Primitives/Progress",

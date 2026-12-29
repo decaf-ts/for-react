@@ -8,8 +8,8 @@
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
-import { DecafButton } from "./DecafButton";
-import type { ElementColor, ElementFill } from "../../shared/types";
+import { DecafButton } from "./DecafButton.js";
+import type { ElementColor, ElementFill } from "../../shared/types.js";
 
 const meta = {
   title: "Primitives/Button",

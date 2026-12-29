@@ -5,7 +5,7 @@
  * Shared shapes such as {@link ElementColor} are imported from `src/lib/shared/`, never
  * redeclared here.
  */
-import type { ElementColor, ElementFill, ElementSize } from '../../shared/types';
+import type { ElementColor, ElementFill, ElementSize } from '../../shared/types.js';
 
 /**
  * @description Semantic colors the badge defines a palette for.

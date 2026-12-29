@@ -6,8 +6,8 @@
  */
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { DecafText } from "./DecafText";
-import type { TextColor, TextSize, TextTransform } from "./theme";
+import { DecafText } from "./DecafText.js";
+import type { TextColor, TextSize, TextTransform } from "./theme.js";
 
 const meta = {
   title: "Primitives/Text",

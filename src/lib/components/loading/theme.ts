@@ -5,7 +5,7 @@
  * Shared shapes such as {@link SpinnerName} are imported from `lib/components/spinner/theme`,
  * never redeclared here.
  */
-import type { SpinnerName } from '../spinner/theme';
+import type { SpinnerName } from '../spinner/theme.js';
 
 /**
  * @description Spinner designs accepted by the loading overlay.
