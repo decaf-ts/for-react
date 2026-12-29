@@ -155,3 +155,94 @@ checkout at for-angular `dade7939`.
 - `node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs` -> exit 0 (`ok: 34 rows, 357 for-angular sources, 25 contracts`)
 
 Flagged decisions: none new (planner decisions kept). S3 and S4 remain for the next run.
+
+## Implementer progress - S3 and S4
+
+Code index: no index - use the paths below. -> no Graphify index (`graphify-out/` absent) and no CodeGraph
+index (`.codegraph/` absent); the files and symbols were located from the task's code map and the reference
+checkout at for-angular `dade7939`.
+
+### S3 - Ionic base and React theme-override helper (commit `dd082aa`)
+
+- `src/lib/shared/ionic.ts`: exports `IonicConfig` (derived as
+  `Parameters<typeof setupIonicReact>[0]` so no transitive `@ionic/core` import is needed) and
+  `setupDecafIonic(config?: IonicConfig): void`, which forwards to Ionic React's
+  `setupIonicReact(config)` only at invocation time and tolerates repeated calls.
+- `src/lib/shared/theme-testing.ts`: exports `IThemeOverrideTarget<T extends object>`
+  (`theme`, `rerender`, optional `container`) and `expectThemeOverrideRendered(target)`; walks every
+  string leaf, applies the `theme-probe-slot` sentinel through `rerender`, throws `slot <path>
+  default classes were rendered but the theme override did not reach the DOM` for an active unproven
+  slot, skips inactive slots, leaves without a unique token and duplicate default values, restores
+  `undefined`, rejects a remaining sentinel and throws when no leaf was proven; reads the supplied
+  container or `document.body`; imports only the `ThemeOverride` type (no test runner, no React).
+- `src/lib/public-apis.ts`: adds `export * from "./shared/ionic.js";`; the theme-testing helper stays
+  internal (not exported from the root).
+- Specs: `tests/unit/styling/ionic-base.spec.ts`, `tests/unit/styling/theme-testing.spec.tsx`.
+
+### S4 - Storybook, packaging, compatibility and gates (commits `6948abd`, `461d1fe`)
+
+- `.storybook/main.ts`: `@storybook/react-vite` framework, stories
+  `../src/**/*.stories.@(ts|tsx)` and `./stories/**/*.stories.@(ts|tsx)`, addons
+  `@storybook/addon-docs` and `@storybook/addon-a11y`, `staticDirs` `../src/assets` -> `/assets`,
+  and `viteFinal` merging the `tailwindcss()` plugin from `@tailwindcss/vite`.
+- `.storybook/preview.ts`: imports `../src/tailwind.css` then
+  `../src/assets/theme/overrides/ionic.css`, calls `setupDecafIonic()`, declares the `colorScheme`
+  toolbar (`light`/`dark`) and toggles `dcf-palette-dark` on `document.documentElement` while writing
+  `localStorage.setItem("dcf-color-scheme", theme)`.
+- `.storybook/stories/theme.stories.tsx`: one smoke story (`Foundation/Theme`, `Tokens`) rendering
+  sample Tailwind token classes. `.storybook/storybook.lock` is committed as the Storybook CLI
+  directs.
+- Specs: `tests/unit/styling/storybook-config.spec.ts`. No root-surface spec change was needed:
+  `setupDecafIonic` is additive and `expectThemeOverrideRendered` stays internal.
+- Files outside the `## Files to change` list (flagged below): `.gitignore`, `eslint.config.js`,
+  `.storybook/storybook.lock`.
+
+DECISION FLAGGED FOR REVIEW: added `/storybook-static` to `.gitignore` vs leaving Storybook build
+output untracked-but-visible — C20 states `storybook-static` is ignored by git and the existing
+`.gitignore` did not list it; without the entry every `npm run build-storybook` leaves an untracked
+tree.
+
+DECISION FLAGGED FOR REVIEW: added `"storybook-static"` to the ESLint ignores in `eslint.config.js`
+vs deleting the build output before lint — `npm run lint` lints the generated Storybook bundle
+(4681 errors across 16 files) after `npm run build-storybook`; ignoring the build output keeps lint
+green whenever a developer builds Storybook.
+
+DECISION FLAGGED FOR REVIEW: committed `.storybook/storybook.lock` vs ignoring it — the generated
+file tells the developer to commit it and records which Storybook CLI commands ran.
+
+### Proofs (S3 and S4)
+
+- run ionic-base -> `PASS tests/unit/styling/ionic-base.spec.ts` (3 tests:
+  `✓ does not call setupIonicReact on import`, `✓ calls setupIonicReact with the supplied config and
+  tolerates repeated calls`, `✓ exports setupDecafIonic from the root and keeps theme-testing internal`)
+- run theme-testing -> `PASS tests/unit/styling/theme-testing.spec.tsx` (5 tests:
+  `✓ passes for a component that renders merged theme classes and restores defaults`,
+  `✓ throws when an active theme slot does not reach the DOM`,
+  `✓ skips inactive and duplicate slots and requires a proven leaf`,
+  `✓ inspects the supplied container and defaults to document.body`,
+  `✓ imports neither a test runner nor React`)
+- run storybook -> `PASS tests/unit/styling/storybook-config.spec.ts` (3 tests:
+  `✓ configures the React Vite framework addons assets and Tailwind plugin`,
+  `✓ preview imports the theme dark toolbar and Ionic setup`,
+  `✓ ships a smoke story for the theme tokens`)
+- `npm run build-storybook` -> exit 0 (`Storybook build completed successfully`, emits
+  `storybook-static`, `foundation-theme--tokens` in `storybook-static/index.json`)
+- run peers -> `PASS tests/unit/styling/package-peers.spec.ts` (4 tests)
+- run theme-drift -> `PASS tests/unit/styling/theme-drift.spec.ts` (3 tests)
+- run icons -> `PASS tests/unit/styling/icons-sprite.spec.ts` (2 tests)
+- run tailwind -> `PASS tests/unit/styling/tailwind-foundation.spec.ts` (5 tests)
+- run styles-bundle -> `PASS tests/unit/styling/styles-bundle.spec.ts` (3 tests)
+- run drift-cli -> exit 0: `ok src/tailwind.theme.css`, `ok src/assets/theme/breakpoints.scss`,
+  `ok src/assets/theme/variables.scss`, `ok src/assets/theme/overrides/ionic.scss`
+- run legacy -> `PASS tests/unit/surface.spec.ts`, `PASS tests/unit/engine/core/exports.spec.ts`,
+  `PASS tests/unit/services.spec.ts` (3 suites, 23 tests)
+- `npm run lint` -> exit 0
+- `npx tsc --noEmit -p tsconfig.json` -> exit 0
+- `npm run build:prod` -> exit 0 (`[bundle-styles] wrote lib/styles.css from 2 compiled stylesheets
+  and 9 component stylesheets`, `[bundle-styles] copied lib/assets/icons-sprites.svg`)
+- `npm run test:lib` -> exit 0 (`PASS  root styles.css carries compiled theme`, `PASS
+  assets/icons-sprites.svg emitted`, `test:lib OK — 13 esm, 12 cjs and 50 declared targets verified`)
+- `npm run test:all` -> exit 0 (`Test Suites: 193 passed, 193 total; Tests: 2735 passed, 2735 total`)
+- `npm run test:circular` -> exit 0 (`Congratulations, no circular dependency was found in your project.`)
+- `node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs` -> exit 0
+  (`ok: 34 rows, 357 for-angular sources, 25 contracts`)
