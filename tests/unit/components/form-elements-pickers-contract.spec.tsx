@@ -19,6 +19,11 @@ import { DecafMultiInput } from "../../../src/lib/components/form-elements/multi
 import { DecafFileInput } from "../../../src/lib/components/form-elements/file-input/DecafFileInput";
 import { DecafDatePicker } from "../../../src/lib/components/form-elements/date-picker/DecafDatePicker";
 import { DecafTimePicker } from "../../../src/lib/components/form-elements/time-picker/DecafTimePicker";
+import {
+  DecafFolderInput,
+  FOLDER_INPUT_LIST_FOLDERS_HANDLER,
+} from "../../../src/lib/components/form-elements/folder-input/DecafFolderInput";
+import * as publicApi from "../../../src/lib/public-apis";
 
 const ROOT = path.join(__dirname, "../../..");
 
@@ -225,6 +230,16 @@ describe("R11 form elements pickers contract", () => {
         <DecafFileInput name="contract-file" label="File" />
         <DecafDatePicker name="contract-date" label="Date" value="2024-06-15" />
         <DecafTimePicker name="contract-time" label="Time" value="09:30" />
+        <DecafFolderInput
+          name="contract-folder"
+          label="Folder"
+          handlers={{
+            [FOLDER_INPUT_LIST_FOLDERS_HANDLER]: () => ({
+              path: "/",
+              folders: [],
+            }),
+          }}
+        />
       </RgxServicesProvider>
     );
     const result = render(<React.StrictMode>{all}</React.StrictMode>);
@@ -249,6 +264,7 @@ describe("R11 form elements pickers contract", () => {
       expect(html).toContain("ion-reorder-group");
       expect(html).toContain('type="file"');
       expect(html).toContain('name="contract-time"');
+      expect(html).toContain('name="contract-folder"');
       expect(html).not.toContain("flatpickr-calendar");
       expect(html).toContain("Select");
     } finally {
@@ -397,6 +413,127 @@ describe("R11 form elements pickers contract", () => {
       })
     );
     date.unmount();
+
+    const folder = render(
+      <RgxServicesProvider>
+        <DecafFolderInput
+          name="listen-folder"
+          startPath="/"
+          handlers={{
+            [FOLDER_INPUT_LIST_FOLDERS_HANDLER]: () => ({
+              path: "/",
+              folders: [{ name: "home", path: "/home" }],
+            }),
+          }}
+          onListenEvent={onListenEvent}
+        />
+      </RgxServicesProvider>
+    );
+    fireEvent.click(
+      folder.container.querySelector("[data-folder-toggle] button")!
+    );
+    await waitFor(() => {
+      expect(
+        folder.container.querySelectorAll("[data-folder-row]").length
+      ).toBe(1);
+    });
+    fireEvent.click(
+      folder.container.querySelector(
+        "[data-folder-row] [data-folder-choose] button"
+      )!
+    );
+    expect(onListenEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "folderChosenEvent",
+        component: "DecafFolderInput",
+        folder: expect.objectContaining({ name: "home", path: "/home" }),
+      })
+    );
+    expect(onListenEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "changeEvent",
+        component: "DecafFolderInput",
+        value: "/home",
+      })
+    );
+    folder.unmount();
+  });
+
+  it("exports the R11 handler constants types and path helpers from the barrels", () => {
+    const barrel = read("src/lib/components/index.ts");
+    for (const folder of [
+      "select",
+      "multi-select",
+      "multi-input",
+      "date-picker",
+      "time-picker",
+      "file-input",
+      "folder-input",
+    ]) {
+      expect([folder, barrel.includes(`./form-elements/${folder}/`)]).toEqual([
+        folder,
+        true,
+      ]);
+    }
+    const names = [
+      "DecafSelect",
+      "DecafMultiSelect",
+      "DecafMultiInput",
+      "DecafDatePicker",
+      "DecafTimePicker",
+      "DecafFileInput",
+      "DecafFolderInput",
+      "selectTheme",
+      "multiSelectTheme",
+      "multiInputTheme",
+      "datePickerTheme",
+      "timePickerTheme",
+      "fileInputTheme",
+      "folderInputTheme",
+      "SELECT_SEARCH_THRESHOLD",
+      "FOLDER_INPUT_ICON_SIZE",
+      "useRgxCombobox",
+      "resolveSelectInterface",
+      "folderRoot",
+      "folderSeparator",
+      "normalizeFolderPath",
+      "isRootFolder",
+      "childFolder",
+      "parentFolder",
+      "folderName",
+      "folderSteps",
+      "isInsideFolder",
+      "FOLDER_INPUT_LIST_FOLDERS_HANDLER",
+      "FOLDER_INPUT_CREATE_FOLDER_HANDLER",
+      "FOLDER_INPUT_PICK_FOLDER_HANDLER",
+      "pickFolderFromBrowser",
+    ];
+    const api = publicApi as unknown as Record<string, unknown>;
+    for (const name of names) {
+      expect([name, api[name] !== undefined]).toEqual([name, true]);
+    }
+    const folderSource = read(
+      "src/lib/components/form-elements/folder-input/DecafFolderInput.tsx"
+    );
+    for (const typeName of [
+      "IFolderInputEntry",
+      "IFolderInputListing",
+      "IFolderInputFolder",
+      "FolderInputPickAnswer",
+      "FolderInputListFoldersHandler",
+      "FolderInputCreateFolderHandler",
+      "FolderInputPickFolderHandler",
+    ]) {
+      expect([
+        typeName,
+        folderSource.includes(`export interface ${typeName}`) ||
+          folderSource.includes(`export type ${typeName}`),
+      ]).toEqual([typeName, true]);
+    }
+    const pathsSource = read(
+      "src/lib/components/form-elements/folder-input/paths.ts"
+    );
+    expect(pathsSource).toContain("export interface FolderStep");
   });
 
   it("uses only shipped catalog keys for visible strings", () => {
@@ -440,6 +577,27 @@ describe("R11 form elements pickers contract", () => {
         "component.file_upload.buttons.remove",
         "component.file_upload.errors.not_allowed",
         "component.file_upload.errors.max_size",
+      ],
+      "src/lib/components/form-elements/folder-input/DecafFolderInput.tsx": [
+        "component.folder_input.browse",
+        "component.folder_input.pick",
+        "component.folder_input.field",
+        "component.folder_input.path",
+        "component.folder_input.panel",
+        "component.folder_input.up",
+        "component.folder_input.enter",
+        "component.folder_input.use",
+        "component.folder_input.new_folder",
+        "component.folder_input.new_folder_name",
+        "component.folder_input.create",
+        "component.folder_input.cancel",
+        "component.folder_input.loading",
+        "component.folder_input.empty",
+        "component.folder_input.failed",
+        "component.folder_input.retry",
+        "component.folder_input.truncated",
+        "component.folder_input.chosen",
+        "component.folder_input.created",
       ],
     };
     for (const [file, keys] of Object.entries(keysByFile)) {
