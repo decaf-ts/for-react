@@ -6,18 +6,21 @@ built on the for-react form-provider contract.
 
 The entry point owns the only feature-specific runtime dependency,
 `cronstrue` (imported as `cronstrue/i18n.js` for locale-aware descriptions). It is
-an optional peer, so a core-only installation never installs it. Ionic React is
-also an optional peer, matching the Angular `@ionic/angular` surface.
+an optional peer, so a core-only installation never installs it. `@ionic/react`
+is a required peer of the package, matching the Angular `@ionic/angular`
+surface.
 
 ## Install
 
 ```bash
-npm install @decaf-ts/for-react cronstrue@^3 @ionic/react@^9
+npm install @decaf-ts/for-react cronstrue@^3 @ionic/react@>=9.1 <10
 ```
 
-`cronstrue` and `@ionic/react` are **optional peer dependencies** of
-`@decaf-ts/for-react`. Install them only in applications that import `/cron`.
+`cronstrue` is an **optional peer dependency** of `@decaf-ts/for-react`. Install
+it only in applications that import `/cron`.
 The entry point also uses the required root peers: `react`, `react-dom`,
+`@ionic/react` (`>=9.1 <10`), `@ionic/react-router` (`>=9.1 <10`),
+`react-router` (`>=7.15 <8`), `react-router-dom` (`>=7.15 <8`),
 `@decaf-ts/db-decorators`, and the shared for-react i18n services.
 
 ### Compatibility
@@ -25,7 +28,7 @@ The entry point also uses the required root peers: `react`, `react-dom`,
 | Package | Tested range |
 | --- | --- |
 | `react` / `react-dom` | `>=18.0.0` |
-| `@ionic/react` | `^9` (optional peer) |
+| `@ionic/react` | `>=9.1 <10` (required peer) |
 | `cronstrue` | `^3` (optional peer) |
 | `@decaf-ts/for-react` | `0.0.x` |
 

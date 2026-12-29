@@ -177,7 +177,7 @@ or a key is not loaded.
 
 Dependency line: the package's `@decaf-ts/*` dependencies track the current
 line (`core ^1.0.0`, `db-decorators ^1.0.0`, `decoration ^1.0.0`,
-`decorator-validation ^1.26.1`, `ui-decorators ^1.8.2`, `injectable-decorators ^1.23.0` — see `package.json` for the full list) and ship as regular dependencies — installed with the package, one copy per app. `react`/`react-dom` `>= 18` are the required peers; `@decaf-ts/as-graph`, `@bwip-js/browser`, `@cortex-js/compute-engine`, `@date-fns/tz`, `@ionic/react`, `cronstrue`, `date-fns`, `echarts`, `mathlive` and `react-day-picker` are optional peers used only by the subpaths that need them. Keep the application on the same current `@decaf-ts` line so npm resolves a single copy of each module.
+`decorator-validation ^1.26.1`, `ui-decorators ^1.8.2`, `injectable-decorators ^1.23.0` — see `package.json` for the full list) and ship as regular dependencies — installed with the package, one copy per app. `react`/`react-dom` `>= 18`, `@ionic/react` and `@ionic/react-router` (`>=9.1 <10`), `react-router` and `react-router-dom` (`>=7.15 <8`) are the required peers; `@decaf-ts/as-graph`, `@bwip-js/browser`, `@cortex-js/compute-engine`, `@date-fns/tz`, `cronstrue`, `date-fns`, `echarts`, `mathlive` and `react-day-picker` are optional peers used only by the subpaths that need them. Keep the application on the same current `@decaf-ts` line so npm resolves a single copy of each module.
 
 ### Barcode
 
@@ -252,9 +252,10 @@ registration contract.
 
 Install requirements:
 
-- `cronstrue@^3` and `@ionic/react@^9` are **optional peers** of the package
-  and are **required by this subpath**: install them only in applications that
-  import `./cron`; the root entry point never loads them.
+- `cronstrue@^3` is an **optional peer** of the package and is **required by
+  this subpath**: install it only in applications that import `./cron`; the
+  root entry point never loads it. `@ionic/react` (`>=9.1 <10`) is a required
+  peer of the package.
 - The subpath is **dual ESM + CJS**: both `import` and `require` conditions are
   published, so `require('@decaf-ts/for-react/cron')` works in CommonJS hosts
   without a dynamic `import()`.
@@ -603,8 +604,8 @@ behaviour is additionally covered by `tests/unit/dashboard-parity.spec.tsx` and
   no `require` condition. CommonJS hosts must use dynamic `import()`.
 - **A subpath throws a missing optional peer error.** Install the peer for that
   subpath only: `@decaf-ts/as-graph` for `/diagrams` (React Flow is a regular
-  dependency), `@bwip-js/browser` for `/barcode`, `mathlive` for `/math`, `cronstrue` +
-  `@ionic/react` for `/cron`, `react-day-picker` + `date-fns` for `/calendar`,
+  dependency), `@bwip-js/browser` for `/barcode`, `mathlive` for `/math`, `cronstrue`
+  for `/cron`, `react-day-picker` + `date-fns` for `/calendar`,
   `echarts` + `@cortex-js/compute-engine` for `/charts`, and optional
   `@decaf-ts/as-graph` for `/agent` (`@ai-sdk/react`, `ai` and `zustand` are regular
   dependencies).

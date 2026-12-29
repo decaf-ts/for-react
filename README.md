@@ -258,9 +258,10 @@ registration contract.
 
 Install requirements:
 
-- `cronstrue@^3` and `@ionic/react@^9` are **optional peers** of the package
-  and are **required by this subpath**: install them only in applications that
-  import `./cron`; the root entry point never loads them.
+- `cronstrue@^3` is an **optional peer** of the package and is **required by
+  this subpath**: install it only in applications that import `./cron`; the
+  root entry point never loads it. `@ionic/react` (`>=9.1 <10`) is a required
+  peer of the package.
 - The subpath is **dual ESM + CJS**: both `import` and `require` conditions are
   published, so `require('@decaf-ts/for-react/cron')` works in CommonJS hosts
   without a dynamic `import()`.
