@@ -18,7 +18,17 @@ Rewrite `for-react` to the `for-angular` pattern, following the roadmap, `src/li
   (`workdocs/ai/reports/for-react-r01-review.md`, 12 findings); all were fixed in `076f807` and
   `e2fdafa` (`workdocs/ai/reports/for-react-r01-fix.md`). **The fixes were not reviewed again.**
 - Last check: `npm run lint` exit 0, `npm run test:all` run again after the fixes (see the commit of this file).
+- Naming changed after R01 (AD-015): component classes are `Decaf<Name>`, no `Component` suffix
+  (`DecafButton`, `DecafMenu`). Tags stay `ngx-decaf-*`; engine, services, hooks and interfaces keep
+  the names they had. It applies to component classes only; do not extend it to other symbols.
+  Spec updated in `8d6595e`, `cecfc20`, `144d4f7` (later commits revert the wider rename of the first);
+  `check-program.mjs` passed after the last one. No source code was renamed.
 - Dependencies are installed (`npm run do-install`); `package-lock.json` did not change.
+
+## Next steps
+
+1. Have a `claudep` reviewer check the R01 fixes (`076f807`, `e2fdafa`).
+2. Start R02 (`roadmap.md`).
 
 ## Open decisions
 
@@ -50,5 +60,6 @@ Rewrite `for-react` to the `for-angular` pattern, following the roadmap, `src/li
 
 - `workdocs/ai/specs/features/for-react-new-pattern-program/` (`roadmap.md`, `inventory.md`, `POLICY.md`)
 - `workdocs/ai/specs/features/react-engine-core/` (`plan.md`, `checks.md`)
+- `workdocs/ai/specs/STATE.md` (AD-001 to AD-015)
 - `workdocs/ai/reports/for-react-r01-*.md`
 - `AGENTS.md`
