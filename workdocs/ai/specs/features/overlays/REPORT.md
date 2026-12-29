@@ -110,3 +110,182 @@ CodeGraph (`.codegraph/` absent) index exists in this checkout.
 planner: not available
 implementer: not available (this harness exposes no token counters)
 reviewer: not available (this harness exposes no token counters)
+
+## Implementer report (S1-S3)
+
+**Code index:** not used: no Graphify index (`graphify-out/` absent) and no CodeGraph index (`.codegraph/` absent); the prompt's Code map paths and the for-angular reference at `dade7939` were opened directly.
+
+### What was built
+
+- **S1 (commit `1723055`)** - shared vocabulary, overlay host and spinner/toast services:
+  - `src/lib/shared/types.ts`: added `ToastPosition`, `ToastOptions`, `ActionRole` and re-exported
+    `DecafSpinnerOptions`, `DecafToastOptions`, `DecafToastRole`, `IDecafToast`, `IDecafSpinner`.
+  - `src/lib/engine/constants.ts`: `ActionRoles` gained `close` and the CRUD operation keys.
+  - `src/lib/utils/constants.ts`: added `DefaultModalOptions`, `DEFAULT_SPINNER_OPTIONS`,
+    `DEFAULT_TOAST_OPTIONS`.
+  - `src/lib/utils/overlay-host.ts`: `mountOverlay` with `createRoot` + `flushSync`, idempotent
+    `unmount`, `undefined` without a document.
+  - `src/lib/utils/RgxSpinner.ts`: `IDecafSpinner` facade over `DecafLoading` through the overlay
+    host (serialized shows, option forwarding, progress rules, 50 ms post-`didDismiss` cleanup,
+    SSR-safe).
+  - `src/lib/utils/RgxToast.ts`: `IDecafToast` facade over `DecafToast` through the overlay host
+    (serialized show/error/warn, replacement dismissal, option forwarding, cleanup, SSR-safe).
+  - `src/lib/components/toast/{DecafToast.tsx,theme.ts,toast.css}`: ported from for-angular
+    (needed at S1 because `RgxToast` mounts it; S5's README/story/spec remain).
+  - Specs: `tests/unit/utils/overlay-{host,spinner,toast}.spec.tsx`,
+    `tests/unit/components/overlays-contract.spec.tsx` (C1), updated `tests/unit/utils.spec.tsx`.
+- **S2 (commit `590f8b5`)** - `DecafModal`:
+  - `src/lib/components/modal/{theme.ts,DecafModal.tsx,modal.css,README.md,DecafModal.stories.tsx}`.
+  - `theme.ts` copied byte for byte from for-angular `modal/theme.ts`; `modal.css` ports the live
+    shell/hook rules of `modal.component.scss` (no legacy commented block, no palette).
+  - `DecafModal` renders one `IonModal` with host classes/options/ref, the panel/header/actions/
+    body tree, sanitized translated title, inline string/HTMLElement images-only/ReactNode
+    channels, model/tag renderer hops with `onListenEvent`, event routing, lifecycle methods and
+    the imperative controller; host unmount neutralizes Ionic's deferred re-attach.
+  - Spec: `tests/unit/components/modal.spec.tsx`; contract/parity entries for the modal.
+- **S3 (commit `d6e2b74`)** - `DecafModalConfirm` and helpers:
+  - `src/lib/components/modal/{DecafModalConfirm.tsx,modal.helpers.ts,DecafModalConfirm.stories.tsx}`.
+  - Confirmation role/message resolution, sanitized title/message, badge color/icon, plain and
+    alert layouts, typed confirmation code gate with native accessible input, buttons/actions;
+    `presentModal`, `presentModalConfirm`, `presentModalAlert` returning the `IDecafModal` adapter
+    through `mountOverlay`.
+  - Specs: `tests/unit/components/{modal-confirm,modal-helpers}.spec.tsx`; contract entries for
+    `DecafModalConfirm`.
+- **Doc follow-up (commit `07added`)** - `ActionRoles` JSDoc updated for the new members.
+
+### Proofs ran (verbatim results)
+
+Scoped S1-S3 specs (`overlay-host`, `overlay-spinner`, `overlay-toast`, `overlays-contract`,
+`overlays-theme-parity`, `modal`, `modal-confirm`, `modal-helpers`, `utils.spec`):
+
+```
+Test Suites: 9 passed, 9 total
+Tests:       97 passed, 97 total
+Snapshots:   0 total
+Time:        6.481 s, estimated 7 s
+```
+
+Checks C1-C25 proofs all pass in that run with the exact test names from `checks.md`; the
+affected legacy/consumer subset (`surface`, `rendering`, `components`, `theme-contract`,
+`engine/core/exports`, `styles-bundle`, `security-f2-html-sinks`):
+
+```
+Test Suites: 7 passed, 7 total
+Tests:       51 passed, 51 total
+Snapshots:   0 total
+Time:        2.542 s
+```
+
+Full suite at head (shared vocabulary/services changed):
+
+```
+Test Suites: 242 passed, 242 total
+Tests:       3271 passed, 3271 total
+Snapshots:   0 total
+Time:        81.919 s
+```
+
+- `npm run lint`: exit 0 (no output).
+- `npx tsc --noEmit -p tsconfig.json`: exit 0 (no output).
+- `npm run test:circular`: `✅ Congratulations, no circular dependency was found in your project.`
+
+### Deviations, difficulties and flagged decisions
+
+- **DECISION FLAGGED FOR REVIEW:** `DecafToast.tsx`, `toast/theme.ts` and `toast/toast.css` were
+  created in S1 ahead of S5, because the S1 `RgxToast` service required by criteria 5-6 mounts
+  `DecafToast`; S5 still owns the toast README/story/spec and any remaining parity polish. — the
+  alternative was to stub or defer `RgxToast`, which would leave the S1 commit red (C5-C7).
+- **DECISION FLAGGED FOR REVIEW:** `DecafModal` and `DecafModalConfirm` accept an additional
+  `handleRef?: React.Ref<DecafModalHandle>` prop exposing the imperative controller
+  (`prepare`, `present`, `create`, `cancel`, `confirm`, `handleEvent`, `handleWillDismiss`,
+  `handleExpandToggle`, `emitWillDismiss`, `getSnapshot`) while the documented `ref` prop stays
+  forwarded to the rendered `ion-modal` element. — the alternative was a single `ref` handle,
+  which conflicts with criterion 10/C9 ("forwards the ref to the IonModal element").
+- **DECISION FLAGGED FOR REVIEW:** `overlays-contract.spec.tsx` and
+  `overlays-theme-parity.spec.ts` were created in S1/S2 with the S1-S3 surface only (modal,
+  modal-confirm, `toastTheme`); S4-S6 must extend the component lists, parity (offcanvas),
+  legacy removal/registration tags and engine specs. This proves C1/C8/C46/C47 at the slice
+  boundary without listing files that do not exist yet.
+- **Test environment adaptation:** `overlay-host.spec.tsx` and `overlays-contract.spec.tsx` run
+  under `@jest-environment node` with a JSDOM instance installed for the mounting/StrictMode
+  cases, because jsdom installs `document`/`window` as non-configurable globals; the server-path
+  assertions in the spinner/toast/helper specs mock `mountOverlay` to `undefined` (the same guard
+  path covered directly by C2).
+- **Ionic deferred re-attach:** in jsdom (and mirroring for-angular BUG-24-11-2026-01) Ionic
+  React can re-attach a removed `ion-modal` on a deferred frame after unmount. `DecafModal`'s
+  unmount effect flips `isOpen`, neutralizes `present`, and removes the element on a microtask,
+  at 50 ms and at 150 ms; the specs wait one frame/60 ms in `afterEach`.
+- **Confirm theme collision:** rendering `DecafModalConfirm` as `DecafModal` with the merged
+  `{...modalTheme, ...modalConfirmTheme}` theme (criterion 20) makes the inner modal's `body`
+  slot share the confirm `body` class; the confirm body element is the one carrying
+  `dcf-modal-alert` in alert mode.
+- **Not run in this slice:** `npm run build:prod && npm run test:lib`, `build-storybook`,
+  `check-program.mjs` and the Storybook visual check belong to S6 (this run stops at S3); the
+  `core.css` refresh (if any) is also pending S6.
+
+### Frontend report
+
+**Reference Map** (files opened this run; `file:line`):
+
+- Target/analog: `../for-angular/src/lib/components/modal/modal.component.ts:73,537,582,605,630,480`,
+  `../for-angular/src/lib/components/modal/modal.component.html:1`,
+  `../for-angular/src/lib/components/modal/modal.component.scss:12`,
+  `../for-angular/src/lib/components/modal/modal-confirm.component.ts:221,258,292,318`,
+  `../for-angular/src/lib/components/modal/modal-confirm.component.html:1`,
+  `../for-angular/src/lib/components/modal/theme.ts:104,129`,
+  `../for-angular/src/lib/components/toast/toast.component.ts:350,400`,
+  `../for-angular/src/lib/components/toast/toast.component.html:1`,
+  `../for-angular/src/lib/components/toast/toast.component.scss:1`, `../for-angular/src/lib/components/toast/theme.ts:55`,
+  `../for-angular/src/lib/utils/NgxSpinner.ts:40,92,164`,
+  `../for-angular/src/lib/utils/NgxToast.ts:35,149`.
+- Kit primitives composed: `src/lib/components/loading/DecafLoading.tsx:39,53,159`,
+  `src/lib/components/spinner/DecafSpinner.tsx:32,55`,
+  `src/lib/components/button/DecafButton.tsx:1`, `src/lib/components/button/theme.ts:112`,
+  `src/lib/components/icon/DecafIcon.tsx:1`,
+  `src/lib/components/component-renderer/RgxComponentRenderer.tsx:29`,
+  `src/lib/engine/RgxRenderingEngine.tsx:57,274,653,672,689`.
+- Shared helpers/styles/tokens: `src/lib/shared/types.ts:1`, `src/lib/shared/theme-testing.ts:65`,
+  `src/lib/services/RgxContext.tsx:161`, `src/lib/services/RgxTranslateService.ts:13,173`,
+  `src/lib/hooks/useRgxBase.ts:74`, `src/lib/pipes/safe-html.tsx:37,284`,
+  `src/lib/utils/helpers.ts:35,311,548,1005`, `src/lib/utils/constants.ts:14`,
+  `src/lib/engine/constants.ts:26,155`, `src/lib/for-react-common.ts:67`,
+  `src/lib/i18n/data/en.json:1015`.
+- Rules/skills applied: repository `AGENTS.md`; `decaf-react-component` skill; `spec-lean`
+  plan/checks/slice discipline; `theme-testing`/`expectThemeOverrideRendered`; repository
+  conventions (no `forwardRef`, type-only `theme.ts`, `dcf-palette-dark`, `ngx-decaf-*` tags).
+
+**Deviations from the analog and why:** React `IonModal` from `@ionic/react` replaces
+`@ionic/angular`'s `IonModal`/`modalController`; `ReactNode` replaces `SafeHtml` as the trusted
+inline channel (POLICY S1); the confirm code uses a native accessible `<input type="text">`
+until R10; imperative lifecycle is exposed through `handleRef` with `ref` kept on the Ionic
+element; `DecafModal` renders `DecafModalConfirm`'s body as modal children; Ionic's deferred
+post-unmount re-attach is neutralized and delayed-removal guarded.
+
+**Quality checklist:**
+
+- Decoration: **verified** (no decorative eyebrow, gradients or invented chrome; all classes come
+  from `modalTheme`/`modalConfirmTheme`/`toastTheme` copied from for-angular).
+- States and feedback: **verified** (closed/open modal, loading spinner, inline string/element/
+  ReactNode, confirm plain/alert/code gate/buttons, toast closed/presented/visible via specs);
+  visual states: **not checked**.
+- Accessibility: **verified** by specs for `role="dialog"`/`aria-modal`/`aria-labelledby`,
+  translated `aria-label`s on close/expand, `aria-hidden` badges/icons, code input
+  `aria-label`/`aria-describedby`/`autocomplete`/`maxLength`, `role="status"`/`aria-live` on
+  toast, and `DecafLoading` dialog/status semantics; **not checked**: browser keyboard walk,
+  focus-visible appearance and contrast measurements.
+- Visual verification: **not visually verified** — S6 owns the Storybook run; stories exist at
+  `src/lib/components/modal/DecafModal.stories.tsx` and
+  `src/lib/components/modal/DecafModalConfirm.stories.tsx` (import `modal.css`). Owner must check
+  `Overlays/Modal` and `Overlays/ModalConfirm` in light/dark at 375 px and 1280 px (plus
+  `offcanvas`/`toast` once S4/S5 add their stories). New components have no BEFORE screenshot;
+  no screenshots are committed (POLICY gates).
+- Tokens: `implementer: not available (this harness exposes no token counters)`.
+
+**Documented symbols** (JSDoc/TSDoc added or updated): `ToastPosition`, `ToastOptions`,
+`ActionRole` (`src/lib/shared/types.ts`); `ActionRoles`, `DefaultModalOptions`,
+`DEFAULT_SPINNER_OPTIONS`, `DEFAULT_TOAST_OPTIONS`; `OverlayHost`, `mountOverlay`;
+`RgxSpinner`, `getRgxSpinner`; `RgxToastInstance`, `RgxToast`, `getRgxToast`;
+`DecafToastHandle`, `DecafToastProps`, `DecafToast`; `IModalEventDetail`,
+`DecafModalSnapshot`, `DecafModalHandle`, `DecafModalProps`, `DecafModalElement`,
+`extractRenderableImages`, `DecafModal`; `DecafModalConfirmProps`, `DecafModalConfirm`;
+`presentModal`, `presentModalConfirm`, `presentModalAlert` (`modal.helpers.ts`).
