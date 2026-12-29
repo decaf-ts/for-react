@@ -1,0 +1,56 @@
+/*
+ * Range slider stylesheet ported from the for-angular `range/range.component.scss`
+ * and flattened to plain CSS (no nesting). `.dcf-range-input` paints the filled
+ * track up to `--dcf-range-fill`; the webkit/moz thumb pseudo-elements style the
+ * native thumb; the `.dcf-palette-dark` variant swaps the palette.
+ */
+.dcf-range-input {
+  background-image: linear-gradient(
+    to right,
+    var(--color-primary-500, #5b2ecc) 0 var(--dcf-range-fill, 0%),
+    var(--color-gray-200, #e5e7eb) var(--dcf-range-fill, 0%) 100%
+  );
+}
+
+.dcf-range-input::-webkit-slider-thumb {
+  appearance: none;
+  width: calc(var(--dcf-control-height) * 5 / 9);
+  height: calc(var(--dcf-control-height) * 5 / 9);
+  border: 2px solid var(--color-gray-200, #e5e7eb);
+  border-radius: 9999px;
+  background-color: var(--color-primary-500, #5b2ecc);
+}
+
+.dcf-range-input::-moz-range-thumb {
+  width: calc(var(--dcf-control-height) * 5 / 9);
+  height: calc(var(--dcf-control-height) * 5 / 9);
+  border: 2px solid var(--color-gray-200, #e5e7eb);
+  border-radius: 9999px;
+  background-color: var(--color-primary-500, #5b2ecc);
+}
+
+.dcf-range-input:disabled::-webkit-slider-thumb {
+  background-color: var(--color-gray-400, #9ca3af);
+}
+
+.dcf-range-input:disabled::-moz-range-thumb {
+  background-color: var(--color-gray-400, #9ca3af);
+}
+
+.dcf-range-input.dcf-palette-dark {
+  background-image: linear-gradient(
+    to right,
+    var(--color-primary-400, #7d56dd) 0 var(--dcf-range-fill, 0%),
+    var(--color-gray-700, #374151) var(--dcf-range-fill, 0%) 100%
+  );
+}
+
+.dcf-range-input.dcf-palette-dark::-webkit-slider-thumb {
+  border-color: var(--color-gray-700, #374151);
+  background-color: var(--color-primary-400, #7d56dd);
+}
+
+.dcf-range-input.dcf-palette-dark::-moz-range-thumb {
+  border-color: var(--color-gray-700, #374151);
+  background-color: var(--color-primary-400, #7d56dd);
+}

@@ -14,6 +14,8 @@ import {
   inputFieldTheme,
 } from "../../../src/lib/components/form-elements/input-field/theme";
 import { passwordFieldTheme } from "../../../src/lib/components/form-elements/password-field/theme";
+import { textAreaTheme } from "../../../src/lib/components/form-elements/text-area/theme";
+import { rangeTheme } from "../../../src/lib/components/form-elements/range/theme";
 
 const REFERENCE = path.join(__dirname, "../../../../for-angular");
 
@@ -62,6 +64,16 @@ describe("R10 form elements theme parity", () => {
       "src/lib/components/form-elements/password-field/theme.ts"
     );
     expect(passwordFieldTheme).toEqual(password["passwordFieldTheme"]);
+
+    const textArea = loadReference(
+      "src/lib/components/form-elements/text-area/theme.ts"
+    );
+    expect(textAreaTheme).toEqual(textArea["textAreaTheme"]);
+
+    const range = loadReference(
+      "src/lib/components/form-elements/range/theme.ts"
+    );
+    expect(rangeTheme).toEqual(range["rangeTheme"]);
   });
 
   it("matches INPUT_FIELD_CLEAR_BUTTON_TYPES and radioModes to the for-angular reference", () => {

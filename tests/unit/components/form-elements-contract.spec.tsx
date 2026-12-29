@@ -24,6 +24,8 @@ import {
   type DecafInputFieldProps,
 } from "../../../src/lib/components/form-elements/input-field/DecafInputField";
 import { DecafPasswordField } from "../../../src/lib/components/form-elements/password-field/DecafPasswordField";
+import { DecafTextArea } from "../../../src/lib/components/form-elements/text-area/DecafTextArea";
+import { DecafRange } from "../../../src/lib/components/form-elements/range/DecafRange";
 
 const ROOT = path.join(__dirname, "../../..");
 
@@ -80,6 +82,27 @@ const COMPONENTS: IR10Component[] = [
     story:
       "src/lib/components/form-elements/password-field/DecafPasswordField.stories.tsx",
     spec: "tests/unit/components/password-field.spec.tsx",
+  },
+  {
+    name: "DecafTextArea",
+    folder: "src/lib/components/form-elements/text-area",
+    component: "DecafTextArea.tsx",
+    theme: "src/lib/components/form-elements/text-area/theme.ts",
+    readme: "src/lib/components/form-elements/text-area/README.md",
+    story:
+      "src/lib/components/form-elements/text-area/DecafTextArea.stories.tsx",
+    spec: "tests/unit/components/text-area.spec.tsx",
+  },
+  {
+    name: "DecafRange",
+    folder: "src/lib/components/form-elements/range",
+    component: "DecafRange.tsx",
+    theme: "src/lib/components/form-elements/range/theme.ts",
+    readme: "src/lib/components/form-elements/range/README.md",
+    story: "src/lib/components/form-elements/range/DecafRange.stories.tsx",
+    spec: "tests/unit/components/range.spec.tsx",
+    css: "src/lib/components/form-elements/range/range.css",
+    cssImport: "./range.css",
   },
 ];
 
@@ -194,6 +217,18 @@ describe("R10 form elements contract", () => {
         "var(--dcf-color-danger)",
         "var(--text-xs)",
       ],
+      "src/lib/components/form-elements/range/range.css": [
+        ".dcf-range-input",
+        "background-image: linear-gradient",
+        "--dcf-range-fill",
+        "::-webkit-slider-thumb",
+        "::-moz-range-thumb",
+        ":disabled::-webkit-slider-thumb",
+        ":disabled::-moz-range-thumb",
+        ".dcf-range-input.dcf-palette-dark",
+        "var(--color-primary-500, #5b2ecc)",
+        "var(--color-primary-400, #7d56dd)",
+      ],
     };
     for (const entry of COMPONENTS) {
       if (!entry.css) continue;
@@ -252,12 +287,16 @@ describe("R10 form elements contract", () => {
         <DecafFieldError error="Contract error" errorId="contract-error" />
         <DecafInputField name="contract-email" label="Email" hint="Hint" />
         <DecafPasswordField name="contract-password" label="Password" required />
+        <DecafTextArea name="contract-bio" label="Bio" rows={2} />
+        <DecafRange name="contract-range" label="Range" value={35} />
       </RgxServicesProvider>
     );
     const result = render(<React.StrictMode>{all}</React.StrictMode>);
     expect(result.container.querySelector("label")).toBeTruthy();
     expect(result.container.querySelector("[role='alert']")).toBeTruthy();
     expect(result.container.querySelector("input[type='password']")).toBeTruthy();
+    expect(result.container.querySelector("textarea")).toBeTruthy();
+    expect(result.container.querySelector("input[type='range']")).toBeTruthy();
     result.unmount();
 
     const win = (globalThis as unknown as { window?: unknown }).window;
@@ -268,6 +307,8 @@ describe("R10 form elements contract", () => {
       expect(html).toContain('role="alert"');
       expect(html).toContain("dcf-error-message");
       expect(html).toContain('type="password"');
+      expect(html).toContain("<textarea");
+      expect(html).toContain('type="range"');
     } finally {
       (globalThis as unknown as { window?: unknown }).window = win;
     }
@@ -349,6 +390,9 @@ describe("R10 form elements contract", () => {
       ],
       "src/lib/components/form-elements/password-field/DecafPasswordField.tsx":
         ["common.show_password", "common.hide_password"],
+      "src/lib/components/form-elements/range/DecafRange.tsx": [
+        "component.range.aria_label",
+      ],
     };
     for (const [file, keys] of Object.entries(keysByFile)) {
       const source = read(file);
