@@ -321,3 +321,28 @@ getters for list state.
   hook's private state — the repository hook surface (door 4) has no data setter, and the
   reference model directive owns `_data` directly; submit context uses the model hook's current
   data.
+
+## Fix round 1 (F1)
+
+**Commit:** `01d3893` - fix(hooks): surface initialized data from the model and list hooks
+
+- `useRgxModel.initialize`: runs the filter query against the resolved repository (same blank-id and
+  `filter.eq(value)` rules as `useRgxRepository.initialize`) and writes the results into the hook's
+  exposed `data`, then refreshes through the hook's own `refresh`.
+- `useRgxList.initialize`: runs the same filter query, writes the results into the exposed `data`,
+  calls the list's own `refresh()` so `items` follow, and keeps the query results on `data`.
+- Specs: `initialize loads filtered data into the exposed data` (model-hook) and
+  `initialize loads filtered data into the exposed data and refreshes items` (list-hook), both red
+  before the fix and green after.
+
+Proofs at fix head:
+- probes `probe-model-initialize.spec.tsx` and `probe-list-initialize.spec.tsx` -> PASS, 3 tests;
+  printed `MODEL_DATA_AFTER_INITIALIZE [{"id":3,"name":"three"}]`,
+  `REPO_DATA_AFTER_INITIALIZE [{"id":3,"name":"three"}]`,
+  `LIST_DATA_AFTER_INITIALIZE [{"id":3,"name":"three"}]`.
+- `npm run lint` exit 0; `npx tsc --noEmit -p tsconfig.json` exit 0.
+- `tests/unit/hooks/useRgxModel.spec.tsx` and `tests/unit/hooks/useRgxList.spec.tsx` PASS (77 tests);
+  `tests/unit/hooks/useRgxRepository.spec.tsx` PASS (16 tests).
+- `tests/unit/engine/core tests/unit/engine/contract` PASS (19 suites, 197 tests).
+- legacy specs (`engine`, `validation`, `rendering`, `visibility`, `form-validation-parity`,
+  `components-behavior`, `crud-field-provider-sync`) PASS (7 suites, 66 tests).
