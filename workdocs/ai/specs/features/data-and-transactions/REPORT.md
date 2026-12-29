@@ -88,3 +88,127 @@ the change.
 
 planner: not available
 implementer: not available
+
+## Implementation report (S1 to S3)
+
+**Scope delivered:** slices S1, S2 and S3 only; S4 to S6 remain for a later run.
+
+**Code index:** no index - use the paths below. No Graphify index (`graphify-out/` absent) and no CodeGraph
+index (`.codegraph/` absent) exist in this checkout.
+
+### What was built
+
+- **S1 - adapter registry, repository resolution and faker data (`8ed2981`):**
+  - `src/lib/engine/providers.tsx`: module registry for adapter, flavour and transaction handler;
+    `provideDecafDbAdapter` records the instance/flavour in the registry and window key and reuses
+    `Adapter.current` on `/already registered/`; `getDbAdapter`, `getDbAdapterFlavour`;
+    `RgxDbAdapterProvider` (`adapter`/`flavour` props, publishes on mount and clears on unmount);
+    `useDbAdapterFlavour`; `provideDecafModelTransactionHandler`/`getTransactionHandlerClass`.
+  - `src/lib/engine/helpers.ts`: `IRepositoryModelProps` (adds `modelName`, typed repository),
+    `RepositoryAware`, `parsePkValue`, `getModelAndRepository` (model lookup, `injectRepository` via
+    flavour, `Model.pk`, `Metadata.type` with `Model.pkProps` fallback, target key fill).
+  - `src/lib/engine/decorators.ts`: `injectService` (model service / service / alias, nullish guard),
+    `injectRepository`, `isModelLoader`; `Dynamic` removed.
+  - `src/lib/engine/types.ts`: generic `DecafRepositoryAdapter` and `DecafRepository<M>`, `ModelLoader`.
+  - `src/lib/engine/constants.ts`: `ErrorCodesTranslationKeys` (16 HTTP codes).
+  - `src/lib/engine/SessionRamAdapter.ts`: reference contract with `for-react` default key, `session-ram`
+    audit actor, `static storage` override, timestamp stamping, numeric sequence sync across reloads and
+    corrupt/missing snapshot tolerance.
+  - `src/lib/utils/DecafFakerRepository.ts`: static metadata-driven `generateData(model, limit, operation)`.
+  - `src/lib/handlers/` sources were added in this commit because `providers.tsx` types
+    `provideDecafModelTransactionHandler` against `RgxTransactionHandler` (see flagged decisions).
+  - Specs: `tests/unit/engine/data/providers.spec.ts`, `session-ram-adapter.spec.ts`,
+    `faker-repository.spec.ts`; `tests/unit/services.spec.ts` SessionRamAdapter block updated to the
+    typed-context contract.
+- **S2 - event handler base and transaction pipeline (`722b01d`):**
+  - `src/lib/handlers/RgxEventHandler.ts` (extends `DecafEventHandler`, adapter from registry, scoped
+    logging hooks, `from` returns `this`) and `RgxTransactionHandler.ts` (full reference pipeline over
+    `IRgxNode`: `process`, `getTransactionContext`, `getWrapperRepository`, `read`, `finish`,
+    `transactionBegin`/`End`, `buildTransactionModel`, `runTransaction`, CRUD helpers; injectable
+    router/translate/toast). `helpers.ts` pkProps fallback and `update` missing-read upsert catch were
+    refined in this commit.
+  - Specs: `tests/unit/handlers/event-handler.spec.ts` and `transaction-handler.spec.ts`.
+- **S3 - repository hook (`7953588`):**
+  - `src/lib/hooks/useRgxRepository.ts`: repository hook with option defaults, lazy/identity-aware
+    repository resolution, cached paginator by `limit:sortDirection`, filtered query page, condition
+    builder, error-tolerant query, reads/deletes, idempotent repository observer with 100 ms debounce and
+    unmount teardown, `initialize`/`refresh`.
+  - Spec: `tests/unit/hooks/useRgxRepository.spec.tsx`.
+
+**Data shape:** no persisted entity schema changed. `SessionRamAdapter` keeps the JSON snapshot
+`Record<table, [id, record][]>` under `dbName` (default `for-react`). Hooks keep plain React state/refs.
+
+**Files changed (S1 to S3):**
+
+- `src/lib/engine/providers.tsx` (changed)
+- `src/lib/engine/helpers.ts` (changed)
+- `src/lib/engine/decorators.ts` (changed)
+- `src/lib/engine/types.ts` (changed)
+- `src/lib/engine/constants.ts` (changed)
+- `src/lib/engine/SessionRamAdapter.ts` (changed)
+- `src/lib/engine/RgxRepositoryDirective.ts` (changed: type casts after `DecafRepository` became generic)
+- `src/lib/utils/DecafFakerRepository.ts` (changed)
+- `src/lib/handlers/types.ts` (new)
+- `src/lib/handlers/RgxEventHandler.ts` (new)
+- `src/lib/handlers/RgxTransactionHandler.ts` (new)
+- `src/lib/handlers/index.ts` (new)
+- `src/lib/hooks/useRgxRepository.ts` (new)
+- `tests/unit/engine/data/providers.spec.ts` (new)
+- `tests/unit/engine/data/session-ram-adapter.spec.ts` (new)
+- `tests/unit/engine/data/faker-repository.spec.ts` (new)
+- `tests/unit/handlers/event-handler.spec.ts` (new)
+- `tests/unit/handlers/transaction-handler.spec.ts` (new)
+- `tests/unit/hooks/useRgxRepository.spec.tsx` (new)
+- `tests/unit/services.spec.ts` (changed: SessionRamAdapter block)
+- `workdocs/ai/specs/features/data-and-transactions/REPORT.md` (this report)
+
+### Proofs run (S1 to S3 checks C1 to C31)
+
+- `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/engine/data/providers.spec.ts`
+  -> PASS, 9 passed / 9 total (C1-C6 proof names present verbatim).
+- `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/engine/data/session-ram-adapter.spec.ts`
+  -> PASS, 7 passed / 7 total (C9-C10).
+- `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/engine/data/faker-repository.spec.ts`
+  -> PASS, 3 passed / 3 total (C7-C8).
+- `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/handlers/event-handler.spec.ts`
+  -> PASS, 5 passed / 5 total (C11-C13).
+- `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/handlers/transaction-handler.spec.ts`
+  -> PASS, 27 passed / 27 total (C11, C14-C24; the C20/C24 shared proof name is one test).
+- `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/hooks/useRgxRepository.spec.tsx`
+  -> PASS, 16 passed / 16 total (C25-C31).
+- Affected gates: `npx tsc --noEmit -p tsconfig.json` exit 0; `npm run lint` exit 0.
+- Affected legacy checks: `tests/unit/services.spec.ts` PASS (18 passed), `tests/unit/surface.spec.ts` PASS
+  (9 passed), `tests/unit/engine/core` and `tests/unit/engine/contract` PASS (19 suites, 194 tests).
+
+### Flagged decisions
+
+- DECISION FLAGGED FOR REVIEW: the `src/lib/handlers/` sources (`types.ts`, `RgxEventHandler.ts`,
+  `RgxTransactionHandler.ts`, `index.ts`) are committed in S1 while their specs are committed in S2 vs
+  keeping S1 free of handler code — `providers.tsx` types `provideDecafModelTransactionHandler<T extends
+  RgxTransactionHandler<Model>>` per door 1, so S1 would not compile/typecheck without the class; the slice
+  boundary was kept in the commits by shipping the handler sources with the registry and their specs with
+  S2.
+- DECISION FLAGGED FOR REVIEW: `tests/unit/services.spec.ts`'s `SessionRamAdapter` block was updated in S1
+  vs waiting for S6 — the legacy string-table path is replaced by door 2 in S1, and the branch must stay
+  green at every commit; S6 still owns the `RgxRepositoryDirective` block and final surface/services update.
+- DECISION FLAGGED FOR REVIEW: `SessionRamAdapter` registers the `session-ram` actor for `updatedBy` on both
+  `onCreate` and `onUpdate` (priority 100) vs reference `onUpdate` only — with the installed core,
+  RamAdapter's `onCreateUpdate` handler wrote the configured user on creation and C10 requires
+  `session-ram` for both audit fields.
+- DECISION FLAGGED FOR REVIEW: `getModelAndRepository` keeps a `Model.pkProps` fallback for `pkType` after
+  `Metadata.type` (as in the reference helper) vs only `Metadata.type` + `"string"` — the wrapper
+  `@uichild` read check (C19) mocks `Metadata.type` to `undefined` and still expects `Number`.
+- DECISION FLAGGED FOR REVIEW: `RgxTransactionHandler` exposes injected services as `router`,
+  `translations` and `toast` (not `translateService`) — `DecafEventHandler` already declares
+  `translateService` with a different type, so the public field was renamed to keep the reference
+  injection semantics without a type clash.
+- DECISION FLAGGED FOR REVIEW: `RgxTransactionHandler.update` catches a failing `repository.read` and treats
+  the record as missing (create) vs letting the read rejection bubble — AC22 requires upsert behaviour for
+  an absent primary key, and core `Repository.read` rejects with NotFoundError.
+- DECISION FLAGGED FOR REVIEW: `useRgxRepository` treats `options.model` as the initial model and resolves
+  identity changes through `setModel(model)` (no render effect on the option reference) vs re-running
+  resolution on every render when the option is an inline instance — inline instances are new objects each
+  render and caused a resolve/render loop; components pass a stable model or call `setModel`.
+- DECISION FLAGGED FOR REVIEW: `useRgxRepository.delete` maps array entries that are models through the
+  model's pk and keeps primitive keys as-is vs mapping every entry through `item[pk]` — AC29 covers arrays
+  of models or keys, and indexing a primitive produced `undefined` and dropped the keys.
