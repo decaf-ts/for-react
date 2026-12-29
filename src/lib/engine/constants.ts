@@ -148,9 +148,10 @@ export const DefaultListEmptyOptions: IListEmptyOptions = {
 };
 
 /**
- * @description Semantic roles assigned to action buttons.
- * @summary Classifies each action (cancel, confirm, submit, clear, back) so
- * styling and behaviour can be applied by role rather than by label.
+ * @description Semantic roles assigned to action buttons and modal actions.
+ * @summary Classifies each action (cancel, confirm, submit, clear, close, back)
+ * plus the CRUD operation keys (create, read, update, delete) so styling and
+ * behaviour can be applied by role rather than by label.
  * @memberOf module:for-react
  */
 export const ActionRoles = {
