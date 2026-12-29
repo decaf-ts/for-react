@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import * as ts from "typescript";
 import { modalConfirmTheme, modalTheme } from "../../../src/lib/components/modal/theme";
+import { offcanvasTheme } from "../../../src/lib/components/offcanvas/theme";
 import { toastTheme } from "../../../src/lib/components/toast/theme";
 
 const REFERENCE = path.join(__dirname, "../../../../for-angular");
@@ -40,6 +41,9 @@ describe("R09 overlays theme parity", () => {
     const modal = loadReference("src/lib/components/modal/theme.ts");
     expect(modalTheme).toEqual(modal["modalTheme"]);
     expect(modalConfirmTheme).toEqual(modal["modalConfirmTheme"]);
+
+    const offcanvas = loadReference("src/lib/components/offcanvas/theme.ts");
+    expect(offcanvasTheme).toEqual(offcanvas["offcanvasTheme"]);
 
     const toast = loadReference("src/lib/components/toast/theme.ts");
     expect(toastTheme).toEqual(toast["toastTheme"]);
