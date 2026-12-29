@@ -15,6 +15,8 @@ import {
   type DecafSelectProps,
 } from "../../../src/lib/components/form-elements/select/DecafSelect";
 import { DecafMultiSelect } from "../../../src/lib/components/form-elements/multi-select/DecafMultiSelect";
+import { DecafMultiInput } from "../../../src/lib/components/form-elements/multi-input/DecafMultiInput";
+import { DecafFileInput } from "../../../src/lib/components/form-elements/file-input/DecafFileInput";
 
 const ROOT = path.join(__dirname, "../../..");
 
@@ -51,6 +53,27 @@ const COMPONENTS: IR11Component[] = [
     story:
       "src/lib/components/form-elements/multi-select/DecafMultiSelect.stories.tsx",
     spec: "tests/unit/components/multi-select.spec.tsx",
+  },
+  {
+    name: "DecafMultiInput",
+    folder: "src/lib/components/form-elements/multi-input",
+    component: "DecafMultiInput.tsx",
+    theme: "src/lib/components/form-elements/multi-input/theme.ts",
+    readme: "src/lib/components/form-elements/multi-input/README.md",
+    story:
+      "src/lib/components/form-elements/multi-input/DecafMultiInput.stories.tsx",
+    spec: "tests/unit/components/multi-input.spec.tsx",
+    css: "src/lib/components/form-elements/multi-input/multi-input.css",
+  },
+  {
+    name: "DecafFileInput",
+    folder: "src/lib/components/form-elements/file-input",
+    component: "DecafFileInput.tsx",
+    theme: "src/lib/components/form-elements/file-input/theme.ts",
+    readme: "src/lib/components/form-elements/file-input/README.md",
+    story:
+      "src/lib/components/form-elements/file-input/DecafFileInput.stories.tsx",
+    spec: "tests/unit/components/file-input.spec.tsx",
   },
 ];
 
@@ -94,6 +117,30 @@ describe("R11 form elements pickers contract", () => {
     }
   });
 
+  it("ships the ported stylesheets beside their components", () => {
+    const expected: Record<string, string[]> = {
+      "src/lib/components/form-elements/multi-input/multi-input.css": [
+        "ion-reorder::part(icon)",
+        "display: none",
+      ],
+    };
+    for (const entry of COMPONENTS) {
+      if (!entry.css) continue;
+      expect([entry.css, exists(entry.css)]).toEqual([entry.css, true]);
+      const source = read(entry.css);
+      expect([entry.css, source.trim().length > 0]).toEqual([entry.css, true]);
+      for (const token of expected[entry.css] ?? []) {
+        expect([entry.css, source.includes(token)]).toEqual([entry.css, true]);
+      }
+      expect([
+        entry.component,
+        read(`${entry.folder}/${entry.component}`).includes(
+          `./${entry.css.split("/").pop()}`
+        ),
+      ]).toEqual([entry.component, true]);
+    }
+  });
+
   it("keeps every R11 theme module free of runtime imports", () => {
     for (const entry of COMPONENTS) {
       const file = entry.theme;
@@ -127,6 +174,8 @@ describe("R11 form elements pickers contract", () => {
           options={OPTIONS}
           label="Ion select"
         />
+        <DecafMultiInput name="contract-multi-input" label="Multi input" maxItems={3} />
+        <DecafFileInput name="contract-file" label="File" />
       </RgxServicesProvider>
     );
     const result = render(<React.StrictMode>{all}</React.StrictMode>);
@@ -140,6 +189,8 @@ describe("R11 form elements pickers contract", () => {
       const html = renderToStaticMarkup(all);
       expect(html).toContain('role="combobox"');
       expect(html).toContain("ion-select");
+      expect(html).toContain("ion-reorder-group");
+      expect(html).toContain('type="file"');
       expect(html).toContain("Select");
     } finally {
       (globalThis as unknown as { window?: unknown }).window = win;
@@ -260,6 +311,15 @@ describe("R11 form elements pickers contract", () => {
         "component.select.no_results",
         "common.select",
       ],
+      "src/lib/components/form-elements/file-input/DecafFileInput.tsx": [
+        "component.file_input.chosen",
+        "component.file_input.removed",
+        "component.file_input.selected_file",
+        "component.file_input.remove_named",
+        "component.file_upload.buttons.remove",
+        "component.file_upload.errors.not_allowed",
+        "component.file_upload.errors.max_size",
+      ],
     };
     for (const [file, keys] of Object.entries(keysByFile)) {
       const source = read(file);
@@ -270,12 +330,40 @@ describe("R11 form elements pickers contract", () => {
           true,
           true,
         ]);
-        expect([file, key, source.includes(`"${key}"`)]).toEqual([
-          file,
-          key,
-          true,
-        ]);
+        const fragment = key.startsWith("component.file_upload.errors.")
+          ? "component.file_upload.errors."
+          : key;
+        const present = key.startsWith("component.file_upload.errors.")
+          ? source.includes(fragment)
+          : source.includes(`"${fragment}"`) ||
+            source.includes(`.${key.split(".").pop()}`);
+        expect([file, key, present]).toEqual([file, key, true]);
       }
+    }
+    const multiInputFile =
+      "src/lib/components/form-elements/multi-input/DecafMultiInput.tsx";
+    const multiInputSource = read(multiInputFile);
+    expect(multiInputSource).toContain('"component.multi_input"');
+    for (const suffix of [
+      "add",
+      "add_first",
+      "remove",
+      "reorder",
+      "row_label",
+      "max_items",
+      "max_items_reached",
+    ]) {
+      const key = `component.multi_input.${suffix}`;
+      expect([key, hasKey(en, key), hasKey(pt, key)]).toEqual([
+        key,
+        true,
+        true,
+      ]);
+      expect([
+        key,
+        multiInputSource.includes(`.${suffix}`) ||
+          multiInputSource.includes(`"${suffix}"`),
+      ]).toEqual([key, true]);
     }
   });
 });

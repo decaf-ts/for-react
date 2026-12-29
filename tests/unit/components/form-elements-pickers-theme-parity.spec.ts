@@ -12,6 +12,8 @@ import {
   selectTheme,
 } from "../../../src/lib/components/form-elements/select/theme";
 import { multiSelectTheme } from "../../../src/lib/components/form-elements/multi-select/theme";
+import { multiInputTheme } from "../../../src/lib/components/form-elements/multi-input/theme";
+import { fileInputTheme } from "../../../src/lib/components/form-elements/file-input/theme";
 
 const REFERENCE = path.join(__dirname, "../../../../for-angular");
 
@@ -88,6 +90,20 @@ describe("R11 pickers theme parity", () => {
       }
     );
     expect(multiSelectTheme).toEqual(referenceMulti["multiSelectTheme"]);
+
+    const referenceMultiInput = loadReference(
+      "src/lib/components/form-elements/multi-input/theme.ts",
+      constants
+    );
+    expect(multiInputTheme).toEqual(
+      referenceMultiInput["multiInputTheme"]
+    );
+
+    const referenceFileInput = loadReference(
+      "src/lib/components/form-elements/file-input/theme.ts",
+      constants
+    );
+    expect(fileInputTheme).toEqual(referenceFileInput["fileInputTheme"]);
   });
 
   it("matches SELECT_SEARCH_THRESHOLD to the for-angular reference", () => {
