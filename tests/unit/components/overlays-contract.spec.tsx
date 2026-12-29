@@ -1,11 +1,16 @@
 /**
+ * @jest-environment node
  * @module tests/unit/components/overlays-contract.spec
  * @description Contract spec for the R09 overlays: pattern files, type-only theme modules,
  * StrictMode and SSR without `window`, no `forwardRef`, the shared vocabulary, legacy removal,
- * registered engine tags and root exports.
+ * registered engine tags and root exports. Runs under the node environment so the server render
+ * runs with no `document`; the StrictMode case installs a JSDOM instance itself.
  */
+import React from "react";
 import fs from "node:fs";
 import path from "node:path";
+import { JSDOM } from "jsdom";
+import { renderToStaticMarkup } from "react-dom/server";
 import { OperationKeys } from "@decaf-ts/db-decorators";
 import {
   ActionRoles,
@@ -13,8 +18,37 @@ import {
   DEFAULT_SPINNER_OPTIONS,
   DEFAULT_TOAST_OPTIONS,
 } from "../../../src/lib/public-apis";
+import { DecafModal } from "../../../src/lib/components/modal/DecafModal";
+import { modalTheme } from "../../../src/lib/components/modal/theme";
 
 const ROOT = path.join(__dirname, "../../..");
+
+interface IR09Component {
+  name: string;
+  folder: string;
+  component: string;
+  theme: string;
+  readme: string;
+  story: string;
+  spec: string;
+}
+
+const COMPONENTS: IR09Component[] = [
+  {
+    name: "DecafModal",
+    folder: "src/lib/components/modal",
+    component: "DecafModal.tsx",
+    theme: "src/lib/components/modal/theme.ts",
+    readme: "src/lib/components/modal/README.md",
+    story: "src/lib/components/modal/DecafModal.stories.tsx",
+    spec: "tests/unit/components/modal.spec.tsx",
+  },
+];
+
+const TYPE_ONLY_THEME_MODULES = [
+  "src/lib/components/modal/theme.ts",
+  "src/lib/components/toast/theme.ts",
+];
 
 function read(relativePath: string): string {
   return fs.readFileSync(path.join(ROOT, relativePath), "utf8");
@@ -89,5 +123,83 @@ describe("R09 overlays contract", () => {
       position: "top",
       animated: true,
     });
+  });
+
+  it("gives every R09 component its pattern files and non-empty spec", () => {
+    for (const entry of COMPONENTS) {
+      for (const file of [
+        `${entry.folder}/${entry.component}`,
+        entry.theme,
+        entry.readme,
+        entry.story,
+        entry.spec,
+      ]) {
+        expect([file, exists(file)]).toEqual([file, true]);
+        expect([file, read(file).trim().length > 0]).toEqual([file, true]);
+      }
+      expect(read(entry.story)).toContain("modal.css");
+    }
+  });
+
+  it("keeps every R09 theme module free of runtime imports", () => {
+    for (const file of TYPE_ONLY_THEME_MODULES) {
+      const source = read(file);
+      const imports = source
+        .split("\n")
+        .filter((line) => /^\s*import\s/.test(line));
+      for (const line of imports) {
+        expect([file, line, /^\s*import\s+type\s/.test(line)]).toEqual([
+          file,
+          line,
+          true,
+        ]);
+      }
+      expect([file, source.includes("require(")]).toEqual([file, false]);
+    }
+  });
+
+  it("renders every R09 component under StrictMode and on the server without window", async () => {
+    const tree = <DecafModal uid="contract-modal" title="Contract" />;
+    const html = renderToStaticMarkup(tree);
+    expect(html).toContain("<ion-modal");
+    expect(html).toContain("show-backdrop");
+
+    const dom = new JSDOM("<!doctype html><html><body></body></html>");
+    const globals = globalThis as unknown as Record<string, unknown>;
+    globals["window"] = dom.window;
+    globals["document"] = dom.window.document;
+    globals["navigator"] = dom.window.navigator;
+    globals["HTMLElement"] = dom.window.HTMLElement;
+    globals["Node"] = dom.window.Node;
+    globals["CustomEvent"] = dom.window.CustomEvent;
+    globals["Event"] = dom.window.Event;
+    globals["Element"] = dom.window.Element;
+    globals["DocumentFragment"] = dom.window.DocumentFragment;
+    globals["NodeFilter"] = dom.window.NodeFilter;
+    globals["SVGElement"] = dom.window.SVGElement;
+    globals["MutationObserver"] = dom.window.MutationObserver;
+
+    const { createRoot } = await import("react-dom/client");
+    const { flushSync } = await import("react-dom");
+    const host = dom.window.document.createElement("div");
+    dom.window.document.body.appendChild(host);
+    const root = createRoot(host);
+    try {
+      flushSync(() => {
+        root.render(<React.StrictMode>{tree}</React.StrictMode>);
+      });
+      const element = dom.window.document.querySelector("ion-modal");
+      expect(element).toBeTruthy();
+      expect(element?.classList.contains(modalTheme.host)).toBe(true);
+    } finally {
+      root.unmount();
+    }
+  });
+
+  it("never uses forwardRef in a R09 component source", () => {
+    for (const entry of COMPONENTS) {
+      const file = `${entry.folder}/${entry.component}`;
+      expect([file, /\bforwardRef\b/.test(read(file))]).toEqual([file, false]);
+    }
   });
 });

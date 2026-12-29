@@ -1,0 +1,47 @@
+/**
+ * @module tests/unit/components/overlays-theme-parity.spec
+ * @description Theme parity spec for the R09 overlays: every theme constant deep-equals the
+ * for-angular entry at the pinned reference checkout (`../for-angular`, commit `dade7939`).
+ */
+import fs from "node:fs";
+import path from "node:path";
+import * as ts from "typescript";
+import { modalConfirmTheme, modalTheme } from "../../../src/lib/components/modal/theme";
+import { toastTheme } from "../../../src/lib/components/toast/theme";
+
+const REFERENCE = path.join(__dirname, "../../../../for-angular");
+
+/**
+ * Transpiles and evaluates a for-angular theme module, eliding its import statements so the
+ * pure class-string constants can be compared without loading the Angular reference tree.
+ */
+function loadReference(relativePath: string): Record<string, unknown> {
+  const source = fs
+    .readFileSync(path.join(REFERENCE, relativePath), "utf8")
+    .replace(/^import\s+.*;\s*$/gm, "");
+  const js = ts.transpileModule(source, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2020,
+    },
+  }).outputText;
+  const exportsObj: Record<string, unknown> = {};
+  const moduleObj = { exports: exportsObj };
+  new Function("exports", "require", "module", js)(
+    exportsObj,
+    () => ({}),
+    moduleObj
+  );
+  return moduleObj.exports as Record<string, unknown>;
+}
+
+describe("R09 overlays theme parity", () => {
+  it("matches every R09 theme constant to the for-angular reference", () => {
+    const modal = loadReference("src/lib/components/modal/theme.ts");
+    expect(modalTheme).toEqual(modal["modalTheme"]);
+    expect(modalConfirmTheme).toEqual(modal["modalConfirmTheme"]);
+
+    const toast = loadReference("src/lib/components/toast/theme.ts");
+    expect(toastTheme).toEqual(toast["toastTheme"]);
+  });
+});
