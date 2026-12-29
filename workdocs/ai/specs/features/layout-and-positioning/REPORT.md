@@ -115,7 +115,7 @@ exit 0 (`ok: 34 rows, 357 for-angular sources, 25 contracts`). No gate was red b
 ## Tokens
 
 planner: not available
-implementer: not available
+implementer: not available (this harness exposes no token counters)
 
 ## Implementer report - S1 to S3
 
@@ -406,3 +406,321 @@ Lint - `npm run lint` -> exit 0, no findings (run after each slice and after the
   `RgxLayout` block and imports).
 - Deleted: none in S1-S3 (`RgxLayout.tsx`, `layout.component.css` and `RgxTooltip.tsx` remain for
   the S6 removals).
+
+## Implementer report - S4 to S6
+
+Code index: not used - no CodeGraph index (`.codegraph/` absent) and no Graphify index
+(`graphify-out/` absent) in this checkout; the `First query:` line in the prompt was
+`no index - use the paths below`.
+
+### Slice commits
+
+- S4 `ae0c1ea` - `DecafDropdown` and `DecafDropdownItem`.
+- S5 `c312b8f` - `DecafTab`.
+- S6 `5d1d9e3` - `DecafTooltip`, `DecafVisibleWhen`, caller migration, barrels, registration,
+  contract/parity specs and the refreshed generated `src/assets/core.css`.
+- `82c1bb4` - removal of the three legacy sources (`RgxLayout.tsx`, `layout.component.css`,
+  `RgxTooltip.tsx`) that stayed staged after the pathspec commit.
+- This docs commit - the S4 to S6 completion report in `REPORT.md`.
+
+### What was built
+
+- **S4:** `src/lib/components/dropdown/{theme.ts,DecafDropdown.tsx,README.md,DecafDropdown.stories.tsx}`
+  and `dropdown/item/{theme.ts,DecafDropdownItem.tsx,README.md,DecafDropdownItem.stories.tsx}`.
+  Themes copy the for-angular `base` strings byte for byte. `DecafDropdown` renders nothing while
+  `isOpen` is false; open it renders one `div[role="menu"][tabindex="-1"]` with optional `id`,
+  `aria-label`/`aria-labelledby`, the class list `${baseClassName || dropdownTheme.base} ${className}`
+  plus `dcf-palette-dark`, positions through `useRgxOverlayPanel({ align: "auto", placement: "auto",
+  matchWidth: false })` against the explicit `anchor`, else the panel's previous element sibling,
+  else its parent element, and ports the outside-mousedown toggle lookups (`aria-controls` list
+  with the panel `id`, `.dropdown-toggle` fallback, previous element sibling fallback), focus
+  capture/return and the menu-button keyboard pattern (roving tabindex, Arrow wrap, Home/End,
+  Escape focus return, Tab close, enabled-item click close). `DecafDropdownItem` renders one
+  `button[type="button"]` with `menuitem`/`menuitemradio`, optional `aria-checked`/`aria-label`,
+  native `disabled`, `tabindex="-1"`, the trimmed class list, disabled-click prevention,
+  `onClick(event)` or `useRgxBase().router.navigate(route)` without emission.
+- **S5:** `src/lib/components/tab/{theme.ts,DecafTab.tsx,README.md,DecafTab.stories.tsx}`.
+  `theme.ts` copies the for-angular `tab/theme.ts` byte for byte (function slots included).
+  `DecafTab` ports the ARIA tablist/tab/panel contract, `useId`-derived default uid prefix, the
+  disabled `activeIndex` fallback, roving tabindex, both panel modes (`renderPanel` and mounted
+  projected children with hidden empty panel associations), selection callbacks
+  (`onActiveIndexChange`, `onTabChange`, `handler`), click/keyboard handling, `useTranslate`
+  titles, `DecafIcon` (hidden from assistive technology) and the dark palette class on the root.
+- **S6:** `src/lib/directives/tooltip/{config.ts,tooltip.css,DecafTooltip.tsx,README.md,DecafTooltip.stories.tsx}`
+  and `src/lib/directives/visible-when/{config.ts,DecafVisibleWhen.tsx,README.md,DecafVisibleWhen.stories.tsx}`.
+  `DecafTooltip` clones its single child element as the host (or a `<span>` host with the visible
+  text), resolves string/object options with the for-angular defaults (`over` -> `top`, `truncate:
+  false`, `limit: 30`, `trail: '...'`, `color: 'dark'`, `announce: true`), strips markup, gates the
+  bubble on `limit` (`0` always for non-empty text), truncates host visible content, appends a
+  plain-text `aria-hidden` bubble with the theme classes and `dcf-tooltip-<n>` id positioned
+  through `openOverlayPanel(...)` with side class and arrow offset updates, ports hover/focus/Escape
+  reveal rules and host naming/`aria-describedby` semantics, and removes only written values.
+  `DecafVisibleWhen` + `RgxAccessRulesProvider`/`useRgxAccessRules` port the access-rules
+  provider/evaluation contract (`boolean | Promise<boolean>`, explicit `requires`/`operation`,
+  `route: undefined`, nearest-level merge by name, missing-rule warning, stale Promise discard,
+  denied children never mount, SSR synchronous decision). Legacy `RgxLayout.tsx`,
+  `layout.component.css` and `RgxTooltip.tsx` are deleted with no alias; `RgxTable` renders
+  `DecafTooltip` with its existing `options`; `demo/main.tsx` drops the deleted stylesheet import;
+  barrels, `register-defaults.ts` (five tags), `surface.spec.ts`, `rendering.spec.tsx` and the
+  `components-behavior.spec.tsx` tooltip block are updated; `layout-contract.spec.tsx` and
+  `layout-theme-parity.spec.ts` are added.
+
+### Data shape
+
+No persisted schema, storage key or repository record changed; the ported sheets are static CSS.
+`ITooltipConfig` is `{ text, truncate?, limit?, trail?, position?: 'top'|'bottom'|'over', color?:
+TooltipColor, announce? }`; tooltip options resolve to `{ text, truncate, limit, trail, position,
+color, announce }`; the access-rule context is `{ requires, operation, route, data }` with `route:
+undefined` in this row.
+
+### Deviations from the plan and flagged decisions
+
+DECISION FLAGGED FOR REVIEW: `src/lib/directives/visible-when/config.ts` contains the React
+context/provider/hook (runtime `react` import, using `React.createElement` instead of JSX so the
+`.ts` file compiles) vs the literal C48 phrasing "every R08 `theme.ts`/`config.ts` imports only
+types" - criterion 43 requires `config.ts` to export the React context, `RgxAccessRulesProvider`
+and `useRgxAccessRules`, which cannot be type-only; the type-only assertion of
+`layout-contract.spec.tsx` covers the seven component `theme.ts` modules and the type-only
+`tooltip/config.ts`.
+
+DECISION FLAGGED FOR REVIEW: `DecafVisibleWhen` evaluates the rule during render (a pure rule call
+like a render prop) so synchronous rules decide on the first pass and on the server without
+relying on effects vs an effect-only evaluation that would render nothing during
+`renderToStaticMarkup` and flash empty on first client render; effects resolve Promises, discard
+stale results and log the missing-rule warning through `getLogger(DecafVisibleWhen)`.
+
+DECISION FLAGGED FOR REVIEW: generated `src/assets/core.css` refreshed by `npm run build:prod`
+(`build:lib-css`) and committed (outside the `Files to change` list) vs leaving it stale - the
+new R08 component and story classes change the Tailwind output, and `scripts/build-lib-css.mjs`
+states both compiled outputs are committed (R05 precedent `1b7a844`, R07 report commit `2fb42c6`).
+
+DECISION FLAGGED FOR REVIEW: `DecafDropdown`'s anchor fallback uses the panel's previous element
+sibling (React has no component host element) and `anchor` accepts `HTMLElement | { current:
+HTMLElement | null } | null` vs the Angular host-element previous sibling and `ElementRef` type -
+the sibling topology is identical for the documented usage; tests prove both the explicit anchor
+and the sibling fallback.
+
+DECISION FLAGGED FOR REVIEW: truncation in `DecafTooltip` replaces a cloned child's children
+through `cloneElement` (React-owned) and renders the cut text on the `<span>` host when no child
+vs imperative `innerHTML` replacement in the Angular directive - same visible result without
+breaking React reconciliation; text is still plain text, never HTML.
+
+DECISION FLAGGED FOR REVIEW: `DecafTab` default uid prefix is `decaf-tab-<useId stripped>` vs the
+planner note's bare `useId` prefix - keeps ids valid CSS/ARIA tokens while remaining stable per
+instance; an explicit `uid` is used verbatim as `${uid}-tab-${index}` / `${uid}-panel-${index}`.
+
+DECISION FLAGGED FOR REVIEW: the component `theme.ts` constants are not re-exported from the
+package root (R07 barrel pattern); `tooltipTheme` and the access-rule surface are exported
+because criterion 47 requires `directives/index.ts` to export the tooltip and visible-when
+modules. `hooks/index.ts` exports `useRgxGrid` and `useRgxOverlayPanel` explicitly (not `export *`)
+to avoid ambiguous duplicate re-exports of the grid/overlay helper symbols that
+`directives/index.ts` also exports.
+
+Angular-only tooltip mechanics excluded from the spec with reason: `Renderer2` DOM operations are
+replaced by native DOM calls on the host element and `DestroyRef`/`afterNextRender` by React
+effects, so the Angular `Renderer2`/`DestroyRef` specs do not apply (criterion 42). RxJS
+`Observable` rules and route-derived `requires`/`:operation` are out of scope per `plan.md`.
+
+### Proofs run (verbatim results)
+
+Run helpers - `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/layout-helpers.spec.ts`
+```
+PASS tests/unit/components/layout-helpers.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+```
+
+Run grid - `... tests/unit/components/grid.spec.tsx` -> `PASS tests/unit/components/grid.spec.tsx`
+`Test Suites: 1 passed, 1 total` / `Tests: 7 passed, 7 total`.
+
+Run flex - `... tests/unit/components/flex.spec.tsx` -> `PASS tests/unit/components/flex.spec.tsx`
+`Test Suites: 1 passed, 1 total` / `Tests: 5 passed, 5 total`.
+
+Run col - `... tests/unit/components/col.spec.tsx` -> `PASS tests/unit/components/col.spec.tsx`
+`Test Suites: 1 passed, 1 total` / `Tests: 6 passed, 6 total`.
+
+Run layout - `... tests/unit/components/layout.spec.tsx` -> `PASS tests/unit/components/layout.spec.tsx`
+`Test Suites: 1 passed, 1 total` / `Tests: 30 passed, 30 total`.
+
+Run hook-grid - `... tests/unit/hooks/use-rgx-grid.spec.tsx` -> `PASS tests/unit/hooks/use-rgx-grid.spec.tsx`
+`Test Suites: 1 passed, 1 total` / `Tests: 12 passed, 12 total`.
+
+Run hook-overlay - `... tests/unit/hooks/use-rgx-overlay-panel.spec.tsx` -> `PASS tests/unit/hooks/use-rgx-overlay-panel.spec.tsx`
+`Test Suites: 1 passed, 1 total` / `Tests: 14 passed, 14 total`.
+
+Run dropdown - `... tests/unit/components/dropdown.spec.tsx` -> `PASS tests/unit/components/dropdown.spec.tsx`
+`Test Suites: 1 passed, 1 total` / `Tests: 17 passed, 17 total`.
+
+Run dropdown-item - `... tests/unit/components/dropdown-item.spec.tsx` -> `PASS tests/unit/components/dropdown-item.spec.tsx`
+`Test Suites: 1 passed, 1 total` / `Tests: 7 passed, 7 total`.
+
+Run tab - `... tests/unit/components/tab.spec.tsx` -> `PASS tests/unit/components/tab.spec.tsx`
+`Test Suites: 1 passed, 1 total` / `Tests: 17 passed, 17 total`.
+
+Run tooltip - `... tests/unit/components/tooltip.spec.tsx` -> `PASS tests/unit/components/tooltip.spec.tsx`
+`Test Suites: 1 passed, 1 total` / `Tests: 27 passed, 27 total`.
+
+Run visible-when - `... tests/unit/components/visible-when.spec.tsx` -> `PASS tests/unit/components/visible-when.spec.tsx`
+`Test Suites: 1 passed, 1 total` / `Tests: 13 passed, 13 total`.
+
+Run contract - `... tests/unit/components/layout-contract.spec.tsx` -> `PASS tests/unit/components/layout-contract.spec.tsx`
+`Test Suites: 1 passed, 1 total` / `Tests: 8 passed, 8 total`.
+
+Run parity - `... tests/unit/components/layout-theme-parity.spec.ts` -> `PASS tests/unit/components/layout-theme-parity.spec.ts`
+`Test Suites: 1 passed, 1 total` / `Tests: 1 passed, 1 total`.
+
+Run legacy - `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/surface.spec.ts tests/unit/rendering.spec.tsx tests/unit/components.spec.tsx tests/unit/components-behavior.spec.tsx tests/unit/components/theme-contract.spec.tsx tests/unit/engine/core/exports.spec.ts tests/unit/styling/styles-bundle.spec.ts`
+```
+Test Suites: 7 passed, 7 total
+Tests:       62 passed, 62 total
+Time:        2.523 s
+```
+
+Run circular - `npm run test:circular` -> `✔ [164/164] Analyze done!` ... `no circular dependency was found in your project.`
+
+Run program - `node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs` ->
+```
+ok: 34 rows, 357 for-angular sources, 25 contracts
+```
+
+Run lib - `npm run build:prod && npm run test:lib` (18.5 s) ->
+```
+test:lib OK — 13 esm, 12 cjs and 50 declared targets verified
+```
+`lib/styles.css` carries the ported rules: `dcf-grid-margin` (43 occurrences), the escaped
+`dcf-width-1-2\@m`, and `dcf-tooltip`/`dcf-tooltip-parent` (18 occurrences).
+
+Run full - `npm run test:all` (63.0 s) ->
+```
+Test Suites: 234 passed, 234 total
+Tests:       3188 passed, 3188 total
+Time:        63.009 s
+```
+
+Build - `npm run lint` exit 0 (no findings), `npx tsc --noEmit -p tsconfig.json` exit 0 (no
+diagnostics), `npm run build-storybook` exit 0 (8.7 s, `Storybook build completed successfully`).
+
+### Reference Map (S4 to S6)
+
+- Target: `src/lib/components/dropdown/DecafDropdown.tsx:1`,
+  `src/lib/components/dropdown/item/DecafDropdownItem.tsx:1`,
+  `src/lib/components/tab/DecafTab.tsx:1`,
+  `src/lib/directives/tooltip/{DecafTooltip.tsx,config.ts,tooltip.css}:1`,
+  `src/lib/directives/visible-when/{DecafVisibleWhen.tsx,config.ts}:1`.
+- Analog (for-angular `dade7939`, read-only): `src/lib/components/dropdown/dropdown.component.ts:29`,
+  `dropdown.component.html:1`, `dropdown/theme.ts:20`, `dropdown.component.spec.ts:1`,
+  `dropdown/item/dropdown-item.component.ts:22`, `item/dropdown-item.component.html:1`,
+  `item/theme.ts:20`, `dropdown/README.md:1`, `dropdown.stories.ts:1`,
+  `src/lib/components/tab/tab.component.ts:57`, `tab.component.html:1`, `tab/theme.ts:45`,
+  `tab.component.spec.ts:1`, `tab/README.md:1`, `tab.stories.ts:1`,
+  `src/lib/directives/tooltip/tooltip.directive.ts:50`, `tooltip/config.ts:40`,
+  `tooltip.directive.spec.ts:1`, `tooltip/README.md:1`, `tooltip.stories.ts:1`,
+  `src/lib/directives/visible-when/visible-when.directive.ts:62`,
+  `visible-when/config.ts:11`, `visible-when.directive.spec.ts:1`,
+  `src/assets/theme/utils/tooltip.scss:1`, `src/lib/shared/types.ts:114,555`,
+  `src/lib/shared/interfaces.ts:1002`.
+- Kit primitives and helpers used: `src/lib/hooks/useRgxOverlayPanel.ts:60`,
+  `src/lib/directives/overlay-panel/overlay-panel.helpers.ts:53`,
+  `src/lib/hooks/useRgxBase.ts:74`, `src/lib/services/RgxContext.tsx:161`,
+  `src/lib/services/RgxRouterService.ts:165`, `src/lib/components/icon/DecafIcon.tsx:86`,
+  `src/lib/utils/helpers.ts:35,769,1005`, `src/lib/pipes/truncate.ts:16`,
+  `src/lib/shared/theme-testing.ts:65`, `src/lib/for-react-common.ts:67`,
+  `src/lib/engine/constants.ts:26`, `src/lib/engine/interfaces.ts:361`.
+- Styles and tokens inherited: `src/lib/components/alert/alert.css:1` (component-owned CSS
+  pattern), `src/lib/components/layout/grid.css:1`, `src/assets/theme/utils/tooltip.scss:1`,
+  `src/tailwind.theme.css` (`--color-tooltip`), `src/lib/components/button/DecafButton.tsx:156`
+  and `alert/DecafAlert.stories.tsx:11` (story pattern), `.storybook/preview.ts:12-31` (dark
+  toolbar).
+- Repository rules and skills applied: `workdocs/ai/skills/decaf-react-component/SKILL.md:1`,
+  `workdocs/ai/specs/features/for-react-new-pattern-program/POLICY.md` (C1-C12, S1, W1-W7),
+  `AGENTS.md` repository guidance.
+- Gaps: no Graphify/CodeGraph index; Angular `Renderer2`/`DestroyRef` mechanics and RxJS rules are
+  out of scope as recorded above.
+
+### Frontend report
+
+- **Deviations from analog and why:** React components replace Angular directives and host
+  elements: `DecafDropdown` positions the `role="menu"` div itself, `DecafTooltip` runs the
+  for-angular DOM naming over the cloned host ref in effects (no `Renderer2`), `DecafVisibleWhen`
+  evaluates pure synchronous rules during render and Promises in an effect, and `DecafTab` uses
+  `useId` for the default uid prefix. Details and rationale in the flagged decisions above.
+- **Quality checklist:**
+  - Decoration: verified - no ornament, classes copied byte for byte from the for-angular
+    themes/configs (parity spec) and no `:root` palette in `tooltip.css`.
+  - States and feedback: verified - dropdown closed/open/disabled/radio/route, tab active/
+    inactive/disabled/both panel modes, tooltip rest/hover/focus/Escape/truncated/silent/plain,
+    visible-when allowed/denied/async, all rendered in Storybook (state sweep below).
+  - Accessibility: verified by specs and a11y addon build: menu `role`/`aria-label`/`aria-describedby`,
+    roving tabindex and keyboard paths (dropdown, tab), Escape/Tab focus rules, tooltip host naming
+    and `aria-describedby` restore, visible-when never mounting denied children; contrast and focus
+    rings come from the copied theme classes; targets meet the control height token. Not checked:
+    manual screen-reader pass and axe report review of every story.
+  - Localization: tab titles and any visible strings resolve through `useTranslate` (tab spec) and
+    language-change follow is proven; no other new visible string exists.
+  - Cursor: theme classes carry `cursor-pointer` on tab controls, `cursor-not-allowed` on the
+    disabled tab slot; dropdown items inherit the host button cursor from the trigger.
+  - Responsiveness: stories opened at 375 px and 1280 px; `DecafCol` width is 624/1248 px at 1280
+    and 343/343 px at 375 (the `@m` width rule does not apply below 640 px), grid/flex/tab
+    layouts render without overflow.
+- **Visual verification:** BEFORE: none (new components; the legacy layout/tooltip had no
+  Storybook story). AFTER: opened all nine default stories (`layout-grid--default`,
+  `layout-flex--default`, `layout-col--default`, `layout-layout--default`,
+  `layout-dropdown--default`, `layout-dropdown-item--default`, `layout-tab--default`,
+  `layout-tooltip--default`, `layout-visible-when--allowed`) in the built Storybook in light and
+  dark at 1280 px and 375 px, plus every remaining Layout story in the light 1280 px sweep:
+  - `Layout/Grid`: `.dcf-grid` computed `display: flex` with the UIKit gutters from `grid.css`;
+    modifiers (bordered/divider/match/child width) and gap gallery render.
+  - `Layout/Flex`: `.dcf-flex` computed `display: flex`, `justify-content: space-between`;
+    column/justify galleries render.
+  - `Layout/Col`: `dcf-width-1-2@m` applies at 1280 px and falls back to full width at 375 px;
+    widths and breakpoints stories render 6 width columns and 5 breakpoint classes.
+  - `Layout/Layout`: 2 grids / 3 rows, titled rows render `h3` titles, flex mode marker, plain
+    rows (`.dcf-layout-row`), `wrapItems` (`dcf-list-item` x3).
+  - `Layout/Dropdown`: open panel has `popover="manual"`, `position: fixed` from the overlay
+    helper and 3 menuitems; closed renders no `[role="menu"]`; radio story renders 2
+    `menuitemradio`; keyboard menu 3 items.
+  - `Layout/Dropdown Item`: button renders, 2 radio items, 1 disabled, 2 icon-only labelled.
+  - `Layout/Tab`: 1 tablist, 3 tabs, 1 selected, 3 panels; positions story 2 tablists, modes
+    story 3, render-panel 2 panels, disabled 1 disabled tab.
+  - `Layout/Tooltip`: hovered default shows the bubble (`popover="manual"`, arrow offset
+    `--dcf-tooltip-arrow: 160px`, light fill `oklch(0.551 ...)` and dark fill
+    `oklch(0.447 ...)`); colors story 7 hosts, positions 3, truncated host shows
+    "Very long text ...", silent host renders, plain host gets `role="img"`.
+  - `Layout/Visible When`: allowed renders "Allowed content", denied renders "Access denied",
+    context and nested providers render, async resolves to allowed.
+  - Dark check: html carried `dcf-palette-dark` in every dark pass and the dark screenshot of the
+    dropdown was inspected and is dark (near-black page, dark panel with light text).
+  - Screenshots saved (not committed): `workdocs/ai/specs/features/layout-and-positioning/evidence/after-<story-id>-<light|dark>-<1280|375>.png`
+    (36 files, one per default story x scheme x width). The static server was stopped by its PID.
+- **Kit findings worth a ticket:** none new; `DecafIcon` already renders `aria-hidden` when
+  unlabelled, so tab icons needed no wrapper.
+- **Flagged decisions:** see the `DECISION FLAGGED FOR REVIEW` entries above.
+
+### Documented symbols (JSDoc/TSDoc added or updated)
+
+`IDropdownTheme`, `dropdownTheme`, `IDropdownItemTheme`, `dropdownItemTheme`,
+`DecafDropdownProps`, `DecafDropdown`, `DecafDropdownItemProps`, `DecafDropdownItem`,
+`TabPosition`, `TabMode`, `ITabItem`, `ITabPanelContext`, `ITabTheme`, `tabTheme`,
+`DecafTabProps`, `DecafTab`, `ITooltipTheme`, `tooltipTheme`, `DecafTooltipProps`,
+`DecafTooltip`, `IRgxAccessContext`, `AccessRule`, `AccessRules`, `DEFAULT_ACCESS_RULE`,
+`RgxAccessRulesContext`, `RgxAccessRulesProviderProps`, `RgxAccessRulesProvider`,
+`useRgxAccessRules`, `DecafVisibleWhenProps`, `DecafVisibleWhen`, plus module/function docs
+updated on `src/lib/components/index.ts`, `src/lib/directives/index.ts`,
+`src/lib/hooks/index.ts`, `src/lib/components/register-defaults.ts` and
+`src/lib/components/table/RgxTable.tsx`.
+
+### Files created/changed/deleted (S4 to S6)
+
+- Created: `src/lib/components/dropdown/{theme.ts,DecafDropdown.tsx,README.md,DecafDropdown.stories.tsx}`,
+  `src/lib/components/dropdown/item/{theme.ts,DecafDropdownItem.tsx,README.md,DecafDropdownItem.stories.tsx}`,
+  `src/lib/components/tab/{theme.ts,DecafTab.tsx,README.md,DecafTab.stories.tsx}`,
+  `src/lib/directives/tooltip/{config.ts,tooltip.css,DecafTooltip.tsx,README.md,DecafTooltip.stories.tsx}`,
+  `src/lib/directives/visible-when/{config.ts,DecafVisibleWhen.tsx,README.md,DecafVisibleWhen.stories.tsx}`,
+  `tests/unit/components/{dropdown.spec.tsx,dropdown-item.spec.tsx,tab.spec.tsx,tooltip.spec.tsx,visible-when.spec.tsx,layout-contract.spec.tsx,layout-theme-parity.spec.ts}`.
+- Changed: `src/lib/components/index.ts`, `src/lib/directives/index.ts`, `src/lib/hooks/index.ts`,
+  `src/lib/components/register-defaults.ts`, `src/lib/components/table/RgxTable.tsx`,
+  `demo/main.tsx`, `src/assets/core.css` (generated refresh, flagged), `tests/unit/surface.spec.ts`,
+  `tests/unit/rendering.spec.tsx`, `tests/unit/components-behavior.spec.tsx`,
+  `workdocs/ai/specs/features/layout-and-positioning/REPORT.md`.
+- Deleted: `src/lib/components/layout/RgxLayout.tsx`,
+  `src/lib/components/layout/layout.component.css`, `src/lib/directives/RgxTooltip.tsx`.
