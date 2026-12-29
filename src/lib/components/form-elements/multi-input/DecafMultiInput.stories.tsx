@@ -9,6 +9,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { DecafMultiInput } from "./DecafMultiInput.js";
 import "../error-message/error-message.css";
+import "./multi-input.css";
 
 const meta = {
   title: "Form Elements/Multi Input",
@@ -89,7 +90,10 @@ export const DarkMode: Story = {
     },
   ],
   render: () => (
-    <div className="flex flex-col gap-4 bg-gray-950 p-4">
+    <div
+      className="flex flex-col gap-4 p-4"
+      style={{ backgroundColor: "#030712", minHeight: "100vh" }}
+    >
       <DecafMultiInput name="d1" label="Tags" value={["alpha", "beta"]} maxItems={4} />
       <DecafMultiInput name="d2" label="Error" error value={["alpha"]} hint="Hint text" />
     </div>

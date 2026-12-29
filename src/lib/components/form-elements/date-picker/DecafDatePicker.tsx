@@ -25,7 +25,6 @@ import {
 } from "../form-field-props.js";
 import type { IDatePickerTheme } from "./theme.js";
 import { datePickerTheme } from "./theme.js";
-import "./date-picker.css";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;

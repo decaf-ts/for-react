@@ -31,7 +31,6 @@ import {
 } from "../form-field-props.js";
 import type { IMultiInputTheme } from "./theme.js";
 import { multiInputTheme } from "./theme.js";
-import "./multi-input.css";
 
 /**
  * @description Public props accepted by {@link DecafMultiInput}.

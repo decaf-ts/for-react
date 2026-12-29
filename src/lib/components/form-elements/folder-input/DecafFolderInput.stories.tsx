@@ -138,7 +138,10 @@ const darkDecorator = (Story: () => React.ReactElement) => {
     return () => document.documentElement.classList.remove("dcf-palette-dark");
   }, []);
   return (
-    <div className="bg-gray-950 p-4">
+    <div
+      className="p-4"
+      style={{ backgroundColor: "#030712", minHeight: "100vh" }}
+    >
       <Story />
     </div>
   );

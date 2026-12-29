@@ -101,7 +101,10 @@ export const DarkMode: Story = {
     },
   ],
   render: () => (
-    <div className="flex flex-col gap-4 bg-gray-950 p-4">
+    <div
+      className="flex flex-col gap-4 p-4"
+      style={{ backgroundColor: "#030712", minHeight: "100vh" }}
+    >
       <DecafFileInput name="d1" label="Document" />
       <DecafFileInput name="d2" label="Chosen" value="/files/manual.pdf" />
       <DecafFileInput name="d3" label="Disabled" disabled />

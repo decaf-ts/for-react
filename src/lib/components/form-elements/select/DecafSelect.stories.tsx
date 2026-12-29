@@ -123,7 +123,10 @@ export const DarkMode: Story = {
     },
   ],
   render: () => (
-    <div className="flex flex-col gap-4 bg-gray-950 p-4">
+    <div
+      className="flex flex-col gap-4 p-4"
+      style={{ backgroundColor: "#030712", minHeight: "100vh" }}
+    >
       <DecafSelect name="d1" label="Country" options={OPTIONS} value="br" />
       <DecafSelect name="d2" label="Error" options={OPTIONS} error hint="Hint text" />
     </div>

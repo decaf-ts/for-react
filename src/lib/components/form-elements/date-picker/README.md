@@ -50,7 +50,7 @@ import "flatpickr/dist/flatpickr.min.css"; // once per application
 - The clear strip follows the reference rule: `!disableClear && (clearInput || (!required &&
   !!value)) && !!value && !disabled && !readonly`; it clears the hook value and control and
   calls `instance.clear()`.
-- `date-picker.css` (imported by the component and bundled into `lib/styles.css`) stretches the
+- `date-picker.css` (imported by the story and bundled into `lib/styles.css`) stretches the
   injected `.flatpickr-wrapper` to 100%. `flatpickr/dist/flatpickr.min.css` is not bundled: the
   application imports it once; the date-picker story imports it for Storybook.
 - The read-only branch renders the label and `value || "-"` with no input or Flatpickr.

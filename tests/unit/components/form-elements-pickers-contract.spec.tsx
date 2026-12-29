@@ -176,11 +176,9 @@ describe("R11 form elements pickers contract", () => {
         expect([entry.css, source.includes(token)]).toEqual([entry.css, true]);
       }
       expect([
-        entry.component,
-        read(`${entry.folder}/${entry.component}`).includes(
-          `./${entry.css.split("/").pop()}`
-        ),
-      ]).toEqual([entry.component, true]);
+        entry.story,
+        read(entry.story).includes(`./${entry.css.split("/").pop()}`),
+      ]).toEqual([entry.story, true]);
     }
     const dateStory = read(
       "src/lib/components/form-elements/date-picker/DecafDatePicker.stories.tsx"

@@ -10,6 +10,7 @@ import { fn } from "storybook/test";
 import "flatpickr/dist/flatpickr.min.css";
 import { DecafDatePicker } from "./DecafDatePicker.js";
 import "../error-message/error-message.css";
+import "./date-picker.css";
 
 const meta = {
   title: "Form Elements/Date Picker",
@@ -119,7 +120,10 @@ export const DarkMode: Story = {
     },
   ],
   render: () => (
-    <div className="flex flex-col gap-4 bg-gray-950 p-4">
+    <div
+      className="flex flex-col gap-4 p-4"
+      style={{ backgroundColor: "#030712", minHeight: "100vh" }}
+    >
       <DecafDatePicker name="d1" label="Date of birth" value="2024-06-15" />
       <DecafDatePicker name="d2" label="Error" error hint="Hint text" />
     </div>

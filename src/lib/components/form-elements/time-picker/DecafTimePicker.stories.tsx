@@ -93,7 +93,10 @@ export const DarkMode: Story = {
     },
   ],
   render: () => (
-    <div className="flex flex-col gap-4 bg-gray-950 p-4">
+    <div
+      className="flex flex-col gap-4 p-4"
+      style={{ backgroundColor: "#030712", minHeight: "100vh" }}
+    >
       <DecafTimePicker name="d1" label="Start time" value="09:30" />
       <DecafTimePicker name="d2" label="Error" error hint="Hint text" />
     </div>
