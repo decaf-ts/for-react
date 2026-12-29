@@ -38,8 +38,8 @@ own, and cleanup removes only what the component wrote. Not registered as an eng
 
 - Text is tag-stripped and trimmed before rendering; the bubble renders plain text only, never
   HTML.
-- An empty or whitespace-only text leaves the host untouched (no bubble, no classes, no
-  semantics).
+- An empty or whitespace-only text leaves the host untouched (no bubble, no tooltip classes,
+  no semantics; the host still receives the `className` prop like any other component).
 
 ## Behavior contracts
 
