@@ -23,7 +23,16 @@ describe(`public api surface (${target})`, () => {
       "DecafCardTitle",
       "DecafCol",
       "DecafContainer",
+      "DecafCheckbox",
       "DecafEmptyState",
+      "DecafFieldError",
+      "DecafInputField",
+      "DecafLabel",
+      "DecafPasswordField",
+      "DecafPin",
+      "DecafRadio",
+      "DecafRange",
+      "DecafTextArea",
       "DecafModal",
       "DecafModalConfirm",
       "DecafOffcanvas",
@@ -67,6 +76,24 @@ describe(`public api surface (${target})`, () => {
     ];
     components.forEach((name) => {
       expect((api as unknown as Record<string, unknown>)[name]).toBeDefined();
+    });
+    [
+      "presentModalPin",
+      "labelTheme",
+      "errorMessageTheme",
+      "inputFieldTheme",
+      "passwordFieldTheme",
+      "textAreaTheme",
+      "rangeTheme",
+      "pinTheme",
+      "checkboxTheme",
+      "radioTheme",
+      "formFieldTheme",
+    ].forEach((name) => {
+      expect((api as unknown as Record<string, unknown>)[name]).toBeDefined();
+    });
+    ["RgxInput", "RgxLabel", "RgxFieldError"].forEach((name) => {
+      expect((api as unknown as Record<string, unknown>)[name]).toBeUndefined();
     });
     [
       "RgxCard",

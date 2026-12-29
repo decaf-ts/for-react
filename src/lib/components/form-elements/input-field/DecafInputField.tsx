@@ -284,6 +284,7 @@ export function DecafInputField(props: DecafInputFieldProps): React.ReactElement
 
   const handleClear = (event: React.MouseEvent<HTMLButtonElement>): void => {
     field.handleClearValue(event.nativeEvent);
+    if (inputRef.current) inputRef.current.value = "";
     onValueChange?.(undefined);
   };
 

@@ -250,9 +250,10 @@ export function DecafRadio(props: DecafRadioProps): React.ReactElement {
   const handleOptionClick = (
     optionValue: unknown,
     selected: boolean,
-    event: React.MouseEvent<HTMLInputElement>
+    optionDisabled: boolean,
+    event: React.MouseEvent<HTMLLabelElement>
   ): void => {
-    if (disabled || readonly) return;
+    if (disabled || readonly || optionDisabled) return;
     if (allowEmptySelection && selected) {
       event.preventDefault();
       handleSelectOption(optionValue);
@@ -386,6 +387,14 @@ export function DecafRadio(props: DecafRadioProps): React.ReactElement {
                     ? resolvedTheme.optionLabel.disabled
                     : resolvedTheme.optionLabel.enabled
                 } ${layoutRowClasses}`}
+                onClick={(event) =>
+                  handleOptionClick(
+                    option.value,
+                    selected,
+                    optionDisabled,
+                    event
+                  )
+                }
               >
                 {resolvedMode === "checkbox" ? (
                   <div
@@ -401,9 +410,6 @@ export function DecafRadio(props: DecafRadioProps): React.ReactElement {
                         if (optionDisabled) return;
                         handleSelectOption(option.value, event);
                       }}
-                      onClick={(event) =>
-                        handleOptionClick(option.value, selected, event)
-                      }
                       className={modeInputClasses}
                       disabled={optionDisabled}
                       aria-invalid={isError ? true : undefined}
@@ -423,9 +429,6 @@ export function DecafRadio(props: DecafRadioProps): React.ReactElement {
                         if (optionDisabled) return;
                         handleSelectOption(option.value, event);
                       }}
-                      onClick={(event) =>
-                        handleOptionClick(option.value, selected, event)
-                      }
                       className={modeInputClasses}
                       disabled={optionDisabled}
                       aria-invalid={isError ? true : undefined}
