@@ -1,7 +1,7 @@
 import React from "react";
 import { escapeHtml } from "@decaf-ts/ui-decorators";
 import { RgxCard, RgxCardProps } from "../card/RgxCard.js";
-import { RgxIcon } from "../icon/RgxIcon.js";
+import { DecafIcon } from "../icon/DecafIcon.js";
 import { stringToBoolean } from "../../utils/helpers.js";
 import { translateKey } from "../../services/RgxTranslateService.js";
 import { safeHref, sanitizeHtmlContent } from "../../pipes/safe-html.js";
@@ -105,7 +105,7 @@ export const RgxEmptyState: React.FC<RgxEmptyStateProps> = ({
       <RgxCard className={className} {...cardProps}>
         {displayIcon && icon && (
           <div className="dcf-icon-container">
-            <RgxIcon name={icon} size={iconSize} color={iconColor} />
+            <DecafIcon name={icon} size={iconSize} color={iconColor} />
           </div>
         )}
         {title && (

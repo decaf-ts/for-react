@@ -9,7 +9,7 @@ import { RgxEmptyState } from "./empty-state/RgxEmptyState.js";
 import { RgxFieldset } from "./fieldset/RgxFieldset.js";
 import { RgxFileUpload } from "./file-upload/RgxFileUpload.js";
 import { RgxFilter } from "./filter/RgxFilter.js";
-import { RgxIcon } from "./icon/RgxIcon.js";
+import { DecafIcon } from "./icon/DecafIcon.js";
 import { RgxLayout } from "./layout/RgxLayout.js";
 import { RgxList } from "./list/RgxList.js";
 import { RgxListItem } from "./list-item/RgxListItem.js";
@@ -43,7 +43,7 @@ export function registerDefaultComponents(): void {
   RgxComponentRegistry.register("ngx-decaf-fieldset", RgxFieldset);
   RgxComponentRegistry.register("ngx-decaf-file-upload", RgxFileUpload);
   RgxComponentRegistry.register("ngx-decaf-filter", RgxFilter);
-  RgxComponentRegistry.register("ngx-decaf-icon", RgxIcon);
+  RgxComponentRegistry.register("ngx-decaf-icon", DecafIcon);
   RgxComponentRegistry.register("ngx-decaf-layout", RgxLayout);
   RgxComponentRegistry.register("ngx-decaf-list", RgxList);
   RgxComponentRegistry.register("ngx-decaf-list-item", RgxListItem);

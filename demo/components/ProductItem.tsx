@@ -1,5 +1,5 @@
 import React from "react";
-import { RgxIcon } from "../../src/lib";
+import { DecafIcon } from "../../src/lib";
 import { useTranslate } from "../../src/lib";
 
 export interface ProductItemValue {
@@ -40,7 +40,7 @@ export function ProductItem({
   return (
     <article className="app-product-item dcf-card dcf-card-small">
       <div className="app-product-main">
-        <RgxIcon name="ti-package" color="tertiary" />
+        <DecafIcon name="ti-package" color="tertiary" />
         <div>
           <p className="app-product-name">{item.inventedName}</p>
           <span className="app-product-gtin">
@@ -55,7 +55,7 @@ export function ProductItem({
             title={translate("operations.update.title")}
             onClick={() => onUpdate?.(item.productCode)}
           >
-            <RgxIcon name="ti-pencil" color="primary" />
+            <DecafIcon name="ti-pencil" color="primary" />
           </button>
           <button
             type="button"
@@ -64,7 +64,7 @@ export function ProductItem({
             title={translate("operations.delete.title")}
             onClick={() => onDelete?.(item.productCode)}
           >
-            <RgxIcon name="ti-trash" color="danger" />
+            <DecafIcon name="ti-trash" color="danger" />
           </button>
         </div>
       </div>

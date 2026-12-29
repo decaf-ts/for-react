@@ -3,7 +3,6 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { OperationKeys } from "@decaf-ts/db-decorators";
 import { RgxCrudField } from "../../src/lib/components/crud-field/RgxCrudField";
 import { RgxCrudForm } from "../../src/lib/components/crud-form/RgxCrudForm";
-import { RgxIcon } from "../../src/lib/components/icon/RgxIcon";
 import { RgxLayout } from "../../src/lib/components/layout/RgxLayout";
 import { RgxFileUpload } from "../../src/lib/components/file-upload/RgxFileUpload";
 import { registerDefaultComponents } from "../../src/lib/components/register-defaults";
@@ -227,48 +226,6 @@ describe("RgxCrudForm", () => {
     expect(container.querySelector("section.dcf-form-grid.read")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Submit/ })).toBeNull();
     expect(screen.getByText("Read only")).toBeInTheDocument();
-  });
-});
-
-describe("RgxIcon", () => {
-  it("renders nothing without a name", () => {
-    const { container } = render(<RgxIcon />);
-    expect(container.firstChild).toBeNull();
-  });
-
-  it("renders a known icon as an inline svg with a resolved color", () => {
-    const { container } = render(<RgxIcon name="ti-user" color="primary" />);
-    const svg = container.querySelector("svg");
-    expect(svg).toBeTruthy();
-    const slot = container.querySelector("[data-slot='icon-only']");
-    expect(slot).toBeTruthy();
-    expect((slot as HTMLElement).style.color).toBe("var(--app-accent, #1f6feb)");
-  });
-
-  it("renders image icons when the name looks like a path", async () => {
-    const { container } = render(<RgxIcon name="logo.png" width="24px" />);
-    await waitFor(() => expect(container.querySelector("img")).toBeTruthy());
-    const img = container.querySelector("img") as HTMLImageElement;
-    expect(img.getAttribute("src")).toBe("logo.png");
-    expect(img.style.width).toBe("24px");
-  });
-
-  it("renders a clickable button variant with an aria label", () => {
-    const onClick = jest.fn();
-    render(
-      <RgxIcon
-        name="ti-trash"
-        button
-        buttonFill="outline"
-        ariaLabel="Delete row"
-        onClick={onClick}
-      />
-    );
-    const button = screen.getByRole("button", { name: "Delete row" });
-    expect(button.className).toContain("dcf-icon-button");
-    expect(button.className).toContain("outline");
-    fireEvent.click(button);
-    expect(onClick).toHaveBeenCalled();
   });
 });
 

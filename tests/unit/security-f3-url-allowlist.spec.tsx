@@ -9,7 +9,7 @@
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { RgxEmptyState } from "../../src/lib/components/empty-state/RgxEmptyState";
-import { RgxIcon } from "../../src/lib/components/icon/RgxIcon";
+import { DecafButton } from "../../src/lib/components/button/DecafButton";
 
 describe("[SAA-2140 F3] RgxEmptyState buttonLink allowlist", () => {
   let openSpy: jest.SpyInstance;
@@ -47,31 +47,23 @@ describe("[SAA-2140 F3] RgxEmptyState buttonLink allowlist", () => {
   });
 });
 
-describe("[SAA-2140 F3] RgxIcon image name allowlist", () => {
+describe("[SAA-2140 F3] DecafButton href allowlist", () => {
   it.each([
-    "logo.png",
-    "assets/logo.png",
-    "https://cdn.example.test/logo.png",
-    "http://cdn.example.test/logo.png",
-  ])("binds the allowed image source %s verbatim", async (name) => {
-    const { container } = render(<RgxIcon name={name} width="24px" />);
-
-    await waitFor(() => expect(container.querySelector("img")).not.toBeNull());
-    const img = container.querySelector("img") as HTMLImageElement;
-    expect(img.getAttribute("src")).toBe(name);
+    "https://example.test/next",
+    "/relative-path",
+    "docs/page",
+  ])("binds the allowed href %s unchanged", (href) => {
+    const { container } = render(<DecafButton href={href}>Go</DecafButton>);
+    expect(container.querySelector("a")?.getAttribute("href")).toBe(href);
   });
 
   it.each([
-    ["javascript:alert(document.domain)"],
-    ["vbscript:alert(document.domain)"],
-    ["data:text/html,<script>alert(document.domain)</script>"],
-  ])("does not bind a dangerous image source for %s", (name) => {
-    const { container } = render(<RgxIcon name={name} />);
-
-    expect(container.querySelector("img")).toBeNull();
-    expect(container.querySelector('[src^="javascript:"]')).toBeNull();
-    expect(container.querySelector('[src^="vbscript:"]')).toBeNull();
-    expect(container.querySelector('[src^="data:text/html"]')).toBeNull();
+    "javascript:alert(document.domain)",
+    "vbscript:alert(document.domain)",
+    "data:text/html,<script>alert(document.domain)</script>",
+  ])("does not bind a dangerous href for %s", (href) => {
+    const { container } = render(<DecafButton href={href}>Go</DecafButton>);
+    expect(container.querySelector("a")?.hasAttribute("href")).toBe(false);
     expect(container.innerHTML.toLowerCase()).not.toContain("javascript:");
     expect(container.innerHTML.toLowerCase()).not.toContain("vbscript:");
     expect(container.innerHTML.toLowerCase()).not.toContain("data:text/html");

@@ -23,7 +23,7 @@ describe(`public api surface (${target})`, () => {
       "RgxFieldset",
       "RgxFileUpload",
       "RgxFilter",
-      "RgxIcon",
+      "DecafIcon",
       "RgxLayout",
       "RgxList",
       "RgxListItem",

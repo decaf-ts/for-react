@@ -4,7 +4,8 @@ import { ComponentEventNames } from "../../engine/constants.js";
 import { ListItemCustomEvent } from "../../engine/interfaces.js";
 import { KeyValue } from "../../engine/types.js";
 import { itemMapper, windowEventEmitter } from "../../utils/helpers.js";
-import { RgxIcon } from "../icon/RgxIcon.js";
+import { DecafIcon } from "../icon/DecafIcon.js";
+import { useTranslate } from "../../services/RgxContext.js";
 
 /**
  * @description Public props accepted by the {@link RgxListItem} component.
@@ -74,6 +75,7 @@ export const RgxListItem: React.FC<RgxListItemProps> = ({
   className = "",
   onClickEvent,
 }) => {
+  const translate = useTranslate();
   const parsed = useMemo<KeyValue>(() => {
     if (option?.title) {
       return {
@@ -121,7 +123,7 @@ export const RgxListItem: React.FC<RgxListItemProps> = ({
 
   const body = (
     <>
-      {icon && iconSlot === "start" && <RgxIcon name={icon} />}
+      {icon && iconSlot === "start" && <DecafIcon name={icon} />}
       <div className="dcf-list-item-content">
         {!!parsed.title && (
           <div className="dcf-title">{String(parsed.title)}</div>
@@ -136,27 +138,30 @@ export const RgxListItem: React.FC<RgxListItemProps> = ({
           <div className="dcf-subinfo">{String(parsed.subinfo)}</div>
         )}
       </div>
-      {icon && iconSlot === "end" && <RgxIcon name={icon} />}
+      {icon && iconSlot === "end" && <DecafIcon name={icon} />}
       {!!operations.length && (
         <div className={`dcf-list-item-actions ${actionsType}`}>
           {operations.includes(OperationKeys.READ) && (
-            <RgxIcon
+            <DecafIcon
               name="ti-eye"
               button
+              ariaLabel={translate("operations.read.title")}
               onClick={() => emit(OperationKeys.READ)}
             />
           )}
           {operations.includes(OperationKeys.UPDATE) && (
-            <RgxIcon
+            <DecafIcon
               name="ti-edit"
               button
+              ariaLabel={translate("operations.update.title")}
               onClick={() => emit(OperationKeys.UPDATE)}
             />
           )}
           {operations.includes(OperationKeys.DELETE) && (
-            <RgxIcon
+            <DecafIcon
               name="ti-trash"
               button
+              ariaLabel={translate("operations.delete.title")}
               onClick={() => emit(OperationKeys.DELETE)}
             />
           )}

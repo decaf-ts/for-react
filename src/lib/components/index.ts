@@ -16,7 +16,7 @@ export * from "./empty-state/RgxEmptyState.js";
 export * from "./fieldset/RgxFieldset.js";
 export * from "./file-upload/RgxFileUpload.js";
 export * from "./filter/RgxFilter.js";
-export * from "./icon/RgxIcon.js";
+export * from "./icon/DecafIcon.js";
 export * from "./layout/RgxLayout.js";
 export * from "./list/RgxList.js";
 export * from "./list-item/RgxListItem.js";
