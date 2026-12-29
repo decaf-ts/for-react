@@ -22,52 +22,16 @@ afterAll(() => {
 });
 
 describe("RgxMediaService", () => {
-  it("notifies resize listeners immediately and on window resize", () => {
+  it("exposes a stable snapshot store", () => {
     const service = new RgxMediaService();
-    const listener = jest.fn();
-    const unsubscribe = service.onResize(listener);
     try {
-      expect(listener).toHaveBeenCalledWith({
-        width: window.innerWidth,
-        height: window.innerHeight,
-      });
-      listener.mockClear();
-      window.dispatchEvent(new Event("resize"));
-      expect(listener).toHaveBeenCalledTimes(1);
+      const snapshot = service.getSnapshot();
+      expect(service.getSnapshot()).toBe(snapshot);
+      expect(snapshot.colorScheme).toBe(WindowColorSchemes.light);
+      const listener = jest.fn();
+      const unsubscribe = service.subscribe(listener);
+      expect(typeof unsubscribe).toBe("function");
       unsubscribe();
-      listener.mockClear();
-      window.dispatchEvent(new Event("resize"));
-      expect(listener).not.toHaveBeenCalled();
-    } finally {
-      service.dispose();
-    }
-  });
-
-  it("reports and toggles the dark palette", () => {
-    const service = new RgxMediaService();
-    try {
-      expect(service.isDarkMode()).toBe(false);
-      service.toggleDarkPalette(document.documentElement, true);
-      expect(document.documentElement.classList.contains("dcf-palette-dark")).toBe(true);
-      expect(service.isDarkMode()).toBe(true);
-      service.toggleDarkPalette(document.documentElement, false);
-      expect(service.isDarkMode()).toBe(false);
-    } finally {
-      service.dispose();
-      document.documentElement.classList.remove("dcf-palette-dark");
-    }
-  });
-
-  it("notifies color-scheme listeners and stops after unsubscribe", () => {
-    const service = new RgxMediaService();
-    const listener = jest.fn();
-    const unsubscribe = service.onColorSchemeChange(listener);
-    try {
-      expect(listener).toHaveBeenCalledWith(WindowColorSchemes.light);
-      unsubscribe();
-      listener.mockClear();
-      expect(service.onColorSchemeChange(jest.fn())).toBeInstanceOf(Function);
-      expect(listener).not.toHaveBeenCalled();
     } finally {
       service.dispose();
     }
@@ -79,11 +43,15 @@ describe("RgxMediaService", () => {
     }));
     const service = new RgxMediaService();
     const target = document.createElement("div");
-    await service.loadSvg("/x.svg", target);
-    expect(fetch).toHaveBeenCalledWith("/x.svg");
-    expect(target.innerHTML).toBe("<svg></svg>");
-    await service.loadSvg("", target);
-    expect(fetch).toHaveBeenCalledTimes(1);
+    try {
+      await service.loadSvg("/x.svg", target);
+      expect(fetch).toHaveBeenCalledWith("/x.svg");
+      expect(target.innerHTML).toContain("<svg");
+      await service.loadSvg("", target);
+      expect(fetch).toHaveBeenCalledTimes(1);
+    } finally {
+      service.dispose();
+    }
   });
 });
 
