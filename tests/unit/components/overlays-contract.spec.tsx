@@ -19,6 +19,7 @@ import {
   DEFAULT_TOAST_OPTIONS,
 } from "../../../src/lib/public-apis";
 import { DecafModal } from "../../../src/lib/components/modal/DecafModal";
+import { DecafModalConfirm } from "../../../src/lib/components/modal/DecafModalConfirm";
 import { modalTheme } from "../../../src/lib/components/modal/theme";
 
 const ROOT = path.join(__dirname, "../../..");
@@ -42,6 +43,15 @@ const COMPONENTS: IR09Component[] = [
     readme: "src/lib/components/modal/README.md",
     story: "src/lib/components/modal/DecafModal.stories.tsx",
     spec: "tests/unit/components/modal.spec.tsx",
+  },
+  {
+    name: "DecafModalConfirm",
+    folder: "src/lib/components/modal",
+    component: "DecafModalConfirm.tsx",
+    theme: "src/lib/components/modal/theme.ts",
+    readme: "src/lib/components/modal/README.md",
+    story: "src/lib/components/modal/DecafModalConfirm.stories.tsx",
+    spec: "tests/unit/components/modal-confirm.spec.tsx",
   },
 ];
 
@@ -159,7 +169,12 @@ describe("R09 overlays contract", () => {
   });
 
   it("renders every R09 component under StrictMode and on the server without window", async () => {
-    const tree = <DecafModal uid="contract-modal" title="Contract" />;
+    const tree = (
+      <>
+        <DecafModal uid="contract-modal" title="Contract" />
+        <DecafModalConfirm uid="contract-confirm" title="Confirm" alert />
+      </>
+    );
     const html = renderToStaticMarkup(tree);
     expect(html).toContain("<ion-modal");
     expect(html).toContain("show-backdrop");
@@ -188,9 +203,11 @@ describe("R09 overlays contract", () => {
       flushSync(() => {
         root.render(<React.StrictMode>{tree}</React.StrictMode>);
       });
-      const element = dom.window.document.querySelector("ion-modal");
-      expect(element).toBeTruthy();
-      expect(element?.classList.contains(modalTheme.host)).toBe(true);
+      const elements = dom.window.document.querySelectorAll("ion-modal");
+      expect(elements.length).toBe(2);
+      for (const element of Array.from(elements)) {
+        expect(element.classList.contains(modalTheme.host)).toBe(true);
+      }
     } finally {
       root.unmount();
     }
