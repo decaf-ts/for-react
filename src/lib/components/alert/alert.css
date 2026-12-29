@@ -1,0 +1,44 @@
+/*
+ * Enter/leave transitions of the alert block, ported from the for-angular
+ * `alert.component.scss`. `DecafAlert` adds `.dcf-alert-enter` while shown and
+ * `.dcf-alert-leave` while closing, then unmounts on `animationend` or the 200 ms
+ * fallback. Reduced-motion visitors get no animation.
+ */
+@keyframes dcf-alert-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dcf-alert-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.dcf-alert-enter {
+  animation: dcf-alert-in 0.2s ease-out;
+  transform-origin: top center;
+}
+
+.dcf-alert-leave {
+  animation: dcf-alert-out 0.2s ease-out;
+  transform-origin: top center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dcf-alert-enter,
+  .dcf-alert-leave {
+    animation: none;
+  }
+}
