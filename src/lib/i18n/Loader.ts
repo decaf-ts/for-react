@@ -1,11 +1,23 @@
+/**
+ * @module lib/i18n/Loader
+ * @description Internationalization loader and locale helpers for the for-react package.
+ * @summary Fetches, deep-merges and caches translation catalogs for the library defaults
+ * (the for-angular `en` and `pt` JSON catalogs) and every configured application resource,
+ * and exposes the locale helpers used to derive translation keys from component names.
+ * @link {@link I18nLoader}
+ */
 import type { I18nResourceConfig } from "../engine/interfaces.js";
 import { FunctionLike, KeyValue } from "../engine/types.js";
 import { cleanSpaces, getLocaleFromClassName } from "../utils/helpers.js";
-import { en } from "./data/en.js";
+import en from "./data/en.json";
+import pt from "./data/pt.json";
 
 const libLanguage: Record<string, KeyValue> = {
   en: en as KeyValue,
+  pt: pt as KeyValue,
 };
+
+const UNSAFE_KEYS = ["__proto__", "constructor", "prototype"];
 
 /**
  * @description A single translation resource descriptor or a list of them.
@@ -69,46 +81,54 @@ export function provideI18nLoader(
   };
 }
 
-const UNSAFE_KEYS = ["__proto__", "constructor", "prototype"];
-
-function isUnsafeKey(key: string): boolean {
-  return UNSAFE_KEYS.includes(key);
-}
-
 /**
- * @description Deep-merges one translation tree into another.
- * @summary Returns a new object, recursively combining nested objects while
- * letting `source` values win. Prototype-polluting keys (`__proto__`,
- * `constructor`, `prototype`) are skipped, so untrusted payloads cannot alter
+ * @description Recursively merges the source object into the target object.
+ * @summary Plain objects are merged key by key at every depth; any other value
+ * type (string, number, boolean, null, array) replaces the target value
+ * wholesale, so a scalar from the app can override an entire library section.
+ * Values already inside `target` are reused — pass a fresh target (e.g. `{}`)
+ * when the inputs must not be mutated. Prototype-polluting keys (`__proto__`,
+ * `constructor`, `prototype`) are skipped so untrusted payloads cannot alter
  * object prototypes.
- * @param {KeyValue} target - Base translation tree to merge into.
- * @param {KeyValue} source - Overrides to apply on top of `target`.
- * @returns {KeyValue} A new merged translation tree.
+ * @param {KeyValue} target - The object to merge into.
+ * @param {KeyValue} source - The object to merge from.
+ * @returns {KeyValue} The `target` reference with `source` merged in.
  * @memberOf module:for-react
  */
-export function mergeTranslations(target: KeyValue, source: KeyValue): KeyValue {
-  const result = { ...target };
+export function recursiveMerge(target: KeyValue, source: KeyValue): KeyValue {
   for (const key of Object.keys(source)) {
-    if (isUnsafeKey(key)) continue;
-    const value = source[key];
-    if (value && typeof value === "object" && !Array.isArray(value)) {
-      result[key] = mergeTranslations(
-        (result[key] as KeyValue) || {},
-        value as KeyValue
-      );
-    } else {
-      result[key] = value;
+    if (UNSAFE_KEYS.includes(key)) continue;
+    const sourceValue: unknown = source[key];
+    const sourceIsPlainObject =
+      sourceValue !== null &&
+      typeof sourceValue === "object" &&
+      !Array.isArray(sourceValue);
+    if (!sourceIsPlainObject) {
+      target[key] = sourceValue;
+      continue;
     }
+    const targetValue: unknown = target[key];
+    const targetIsPlainObject =
+      targetValue !== null &&
+      typeof targetValue === "object" &&
+      !Array.isArray(targetValue);
+    target[key] = recursiveMerge(
+      targetIsPlainObject ? (targetValue as KeyValue) : {},
+      sourceValue as KeyValue
+    );
   }
-  return result;
+  return target;
 }
 
 /**
  * @description Fetches, merges and caches translation dictionaries per locale.
- * @summary Loads the library's built-in English dictionary plus every
- * configured remote resource for a language, deep-merges them through
- * {@link mergeTranslations}, and stores the result in {@link I18nLoader.cache}.
- * Failed or non-OK requests contribute an empty object rather than throwing.
+ * @summary Loads the library's built-in catalogs plus every configured remote
+ * resource for a language, deep-merges them through {@link recursiveMerge}
+ * (library catalog first, resources in order, later resources win), and stores
+ * the merged result in {@link I18nLoader.cache}. Failed or non-OK requests
+ * contribute an empty object rather than throwing, and app overrides never
+ * mutate the shared library catalogs.
+ * @class I18nLoader
  * @memberOf module:for-react
  */
 export class I18nLoader {
@@ -141,40 +161,17 @@ export class I18nLoader {
     private versionedSuffix = false
   ) {}
 
-  /**
-   * @description Loads and merges all translations for a language.
-   * @summary Resolves the built-in dictionary and configured resources in
-   * parallel, merges them with the library keys taking precedence, caches the
-   * result under `lang`, and returns it.
-   * @param {string} lang - Language code to load (for example `"en"`).
-   * @returns {Promise<KeyValue>} The merged translation dictionary for the language.
-   * @memberOf module:for-react
-   */
-  async getTranslation(lang: string): Promise<KeyValue> {
-    const libKeys: KeyValue =
-      !I18nLoader.enabled ? {} : libLanguage[lang] || libLanguage.en || {};
-    const requests = await Promise.all(
-      this.resources.map((config) => this.fetchResource(lang, config))
-    );
-
-    const merged = requests.reduce<KeyValue>((acc, current) => {
-      return mergeTranslations(acc, current);
-    }, {});
-
-    const result = mergeTranslations(libKeys, merged);
-    I18nLoader.cache[lang] = result;
-    return result;
+  private getSuffix(suffix: string): string {
+    if (!this.versionedSuffix) {
+      return suffix;
+    }
+    const today = new Date();
+    return `${suffix}?version=${today.getFullYear()}${today.getMonth()}${today.getDay()}`;
   }
 
-  private async fetchResource(
-    lang: string,
-    config: I18nResourceConfig
-  ): Promise<KeyValue> {
-    const suffix = this.versionedSuffix
-      ? this.versionSuffix(config.suffix || ".json")
-      : config.suffix || ".json";
+  private async fetchResource(url: string): Promise<KeyValue> {
     try {
-      const response = await fetch(`${config.prefix}${lang}${suffix}`);
+      const response = await fetch(url);
       if (!response.ok) return {};
       return (await response.json()) as KeyValue;
     } catch {
@@ -182,8 +179,32 @@ export class I18nLoader {
     }
   }
 
-  private versionSuffix(suffix: string): string {
-    const today = new Date();
-    return `${suffix}?version=${today.getFullYear()}${today.getMonth()}${today.getDay()}`;
+  /**
+   * @description Fetches and merges translations for the specified language.
+   * @summary Resolves every configured resource path, deep-merges them on top of
+   * a fresh copy of the library catalog (later resources win), stores the merged
+   * catalog at `I18nLoader.cache[lang]` and returns it.
+   * @param {string} lang - Language code to load (for example `"en"`).
+   * @returns {Promise<KeyValue>} The merged translation dictionary for the language.
+   * @memberOf module:for-react
+   */
+  async getTranslation(lang: string): Promise<KeyValue> {
+    const libKeys: KeyValue = !I18nLoader.enabled
+      ? {}
+      : libLanguage[lang] || libLanguage["en"] || {};
+    const results = await Promise.all(
+      this.resources.map((config) =>
+        this.fetchResource(
+          `${config.prefix}${lang}${this.getSuffix(config.suffix || ".json")}`
+        )
+      )
+    );
+
+    const merged = results.reduce<KeyValue>(
+      (acc, resource) => recursiveMerge(acc, resource),
+      recursiveMerge({}, libKeys)
+    );
+    I18nLoader.cache[lang] = merged;
+    return merged;
   }
 }

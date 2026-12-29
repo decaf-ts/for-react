@@ -1,0 +1,3085 @@
+{
+  "common": {
+    "select": "Select",
+    "yes": "Yes",
+    "no": "No",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "show_password": "Show password",
+    "hide_password": "Hide password",
+    "back": "Back",
+    "delete": "Delete"
+  },
+  "menu": {
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "fixed": "Pin sidebar",
+    "dashboard": "Dashboard",
+    "access": "Access",
+    "reports": "Reports",
+    "builders": {
+      "label": "Builders"
+    },
+    "demos": {
+      "label": "Demos",
+      "categories": "Categories",
+      "categoriesLazy": "Categories (lazy)",
+      "listOnly": "List only"
+    },
+    "layouts": {
+      "label": "Layouts",
+      "grid": "Grid",
+      "flex": "Flex"
+    },
+    "studio": "Dashboard Studio",
+    "builder": "Dashboard Builder",
+    "model_builder": "Model Builder",
+    "layout_replica": "Layout Replica",
+    "layout_replica_grid": "Layout Replica (grid)",
+    "handlers": {
+      "label": "Handlers",
+      "classes": "Classes (@uihandlers)",
+      "property": "Property (@uionrender)"
+    },
+    "render_hook_demo": "Render hook demo"
+  },
+  "personalityTrait": {
+    "name": {
+      "label": "Personality trait name"
+    },
+    "level": {
+      "label": "Personality level"
+    },
+    "description": {
+      "label": "Personality trait description"
+    }
+  },
+  "pricing": {
+    "tier": {
+      "label": "Pricing tier"
+    },
+    "currency": {
+      "label": "Currency"
+    },
+    "monthlyRate": {
+      "label": "Monthly rate"
+    },
+    "execution": {
+      "label": "Price per execution"
+    },
+    "inputTokenRate": {
+      "label": "Input token rate"
+    },
+    "outputTokenRate": {
+      "label": "Output token rate"
+    },
+    "tokenRate": {
+      "label": "Token rate"
+    }
+  },
+  "product": {
+    "strengths": {
+      "label": "Strengths"
+    },
+    "markets": {
+      "label": "Markets"
+    },
+    "documents": {
+      "title": "Documents"
+    }
+  },
+  "category": {
+    "title": "Manage Categories",
+    "period": {
+      "label": "Period",
+      "options": {
+        "all": "All",
+        "fifteen": "15 Days",
+        "month": "30 Days",
+        "year": "Year"
+      }
+    }
+  },
+  "notFound": {
+    "title": "ERROR",
+    "message": "We can’t seem to find the page you are looking for!",
+    "back": "Back to Home Page"
+  },
+  "errors": {
+    "required": "This field is required.",
+    "pattern": "The provided value does not match the pattern.",
+    "min": "The minimum value for this field is {0}.",
+    "max": "The maximum value for this field is {0}.",
+    "minlength": "The minimum length for this field is {0}.",
+    "maxlength": "The maximum length for this field is {0}.",
+    "equal": "This field must be equal to {0}",
+    "default": "This value appears to be invalid.",
+    "type": "This value has an invalid type.",
+    "unique": "Field {0} must be unique",
+    "password": "Password must be at least 8 characters and contain one of number, lower and upper case letters, and special character (@$!%*?&_-.,)",
+    "email": "This field must be a valid email address.",
+    "url": "This field must be a valid URL.",
+    "number": "This field must be a valid number.",
+    "integer": "This field must be a valid integer.",
+    "digits": "This field must contain only digits.",
+    "alphanum": "This field must be alphanumeric.",
+    "file": "Only {0} files are allowed",
+    "equals": "This field must be equal to field {0}",
+    "different": "This field must be different from field {0}",
+    "lessThan": "This field must be less than field {0}",
+    "lessThanOrEqual": "This field must be less than or equal to field {0}",
+    "greaterThan": "This field must be greater than field {0}",
+    "greaterThanOrEqual": "This field must be greater than or equal to field {0}",
+    "form_control": "Controlador do formulário não encontrado para {0}.",
+    "empty_options": "No options available for required field {0}. Fix the data source.",
+    "bad_request": "Invalid request. Please review the submitted data.",
+    "unauthorized": "You are not authorized. Please log in and try again.",
+    "forbidden": "You do not have permission to perform this action.",
+    "not_found": "No records found with <span class=\"font-bold\">{0}: {1} in {2}</span>.",
+    "method_not_allowed": "This action is not allowed for the requested resource.",
+    "request_timeout": "The request took too long to complete. Please try again.",
+    "conflict": "Resource with {0} {1} already exists.",
+    "gone": "The requested resource is no longer available.",
+    "payload_too_large": "The submitted data is too large. Please reduce its size and try again.",
+    "too_many_requests": "Too many requests were sent. Please wait a moment and try again.",
+    "internal_server_error": "An unexpected server error occurred. Please try again later.",
+    "not_implemented": "This feature is not available yet.",
+    "bad_gateway": "The server received an invalid response from an upstream service.",
+    "service_unavailable": "The service is temporarily unavailable. Please try again later.",
+    "gateway_timeout": "The upstream service took too long to respond. Please try again.",
+    "http_version_not_supported": "The HTTP version used in this request is not supported.",
+    "generic": "An error occurred while processing your request. Please try again.",
+    "date": "This field must be a valid date.",
+    "step": "This field must be a multiple of {0}.",
+    "list": "This field contains invalid values.",
+    "enum": "This field must be one of the allowed values."
+  },
+  "date": {
+    "weekdays": {
+      "sunday": "Sunday",
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday"
+    },
+    "months": {
+      "january": "January",
+      "february": "February",
+      "march": "March",
+      "april": "April",
+      "may": "May",
+      "june": "June",
+      "july": "July",
+      "august": "August",
+      "september": "September",
+      "october": "October",
+      "november": "November",
+      "december": "December"
+    }
+  },
+  "operations": {
+    "read": {
+      "title": "Read",
+      "success": "Successfully read item with {0} {1}.",
+      "error": "Error reading item with {0} {1}."
+    },
+    "create": {
+      "title": "Create",
+      "success": "Successfully created item.",
+      "error": "Error creating item."
+    },
+    "update": {
+      "title": "Update",
+      "success": "Successfully updated item with {0} {1}.",
+      "error": "Error updating item with {0} {1}."
+    },
+    "delete": {
+      "title": "Delete",
+      "success": "Successfully deleted item with {0} {1}.",
+      "error": "Error deleting item with {0} {1}."
+    },
+    "multiple": {
+      "success": "Successfully processed all operations.",
+      "error": "Error processing operations."
+    },
+    "processing": "Processing {0}..."
+  },
+  "component": {
+    "add_properties": {
+      "prop_name": "Prop name",
+      "prop_value": "Prop value",
+      "new_prop_name": "New Prop name",
+      "new_prop_value": "New Prop value",
+      "property_name_placeholder": "property name",
+      "property_value_placeholder": "property value",
+      "save": "Save property {name}",
+      "delete": "Delete property {name}",
+      "add": "Add property {name}",
+      "cancel": "Discard new property {name}",
+      "property_added": "Property {name} added",
+      "property_removed": "Property {name} removed"
+    },
+    "agent": {
+      "greeting": {
+        "title": "How can I help?",
+        "message": "Ask a question, attach a file, or pick a suggestion to get started.",
+        "link": "Learn more"
+      },
+      "progress": {
+        "title": "Agent progress",
+        "working": "Working…",
+        "empty": "Waiting for progress…"
+      },
+      "thinking": {
+        "label": "Agent is thinking"
+      },
+      "suggestedActions": {
+        "label": "Suggested prompts",
+        "title": "Try asking"
+      },
+      "messageActions": {
+        "label": "Message actions",
+        "copy": "Copy message",
+        "voteUp": "Good response",
+        "voteDown": "Bad response",
+        "edit": "Edit message",
+        "delete": "Delete message",
+        "more": "More message actions"
+      },
+      "messageEditor": {
+        "label": "Edit message",
+        "placeholder": "Update your message…",
+        "save": "Save and resend",
+        "cancel": "Cancel"
+      },
+      "reasoning": {
+        "title": "Reasoning",
+        "streaming": "Thinking…"
+      },
+      "codeBlock": {
+        "label": "Code",
+        "copy": "Copy code",
+        "copied": "Copied"
+      },
+      "structuredObject": {
+        "title": "Structured object",
+        "ghost": "Streaming preview",
+        "committed": "Committed",
+        "empty": {
+          "title": "No structured data yet",
+          "message": "Stream a structured response to see its fields appear here.",
+          "line": "No structured data."
+        },
+        "fields": "Streamed fields",
+        "waiting": "Waiting for the next field…",
+        "history": "History",
+        "historyUntitled": "Untitled run",
+        "raw": "Raw JSON"
+      },
+      "message": {
+        "role": {
+          "user": "User",
+          "assistant": "Assistant",
+          "system": "System",
+          "error": "Error"
+        },
+        "streaming": "Streaming…",
+        "toolDetails": "Tool details",
+        "actions": "Agent actions",
+        "tool": {
+          "status": {
+            "queued": "Queued",
+            "running": "Running",
+            "succeeded": "Succeeded",
+            "failed": "Failed"
+          }
+        }
+      },
+      "chat_tool_orders": {
+        "title": "Orders",
+        "empty": "No orders found."
+      },
+      "chat_tool_weather": {
+        "title": "Weather",
+        "condition": {
+          "day": "Sunny",
+          "night": "Clear night"
+        },
+        "loading": "Fetching the forecast…",
+        "error": "The forecast is unavailable right now.",
+        "high": "High",
+        "low": "Low"
+      },
+      "chat_agent_step": {
+        "title": "Agent step",
+        "input": "Input",
+        "output": "Output",
+        "status": {
+          "running": "Running",
+          "success": "Succeeded",
+          "failed": "Failed",
+          "suspended": "Suspended",
+          "waiting": "Waiting"
+        }
+      },
+      "chat_nested_agent": {
+        "title": "Nested agent",
+        "errors": "Tool errors",
+        "status": {
+          "running": "Running",
+          "success": "Succeeded",
+          "failed": "Failed",
+          "suspended": "Suspended",
+          "waiting": "Waiting"
+        }
+      },
+      "chat_workflow_status": {
+        "title": "Workflow status",
+        "empty": "No workflow steps yet.",
+        "output": "Output",
+        "status": {
+          "running": "Running",
+          "success": "Succeeded",
+          "failed": "Failed",
+          "suspended": "Suspended",
+          "waiting": "Waiting"
+        }
+      },
+      "chat_approval": {
+        "title": "Approval required",
+        "run": "Run",
+        "payload": "Suspended payload",
+        "empty_payload": "No payload was provided.",
+        "actions": "Approval actions",
+        "approve": "Approve",
+        "reject": "Reject",
+        "status": {
+          "pending": "Awaiting approval",
+          "approved": "Approved",
+          "rejected": "Rejected"
+        }
+      },
+      "artifact_skeleton": {
+        "full_label": "Loading artifact panel…",
+        "inline_label": "Loading artifact…"
+      },
+      "icon": {
+        "accessible_name": "Chat icon"
+      },
+      "artifact_version_footer": {
+        "navigation": "Artifact versions",
+        "older": "Older version",
+        "older_short": "Older",
+        "newer": "Newer version",
+        "newer_short": "Newer",
+        "position": "Version {current} of {total}"
+      },
+      "artifact_toolbar": {
+        "label": "Artifact tools",
+        "text": "Text artifact",
+        "code": "Code artifact",
+        "image": "Image artifact",
+        "sheet": "Sheet artifact"
+      },
+      "artifact_editor": {
+        "label": "Artifact editor",
+        "placeholder": "Start writing…",
+        "empty_image": "No image preview available.",
+        "empty_image_hint": "Choose an image to preview it here.",
+        "image_alt": "Artifact image",
+        "editable": "Editable",
+        "read_only": "Read only",
+        "kind": {
+          "text": "Text",
+          "code": "Code",
+          "image": "Image",
+          "sheet": "Sheet"
+        }
+      },
+      "artifact_console": {
+        "title": "Output",
+        "resize": "Resize output console",
+        "line": "line",
+        "lines": "lines",
+        "clear": "Clear output",
+        "clear_label": "Clear",
+        "aria": "Console output",
+        "empty": "No output yet."
+      },
+      "artifact_diff": {
+        "label": "Artifact changes",
+        "caption": "Previous vs current",
+        "added": "Added lines",
+        "removed": "Removed lines",
+        "mode": "Diff display mode",
+        "side_by_side": "Side-by-side",
+        "inline": "Inline",
+        "no_changes": "No changes",
+        "added_line": "Added line",
+        "removed_line": "Removed line",
+        "previous": "Previous",
+        "current": "Current"
+      },
+      "artifact_document": {
+        "label": "Document artifact",
+        "tool_call": "Tool call",
+        "loading": "Fetching document…",
+        "error": "The document could not be loaded.",
+        "retry": "Retry",
+        "empty": "The document is empty.",
+        "pending": "Waiting for the tool result…",
+        "status": {
+          "pending": "Pending",
+          "loading": "Loading",
+          "succeeded": "Succeeded",
+          "failed": "Failed"
+        }
+      },
+      "artifact": {
+        "title": "Artifact",
+        "untitled": "Untitled artifact",
+        "image_alt": "Artifact preview",
+        "image_unavailable": "Image preview unavailable.",
+        "streaming": "Streaming content…",
+        "content": "Artifact content",
+        "close": "Close artifact",
+        "actions": {
+          "share": "Share artifact"
+        },
+        "kind": {
+          "text": "Text",
+          "code": "Code",
+          "image": "Image",
+          "sheet": "Sheet"
+        },
+        "visibility": {
+          "private": "Private",
+          "shared": "Shared",
+          "public": "Public"
+        }
+      },
+      "chat_tool": {
+        "input": "Input",
+        "output": "Output",
+        "show_details": "Show details",
+        "hide_details": "Hide details",
+        "state": {
+          "input-streaming": "Preparing input…",
+          "input-available": "Input ready",
+          "output-available": "Completed",
+          "output-error": "Failed",
+          "output-denied": "Denied"
+        }
+      },
+      "chat_telemetry": {
+        "title": "Run telemetry",
+        "empty": "No roundtrips yet.",
+        "replayed": "Replayed",
+        "tokens_short": "tokens",
+        "function_id": "Function",
+        "trace_id": "Trace",
+        "prompt_tokens": "Prompt tokens",
+        "completion_tokens": "Completion tokens",
+        "total_tokens": "Total tokens",
+        "runtime_context": "Runtime context",
+        "milliseconds_short": "ms",
+        "seconds_short": "s",
+        "status": {
+          "queued": "Queued",
+          "running": "Running",
+          "succeeded": "Succeeded",
+          "failed": "Failed",
+          "cancelled": "Cancelled"
+        }
+      },
+      "chat_tool_tracker": {
+        "title": "Shipment tracking",
+        "progress": "Shipment progress",
+        "status": {
+          "ordered": "Order confirmed",
+          "shipped": "On the way",
+          "delivered": "Delivered",
+          "cancelled": "Cancelled"
+        },
+        "step": {
+          "box": "Order packed",
+          "gps": "In transit",
+          "home": "Delivered"
+        },
+        "description": {
+          "ordered": "Your parcel has been packed and is waiting for the courier.",
+          "shipped": "The courier picked up your parcel and it is heading your way.",
+          "delivered": "Your parcel was delivered. Thanks for shopping with us.",
+          "cancelled": "This delivery was cancelled."
+        }
+      },
+      "chat_reasoning": {
+        "title": "Reasoning",
+        "streaming": "Thinking…"
+      },
+      "chat_message_editor": {
+        "label": "Edit message",
+        "placeholder": "Update your message…",
+        "save": "Save and resend",
+        "cancel": "Cancel"
+      },
+      "knowledge_base_selector": {
+        "aria": "Manage knowledge base",
+        "title": "Manage knowledge base",
+        "count": "Selected",
+        "upload": "Upload file",
+        "close": "Close knowledge base",
+        "loading": "Loading documents…",
+        "empty": "No documents yet",
+        "select_all": "Select all",
+        "clear": "Clear selection",
+        "select": "Select",
+        "delete": "Delete file",
+        "queue": "Upload queue",
+        "status": {
+          "queued": "Queued",
+          "uploading": "Uploading…",
+          "done": "Uploaded",
+          "error": "Upload failed"
+        },
+        "dismiss": "Dismiss upload",
+        "selected_suffix": "selected",
+        "done": "Done"
+      },
+      "composer": {
+        "label": "Message",
+        "placeholder": "Type a message…",
+        "promptPlaceholder": "Type your prompt here...",
+        "send": "Send",
+        "stop": "Stop response",
+        "hint": "Enter to send, Shift+Enter for a new line",
+        "running_hint": "Agent is responding…"
+      },
+      "attachment_input": {
+        "add": "Attach",
+        "files_label": "Attach files",
+        "paste_hint": "Drop or paste files here",
+        "invalid_type": "Some files are not supported.",
+        "drop_title": "Drop files to attach",
+        "drop_hint": "Images and text files only"
+      },
+      "attachment_part": {
+        "label": "Attachment",
+        "empty_preview": "No text preview available."
+      },
+      "visibility_selector": {
+        "label": "Conversation visibility",
+        "private": "Private",
+        "shared": "Shared",
+        "private_hint": "Only you can see this conversation.",
+        "shared_hint": "Anyone with the link can see this conversation."
+      },
+      "slash_commands": {
+        "label": "Slash commands",
+        "empty": "No matching commands"
+      },
+      "suggestion_dialog": {
+        "title": "Suggested change",
+        "description": "Review the AI-generated suggestion before applying it.",
+        "close": "Close",
+        "ignore": "Ignore",
+        "apply": "Apply"
+      },
+      "attachment_preview": {
+        "label": "Attachments",
+        "remove": "Remove attachment"
+      },
+      "model_selector": {
+        "label": "Model",
+        "trigger": "Select model",
+        "search": "Search models",
+        "empty": "No models match your search.",
+        "model": "Model",
+        "effort": "Effort",
+        "provider_default": "Provider default",
+        "other": "Other",
+        "no_matching": "No models found"
+      },
+      "history_item": {
+        "untitled": "Untitled chat",
+        "message": "message",
+        "messages": "messages",
+        "visibility": {
+          "private": "Private",
+          "shared": "Shared",
+          "public": "Public"
+        },
+        "delete": "Delete chat",
+        "deleting": "Deleting chat",
+        "confirm": "Delete this chat?",
+        "confirm_delete": "Delete",
+        "cancel": "Cancel"
+      },
+      "notification": {
+        "label": "Notifications",
+        "dismiss": "Dismiss notification"
+      },
+      "header": {
+        "title": "Agent chat",
+        "title_fallback": "Agent chat",
+        "namespaces": "Namespaces",
+        "namespaces_label": "Required namespaces",
+        "history": "Chat history",
+        "knowledge": "Knowledge base",
+        "telemetry_show": "Telemetry",
+        "telemetry_hide": "Hide telemetry"
+      },
+      "history": {
+        "aria": "Chat history",
+        "title": "Chat history",
+        "new_chat": "New chat",
+        "close": "Close chat history",
+        "loading": "Loading chats…",
+        "loading_more": "Loading chats…",
+        "empty_title": "No chats found",
+        "empty_message": "Start a new conversation or adjust your search.",
+        "empty_action": "Start new chat",
+        "load_more": "Load more"
+      },
+      "conversation": {
+        "aria": "Conversation",
+        "empty": "Start the conversation by sending a message.",
+        "scroll_to_bottom": "Scroll to the newest message",
+        "download": "Download transcript"
+      },
+      "agent_chat": {
+        "title": "Agent chat",
+        "aria": "Agent conversation",
+        "error": "The request failed.",
+        "backend_unavailable": "The agent backend is unavailable.",
+        "empty": "Start a conversation by asking a question."
+      }
+    },
+    "chart": {
+      "aria_label": "{type} chart",
+      "a11y": {
+        "legend_item": "{name}, {state}. Press Enter or Space to toggle.",
+        "visible": "visible",
+        "hidden": "hidden",
+        "zoomed_in": "Zoomed in",
+        "zoomed_out": "Zoomed out",
+        "zoom_reset": "Zoom reset",
+        "panned_left": "Panned left",
+        "panned_right": "Panned right"
+      },
+      "empty": "No data to display",
+      "load_error": "Chart data could not be loaded.",
+      "loading": "Loading chart",
+      "table_truncated": "Showing {shown} of {total} rows.",
+      "total": "Total",
+      "type": {
+        "line": "Line",
+        "bar": "Bar",
+        "pie": "Pie",
+        "scatter": "Scatter",
+        "radar": "Radar",
+        "radial": "Radial",
+        "funnel": "Funnel",
+        "heatmap": "Heatmap",
+        "treemap": "Treemap"
+      },
+      "form": {
+        "title": "Title",
+        "x_field": "X field",
+        "y_field": "Y field",
+        "series_field": "Series field",
+        "smooth": "Smooth line",
+        "area": "Fill area",
+        "stacked": "Stack series",
+        "horizontal": "Horizontal bars",
+        "name_field": "Name field",
+        "value_field": "Value field",
+        "radius": "Slice radius",
+        "donut": "Donut",
+        "filled": "Fill polygons",
+        "semi": "Half circle",
+        "symbol_size": "Symbol size",
+        "legend": "Show legend",
+        "tooltip": "Show tooltip",
+        "placeholder": {
+          "line": "Line chart",
+          "bar": "Bar chart",
+          "pie": "Pie chart",
+          "scatter": "Scatter chart",
+          "radar": "Radar chart",
+          "radial": "Radial chart",
+          "funnel": "Funnel chart",
+          "heatmap": "Heatmap chart",
+          "treemap": "Treemap chart",
+          "x_field": "x",
+          "y_field": "y",
+          "series_field": "series",
+          "name_field": "name",
+          "value_field": "value",
+          "radius": "60%"
+        }
+      }
+    },
+    "calendar": {
+      "label": "Calendar",
+      "previous_month": "Previous month",
+      "next_month": "Next month",
+      "today": "Today",
+      "range_start": "Range start",
+      "range_end": "Range end"
+    },
+    "scrum": {
+      "selector": {
+        "label": "Sprint",
+        "placeholder": "Select a sprint",
+        "loading": "Loading sprints...",
+        "empty": "No sprints available."
+      },
+      "sprint_board": {
+        "label": "Sprint board",
+        "empty": "No tasks in this sprint",
+        "loading": "Loading sprint...",
+        "error": "Unable to load the sprint.",
+        "retry": "Retry"
+      },
+      "backlog": {
+        "label": "Backlog",
+        "column_title": "Backlog",
+        "empty": "No backlog tasks",
+        "loading": "Loading backlog...",
+        "error": "Unable to load the backlog.",
+        "retry": "Retry",
+        "assignment_label": "Assign to sprint",
+        "assignment_placeholder": "Select a sprint",
+        "assignment_name": "{label}: {taskTitle}"
+      }
+    },
+    "gantt": {
+      "label": "Project timeline",
+      "empty": "No tasks to display",
+      "loading": "Loading timeline",
+      "retry": "Retry",
+      "task_column": "Task",
+      "progress_column": "Progress",
+      "toolbar": "Timeline scale",
+      "edit_task": "Edit {title}",
+      "edit_task_unselected": "Select a task to edit",
+      "keyboard_help": "Focus a task bar. Enter or Space selects, E edits, Escape closes details, Alt+Arrow moves, Alt+Shift+Arrow resizes, and [ or ] changes progress.",
+      "keyboard_help_readonly": "This timeline is read only. Focus a task bar. Enter or Space selects, E opens the details, and Escape closes them.",
+      "keyboard_help_disabled": "This timeline is disabled and cannot be changed. Focus a task bar. Enter or Space selects, E opens the details, and Escape closes them.",
+      "view_day": "Day",
+      "view_week": "Week",
+      "view_month": "Month",
+      "view_quarter": "Quarter",
+      "view_year": "Year",
+      "view_hour": "Hour",
+      "close": "Close",
+      "detail_start": "Start date",
+      "detail_end": "End date",
+      "detail_progress": "Progress (%)",
+      "detail_rejected": "Change rejected: {reason}",
+      "issues": "Timeline data warnings",
+      "bar_label": "{title}, {start} to {end}, {progress}{milestone}{tooltip}",
+      "bar_progress": "{value} percent complete",
+      "bar_milestone": "milestone",
+      "progress_value": "{value}%",
+      "progress_unknown": "No progress recorded",
+      "duration_days": "{value} d",
+      "duration_hours": "{hours}h {minutes}m",
+      "group_ungrouped": "No group",
+      "date_unknown": "No date",
+      "announcement_scale": "{scale} scale",
+      "announcement_moving": "Moving {title}",
+      "announcement_retry": "Retry requested",
+      "announcement_date_changed": "{title} {action} to {start} through {end}",
+      "announcement_progress_changed": "{title} progress {value} percent",
+      "announcement_date_rejected": "{title} date change rejected: {reason}",
+      "announcement_progress_rejected": "{title} progress change rejected: {reason}",
+      "announcement_selected": "{title} selected",
+      "announcement_edit_requested": "Edit requested for {title}",
+      "announcement_editing": "Editing {title}",
+      "move": "moved",
+      "resize": "resized",
+      "reason_disabled": "disabled",
+      "reason_readonly": "read only",
+      "reason_invalid-date": "invalid date",
+      "reason_milestone": "milestone",
+      "reason_dependency-violation": "dependency violation",
+      "reason_unknown-task": "unknown task",
+      "reason_unchanged": "unchanged",
+      "reason_invalid-progress": "invalid progress"
+    },
+    "cron_builder": {
+      "quick_presets": "Quick presets",
+      "every": "Every",
+      "minute": "minutes",
+      "hour": "hour",
+      "daily_at": "Daily at",
+      "weekdays_preset": "Weekdays",
+      "all": "All",
+      "monthly": "Monthly",
+      "copy": "Copy",
+      "fields": {
+        "minute": "Minute",
+        "hour": "Hour",
+        "day": "Day",
+        "month": "Month",
+        "weekday": "Weekday"
+      },
+      "enable_step": "Every can only be enabled for values greater than or equal to 1. */0 is invalid.",
+      "copied": "Copied!",
+      "add_another": "Add another",
+      "step_value": {
+        "hour": "Step value in hours",
+        "minute": "Step value in minutes",
+        "day": "Step value in days"
+      },
+      "increment": "Next value",
+      "decrement": "Previous value",
+      "at": "At",
+      "days": "days",
+      "clear_at": "Clear time"
+    },
+    "crud_form": {
+      "submit": "Submit",
+      "cancel": "Cancel",
+      "back": "Back",
+      "delete": "Delete",
+      "login": "Login",
+      "create": "Create",
+      "update": "Update"
+    },
+    "fieldset": {
+      "add_first": "Add first item",
+      "show_form": "Show form",
+      "hidden_form": "Hide form",
+      "clear_items": "Clear items",
+      "add": "Add another",
+      "cancel": "Cancel",
+      "edit_item": "Edit item",
+      "remove_item": "Remove item",
+      "cancel_update": "Cancel update",
+      "create_item": "Create item",
+      "update_item": "Update item",
+      "not_unique": "The value entered already exists. Value {0}",
+      "max_items": "You can create up to {0} items.",
+      "max_items_reached": "Maximum of {0} items reached.",
+      "empty": "No items found.",
+      "actions": "Actions",
+      "operations": {
+        "read": "Read",
+        "update": "Update",
+        "delete": "Delete"
+      },
+      "reorder": "Reorder item"
+    },
+    "list": {
+      "title": "Data list",
+      "pagination": "Showing page <span class=\"font-bold\">{0} of {1}</span>",
+      "loading": "Loading data",
+      "select": "Filter selection",
+      "type": "Type value",
+      "table": {
+        "filter": {
+          "label": "Filter",
+          "all": "All",
+          "clear": "Clear filter"
+        }
+      },
+      "search": {
+        "title": "Not data found for search",
+        "subtitle": "You searched for: <span class=\"font-bold\">{0}</span>",
+        "button": "Clear search",
+        "placeholder": "Search..."
+      },
+      "empty": {
+        "title": "No data found",
+        "subtitle": "",
+        "button": "Create",
+        "create": "Create"
+      },
+      "id": {
+        "label": "Id"
+      },
+      "name": {
+        "label": "Name"
+      },
+      "status": {
+        "label": "Status"
+      },
+      "email": {
+        "label": "E-mail"
+      },
+      "description": {
+        "label": "Description"
+      },
+      "role": {
+        "label": "Role"
+      },
+      "lastLogin": {
+        "label": "Last login"
+      },
+      "notes": {
+        "label": "Notes"
+      },
+      "actions": {
+        "label": "Actions"
+      },
+      "operations": {
+        "create": "Create",
+        "read": "Read",
+        "update": "Edit",
+        "delete": "Delete"
+      },
+      "create": "Create",
+      "filter": {
+        "clear": "Clear filter"
+      },
+      "name.label": "Name",
+      "description.label": "Description",
+      "createdAt.label": "Created",
+      "actions.label": "Actions"
+    },
+    "list_item": {
+      "actions": "Actions",
+      "operations": {
+        "read": "Read",
+        "create": "Create",
+        "update": "Update",
+        "delete": "Delete"
+      }
+    },
+    "table": {
+      "filter": {
+        "label": "Filter",
+        "all": "All",
+        "by": "Filter by",
+        "clear": "Clear filter"
+      },
+      "id": {
+        "label": "ID"
+      },
+      "name": {
+        "label": "Name"
+      },
+      "description": {
+        "label": "Description"
+      },
+      "createdAt": {
+        "label": "Created"
+      },
+      "actions": {
+        "label": "Actions"
+      },
+      "title": "Data table",
+      "data_table": "Data table"
+    },
+    "editable_table": {
+      "title": "Editable table",
+      "add_row": "Add row",
+      "remove_row": "Remove row {index}",
+      "remove_column": "Remove"
+    },
+    "empty_state": {
+      "title": "No data found",
+      "button_create": "Create",
+      "search": {
+        "title": "Not data found for search",
+        "subtitle": "You searched for: <span class=\"font-bold\">{0}</span>",
+        "button": "Clear search"
+      }
+    },
+    "offcanvas": {
+      "close": "Close",
+      "label": "Panel",
+      "empty": "No content yet"
+    },
+    "pagination": {
+      "resume": "Showing page <span class=\"font-bold\">{0} of {1}</span>",
+      "next": "Next",
+      "previous": "Previous",
+      "label": "Pagination",
+      "page_label": "Page {number}",
+      "page": "Page {0}"
+    },
+    "searchbar": {
+      "search": "Search",
+      "search_by": "Search by: {0}",
+      "clear": "Clear search"
+    },
+    "spinner": {
+      "loading": "Loading..."
+    },
+    "modal": {
+      "confirm": {
+        "code": {
+          "message": "Type confirm code <strong>{0}</strong> to allow submit.",
+          "label": "Type confirm code"
+        },
+        "operations": {
+          "delete": {
+            "title": "Confirm Deletion of {0}",
+            "message": "Are you sure you want to delete the item {0} from {1}? <p class=\"font-bold text-error-500\">This action cannot be undone.</p>"
+          }
+        },
+        "buttons": {
+          "confirm": "Confirm",
+          "ok": "OK",
+          "cancel": "Cancel",
+          "close": "Close",
+          "expand": "Toggle Fullscreen"
+        }
+      },
+      "buttons": {
+        "confirm": "Confirm",
+        "cancel": "Cancel",
+        "close": "Close",
+        "expand": "Toggle Fullscreen",
+        "collapse": "Collapse fullscreen"
+      }
+    },
+    "filter": {
+      "title": "Filter",
+      "type": "Type value",
+      "select": "Filter selection",
+      "step1": "Select an index",
+      "step2": "Select a condition",
+      "step3": "Type a value",
+      "no_suggestions": "No suggestions",
+      "sort": "Sort by",
+      "remove": "Remove filter",
+      "clear": "Clear all filters",
+      "search": "Apply filter",
+      "operators": {
+        "equal": "Equal",
+        "contains": "Contains",
+        "not_contains": "Not Contains",
+        "greater_than": "Greater Than",
+        "less_than": "Less Than",
+        "not_equal": "Not Equal",
+        "starts_with": "Starts With",
+        "ends_with": "Ends With"
+      },
+      "search_label": "Search suggestions",
+      "sort_asc": "Sort ascending",
+      "sort_desc": "Sort descending"
+    },
+    "stepped_form": {
+      "next": "Next",
+      "previous": "Previous",
+      "submit": "Submit",
+      "cancel": "Cancel",
+      "step_of": "Step {current} of {total}"
+    },
+    "file_input": {
+      "remove_named": "Remove file {name}",
+      "chosen": "File chosen: {name}",
+      "removed": "File removed",
+      "selected_file": "Selected file"
+    },
+    "file_upload": {
+      "label": "Files",
+      "drag_file": "Drag and drop your image here",
+      "drop_hint": "Allowed file types: {0} — up to {1} MB",
+      "empty": "No files found.",
+      "preview": "Preview",
+      "uploaded_files": "Uploaded Files ({0})",
+      "add_more": "Add more",
+      "clear_all": "Clear all",
+      "buttons": {
+        "select": "Select File",
+        "select_directory": "Select Directory",
+        "preview": "Preview",
+        "clear": "Clear",
+        "remove": "Remove file"
+      },
+      "selection": "{0} file(s) selected with success",
+      "selection_error": "{0} file(s) failed validation and will not be uploaded.",
+      "errors": {
+        "not_allowed": "Extension {0} is not allowed.",
+        "max_size": "The maximum allowed file size is {0} MB"
+      },
+      "select_files": "Select files",
+      "drop_area_label": "File upload"
+    },
+    "folder_input": {
+      "browse": "Browse folders",
+      "pick": "Choose folder",
+      "field": "Folder path",
+      "path": "Path",
+      "panel": "Folders",
+      "up": "Go up",
+      "enter": "Open {name}",
+      "use": "Use this folder",
+      "new_folder": "New folder",
+      "new_folder_name": "Folder name",
+      "create": "Create",
+      "cancel": "Cancel",
+      "loading": "Loading folders…",
+      "empty": "No folders here",
+      "retry": "Try again",
+      "truncated": "Showing the first {count} folders",
+      "chosen": "Folder chosen: {name}",
+      "created": "Folder created: {name}",
+      "failed": "Could not complete the action"
+    },
+    "dashboard": {
+      "palette": "Components",
+      "emptyPalette": "No dashboard components registered.",
+      "deleteTitle": "Remove component",
+      "deleteConfirm": "Are you sure you want to remove this component?",
+      "duplicates": "Allow duplicates",
+      "cancel": "Cancel",
+      "close": "Close",
+      "delete": "Delete",
+      "save": "Save Dashboard",
+      "resize": "Resize widget",
+      "canvas": "Dashboard layout grid",
+      "edit": "Edit",
+      "edit_dashboard": "Edit Dashboard",
+      "viewSaved": "View saved",
+      "settings": "Settings",
+      "gap": "Gap",
+      "gap_small": "Small",
+      "gap_medium": "Medium",
+      "gap_large": "Large",
+      "cols": "Columns",
+      "density": "Density",
+      "density_compact": "Compact",
+      "density_default": "Default",
+      "density_large": "Large",
+      "layout": "Layout",
+      "layout_float": "Float",
+      "layout_compact": "Compact",
+      "gap_help": "Space between the dashboard tiles.",
+      "cols_help": "Number of columns the dashboard grid is divided into.",
+      "density_help": "Height of each grid cell: higher density fits more rows on screen.",
+      "layout_help": "Float keeps widgets where dropped; Compact packs them upward, closing gaps.",
+      "grid_lines": "Grid lines",
+      "grid_lines_help": "Show column and row guides on the canvas while editing.",
+      "grid_lines_show": "Show",
+      "grid_lines_hide": "Hide",
+      "duplicates_help": "When denied, each component can be placed only once; its palette entry is disabled until removed from the dashboard.",
+      "duplicate_error": "{name} is already on the dashboard — duplicates are disabled.",
+      "tile_position": "Column {col}, row {row}, {cols} by {rows} cells",
+      "tile_keyboard_hint": "Use the arrow keys to move; hold Shift with the arrow keys to resize"
+    },
+    "crud_wizard": {
+      "previous": "Previous",
+      "next": "Next",
+      "submit": "Submit",
+      "cancel": "Cancel",
+      "steps": "Wizard steps",
+      "saving": "Saving page…"
+    },
+    "theme_toggle": {
+      "to_light": "Switch to light mode",
+      "to_dark": "Switch to dark mode"
+    },
+    "lang_toggle": {
+      "change_language": "Change language"
+    },
+    "multi_select": {
+      "remove_option": "Remove option {option}",
+      "toggle_options": "Toggle options"
+    },
+    "cron_selector": {
+      "remove": "Remove",
+      "close": "Close",
+      "close_schedule": "Close schedule",
+      "enable_schedule": "Enable schedule",
+      "remove_schedule": "Remove schedule"
+    },
+    "model_builder": {
+      "title": "Model Builder",
+      "example": "Example",
+      "reset": "Reset",
+      "model_settings": "Model Settings",
+      "model_name": "Model Name",
+      "model_name_placeholder": "e.g. User, Product, Order...",
+      "description": "Description",
+      "description_placeholder": "Optional model description",
+      "render_component": "Form Component",
+      "list_model_tag": "List item component",
+      "list_model_tag_placeholder": "e.g. ngx-decaf-list-item (optional)",
+      "layout_columns": "Layout Columns",
+      "layout_rows": "Layout Rows",
+      "layout_tag": "Layout Tag",
+      "properties": "Properties",
+      "add_property": "Add Property",
+      "empty_properties": "No properties yet. Click \"Add Property\" to start defining your model.",
+      "unnamed": "(unnamed)",
+      "pk_badge": "pk",
+      "build_model": "Build Model",
+      "auto_build": "Model will be built automatically",
+      "live_preview": "Live Preview",
+      "preview_empty": "Build a model to see the live preview here.",
+      "built_info": "Built \"{name}\" with {count} properties:",
+      "default_value": {
+        "label": "Default value",
+        "no_default": "No default",
+        "true": "True",
+        "false": "False"
+      },
+      "data_types": {
+        "string": "String",
+        "number": "Number",
+        "date": "Date",
+        "boolean": "Boolean",
+        "model": "Model"
+      },
+      "col_span": {
+        "default": "1 (default)",
+        "two": "2",
+        "half": "half",
+        "full": "full"
+      },
+      "order": {
+        "none": "None (default)",
+        "first": "first",
+        "last": "last"
+      },
+      "tags": {
+        "crud_field": "CRUD Field (text/number/date/checkbox/select)",
+        "file_upload": "File Upload",
+        "searchbar": "Search Bar",
+        "table": "Table",
+        "list": "List",
+        "fieldset": "Fieldset (nested group)",
+        "select_field": "Select Field (custom)",
+        "raw_input": "Raw HTML Input",
+        "raw_textarea": "Raw HTML Textarea",
+        "custom": "Custom (specify tag)",
+        "component_tag": "CRUD Field (text/number/date/checkbox/select)",
+        "file_upload_tag": "File Upload",
+        "search_bar_tag": "Search Bar",
+        "table_tag": "Table",
+        "list_tag": "List",
+        "fieldset_tag": "Fieldset (nested group)",
+        "select_field_tag": "Select Field (custom)",
+        "raw_html_input_tag": "Raw HTML Input",
+        "raw_html_textarea_tag": "Raw HTML Textarea",
+        "custom_tag_option": "Custom (specify tag)"
+      },
+      "fields": {
+        "name": "Name",
+        "name_placeholder": "property name",
+        "data_type": "Data Type",
+        "component": "Component",
+        "custom_tag": "Custom Tag",
+        "label": "Label",
+        "label_placeholder": "Display label",
+        "placeholder": "Placeholder",
+        "placeholder_placeholder": "Enter value...",
+        "input_type": "Input Type",
+        "readonly": "Readonly",
+        "translatable": "Translatable",
+        "options": "Options (value:label, value:label, ...)",
+        "options_placeholder": "admin:Administrator, user:Regular User",
+        "column_span": "Column Span (uilayoutprop)",
+        "row": "Row",
+        "order": "Order (uiorder)",
+        "custom_order_number": "Custom Order Number",
+        "custom_order_placeholder": "e.g. 10",
+        "hide_on": "Hide On (hideOn):",
+        "list_prop": "List Item Property",
+        "primary_key": "Primary Key",
+        "description": "Description",
+        "description_placeholder": "Property description",
+        "ui_child_tag": "uiChild tag",
+        "is_array": "IsArray",
+        "serialize": "Serialize"
+      },
+      "groups": {
+        "ui_element": "UI Element",
+        "ui_child_props": "Uichild Properties",
+        "list_prop": "Uilistprop",
+        "layout": "Layout",
+        "validators": "Validators"
+      },
+      "toggles": {
+        "uielement": "Uielement",
+        "uilayoutprop": "Uilayoutprop",
+        "uilayout": "Uilayout",
+        "uilistprop": "Uilistprop"
+      },
+      "ops": {
+        "create": "create",
+        "read": "read",
+        "update": "update",
+        "delete": "delete"
+      },
+      "validators": {
+        "required": "Required",
+        "email": "Email",
+        "url": "URL",
+        "min": "Min",
+        "max": "Max",
+        "min_length": "Min Length",
+        "max_length": "Max Length",
+        "pattern": "Pattern (regex)",
+        "pattern_placeholder": "^[A-Z].*"
+      },
+      "errors": {
+        "missing_name": "Model name is required",
+        "missing_property_name": "Property #{index} has no name",
+        "missing_list_prop": "Property #{index} has no list item property",
+        "missing_primary_key": "The model must have a primary key",
+        "unnamed_properties": "Some properties have no name",
+        "missing_child_model": "Property \"{name}\" requires a child model built",
+        "invalid_number_default": "Property \"{name}\" has an invalid number default value",
+        "invalid_date_default": "Property \"{name}\" has an invalid date default value",
+        "invalid_boolean_default": "Property \"{name}\" must have a boolean default value"
+      },
+      "render_components": {
+        "crud_form": "CRUD Form",
+        "fieldset": "Fieldset",
+        "crud_wizard": "CRUD Wizard"
+      },
+      "extras": {
+        "show_cancel_button": "Show Cancel Button",
+        "title": "Title",
+        "description": "Description",
+        "borders": "Borders",
+        "max": "Max Entries",
+        "required": "Required",
+        "ordenable": "Orderable",
+        "editable": "Editable",
+        "pages": "Pages",
+        "paginated": "Paginated",
+        "page_titles": "Page Titles",
+        "page_titles_placeholder": "Personal, Contact (comma-separated)",
+        "start_page": "Start Page",
+        "notify_on_invalid_submit": "Notify On Invalid Submit"
+      },
+      "component_props": "Component Props",
+      "list_props": {
+        "title": "Title",
+        "description": "Description",
+        "info": "Info",
+        "subinfo": "Subinfo"
+      },
+      "reorder": "Reorder",
+      "toggle": "Expand or collapse property",
+      "structured_output": "Structured Output",
+      "toggle_property": "Toggle property",
+      "move_up": "Move up",
+      "move_down": "Move down",
+      "remove_property": "Remove property",
+      "name": "Name",
+      "data_type": "Data Type",
+      "component_tag": "Component (uielement tag)",
+      "ui_element": "UI Element",
+      "custom_tag": "Custom Tag",
+      "label": "Label",
+      "placeholder": "Placeholder",
+      "input_type": "Input Type",
+      "readonly": "Readonly",
+      "translatable": "Translatable",
+      "options_label": "Options (value:label, value:label, ...)",
+      "layout": "Layout",
+      "column_span": "Column Span (uilayoutprop)",
+      "column_default": "1 (default)",
+      "none_default": "None (default)",
+      "row": "Row",
+      "custom_order_number": "Custom Order Number",
+      "hide_on": "Hide On (hideOn):",
+      "required": "Required",
+      "email": "Email",
+      "url": "URL",
+      "min": "Min",
+      "max": "Max",
+      "min_length": "Min Length",
+      "max_length": "Max Length",
+      "pattern": "Pattern (regex)",
+      "model_name_example": "e.g. User, Product, Order...",
+      "list_tag_example": "e.g. ngx-decaf-list-item (optional)",
+      "property_name_placeholder": "property name",
+      "custom_tag_placeholder": "my-custom-component",
+      "display_label_placeholder": "Display label",
+      "value_placeholder": "Enter value...",
+      "options_placeholder": "admin:Administrator, user:Regular User",
+      "order_number_placeholder": "e.g. 10",
+      "pattern_placeholder": "^[A-Z].*",
+      "operations": {
+        "create": "Create",
+        "read": "Read",
+        "update": "Update",
+        "delete": "Delete"
+      },
+      "model_name_required": "Model name is required",
+      "property_name_required": "A property name is required",
+      "half": "half",
+      "full": "full",
+      "first": "first",
+      "last": "last",
+      "build_failed": "Could not build model. Check the configuration and try again.",
+      "build_success": "Built \"{name}\" with {count} properties: {properties}"
+    },
+    "loading": {
+      "loading": "Loading...",
+      "dismiss": "Dismiss loading"
+    },
+    "menu": {
+      "main_navigation": "Main navigation"
+    },
+    "input_field": {
+      "clear": "Clear field"
+    },
+    "select": {
+      "clear": "Clear field",
+      "search": "Search options",
+      "no_selection": "No selection",
+      "no_results": "No results found"
+    },
+    "range": {
+      "aria_label": "Range value"
+    },
+    "date_picker": {
+      "clear": "Clear date"
+    },
+    "time_picker": {
+      "clear": "Clear time"
+    },
+    "pin": {
+      "intro": "Enter your PIN",
+      "confirm": "Confirm your PIN",
+      "mismatch": "The PINs do not match. Try again.",
+      "digit": "Digit {0} of {1}"
+    },
+    "toast": {
+      "close": "Close"
+    },
+    "math_input": {
+      "field": "Formula input",
+      "keyboard_close": "Close virtual keyboard"
+    },
+    "barcode": {
+      "label": "Barcode",
+      "error": "Unable to render this barcode.",
+      "empty": "Enter a value to render a barcode."
+    },
+    "code_editor": {
+      "aria_label": "Code editor"
+    },
+    "curve_editor": {
+      "chart_label": "Interactive curve editor with draggable control points"
+    },
+    "storyboard_tutorial": {
+      "previous": "Previous",
+      "next": "Next",
+      "finish": "Finish",
+      "abort": "Skip",
+      "close": "Close",
+      "progress": "{current} / {total}",
+      "hint_click": "Click here",
+      "hint_type": "Type here",
+      "hint_drag": "Drag here",
+      "hint_press": "Press a key",
+      "hint_press_key": "Press {keys}"
+    },
+    "multi_input": {
+      "add": "Add another",
+      "add_first": "Add first item",
+      "remove": "Remove item",
+      "reorder": "Reorder item",
+      "row_label": "Value {0}",
+      "max_items": "You can create up to {0} items.",
+      "max_items_reached": "Maximum of {0} items reached."
+    },
+    "kanban": {
+      "label": "Kanban board",
+      "empty": "No tasks",
+      "loading": "Loading tasks",
+      "error": "Unable to load tasks",
+      "retry": "Retry",
+      "keyboard_help": "Tab to a task. Enter selects; press Enter again to edit. Space starts a move; arrows move; Enter drops; Escape cancels.",
+      "column_count": "{columnTitle}: {count} tasks",
+      "column_count_limited": "{columnTitle}: {count} tasks, WIP limit {limit}",
+      "drag_handle": "Drag {taskTitle} in {columnTitle}, position {position} of {count}",
+      "card_label": "{taskTitle}, {columnTitle}, position {position} of {count}{selected}",
+      "selected": ", selected",
+      "move_up": "Move {taskTitle} up from position {position}",
+      "move_down": "Move {taskTitle} down from position {position}",
+      "move_previous": "Move {taskTitle} from position {position} to the previous column",
+      "move_next": "Move {taskTitle} from position {position} to the next column",
+      "move_button": "Move {taskTitle}, position {position}",
+      "move_menu": "Move {taskTitle}",
+      "announcement_pickup": "{taskTitle} picked up in {columnTitle}",
+      "announcement_position": "{taskTitle} at position {position} in {columnTitle}",
+      "announcement_moved": "{taskTitle} moved to {columnTitle}, position {position}",
+      "announcement_empty_column": "{columnTitle} is empty",
+      "announcement_wip_limit": "Cannot move {taskTitle}: {columnTitle} has reached its limit of {limit}",
+      "announcement_readonly": "Cannot move {taskTitle}: board is read only",
+      "announcement_disabled": "Cannot move {taskTitle}: board is disabled",
+      "announcement_unchanged": "{taskTitle} was not moved",
+      "announcement_cancelled": "Move cancelled for {taskTitle}",
+      "announcement_unknown_column": "Cannot move {taskTitle}: column is unavailable",
+      "announcement_invalid_index": "Cannot move {taskTitle}: position is unavailable"
+    },
+    "layout": {
+      "toggle": "Toggle panel"
+    },
+    "crud_field": {
+      "clear": "Clear field"
+    },
+    "alert": {
+      "close": "Close"
+    }
+  },
+  "back": "Back",
+  "theme": {
+    "toggle": "Toggle theme"
+  },
+  "create": "Create",
+  "read": "Read",
+  "update": "Update",
+  "harness": {
+    "ai": {
+      "providers": {
+        "title": "Providers",
+        "subtitle": "Model providers registered by plugins and the LLM provider catalog.",
+        "count": "Providers",
+        "empty": "No model providers are registered.",
+        "models": "Models",
+        "noModels": "No models declared",
+        "defaultModel": "Default model",
+        "order": "Order",
+        "plugin": "Plugin",
+        "settings": "Settings",
+        "settingsFor": "Settings for {provider}",
+        "required": "Required",
+        "secretPlaceholder": "Enter a new value",
+        "secretHint": "Stored securely. The value is never displayed.",
+        "envVar": "Environment variable",
+        "save": "Save settings",
+        "keyFingerprint": "Key",
+        "health": {
+          "connected": "Connected",
+          "unavailable": "Unavailable",
+          "catalog": "Catalog · not configured"
+        },
+        "catalogTitle": "Model catalog",
+        "catalogHint": "Prices per 1M tokens, editable when a provider bills differently.",
+        "model": "Model",
+        "provider": "Provider",
+        "context": "Context",
+        "inputPrice": "In / 1M",
+        "outputPrice": "Out / 1M",
+        "latency": "P50",
+        "tags": "Tags",
+        "routingTitle": "Routing policy",
+        "routingHint": "Assignable at global, agent, or workflow-block level; the most specific wins.",
+        "primaryModel": "Primary model",
+        "cheapModel": "Cheap / draft model",
+        "cheapHint": "Used for classification, summaries, and cheap retries.",
+        "fallbackChain": "Fallback chain",
+        "fallbackHint": "Each step uses the same tools and prompt; the run records which model answered.",
+        "triggers": "Fallback triggers",
+        "retryOnRateLimit": "Retry on rate limit",
+        "escalateOnLowConfidence": "Escalate on low confidence",
+        "fallbackOnCap": "Fallback to cheap model on cap",
+        "capPerTask": "Cap per task (USD)",
+        "routingNote": "Block-level overrides can pick a different model on any workflow node or board card without editing this policy.",
+        "addProvider": "Add provider",
+        "spend": "Spend",
+        "mtd": "MTD",
+        "budgetLabel": "Month-to-date spend against the budget",
+        "importConfig": "Import config",
+        "scope": {
+          "company": "Company",
+          "project": "Project"
+        },
+        "catalogFilterProvider": "Filter by provider",
+        "catalogFilterTag": "Filter by tag",
+        "allProviders": "All providers",
+        "allTags": "All tags",
+        "catalogFilterEmpty": "No models match these filters.",
+        "manageTitle": "Manage providers",
+        "manageHint": "Add, edit, test, or remove custom OpenAI-compatible providers. Keys are referenced, never shown.",
+        "addCustom": "Add custom provider",
+        "newProvider": "New provider",
+        "editProvider": "Edit provider",
+        "idLabel": "Provider ID",
+        "idHint": "Lowercase letters, digits, dash or underscore; starts with a letter.",
+        "labelLabel": "Label",
+        "baseUrlLabel": "HTTPS base URL",
+        "baseUrlHint": "Must be an https:// URL without embedded credentials.",
+        "modelsHint": "Comma- or newline-separated model ids.",
+        "enabledLabel": "Enabled",
+        "credentialLabel": "Credential reference",
+        "credentialPlaceholder": "${credential:NAME}",
+        "credentialHint": "Reference the secret store entry; the key itself is never entered or shown here.",
+        "credentialKeepHint": "Configured · not shown — leave blank to keep the current reference.",
+        "credentialConfigured": "Configured · not shown",
+        "credentialMissing": "No credential",
+        "defaultBadge": "Default",
+        "enabledBadge": "Enabled",
+        "disabledBadge": "Disabled",
+        "test": "Test",
+        "testing": "Testing…",
+        "edit": "Edit",
+        "remove": "Remove",
+        "setDefault": "Set as default",
+        "testSuccess": "Connected · {models} models · {latency} ms",
+        "testFailure": "Connection failed · {reason}",
+        "testTimeout": "Connection timed out — check the base URL and network.",
+        "removeTitle": "Remove provider “{provider}”?",
+        "removePinned": "{count} session(s) are pinned to this provider and will fall back to the default:",
+        "removeNoPinned": "No sessions are pinned to this provider.",
+        "removeConfirm": "Remove provider",
+        "removeKeep": "Keep provider",
+        "emptyRecords": "No custom providers yet.",
+        "modelsCount": "{count} models",
+        "cancel": "Cancel",
+        "invalidId": "Use a valid provider id.",
+        "duplicateId": "A provider with this id already exists.",
+        "invalidBaseUrl": "Enter a valid https:// URL without credentials.",
+        "invalidModels": "Add at least one model id (no spaces).",
+        "invalidDefaultModel": "The default model must be in the model list.",
+        "invalidCredential": "Enter a ${credential:NAME} or secretRef:NAME reference, never the key.",
+        "credentialRequired": "A credential reference is required.",
+        "submitError": "The provider could not be saved: {message}",
+        "emptyRecordsHint": "Built-in catalog providers are not connected until you configure a credential or add a custom provider.",
+        "apiKeyLabel": "API key",
+        "apiKeyPlaceholder": "Paste the provider API key",
+        "apiKeyHint": "Sent once to the harness, which encrypts it and stores only a credential reference. It is never shown again.",
+        "apiKeyKeepHint": "Leave blank to keep the stored credential.",
+        "successNotice": "Provider “{provider}” saved.",
+        "credentialConflict": "Use either an API key or a credential reference, not both."
+      },
+      "runners": {
+        "title": "Runners",
+        "subtitle": "Agent runners available for task execution.",
+        "count": "Runners",
+        "empty": "No agent runners are registered.",
+        "capabilities": "Capabilities",
+        "noCapabilities": "No declared capabilities",
+        "order": "Order",
+        "plugin": "Plugin",
+        "loading": "Loading runners…",
+        "refreshing": "Refreshing…",
+        "refresh": "Refresh",
+        "error": "Could not load runners.",
+        "retry": "Retry",
+        "health": "Health",
+        "healthState": {
+          "healthy": "Healthy",
+          "degraded": "Degraded",
+          "unavailable": "Unavailable"
+        },
+        "credentials": "Credentials",
+        "authState": {
+          "authenticated": "Authenticated",
+          "missing": "Missing credentials",
+          "notRequired": "No credentials required",
+          "unknown": "Unknown"
+        },
+        "presentCredentials": "Credential present",
+        "missingCredentials": "Credential missing",
+        "registration": "Registration",
+        "registered": "Registered",
+        "notRegistered": "Not registered",
+        "assignment": "Assignment",
+        "assigned": "Assigned",
+        "notAssigned": "Not assigned",
+        "register": "Register",
+        "registering": "Registering…",
+        "assign": "Assign",
+        "assigning": "Assigning…",
+        "unassign": "Unassign",
+        "unassigning": "Unassigning…",
+        "spec": {
+          "mode": "Mode",
+          "modeNative": "In-process",
+          "modeCli": "CLI",
+          "streaming": "Streaming",
+          "resume": "Resume",
+          "tools": "Tools",
+          "yes": "Yes",
+          "no": "No"
+        },
+        "test": {
+          "title": "Runner readiness",
+          "hint": "Live check of each runner from its plugin, credential, and registration state",
+          "check": {
+            "plugin": "Plugin",
+            "auth": "Credentials",
+            "registration": "Registration"
+          },
+          "value": {
+            "pluginEnabled": "enabled",
+            "pluginDisabled": "disabled",
+            "pluginMissing": "not installed",
+            "pluginUnknown": "unknown",
+            "authReady": "ready",
+            "authMissing": "missing",
+            "authUnknown": "unknown",
+            "registered": "registered",
+            "notRegistered": "not registered"
+          },
+          "state": {
+            "pass": "Ready",
+            "warn": "Degraded",
+            "fail": "Blocked",
+            "pending": "Not registered"
+          }
+        },
+        "routingTitle": "How a run is routed",
+        "routingHint": "Runner is chosen per session, task or workflow block",
+        "routing": {
+          "board": "Board card / session",
+          "agent": "Agent definition",
+          "runner": "Runner selection",
+          "model": "Model routing",
+          "tools": "Tools & workspace",
+          "stream": "Event stream → transcript"
+        }
+      },
+      "usage": {
+        "title": "Usage and cost",
+        "subtitle": "Token usage and spend attributed by provider, model, project, task and agent.",
+        "calls": "Calls",
+        "loading": "Loading usage…",
+        "error": "Could not load usage records.",
+        "empty": "No usage records yet.",
+        "widgets": "Usage widgets",
+        "tableCaption": "Token usage and cost per model call",
+        "createdAt": "Created",
+        "provider": "Provider",
+        "model": "Model",
+        "project": "Project",
+        "task": "Task",
+        "agent": "Agent",
+        "run": "Run",
+        "session": "Session",
+        "inputTokens": "Input tokens",
+        "outputTokens": "Output tokens",
+        "cost": "Cost",
+        "costSubtitle": "Spend, tokens and calls attributed by project, model and provider.",
+        "total": "Total",
+        "tokens": "Tokens",
+        "cacheSavings": "Cache tokens",
+        "cacheTokens": "cache tokens read and written",
+        "savedByCache": "Saved by cache",
+        "today": "Today",
+        "todayHint": "spend so far today",
+        "monthToDate": "Month to date",
+        "monthToDateHint": "spend this month",
+        "budgetUsed": "of budget used",
+        "views": "Usage views",
+        "lastDays": "Last 14 days",
+        "projected": "Projected month-end",
+        "projectedHint": "at the current daily rate",
+        "breakdown": "Break down by",
+        "scope": {
+          "day": "Day",
+          "month": "Month",
+          "quarter": "Quarter"
+        },
+        "view": {
+          "overview": "Overview",
+          "sessions": "Sessions",
+          "agents": "Agents",
+          "budgets": "Budgets",
+          "invoices": "Invoices"
+        },
+        "costPerCall": "Cost / call",
+        "perCall": "per model call",
+        "budget": "Budget",
+        "hardStop": "hard stop",
+        "ask": "ask first",
+        "attribution": "Cost attribution",
+        "attributionHint": "Project → model, with calls, tokens and per-call cost",
+        "providerLimits": "Provider usage limits",
+        "dailySpend": "Daily spend",
+        "budgetLine": "budget line",
+        "day": "day",
+        "actualSpend": "actual spend",
+        "dailyBudget": "daily budget",
+        "dailySpendByProject": "Daily spend by project",
+        "costDrilldown": "Cost per project → task → agent",
+        "drilldownHint": "Expand any project to break the spend down by task and agent",
+        "byProject": "By project",
+        "byModel": "By model",
+        "perRunCap": "Per agent run",
+        "hardStopAtCap": "Hard stop at cap",
+        "askBeforeExpensive": "Ask before expensive tool",
+        "alertAt": "Alert at",
+        "fallbackCheaper": "Fallback to cheaper model",
+        "on": "On",
+        "off": "Off",
+        "export": "Export",
+        "exportHint": "Download the attributed usage rows",
+        "exportCsv": "Export CSV",
+        "exportJson": "Export JSON"
+      }
+    },
+    "evals": {
+      "title": "Evals",
+      "subtitle": "Eval suites, datasets, graders and results.",
+      "loading": "Loading evals…",
+      "empty": "No eval suites yet.",
+      "prompt": "Open prompt evaluation",
+      "promptTitle": "Prompt evaluation",
+      "promptSubtitle": "Compare prompt variants and promote the winner.",
+      "promptEmpty": "Run a comparison to see results.",
+      "promptWorkspace": "Prompt comparison workspace",
+      "back": "Back to evals",
+      "search": "Search suites, datasets…",
+      "duplicate": "Duplicate",
+      "newRun": "New run",
+      "tab": {
+        "overview": "Overview",
+        "cases": "Cases",
+        "runs": "Runs",
+        "datasets": "Datasets",
+        "graders": "Graders",
+        "settings": "Settings"
+      },
+      "tabHint": {
+        "cases": "Frozen cases of the pinned dataset revision.",
+        "runs": "Every run of this suite, executable and results.",
+        "datasets": "Versioned datasets; a run pins its revision.",
+        "graders": "Exact, schema, regex, contains and LLM-judge graders.",
+        "settings": "Target, model under test, gate and schedule."
+      },
+      "passRate": "Pass rate",
+      "avgScore": "Avg score",
+      "regressionGate": "Regression gate",
+      "cases": "Cases",
+      "definition": "Suite definition",
+      "target": "Target",
+      "dataset": "Dataset",
+      "graders": "Graders",
+      "gatePolicy": "Regression gate",
+      "schedule": "Schedule",
+      "recentRuns": "Recent runs",
+      "run": "Run",
+      "model": "Model",
+      "score": "Score",
+      "when": "When",
+      "noRuns": "No runs yet.",
+      "selectSuite": "Select a suite to see its overview.",
+      "pass": "pass",
+      "fail": "fail",
+      "noResults": "No case results yet.",
+      "caseInput": "Case input (frozen dataset)",
+      "modelOutput": "Model output",
+      "groundTruth": "Ground truth",
+      "scoring": "Scoring",
+      "weightedScore": "Weighted score",
+      "selectCase": "Select a case to inspect its trace.",
+      "runTrace": "Run trace",
+      "case": "Case",
+      "status": "Status",
+      "duration": "Duration",
+      "stop": "Stop",
+      "rerunFailed": "Re-run failed",
+      "openResults": "Results",
+      "results": "Results",
+      "export": "Export report",
+      "promote": "Promote",
+      "sameDataset": "Same frozen dataset · same graders",
+      "variant": "Variant",
+      "verdict": "Verdict",
+      "runner": "Runner",
+      "p50": "p50",
+      "delta": "Δ vs baseline",
+      "comparison": "Model / prompt comparison",
+      "trend": "Score trend (last 10 runs)",
+      "distribution": "Score distribution",
+      "failuresByGrader": "Failures by grader",
+      "failingCases": "Failing cases",
+      "expected": "Expected",
+      "actual": "Actual",
+      "noComparison": "No comparison rows yet.",
+      "noTrend": "No runs yet.",
+      "noFailures": "No failing cases.",
+      "gateNoDrop": "no metric dropped beyond the threshold",
+      "costPerRun": "Cost / run",
+      "pending": "pending",
+      "playground": "playground",
+      "saveAsSuite": "Save as suite",
+      "runComparison": "Run comparison",
+      "running": "Running…",
+      "basePrompt": "Base prompt",
+      "variants": "Variants",
+      "addVariant": "Add variant",
+      "models": "Model(s)",
+      "aVsB": "Variant comparison",
+      "sideBySide": "promptmetheus-style side-by-side",
+      "adopt": "adopt",
+      "control": "control",
+      "candidate": "candidate",
+      "runHint": "Run the comparison to see variant scores.",
+      "fixed": "fixed it",
+      "stillFailing": "still failing",
+      "aOutput": "Baseline output",
+      "bOutput": "Variant output",
+      "whereRegressed": "Where the variant regressed",
+      "noRegressions": "No regressions.",
+      "promoteTarget": "Promote → target",
+      "leadingVariant": "Leading variant",
+      "baseline": "Baseline",
+      "costDelta": "Cost delta",
+      "vsBaseline": "vs baseline"
+    },
+    "chat": {
+      "decisions": {
+        "title": "Decisions",
+        "recommended": "recommended",
+        "discuss": "Discuss",
+        "chosen": "Chosen",
+        "empty": "No decisions for this session."
+      },
+      "plan": {
+        "title": "Plan · prioritized subtasks",
+        "step": "Step",
+        "stateLabel": "State",
+        "empty": "No plan for this session yet.",
+        "state": {
+          "pending": "queued",
+          "in_progress": "running",
+          "completed": "done"
+        }
+      },
+      "inspector": {
+        "tabs": "Run inspector",
+        "tab": {
+          "run": "Run",
+          "graph": "Graph",
+          "files": "Files",
+          "usage": "Usage",
+          "decisions": "Decisions"
+        },
+        "calls": "Calls",
+        "cost": "Cost this session",
+        "step": "Step",
+        "progress": "Plan progress",
+        "running": "Running…",
+        "recentDecisions": "Recent decisions",
+        "noDecisions": "No decisions for this session.",
+        "noFiles": "No changed files in this session.",
+        "inputTokens": "Input tokens",
+        "outputTokens": "Output tokens"
+      },
+      "composer": {
+        "sessionCost": "Session cost"
+      }
+    },
+    "board": {
+      "title": "Board",
+      "sources": "Board sources",
+      "intake": "Intake from",
+      "selection": "Selected task",
+      "empty": "No tasks on this board yet.",
+      "loading": "Loading board…",
+      "moveRejected": "Could not move the task: {reason}",
+      "action": {
+        "start": "Start",
+        "run": "Run",
+        "review": "Send to review",
+        "done": "Mark done",
+        "resume": "Resume"
+      },
+      "status": {
+        "backlog": "Backlog",
+        "todo": "To do",
+        "in_progress": "In progress",
+        "in_review": "In review",
+        "done": "Done",
+        "blocked": "Blocked",
+        "cancelled": "Cancelled"
+      },
+      "priority": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "critical": "Critical"
+      },
+      "source": {
+        "local": "Local",
+        "jira": "Jira",
+        "github": "GitHub"
+      },
+      "card": {
+        "running": "running",
+        "updated": "updated",
+        "subtasks": "subtasks"
+      },
+      "time": {
+        "now": "just now",
+        "minutes": "m ago",
+        "hours": "h ago",
+        "days": "d ago"
+      },
+      "activity": {
+        "created": "Task created",
+        "routed": "Routed to",
+        "status": "Status",
+        "child": "{title} — {status}"
+      },
+      "drawer": {
+        "parent": "Parent",
+        "graph": "Decomposed task graph",
+        "tokensInOut": "Tokens in / out",
+        "costSoFar": "Cost so far",
+        "budgetCap": "Budget cap",
+        "noBudget": "not configured"
+      }
+    },
+    "common": {
+      "cancel": "Cancel",
+      "close": "Close",
+      "confirm": "Confirm",
+      "edit": "Edit",
+      "retry": "Retry",
+      "save": "Save",
+      "saved": "Saved",
+      "dismiss": "Dismiss"
+    },
+    "graph": {
+      "title": "Task graph",
+      "canvas": "Task dependency graph",
+      "validate": "Validate graph",
+      "cycle": "Dependency cycle detected",
+      "loading": "Loading graph…",
+      "empty": "No tasks to display.",
+      "help": "Use Tab to focus a task, Space to pick it up, the arrow keys to reorder, Enter to drop it, and Escape to release it.",
+      "nodeLabel": "{title}, status {status}",
+      "miniTitle": "Task graph",
+      "miniSummary": "{nodes} nodes, {edges} edges",
+      "status": {
+        "backlog": "Backlog",
+        "todo": "To do",
+        "in_progress": "In progress",
+        "in_review": "In review",
+        "done": "Done",
+        "blocked": "Blocked",
+        "cancelled": "Cancelled"
+      },
+      "announce": {
+        "picked": "Picked up {title}. Use the arrow keys to reorder and Enter to drop.",
+        "released": "Released {title}.",
+        "dropped": "Dropped {title} in its new position.",
+        "movedUp": "Moved {title} up.",
+        "movedDown": "Moved {title} down.",
+        "edge": "{title} is already at the edge of its layer."
+      },
+      "legend": {
+        "title": "Edge legend",
+        "decomposes": "Solid line: decomposes",
+        "depends": "Dashed line: depends"
+      },
+      "zoom": {
+        "group": "Canvas zoom",
+        "in": "Zoom in",
+        "out": "Zoom out",
+        "reset": "Reset zoom"
+      },
+      "helpToggle": "Keyboard help",
+      "fullTitle": "Full title",
+      "open": "Open full graph",
+      "priority": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "critical": "Critical"
+      },
+      "inspector": {
+        "title": "Task inspector",
+        "close": "Close inspector",
+        "status": "Status",
+        "priority": "Priority",
+        "owner": "Owner",
+        "layer": "Layer",
+        "parent": "Parent",
+        "dependsOn": "Depends on",
+        "dependents": "Blocks",
+        "children": "Subtasks"
+      }
+    },
+    "projects": {
+      "title": "Projects",
+      "new": "New project",
+      "loading": "Loading projects…",
+      "empty": "No projects yet.",
+      "createTitle": "Create project",
+      "editTitle": "Edit project",
+      "settingsTitle": "Project settings",
+      "field": {
+        "name": "Name",
+        "key": "Key",
+        "description": "Description",
+        "workspace": "Workspace",
+        "branch": "Branch",
+        "visibility": "Visibility",
+        "project": "Project"
+      },
+      "visibility": {
+        "private": "Private",
+        "team": "Team",
+        "public": "Public"
+      },
+      "summary": {
+        "title": "Project summary",
+        "projects": "Projects",
+        "open": "Open tasks",
+        "blocked": "Blocked",
+        "done": "Done"
+      },
+      "card": {
+        "workspace": "Workspace",
+        "noWorkspace": "No workspace",
+        "openTasks": "Open tasks",
+        "noBranch": "No branch",
+        "noDescription": "No description",
+        "current": "current",
+        "running": "running",
+        "spend": "spend"
+      },
+      "editNamed": "Edit {name}",
+      "workspace": {
+        "search": "Search workspaces",
+        "none": "No workspace",
+        "unknown": "Unknown workspace “{id}” (not registered)",
+        "noneRegistered": "No workspaces are registered yet.",
+        "reassignConfirm": "This project is assigned to “{from}”. Move it to “{to}”?",
+        "unassignConfirm": "Remove the workspace assignment “{from}” from this project?",
+        "confirm": "Confirm"
+      },
+      "search": "Search projects…",
+      "emptyFiltered": "No projects match the search.",
+      "sidebar": {
+        "label": "Project navigation",
+        "all": "All projects",
+        "active": "active",
+        "views": "Views",
+        "spend": "Portfolio spend",
+        "openTasks": "All open tasks",
+        "attention": "Needs attention"
+      },
+      "stat": {
+        "withWorkspace": "with a workspace",
+        "running": "running now",
+        "spend": "Spend MTD",
+        "monthToDate": "month to date",
+        "budgeted": "budgeted"
+      },
+      "health": {
+        "healthy": "Healthy",
+        "attention": "Needs attention",
+        "blocked": "Blocked"
+      },
+      "activity": {
+        "title": "Cross-project activity"
+      },
+      "table": {
+        "project": "Project",
+        "spend": "Spend",
+        "topAgent": "Top agent",
+        "health": "Health",
+        "none": "—"
+      },
+      "inspector": {
+        "label": "Project inspector",
+        "subtitle": "Project settings & scope",
+        "agents": "agents",
+        "members": "Members",
+        "agent": "agent",
+        "unassigned": "No agents assigned yet.",
+        "credentials": "Credentials scope",
+        "credentialsHint": "Jira, GitHub and provider keys resolve at project scope; personal overrides are opt-in.",
+        "scopeUser": "User",
+        "scopeProject": "Project",
+        "workspace": "Workspace",
+        "branch": "Branch",
+        "spendHint": "Cost attributed to this project",
+        "open": "Open project overview",
+        "spend": "Spend"
+      }
+    },
+    "workspaces": {
+      "title": "Workspaces",
+      "list": "Workspaces",
+      "loading": "Loading workspaces…",
+      "empty": "No workspaces available.",
+      "pick": "Select a workspace to browse its files.",
+      "files": "Workspace files",
+      "filesLoading": "Loading files…",
+      "filesEmpty": "This folder is empty.",
+      "fileLoading": "Loading file…",
+      "editor": "File editor",
+      "editorPlaceholder": "Select a file to open it here.",
+      "terminal": "Terminal",
+      "goUp": "Go up one folder",
+      "resources": "Workspace resources",
+      "activity": {
+        "title": "Active sessions",
+        "indexing": "Indexing",
+        "indexComplete": "Indexed",
+        "archiveSelected": "Archive selected",
+        "archiveStop": "Stop activity and archive",
+        "archive": "Archive",
+        "restore": "Restore",
+        "open": "Open",
+        "archived": "Archived",
+        "archivedNotice": "Sessions archived.",
+        "empty": "No active sessions in this workspace.",
+        "state": {
+          "running": "Running",
+          "waiting": "Waiting",
+          "idle": "Idle",
+          "archived": "Archived"
+        }
+      },
+      "projects": {
+        "title": "Assigned projects",
+        "loading": "Loading assigned projects…",
+        "empty": "No projects are assigned to this workspace."
+      },
+      "session": {
+        "back": "All workspaces",
+        "title": "Workspace",
+        "sessions": "Sessions",
+        "sessionsEmpty": "No sessions are recorded for this workspace.",
+        "select": "Select a session to read its transcript.",
+        "openChat": "Open in chat",
+        "transcript": "Transcript",
+        "transcriptEmpty": "This session has no messages yet.",
+        "loading": "Loading session…",
+        "sessionError": "Could not load this session.",
+        "inspector": "Inspector",
+        "unknownSession": "Session",
+        "pending": "In progress",
+        "user": "You",
+        "assistant": "Agent",
+        "reasoning": "Reasoning",
+        "tool": {
+          "pending": "running",
+          "done": "done",
+          "error": "failed"
+        },
+        "tab": {
+          "graph": "Run graph",
+          "files": "Files",
+          "usage": "Usage",
+          "checks": "Checks"
+        },
+        "changedFiles": "Changed files",
+        "changedFilesEmpty": "No file changes are recorded for this session.",
+        "checks": "Checks",
+        "checksEmpty": "No checks are recorded for this session.",
+        "cost": "Cost this session",
+        "costEmpty": "No cost is recorded for this session.",
+        "sessionTotal": "Session total",
+        "diff": "Diff",
+        "toolInput": "Tool input",
+        "toolOutput": "Tool output",
+        "tokens": {
+          "input": "Input",
+          "output": "Output",
+          "reasoning": "Reasoning"
+        },
+        "new": "New session"
+      },
+      "new": "New workspace",
+      "createTitle": "Create workspace",
+      "createHint": "A workspace is a folder on this computer that agents can access.",
+      "created": "Workspace “{title}” created.",
+      "preview": {
+        "image": "Image preview",
+        "close": "Close preview"
+      },
+      "field": {
+        "path": "Folder path",
+        "pathPlaceholder": "/absolute/path/to/folder",
+        "browse": "Browse folders",
+        "title": "Workspace name",
+        "project": "Project",
+        "noProject": "No project",
+        "useFolder": "Use this folder",
+        "newFolder": "New folder name",
+        "createFolder": "Create folder",
+        "create": "Create workspace"
+      }
+    },
+    "studio": {
+      "title": "Studio Agents",
+      "action": {
+        "new": "New agent",
+        "save": "Save",
+        "publish": "Publish"
+      },
+      "list": {
+        "label": "Agent library",
+        "empty": "No agents yet",
+        "filter": "Filter agents",
+        "agents": "Agents",
+        "note": "Agents are reusable across sessions and workflows."
+      },
+      "editor": {
+        "newTitle": "New agent",
+        "editTitle": "Edit agent",
+        "published": "published",
+        "draft": "draft"
+      },
+      "field": {
+        "name": "Name",
+        "persona": "Persona",
+        "provider": "Provider",
+        "model": "Primary model",
+        "cheapModel": "Cheap model",
+        "fallbackModel": "Fallback model",
+        "tools": "Tools (comma separated)",
+        "memory": "Memory",
+        "handoff": "Handoff",
+        "description": "Description",
+        "temperature": "Temperature",
+        "maxTokens": "Max tokens",
+        "costCap": "Cost cap"
+      },
+      "versions": {
+        "title": "Published versions"
+      },
+      "test": {
+        "title": "Test bench",
+        "placeholder": "Send a message to the agent",
+        "run": "Run test",
+        "dryRun": "dry run",
+        "sample": "Sample task — the agent runs in isolation, no workspace writes."
+      },
+      "agentic": {
+        "title": "Team run",
+        "subtitle": "Ask the orchestrator to distribute work across the agent team.",
+        "back": "Agents",
+        "field": {
+          "orchestrator": "Orchestrator agent",
+          "orchestratorPlaceholder": "Choose an agent",
+          "request": "Request"
+        },
+        "placeholder": {
+          "request": "Describe what the team should do"
+        },
+        "action": {
+          "run": "Run",
+          "stop": "Stop"
+        },
+        "noAgents": "No agents are available. Create an agent in the Studio first.",
+        "error": {
+          "title": "The run could not be completed"
+        },
+        "usage": {
+          "label": "Tokens",
+          "input": "in",
+          "output": "out"
+        },
+        "budget": {
+          "exceeded": "Token budget exceeded"
+        },
+        "tree": {
+          "title": "Delegation tree",
+          "empty": "Run a request to see the main agent and its delegations.",
+          "depth": "depth"
+        },
+        "conversation": {
+          "title": "Conversation",
+          "empty": "No messages yet.",
+          "loading": "Loading conversation…"
+        },
+        "delegation": {
+          "marker": "Delegated to"
+        },
+        "tool": {
+          "call": "Tool call",
+          "result": "Tool result"
+        },
+        "child": {
+          "status": "Child status"
+        },
+        "role": {
+          "user": "You",
+          "assistant": "Agent",
+          "system": "System",
+          "tool": "Tool"
+        },
+        "status": {
+          "idle": "Idle",
+          "running": "Running",
+          "done": "Done",
+          "error": "Error",
+          "cancelled": "Cancelled",
+          "interrupted": "Interrupted"
+        },
+        "stream": {
+          "idle": "Not connected",
+          "connecting": "Connecting…",
+          "live": "Live",
+          "closed": "Stream closed",
+          "error": "Stream error"
+        },
+        "hierarchy": "Hierarchy"
+      },
+      "hierarchy": {
+        "title": "Agent hierarchies",
+        "subtitle": "Build the orchestrator → child agent tree, set per-agent instructions and delegation depth, then run it.",
+        "nav": {
+          "label": "Hierarchy navigation"
+        },
+        "agents": "Agents",
+        "teamRun": "Team run",
+        "noAgents": "No agent profiles yet. Create an agent in Studio first, then build a hierarchy.",
+        "issues": {
+          "title": "This change was rejected"
+        },
+        "discard": {
+          "aria": "Discard unsaved changes",
+          "prompt": "You have unsaved changes. Discard them?",
+          "confirm": "Discard changes",
+          "cancel": "Keep editing"
+        },
+        "list": {
+          "title": "Hierarchies",
+          "nodes": "nodes",
+          "depth": "depth"
+        },
+        "empty": {
+          "title": "No hierarchies yet",
+          "text": "Create a hierarchy to choose an orchestrator and delegate to child agents."
+        },
+        "select": {
+          "title": "Select a hierarchy",
+          "text": "Choose a hierarchy from the list, or create a new one."
+        },
+        "action": {
+          "new": "New hierarchy",
+          "create": "Create hierarchy",
+          "cancel": "Cancel",
+          "save": "Save changes",
+          "delete": "Delete hierarchy"
+        },
+        "new": {
+          "title": "New hierarchy"
+        },
+        "field": {
+          "name": "Name",
+          "description": "Description",
+          "root": "Orchestrator (root agent)",
+          "rootPlaceholder": "Choose the orchestrator",
+          "maxDepth": "Max delegation depth",
+          "maxNodes": "Max nodes",
+          "label": "Label",
+          "instructions": "Instruction override"
+        },
+        "metadata": {
+          "unsaved": "Unsaved changes"
+        },
+        "delete": {
+          "aria": "Delete hierarchy confirmation",
+          "prompt": "Delete \"{name}\" and all of its nodes? This cannot be undone.",
+          "confirm": "Delete hierarchy"
+        },
+        "tree": {
+          "title": "Hierarchy tree",
+          "empty": "The root agent is ready. Add child agents to build the tree.",
+          "label": "Hierarchy nodes",
+          "root": "root",
+          "instructionsBadge": "instructions",
+          "moveUp": "Move node up",
+          "moveDown": "Move node down",
+          "instructions": "Instructions",
+          "remove": "Remove"
+        },
+        "add": {
+          "parent": "Add under",
+          "root": "Root",
+          "agent": "Child agent",
+          "agentPlaceholder": "Choose an agent",
+          "button": "Add child"
+        },
+        "remove": {
+          "aria": "Remove node confirmation",
+          "prompt": "Remove this node and its entire subtree?",
+          "confirm": "Remove"
+        },
+        "resolved": {
+          "title": "Resolved tree",
+          "refresh": "Refresh",
+          "run": "Run this hierarchy",
+          "loading": "Resolving tree…",
+          "empty": "No resolved nodes yet.",
+          "label": "Resolved hierarchy",
+          "hint": "Each card is an agent. Click or press Enter on a card to inspect it; drag the scroll area to reach deeper levels.",
+          "noInstructions": "No instruction override",
+          "detail": {
+            "label": "Selected agent",
+            "agent": "Agent",
+            "model": "Model",
+            "provider": "Provider",
+            "depth": "Depth",
+            "tools": "Tools",
+            "instructions": "Instructions",
+            "empty": "Select an agent in the graph to inspect it."
+          }
+        },
+        "status": {
+          "created": "Hierarchy created",
+          "saved": "Hierarchy saved",
+          "deleted": "Hierarchy deleted",
+          "nodeAdded": "Child agent added",
+          "nodeSaved": "Node updated",
+          "nodeRemoved": "Node removed"
+        }
+      },
+      "panel": {
+        "identity": "Identity",
+        "persona": "Persona / system prompt",
+        "model": "Model & budget",
+        "tools": "Tools & permissions",
+        "memory": "Memory scope",
+        "handoff": "Handoff rules"
+      },
+      "tools": {
+        "empty": "No tools enabled."
+      },
+      "memory": {
+        "none": "none",
+        "session": "session",
+        "project": "project",
+        "cross": "cross-session"
+      },
+      "handoff": {
+        "reviews": "Reviews to"
+      }
+    },
+    "workflow": {
+      "title": "Workflows",
+      "badge": {
+        "deterministic": "Deterministic",
+        "llm": "LLM",
+        "mixed": "Mixed"
+      },
+      "class": {
+        "control": "Control",
+        "deterministic": "Deterministic",
+        "llm": "LLM"
+      },
+      "palette": {
+        "title": "Block palette",
+        "trigger": {
+          "label": "Trigger",
+          "description": "Workflow entry point"
+        },
+        "llm": {
+          "label": "LLM",
+          "description": "A model call"
+        },
+        "agent": {
+          "label": "Agent",
+          "description": "Delegate to a Studio agent"
+        },
+        "human": {
+          "label": "Human gate",
+          "description": "Pause for a human decision"
+        },
+        "command": {
+          "label": "Command",
+          "description": "Deterministic command"
+        },
+        "branch": {
+          "label": "Branch",
+          "description": "Conditional routing"
+        },
+        "parallel": {
+          "label": "Parallel",
+          "description": "Fan out"
+        },
+        "merge": {
+          "label": "Merge",
+          "description": "Join parallel paths"
+        },
+        "notify": {
+          "label": "Notify",
+          "description": "Emit a notification"
+        },
+        "hint": "Pick a block to add it to the canvas.",
+        "add": "Add block"
+      },
+      "action": {
+        "new": "New workflow",
+        "save": "Save",
+        "validate": "Validate",
+        "publish": "Publish"
+      },
+      "field": {
+        "name": "Name"
+      },
+      "edges": {
+        "title": "Connections",
+        "from": "From block",
+        "to": "To block",
+        "always": "Always",
+        "add": "Connect",
+        "remove": "Remove"
+      },
+      "validation": {
+        "valid": "Workflow is valid",
+        "invalid": "Workflow has issues"
+      },
+      "run": {
+        "title": "Run",
+        "input": "Run input",
+        "start": "Run",
+        "status": "Status",
+        "gate": "Awaiting decision at",
+        "block": "Block",
+        "cost": "Cost",
+        "detail": "Run detail",
+        "tokens": "Tokens",
+        "output": "Output",
+        "error": "Error",
+        "logs": "Block logs",
+        "started": "Started",
+        "finished": "Finished",
+        "total": "Total cost",
+        "reload": "Reload run",
+        "cancel": "Cancel",
+        "cancelled": "Cancelled",
+        "starting": "Starting…",
+        "cancelling": "Cancelling…",
+        "live": "Live",
+        "elapsed": "Elapsed",
+        "duration": "Duration",
+        "waiting": "Waiting for the first block…"
+      },
+      "runs": {
+        "title": "Runs",
+        "empty": "No runs yet",
+        "load": "Load",
+        "hint": "Select a run to inspect its blocks, cost and logs"
+      },
+      "inspector": {
+        "title": "Block inspector",
+        "empty": "Select a block to edit it",
+        "label": "Label",
+        "prompt": "Prompt",
+        "model": "Model",
+        "agent": "Agent",
+        "pickAgent": "Select an agent",
+        "command": "Command",
+        "condition": "Condition",
+        "options": "Decision options (comma separated)",
+        "message": "Message",
+        "remove": "Remove block",
+        "routing": {
+          "label": "Model routing",
+          "block": "Block",
+          "cheap": "Cheap",
+          "fallback": "Fallback",
+          "agent": "Agent"
+        },
+        "exec": {
+          "label": "Execution & governance",
+          "maxOut": "Max output tokens",
+          "exit": "Exit condition",
+          "cap": "Budget cap / run",
+          "tools": "Tools (comma separated)",
+          "runner": "Runner",
+          "persona": "Persona"
+        }
+      },
+      "stage": {
+        "label": "Workflow canvas",
+        "legend": "Block types",
+        "held": "gate",
+        "gate": "gate",
+        "tone": {
+          "llm": "LLM",
+          "agent": "Agent",
+          "human": "Human",
+          "deterministic": "Deterministic",
+          "branch": "Branch"
+        },
+        "selected": "selected",
+        "selectNode": "select this block",
+        "scrollHint": "Scroll the canvas horizontally and vertically to reach every block."
+      },
+      "meta": {
+        "nodes": "nodes",
+        "gates": "human gates",
+        "cap": "cap",
+        "perRun": "/ run"
+      },
+      "toolbar": {
+        "addLabel": "Block to add",
+        "addBlock": "Add block",
+        "selectLabel": "Select block",
+        "noSelection": "No block selected",
+        "hint": "Add a block here or from the palette, then select any block to edit it in the inspector."
+      }
+    },
+    "credentials": {
+      "title": "Credentials",
+      "subtitle": "Bind secret references at this scope; inherited values fall back through the hierarchy.",
+      "add": "Add credential",
+      "loading": "Loading credentials…",
+      "empty": "No credential bindings at this scope or its ancestors.",
+      "runtimeRef": "Runtime secret reference",
+      "unresolved": "Unresolved",
+      "scope": {
+        "project": "Project scope",
+        "workspace": "Workspace scope"
+      },
+      "level": {
+        "organization": "Organization",
+        "project": "Project",
+        "workspace": "Workspace"
+      },
+      "source": {
+        "projectOverride": "Project override",
+        "workspaceOverride": "Workspace override",
+        "inheritedWorkspace": "Inherited from workspace",
+        "inheritedOrganization": "Inherited from organization",
+        "unresolved": "Unresolved"
+      },
+      "removeOverride": "Remove override",
+      "removeConfirm": "Remove the credential binding “{key}” from this scope?",
+      "overrideHere": "Override here",
+      "bindHere": "Bind here",
+      "field": {
+        "key": "Key",
+        "secretRef": "Secret reference",
+        "provider": "Provider",
+        "description": "Description"
+      },
+      "validation": {
+        "key": "A credential key is required.",
+        "keyFormat": "Keys may only contain letters, digits, dot, underscore, colon, and hyphen, up to 120 characters.",
+        "secretRef": "Use a reference like secretRef:NAME or ${credential:NAME}; raw secrets are rejected.",
+        "provider": "Provider ids may only contain lowercase letters, digits, dot, underscore, and hyphen, up to 120 characters."
+      }
+    },
+    "intBindings": {
+      "title": "Integrations",
+      "subtitle": "Bind a provider and the credential it uses at this scope; inherited values fall back through the hierarchy.",
+      "add": "Add integration",
+      "loading": "Loading integrations…",
+      "empty": "No integration bindings at this scope or its ancestors.",
+      "field": {
+        "provider": "Provider",
+        "credential": "Credential",
+        "description": "Description",
+        "enabled": "Enabled"
+      },
+      "noCredential": "No credential",
+      "credentialUsed": "Credential used",
+      "removeOverride": "Remove override",
+      "removeConfirm": "Remove the integration binding for “{provider}” from this scope?",
+      "overrideHere": "Override here",
+      "source": {
+        "projectOverride": "Project override",
+        "inheritedWorkspace": "Inherited from workspace",
+        "inheritedOrganization": "Inherited from organization",
+        "unresolved": "Unresolved",
+        "workspaceOverride": "Workspace override"
+      },
+      "validation": {
+        "provider": "A provider id is required.",
+        "providerFormat": "Provider ids may only contain lowercase letters, digits, dot, underscore, and hyphen, up to 120 characters."
+      }
+    },
+    "integrations": {
+      "bindings": {
+        "title": "Scoped integration bindings",
+        "subtitle": "Add or remove integration bindings and pick the credential they use.",
+        "scope": "Binding scope",
+        "scopeProject": "Project",
+        "scopeWorkspace": "Workspace",
+        "project": "Project",
+        "workspace": "Workspace"
+      }
+    },
+    "plugins": {
+      "description": {
+        "audit": "Audit trail of plugin and creator changes with an exportable log.",
+        "board": "Task board, intake sources, and agent/workflow routing.",
+        "board-github": "Imports GitHub issues into board tasks and mirrors progress.",
+        "board-jira": "Imports Jira issues into board tasks and mirrors agent progress.",
+        "cost": "Cost attribution and budget meters per project, task, and agent.",
+        "creator": "Request, plan, approve, apply, and roll back plugin changes.",
+        "dummy": "Reference plugin used to exercise install, enable, and update flows.",
+        "evals": "Suite management, run execution, results, and prompt comparison.",
+        "extensions-marketplace": "Curated marketplace catalog with approval-gated installs.",
+        "files": "Workspace path search and @path references for the composer.",
+        "gen-ui": "Renders fenced dsh-ui specs inside the transcript with a validation and action loop.",
+        "inbox": "Contributor inbox for marketplace and creator follow-ups.",
+        "memory": "Layered working, project, and cross-session memory with receipts.",
+        "modlens": "Vision bridge for reading images with provider failover.",
+        "office": "Sandboxed Office document render and conversion tools.",
+        "projects": "Multi-project management with scope, credentials, and defaults.",
+        "providers": "Model providers, routing policy, and per-provider caps.",
+        "runners": "Harness runners and runner health for agent execution.",
+        "studio-agents": "Agent library, editor, identity, tools, memory, and test bench.",
+        "studio-workflows": "Workflow library and the single mixed-block editor.",
+        "terminal": "Agent questions, approvals, and the interactive shell surface.",
+        "workflow": "Skills, models, roles, subagents, presets, and readonly planning.",
+        "workspaces": "Workspace registry, file browser, and project bindings."
+      },
+      "ext": {
+        "search": "Search installed plugins & skills",
+        "state": "Filter by state",
+        "allStates": "All states",
+        "map": "Contribution map",
+        "contributions": "contributions",
+        "mapSub": "Every panel, page, flow, theme, and locale a plugin contributes, resolved live from the catalog.",
+        "mapEmpty": "No live contributions in the catalog."
+      }
+    },
+    "memory": {
+      "skills": {
+        "title": "Memory skills",
+        "hint": "Rename or merge memory-backed skills with a link-rewrite preview, review their scope, and choose where they live.",
+        "refresh": "Refresh discovery",
+        "cancel": "Cancel",
+        "close": "Close",
+        "error": "Memory skills unavailable: {message}",
+        "empty": "No memory-backed skills are discovered yet.",
+        "tableCaption": "Memory-backed skills with their layer, root, link count, and version.",
+        "col": {
+          "name": "Skill",
+          "layer": "Layer",
+          "root": "Root",
+          "links": "Links",
+          "version": "Version",
+          "actions": "Actions"
+        },
+        "root": {
+          "button": "Skill root",
+          "title": "Custom skill root",
+          "label": "Custom skill root",
+          "hint": "An absolute or ~/ path. The plugin de-duplicates it against the built-in roots with realpath; symlinks and escapes outside it are rejected.",
+          "invalid": "Enter an absolute or ~/ path without NUL characters.",
+          "deduped": "De-duplicated roots",
+          "save": "Save root"
+        },
+        "evolution": {
+          "toggle": "Allow memory skills to evolve",
+          "hint": "Turning this off opts every memory skill out of evolution. Individual skills can still declare disable-evolution.",
+          "optOutBadge": "evolution off"
+        },
+        "rename": {
+          "action": "Rename",
+          "title": "Rename {name}",
+          "label": "New skill name",
+          "hint": "Lowercase letters, digits, and single dashes (for example, release-checklist).",
+          "apply": "Rename skill"
+        },
+        "merge": {
+          "action": "Merge",
+          "title": "Merge into {name}",
+          "sources": "Skills to merge into this one",
+          "noSources": "No other skills are available to merge.",
+          "scopeTitle": "Scope",
+          "inScope": "In scope",
+          "outOfScope": "Out of scope",
+          "noScope": "No scope boundaries declared.",
+          "evalTitle": "Eval step",
+          "evalCount": "{count} saved eval cases",
+          "confirmScope": "I reviewed the merged scope boundaries.",
+          "confirmEval": "I confirmed the eval step for the merged skill.",
+          "confirmEvolution": "I acknowledge that an affected skill opted out of evolution.",
+          "apply": "Merge skills"
+        },
+        "history": {
+          "action": "History",
+          "title": "History for {name}",
+          "empty": "No rename or merge history for this skill.",
+          "from": "from",
+          "undo": "Undo"
+        },
+        "preview": {
+          "title": "Before / after link rewrite",
+          "summary": "{changed} changed · {unchanged} unchanged · {readOnly} read-only",
+          "noLinks": "No discovery links point at these skills.",
+          "before": "Before",
+          "after": "After",
+          "state": "State",
+          "changed": "Will change",
+          "unchanged": "Unchanged",
+          "readOnly": "Read-only"
+        },
+        "blocker": {
+          "invalid-name": "Enter a valid kebab-case skill name.",
+          "unchanged-name": "The new name matches the current name.",
+          "no-sources": "Select at least one skill to merge.",
+          "preview": "The operation is blocked; resolve the preview warnings.",
+          "scope": "Review the scope boundaries before applying.",
+          "eval": "Confirm the eval step before applying.",
+          "evolution": "Acknowledge the evolution opt-out before applying.",
+          "root": "Acknowledge the custom skill root before applying."
+        }
+      }
+    }
+  },
+  "agent": {
+    "terminal": {
+      "surface": {
+        "title": "Terminal",
+        "pendingOne": "pending interaction",
+        "pendingMany": "pending interactions",
+        "listLabel": "Pending interactions",
+        "empty": "No pending questions or approvals.",
+        "emptyHint": "When the agent needs input, the prompt appears here.",
+        "approval": "Approval",
+        "question": "Question",
+        "detailLabel": "Active interaction",
+        "selectPrompt": "Select an interaction to respond."
+      },
+      "emulator": {
+        "label": "Terminal",
+        "unavailable": "Terminal emulator unavailable."
+      },
+      "question": {
+        "form": "Agent question",
+        "answerPlaceholder": "Enter your answer…",
+        "required": "Select an option or type an answer.",
+        "navHint": "Use Tab / arrow keys to choose, then Enter or Space to select",
+        "actions": "Question actions",
+        "dismiss": "Dismiss",
+        "submit": "Submit"
+      },
+      "approval": {
+        "title": "Permission required",
+        "pending": "Awaiting approval",
+        "unknownTool": "Unknown tool",
+        "actions": "Approval actions",
+        "options": "Decision",
+        "choices": "Choices",
+        "allow": "Allow",
+        "allowHint": "Allow only this time",
+        "always": "Always allow this command",
+        "alwaysHint": "Do not ask again for matching commands in this project",
+        "switchTo": "Allow and switch to",
+        "switchHint": "Also applies to new sessions in this project.",
+        "deny": "Deny",
+        "denyHint": "Reject it for now",
+        "confirm": "Confirm",
+        "insteadPlaceholder": "Tell the model what to do instead…",
+        "navHint": "Use Tab / arrow keys to choose, then press Enter to confirm"
+      }
+    },
+    "chat": {
+      "skill": {
+        "title": "Skill",
+        "instructions": "Skill instructions",
+        "state": {
+          "running": "Running",
+          "ok": "Done",
+          "error": "Error",
+          "stopped": "Stopped"
+        }
+      }
+    },
+    "dsw": {
+      "composer": {
+        "notice": "Harness notice",
+        "permissions": "Permissions"
+      },
+      "session": {
+        "title": "Session",
+        "menu": "Session actions",
+        "status": {
+          "idle": "Idle",
+          "running": "Running",
+          "done": "Done",
+          "error": "Error"
+        }
+      },
+      "settings": {
+        "title": "Settings",
+        "empty": "No settings available",
+        "close": "Close settings",
+        "fields": {
+          "workspace": {
+            "label": "Workspace",
+            "placeholder": "acme/release-1.4"
+          },
+          "autoSave": {
+            "label": "Save changes automatically"
+          }
+        }
+      },
+      "sidebar": {
+        "title": "Harness",
+        "sessions": "Sessions",
+        "plugins": "Plugin status",
+        "collapse": "Collapse sidebar",
+        "expand": "Expand sidebar",
+        "newSession": "New session",
+        "plugin": {
+          "active": "Active",
+          "inactive": "Inactive",
+          "error": "Error"
+        }
+      }
+    }
+  },
+  "at": {
+    "file": {
+      "picker": {
+        "aria": "Workspace paths",
+        "empty": "No matching workspace paths",
+        "loading": "Indexing workspace paths…",
+        "truncated": "The workspace index is truncated; refine the query."
+      },
+      "dock": {
+        "aria": "Referenced workspace paths",
+        "remove": "Remove {name}"
+      },
+      "composer": {
+        "error": "Workspace paths are unavailable."
+      },
+      "settings": {
+        "title": "Workspace file mentions",
+        "subtitle": "Type @ to search and reference a workspace path; only the path is sent, never the file content.",
+        "enabled": "Enable @ file mentions",
+        "enabledDesc": "Turning this off hides the @ picker and reference dock and stops marking selected paths.",
+        "ignorePastedMentions": "Ignore @ mentions in pasted text",
+        "ignorePastedMentionsDesc": "Pasted @ tokens stay plain text and are not treated as workspace references.",
+        "scope": "Filter scope",
+        "global": "Global",
+        "workspace": "Workspace",
+        "globalDesc": "Applied to every workspace.",
+        "workspaceDesc": "Applied only to the selected workspace, alongside the global rules.",
+        "empty": "There are no file filters in this scope.",
+        "ruleType": "Rule type",
+        "kind": {
+          "exact": "Exact",
+          "regex": "Regex"
+        },
+        "caseSensitive": "Case-sensitive",
+        "caseInsensitive": "Case-insensitive",
+        "caseSensitiveOption": "Case-sensitive",
+        "namePlaceholder": "For example, desktop.ini",
+        "regexPlaceholder": "For example, ^test-",
+        "ignoreFiles": "File filters",
+        "add": "Add",
+        "remove": "Remove {name}",
+        "restoreDefaults": "Restore defaults",
+        "clearWorkspace": "Clear this workspace",
+        "saving": "Saving…",
+        "error": {
+          "regex": "Invalid regular expression. Check the pattern and try again.",
+          "pathSeparator": "A file name filter cannot contain a path separator.",
+          "duplicate": "This filter already exists."
+        }
+      }
+    }
+  },
+  "primitives": {
+    "noUiProperties": "No UI properties"
+  }
+}

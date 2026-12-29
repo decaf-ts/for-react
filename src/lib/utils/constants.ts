@@ -20,3 +20,12 @@ export const CrudOperationRoles = [
   OperationKeys.UPDATE,
   OperationKeys.DELETE,
 ] as CrudOperations[];
+
+/**
+ * @description Local storage key under which the active language is persisted.
+ * @summary Read back by {@link RgxI18nProvider} at bootstrap to restore the last
+ * selected language across reloads and written by the language toggle.
+ * @const {string}
+ * @memberOf module:lib/utils/constants
+ */
+export const DCF_LANG_STORAGE_KEY = "dcf-lang";

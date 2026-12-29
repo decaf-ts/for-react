@@ -5,7 +5,7 @@ import { RgxRepositoryDirective } from "../../src/lib/engine/RgxRepositoryDirect
 import { RgxMediaService } from "../../src/lib/services/RgxMediaService";
 import {
   I18nLoader,
-  mergeTranslations,
+  recursiveMerge,
   provideI18nLoader,
 } from "../../src/lib/i18n/Loader";
 
@@ -142,11 +142,11 @@ describe("I18nLoader", () => {
 
   it("deep merges translations and ignores prototype-pollution keys", () => {
     expect(
-      mergeTranslations({ a: { b: 1 } }, { a: { c: 2 }, d: "x" })
+      recursiveMerge({ a: { b: 1 } }, { a: { c: 2 }, d: "x" })
     ).toEqual({ a: { b: 1, c: 2 }, d: "x" });
 
     const polluted = JSON.parse('{"__proto__":{"hacked":true},"safe":"ok"}');
-    const merged = mergeTranslations({}, polluted);
+    const merged = recursiveMerge({}, polluted);
     expect(merged.safe).toBe("ok");
     expect(Object.prototype.hasOwnProperty.call(merged, "__proto__")).toBe(
       false

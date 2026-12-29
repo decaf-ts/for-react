@@ -15,6 +15,8 @@ import {
   TranslateParams,
 } from "./RgxTranslateService.js";
 import { defaultRouterService, RgxRouterService } from "./RgxRouterService.js";
+import { RgxStorage } from "../storage/RgxStorage.js";
+import { DCF_LANG_STORAGE_KEY } from "../utils/constants.js";
 
 /**
  * @description Services distributed by the React services context.
@@ -171,18 +173,23 @@ export interface RgxI18nProviderProps {
 
 /**
  * @description Initialises translations and exposes them to the component tree.
- * @summary Loads the requested language through the configured loader, seeds the
- * translate service cache and provides both the services and the loaded flag to
- * descendants.
+ * @summary Reads `dcf-lang` through {@link RgxStorage} before selecting a
+ * language, loads only the stored language when present and its `lang` prop
+ * otherwise, sets {@link I18nLoader.enabled}, the fallback language and the
+ * loaded catalog on the translate service, and exposes the loaded flag via
+ * {@link useI18nLoaded}. When the catalog fails to load, the selected language
+ * stays active and the provider still reports loaded.
  * @param {RgxI18nProviderProps} props - The provider props controlling language, resources and loading.
  * @returns {React.ReactElement} The services and i18n-loaded context providers wrapping the children.
  * @memberOf module:for-react
  */
+const EMPTY_RESOURCES: I18nResourceConfig[] = [];
+
 export const RgxI18nProvider: React.FC<RgxI18nProviderProps> = ({
   lang = "en",
   fallbackLang = "en",
   enabled = true,
-  resources = [],
+  resources = EMPTY_RESOURCES,
   versionedSuffix = false,
   loader,
   service,
@@ -197,17 +204,30 @@ export const RgxI18nProvider: React.FC<RgxI18nProviderProps> = ({
     const activeLoader =
       loader || new I18nLoader(resources, versionedSuffix);
     let cancelled = false;
-    activeLoader
-      .getTranslation(lang)
-      .then((translations: KeyValue) => {
-        if (cancelled) return;
-        translateService.setCache(lang, translations);
-        translateService.use(lang);
+    const load = async (): Promise<void> => {
+      let stored: string | null = null;
+      try {
+        stored = await RgxStorage.get(DCF_LANG_STORAGE_KEY);
+      } catch {
+        stored = null;
+      }
+      if (cancelled) return;
+      const selected = stored || lang;
+      if (!selected) {
         setLoaded(true);
-      })
-      .catch(() => {
-        if (!cancelled) setLoaded(true);
-      });
+        return;
+      }
+      translateService.use(selected);
+      try {
+        const translations = await activeLoader.getTranslation(selected);
+        if (cancelled) return;
+        translateService.setCache(selected, translations as KeyValue);
+      } catch {
+        // Keep the selected language active when its catalog fails.
+      }
+      if (!cancelled) setLoaded(true);
+    };
+    void load();
     return () => {
       cancelled = true;
     };

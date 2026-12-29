@@ -1,3 +1,4 @@
+import { sf } from "@decaf-ts/logging";
 import { KeyValue } from "../engine/types.js";
 import { I18nLoader } from "../i18n/Loader.js";
 
@@ -10,22 +11,9 @@ import { I18nLoader } from "../i18n/Loader.js";
 export type TranslateParams = Record<string, unknown> | string | undefined;
 
 function interpolate(value: string, params?: TranslateParams): string {
-  if (!params) return value;
-  const normalized: Record<string, unknown> =
+  const normalized: Record<string, unknown> | undefined =
     typeof params === "string" ? { "0": params } : params;
-  return value
-    .replace(/\{\s*([\w.]+)\s*\}/g, (match, key: string) => {
-      const resolved = key
-        .split(".")
-        .reduce<unknown>((acc, part) => {
-          if (acc && typeof acc === "object") {
-            return (acc as Record<string, unknown>)[part];
-          }
-          return undefined;
-        }, normalized);
-      return typeof resolved === "undefined" ? match : String(resolved);
-    })
-    .replace(/undefined/g, "");
+  return sf(value, normalized ?? {}).replace(/undefined/g, "");
 }
 
 function lookup(
@@ -60,8 +48,8 @@ type TranslateListener = () => void;
 /**
  * @description Standalone translation service for the React runtime.
  * @summary Resolves translation keys from the shared i18n loader cache,
- * supports fallback languages, placeholder interpolation and a subscription
- * mechanism compatible with `useSyncExternalStore`.
+ * supports fallback languages, `sf` placeholder interpolation and a
+ * subscription mechanism compatible with `useSyncExternalStore`.
  * @memberOf module:for-react
  */
 export class RgxTranslateService {
@@ -94,8 +82,10 @@ export class RgxTranslateService {
 
   /**
    * @description Translates a key synchronously.
-   * @summary Returns the interpolated translation for the active language, falling
-   * back to the fallback language, then English, and finally the key itself.
+   * @summary Returns the translation for the active language, falling back to
+   * the fallback language, then English, and finally the key itself. String
+   * results are interpolated with `sf`; a string parameter is normalised to
+   * `{ "0": value }` and the literal `undefined` is stripped afterwards.
    * @param {string} key - The translation key; dot notation is supported.
    * @param {TranslateParams} [params] - Optional interpolation parameters.
    * @returns {string} The translated string, or the key when no translation exists.
@@ -136,6 +126,20 @@ export class RgxTranslateService {
   }
 
   /**
+   * @description Resolves a single translation phrase asynchronously.
+   * @summary Delegates to {@link translate} and returns the key when the
+   * resolved value is not a string.
+   * @param {string} key - The translation key.
+   * @param {TranslateParams} [params] - Optional interpolation parameters.
+   * @returns {Promise<string>} The translated phrase, or the key when missing.
+   * @memberOf module:for-react
+   */
+  async phrase(key: string, params?: TranslateParams): Promise<string> {
+    const value = await this.translate(key, params);
+    return typeof value === "string" ? value : key;
+  }
+
+  /**
    * @description Retrieves one or many translations.
    * @summary Accepts a single key or an array of keys. Array input returns an
    * object keyed by the requested keys.
@@ -160,7 +164,7 @@ export class RgxTranslateService {
 
   /**
    * @description Switches the active language.
-   * @summary Updates the active language and notifies subscribers. No-op when the
+   * @summary Updates the active language and notifies subscribers once. No-op when the
    * language is empty or already active.
    * @param {string} lang - The language code to activate.
    * @returns {void}
@@ -175,13 +179,14 @@ export class RgxTranslateService {
   /**
    * @description Sets the fallback language.
    * @summary Stores the language used when keys are missing from the active language
-   * and notifies subscribers.
+   * and notifies subscribers once. No-op when the language is empty or unchanged.
    * @param {string} lang - The fallback language code.
    * @returns {void}
    * @memberOf module:for-react
    */
   setFallbackLang(lang: string): void {
-    this.fallbackLang = lang || this.fallbackLang;
+    if (!lang || lang === this.fallbackLang) return;
+    this.fallbackLang = lang;
     this.notify();
   }
 
@@ -218,7 +223,7 @@ export class RgxTranslateService {
 
   /**
    * @description Stores translations in the shared cache.
-   * @summary Writes the translation tree for a language and notifies subscribers.
+   * @summary Writes the translation tree for a language and notifies subscribers once.
    * @param {string} lang - The language the translations belong to.
    * @param {KeyValue} translations - The translation tree to cache.
    * @returns {void}
