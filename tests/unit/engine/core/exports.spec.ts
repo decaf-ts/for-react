@@ -13,6 +13,20 @@ describe("engine core exports", () => {
     expect(pkg.useRenderTree).toBeDefined();
   });
 
+  it("exports the form store hooks and theme from the package root", async () => {
+    const pkg = await import("../../../../src/index");
+    expect(pkg.RgxAbstractControl).toBeDefined();
+    expect(pkg.RgxFormControl).toBeDefined();
+    expect(pkg.RgxFormGroup).toBeDefined();
+    expect(pkg.RgxFormArray).toBeDefined();
+    expect(pkg.useRgxForm).toBeDefined();
+    expect(pkg.useRgxField).toBeDefined();
+    expect(pkg.useRgxSelectorField).toBeDefined();
+    expect(pkg.useRgxParent).toBeDefined();
+    expect(pkg.formFieldTheme).toBeDefined();
+    expect(pkg.RgxCrudFieldHostContext).toBeDefined();
+  });
+
   it("requires React 19 as a peer", () => {
     const pkg = JSON.parse(
       fs.readFileSync(

@@ -1,4 +1,5 @@
 import type { OrderDirection } from "@decaf-ts/core";
+import type { CrudOperations } from "@decaf-ts/db-decorators";
 import type { Constructor } from "@decaf-ts/decoration";
 import type { FieldProperties, IPagedComponentProperties, CrudOperationKeys } from "@decaf-ts/ui-decorators";
 import type { Model } from "@decaf-ts/decorator-validation";
@@ -231,6 +232,9 @@ export interface I18nToken {
  */
 export interface ICrudFormEvent extends IBaseCustomEvent {
   handlers?: Record<string, unknown>;
+  role?: CrudOperations;
+  handler?: UIFunctionLike;
+  modelId?: string | number;
 }
 
 /**

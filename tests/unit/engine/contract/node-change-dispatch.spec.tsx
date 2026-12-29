@@ -7,7 +7,7 @@
  * a sibling's `visibility` in both directions, unhandled changes still bubble to the session
  * sink, and submit outputs are never node-dispatched.
  */
-import React, { useState } from "react";
+import React, { useCallback, useState, useSyncExternalStore } from "react";
 import { fireEvent, render } from "@testing-library/react";
 import { model, Model, type ModelArg } from "@decaf-ts/decorator-validation";
 import {
@@ -20,6 +20,7 @@ import { RgxRenderingEngine } from "../../../../src/lib/engine/RgxRenderingEngin
 import { RgxNodeView } from "../../../../src/lib/engine/RgxNodeView";
 import { useRenderTree } from "../../../../src/lib/hooks/useRenderTree";
 import { ComponentEventNames } from "../../../../src/lib/engine/constants";
+import type { RgxFormControl } from "../../../../src/lib/engine/form-controls";
 import type {
   IRgxNodeEvent,
   IRgxRenderResult,
@@ -57,6 +58,13 @@ class SiblingToggleHandler {
       const sibling = component.findComponent(siblingName);
       if (!sibling) continue;
       sibling.setInput("visibility", { hidden });
+      const control = sibling.props["formControl"] as
+        | RgxFormControl
+        | undefined;
+      if (control) {
+        if (hidden) control.disable();
+        else control.enable();
+      }
     }
   }
 }
@@ -176,6 +184,17 @@ function ContractForm(props: Record<string, any>): React.ReactElement {
 /** @description Field fixture that emits `changeEvent` on real input changes. */
 function ContractField(props: Record<string, any>): React.ReactElement {
   const { node, name, type, value, ref } = props;
+  const control = props["formControl"] as RgxFormControl | undefined;
+  const subscribe = useCallback(
+    (listener: () => void) =>
+      control ? control.subscribe(listener) : () => undefined,
+    [control]
+  );
+  const getSnapshot = useCallback(
+    () => (control ? control.getSnapshot() : undefined),
+    [control]
+  );
+  useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   const [checked, setChecked] = useState(
     value === true || value === "true"
   );
@@ -188,6 +207,7 @@ function ContractField(props: Record<string, any>): React.ReactElement {
       <input
         name={name}
         type={type === "checkbox" ? "checkbox" : "text"}
+        disabled={control?.disabled === true}
         checked={type === "checkbox" ? checked : undefined}
         onChange={(event) => {
           if (type === "checkbox") {
@@ -284,9 +304,16 @@ describe("node change dispatch contract — controlling field toggles sibling vi
     });
     const streetNode = latest()!.root!.findComponent("street")!;
     expect(streetNode.props["visibility"]).toEqual({ hidden: true });
+    const streetControl = streetNode.props["formControl"] as RgxFormControl;
+    expect(streetControl.disabled).toBe(true);
     const streetHost = fieldHost(container, "street");
     expect(streetHost.hidden).toBe(true);
     expect(streetHost).toHaveAttribute("hidden");
+    const disabledInput = streetHost.querySelector(
+      "input"
+    ) as HTMLInputElement | null;
+    expect(disabledInput).toBeTruthy();
+    expect(disabledInput!.disabled).toBe(true);
 
     fireEvent.click(controllingBox);
 
@@ -297,8 +324,14 @@ describe("node change dispatch contract — controlling field toggles sibling vi
       value: "false",
     });
     expect(streetNode.props["visibility"]).toEqual({ hidden: false });
+    expect(streetControl.disabled).toBe(false);
     expect(streetHost.hidden).toBe(false);
     expect(streetHost).not.toHaveAttribute("hidden");
+    const enabledInput = streetHost.querySelector(
+      "input"
+    ) as HTMLInputElement | null;
+    expect(enabledInput).toBeTruthy();
+    expect(enabledInput!.disabled).toBe(false);
   });
 
   it("fires a callback declared with the raw 'changeEvent' output key", () => {

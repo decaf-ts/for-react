@@ -5,6 +5,7 @@
  * keeps its control, so a model value it shows still round-trips, but its empty value is not emitted.
  */
 import React from "react";
+import { act, renderHook } from "@testing-library/react";
 import { model, Model, type ModelArg } from "@decaf-ts/decorator-validation";
 import {
   uielement,
@@ -13,6 +14,7 @@ import {
 } from "@decaf-ts/ui-decorators";
 import { RgxRenderingEngine } from "../../../../src/lib/engine/RgxRenderingEngine";
 import { RgxFormService } from "../../../../src/lib/engine/RgxFormService";
+import { useRgxForm } from "../../../../src/lib/hooks/useRgxForm";
 import {
   RgxFormArray,
   RgxFormControl,
@@ -133,6 +135,18 @@ class DisplayWizardFixture extends Model {
   name!: string;
 
   constructor(args: ModelArg<DisplayWizardFixture> = {}) {
+    super(args);
+  }
+}
+
+/** @description Confirmation form with no field at all. */
+@uimodel("ngx-decaf-crud-form", {})
+@model()
+class DisplayOnlyFixture extends Model {
+  @uielement("ngx-decaf-badge", { content: "Are you sure?" })
+  message!: string;
+
+  constructor(args: ModelArg<DisplayOnlyFixture> = {}) {
     super(args);
   }
 }
@@ -364,6 +378,23 @@ describe("display elements in the form data contract", () => {
     expect(
       RgxFormService.getFormData(pages as unknown as RgxFormGroup)
     ).toEqual({ "0": {}, "1": { name: undefined } });
+  });
+
+  it("still emits submit for a form that has only display elements", async () => {
+    const result = render(new DisplayOnlyFixture());
+    const onSubmit = jest.fn();
+    const { result: hook } = renderHook(() =>
+      useRgxForm({
+        formGroup: result.formGroup,
+        node: result.root,
+        onSubmit,
+      })
+    );
+    await act(async () => {
+      await hook.current.submit();
+    });
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ data: {} });
   });
 
   it.each([

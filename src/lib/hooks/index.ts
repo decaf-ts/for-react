@@ -9,4 +9,5 @@ export * from "./useRgxBase.js";
 export * from "./useRgxField.js";
 export * from "./useRgxSelectorField.js";
 export * from "./useRgxParent.js";
+export * from "./useRgxForm.js";
 export * from "./helpers.js";
