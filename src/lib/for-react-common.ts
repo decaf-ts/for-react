@@ -4,7 +4,7 @@ import { Constructor, uses } from "@decaf-ts/decoration";
 import { Model } from "@decaf-ts/decorator-validation";
 import { InternalError } from "@decaf-ts/db-decorators";
 import { FunctionLike, KeyValue } from "./engine/types.js";
-import { getWindow } from "./utils/window.js";
+import { getWindow } from "./utils/helpers.js";
 
 /**
  * @description Window key holding the active database adapter flavour.

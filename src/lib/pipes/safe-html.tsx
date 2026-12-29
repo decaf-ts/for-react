@@ -1,27 +1,17 @@
 /**
- * @file React helpers for trusted markup and untrusted HTML sanitization.
- * @description React helpers for rendering trusted library-generated HTML and
- * for sanitizing untrusted strings and URLs before they reach a
- * `dangerouslySetInnerHTML` sink or a navigation target.
+ * @file React helpers for sanitized markup and untrusted HTML sanitization.
+ * @description React helpers for rendering HTML through a
+ * `dangerouslySetInnerHTML` sink and for sanitizing untrusted strings and URLs
+ * before they reach that sink or a navigation target.
  * @summary Exposes two helper families:
  *
- * - **Trusted markup** — {@link safeHtml} and {@link DecafSafeHtml} wrap
- *   developer-controlled markup so it can be bound through
+ * - **Sanitizing sinks** — {@link safeHtml} and {@link DecafSafeHtml} route
+ *   every value through {@link sanitizeHtmlContent} before binding it through
  *   `dangerouslySetInnerHTML`.
- * - **Sanitizing** — {@link sanitizeHtmlContent}, {@link safeHref} and
- *   {@link safeImageSrc} validate untrusted content on an allowlist basis:
+ * - **Sanitizing primitives** — {@link sanitizeHtmlContent}, {@link safeHref}
+ *   and {@link safeImageSrc} validate untrusted content on an allowlist basis:
  *   `sanitizeHtmlContent` strips active markup from a string, while `safeHref`
  *   and `safeImageSrc` reject unsafe URL schemes.
- *
- * **WARNING — trusted markup only.** {@link safeHtml} and {@link DecafSafeHtml}
- * *bypass* React's default escaping entirely (`dangerouslySetInnerHTML`):
- * whatever enters them renders as-is, including `<script>` and `onerror`
- * payloads. Bind only developer-controlled markup (icon SVG constants from this
- * library, literals in this repo's own templates, or trusted translated
- * markup). Never pipe caller-supplied, user, or remote unescaped data through
- * `safeHtml` — those bindings must instead pass through
- * {@link sanitizeHtmlContent} or render the value as a React text node so
- * automatic escaping runs.
  */
 import React from "react";
 
@@ -37,17 +27,15 @@ export interface SafeHtmlValue {
 
 /**
  * @description Wraps an HTML string for use with `dangerouslySetInnerHTML`.
- * @summary Returns the `{ __html }` object React requires, without escaping the
- * input.
- * **WARNING — trusted markup only.** The value bypasses React's escaping: bind
- * only developer-controlled icon/SVG constants or trusted translated markup,
- * never unescaped caller/user/remote data.
- * @param {string} value - Raw HTML markup to inject.
+ * @summary Sanitizes the input with {@link sanitizeHtmlContent} and returns the
+ * `{ __html }` object React requires, so hostile elements, event handlers and
+ * unsafe URL schemes never reach the DOM while benign markup is preserved.
+ * @param {string} value - Raw HTML markup to sanitize and inject.
  * @returns {SafeHtmlValue} An object suitable for `dangerouslySetInnerHTML`.
  * @memberOf module:for-react
  */
 export function safeHtml(value: string): SafeHtmlValue {
-  return { __html: value };
+  return { __html: sanitizeHtmlContent(value) };
 }
 
 /**
@@ -63,14 +51,12 @@ export interface DecafSafeHtmlProps {
 }
 
 /**
- * @description Renders trusted HTML inside a configurable wrapper element.
- * @summary Injects `value` through `dangerouslySetInnerHTML` on the tag named
- * by `as` (defaulting to a `span`) and forwards `className`.
- * **WARNING — trusted markup only.** The value bypasses React's escaping: bind
- * only developer-controlled icon/SVG constants or trusted translated markup,
- * never unescaped caller/user/remote data.
+ * @description Renders sanitized HTML inside a configurable wrapper element.
+ * @summary Sanitizes `value` with {@link safeHtml} and injects it through
+ * `dangerouslySetInnerHTML` on the tag named by `as` (defaulting to a `span`),
+ * forwarding `className`.
  * @param {DecafSafeHtmlProps} props - The wrapper tag, HTML payload and class name.
- * @returns {React.ReactElement} The wrapper element containing the HTML.
+ * @returns {React.ReactElement} The wrapper element containing the sanitized HTML.
  * @memberOf module:for-react
  */
 export const DecafSafeHtml: React.FC<DecafSafeHtmlProps> = ({

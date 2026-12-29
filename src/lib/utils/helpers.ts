@@ -7,20 +7,44 @@
  * window event emitter. Individual exports are documented inline.
  */
 
+import { OperationKeys } from '@decaf-ts/db-decorators';
 import { InjectableRegistryImp, InjectablesRegistry } from '@decaf-ts/injectable-decorators';
 import { Primitives } from '@decaf-ts/decorator-validation';
+import { LayoutGridGaps } from '@decaf-ts/ui-decorators';
 import { KeyValue, StringOrBoolean } from '../engine/types.js';
 import type { IMenuItem } from '../engine/interfaces.js';
 import { FunctionLike } from '../engine/types.js';
 import { getLogger } from '../for-react-common.js';
-import { getWindow } from './window.js';
+import type { RgxTranslateService } from '../services/RgxTranslateService.js';
+import { ComponentKeys, FORM_LAYOUT_GAP, FormLayoutGaps, InputComponentErrors } from './constants.js';
 
 /**
- * @description Re-exports the window accessor helper.
- * @summary Provides {@link getWindow} directly from this helpers module for consumers.
+ * @description Supported form layout gap values.
+ * @summary Derived from {@link FormLayoutGaps}: `default | small | medium | large | none`.
  * @memberOf module:for-react
  */
-export { getWindow } from './window.js';
+export type FormLayoutGap = (typeof FormLayoutGaps)[keyof typeof FormLayoutGaps];
+
+/**
+ * @description One-level partial override shape accepted by {@link mergeTheme}.
+ * @summary Scalar keys keep the base type; object keys accept a partial of the nested map.
+ * @memberOf module:for-react
+ */
+export type ThemeOverride<T extends object> = {
+  [K in keyof T]?: T[K] extends object ? Partial<T[K]> : T[K];
+};
+
+/**
+ * @description Retrieves the global window object.
+ * @summary Provides a safe way to access the global window object. It uses
+ * `globalThis` to ensure compatibility across different JavaScript environments
+ * and is the core function used by other window-related utilities.
+ * @returns {Window} The global window object, augmented with arbitrary properties.
+ * @memberOf module:for-react
+ */
+export function getWindow(): Window & KeyValue {
+  return (globalThis as KeyValue)?.['window'] as Window & KeyValue;
+}
 
 let injectableRegistry: InjectablesRegistry;
 
@@ -224,6 +248,10 @@ export function getLocaleFromClassName(
   if (typeof instance !== Primitives.STRING)
     instance = (instance as FunctionLike).name || (instance as object)?.constructor?.name;
 
+  if (typeof instance === 'string' && instance.includes('.')) {
+    return instance;
+  }
+
   let name: string | string[] = instance as string;
 
   if (suffix)
@@ -369,7 +397,7 @@ export function formatDate(date: string | Date | number, locale?: string | undef
     date = new Date(typeof date === 'string' ? date.replace(/\//g, '-') : date);
 
   if (!isValidDate(date))
-    return `${date}` as string;
+    return date instanceof Date ? '' : `${date}`;
   const r = date.toLocaleString(locale, {
       year: "numeric",
       day: "2-digit",
@@ -419,42 +447,51 @@ export function parseToValidDate(date: string | Date | number): Date | null {
 
 
 /**
- * @description Maps an item object using a provided mapper object and optional additional properties.
- * @summary This function transforms a source object into a new object based on mapping rules defined
- * in the mapper parameter. It supports dot notation for nested property access (e.g., 'user.name.first')
- * and handles various data types including strings and complex objects. For date values, it automatically
- * formats them using the formatDate function. The function also allows merging additional properties
- * into the result. When a mapped value is null or undefined, it uses the original mapper value as
- * a fallback.
- *
- * @param {KeyValue} item - The source object to be mapped
- * @param {KeyValue} mapper - An object that defines the mapping rules. Keys represent the new property names,
- *                            and values represent the path to the corresponding values in the source object
- * @param {KeyValue} [props] - Optional additional properties to be included in the mapped object
- * @returns {KeyValue} A new object with properties mapped according to the mapper object and including any additional properties
- *
+ * @description Resolves the source property named by a mapper entry.
+ * @summary String entries map directly; object entries use their property override
+ * or mapper key. Nullish and non-object entries pass through unchanged.
+ * @param {unknown} entry - Mapper entry to resolve.
+ * @param {string} key - Output key associated with the entry.
+ * @returns {unknown} Source property name or path.
+ * @memberOf module:for-react
+ */
+export function mapperProperty(entry: unknown, key: string): unknown {
+  if (entry === null || typeof entry !== 'object') return entry;
+  return (entry as { property?: string }).property ?? key;
+}
+
+/**
+ * @description Maps an item using direct property paths or unified mapper entries.
+ * @summary Keeps legacy string behavior while resolving object entries through their
+ * property override or mapper key. Dotted paths are walked through the source object;
+ * date values are formatted and nullish mapped values fall back to the source property.
+ * @param {KeyValue} item - Source record.
+ * @param {KeyValue} mapper - Mapping rules keyed by output property.
+ * @param {KeyValue} [props] - Additional properties merged into each mapped result.
+ * @returns {KeyValue} The mapped item.
  * @function itemMapper
  * @memberOf module:for-react
  */
 export function itemMapper(item: KeyValue, mapper: KeyValue, props?: KeyValue): KeyValue {
-  return Object.entries(mapper).reduce((accum: KeyValue, [key, value]) => {
-    const arrayValue = (value as string).split('.');
-    if (!value) {
-      accum[key] = value;
+  return Object.entries(mapper).reduce((accum: KeyValue, [key, entry]) => {
+    const prop = mapperProperty(entry, key) as string | null | undefined;
+    let value: unknown = item?.[prop as string] || '';
+    if (!prop) {
+      accum[key] = prop;
     } else {
+      const arrayValue = prop.split('.');
       if (arrayValue.length === 1) {
-        accum[key] = item?.[value as string] || (value !== key ? value : "");
+        accum[key] = value;
       } else {
-        let val;
-
-        for (const _value of arrayValue)
-          val = !val
-            ? item[_value]
-            : (typeof val === 'string' ? JSON.parse(val) : val)[_value];
-
-        if (isValidDate(new Date(val))) val = `${formatDate(val)}`;
-
-        accum[key] = val === null || val === undefined ? value : val;
+        for (const propValue of arrayValue) {
+          const current = value as KeyValue;
+          value = !value
+            ? item[propValue]
+            : (typeof current === 'string' ? JSON.parse(current) : current)[propValue];
+        }
+        if (isValidDate(new Date(value as string | number | Date)))
+          value = `${formatDate(value as string | number | Date)}`;
+        accum[key] = value === null || value === undefined ? prop : value;
       }
     }
     return Object.assign({}, props || {}, accum);
@@ -670,4 +707,311 @@ export function getByPath(
  */
 export function isNumber(value: string | number): boolean {
   return String(value) !== '' && Number.isFinite(Number(value));
+}
+
+/**
+ * @description Determines whether an operation owns reactive form state.
+ * @summary READ and DELETE are display operations; all other or absent operations
+ * remain form operations.
+ * @param {string | undefined} operation - CRUD operation to classify.
+ * @returns {boolean} True when the operation uses form state.
+ * @function isFormOperation
+ * @memberOf module:for-react
+ */
+export function isFormOperation(operation: string | undefined): boolean {
+  return operation !== OperationKeys.READ && operation !== OperationKeys.DELETE;
+}
+
+/**
+ * @description Resolves the final title text for a component.
+ * @summary Applies the default title key when no title is provided and optionally
+ * translates the resulting locale-qualified key through the translation service.
+ * @param {string} title - The component title or translation key to resolve.
+ * @param {string} locale - The locale prefix used when the title is not already qualified.
+ * @param {boolean} [translatable=true] - Whether to translate the resolved title key.
+ * @param {RgxTranslateService} translateService - The service used to resolve translated phrases.
+ * @returns {Promise<string>} The translated title, or the original title when translation is
+ * disabled or no translated phrase is available.
+ * @function getComponentFinalTitle
+ * @memberOf module:for-react
+ */
+export async function getComponentFinalTitle(
+  title: string,
+  locale: string,
+  translatable: boolean = true,
+  translateService: RgxTranslateService
+): Promise<string> {
+  title = title?.length ? title : ComponentKeys.title;
+  if (translatable) {
+    let composed = title?.length ? title : ComponentKeys.title;
+    // An undefined/empty locale would prefix the literal `undefined.`; compose
+    // only bare titles for a real locale namespace.
+    if (locale && !composed.includes('.')) {
+      composed = `${locale}.${title}`;
+    }
+    return (await translateService.phrase(composed)) ?? title;
+  }
+  return title;
+}
+
+/**
+ * @description Removes HTML tags from string content.
+ * @summary Returns string content with markup removed and leaves non-string
+ * values unchanged for callers that pass through loosely typed input.
+ * @param {string} content - Content to sanitize.
+ * @returns {unknown} Sanitized text or the original non-string value.
+ * @function sanitizeHtml
+ * @memberOf module:for-react
+ */
+export function sanitizeHtml(content: string): unknown {
+  if (typeof content === Primitives.STRING) {
+    return content.replace(/<[^>]*>/g, '');
+  }
+  return content;
+}
+
+/**
+ * @description Joins a file `accept` list into the native input attribute value.
+ * @summary Lets the `accept` input be authored as a `string | string[]` while
+ * the native `<input type="file">` attribute always receives a comma-separated string.
+ * @param {string | string[] | undefined} accept - The configured accept list.
+ * @returns {string} The comma-separated accept attribute value, or an empty string when unset.
+ * @function resolveAcceptAttribute
+ * @memberOf module:for-react
+ */
+export function resolveAcceptAttribute(accept: string | string[] | undefined): string {
+  if (!accept) return '';
+  return Array.isArray(accept) ? accept.join(',') : accept;
+}
+
+/**
+ * @description Validates a selected file against accepted types and a maximum size.
+ * @summary Enforces `accept` and `maxFileSize` consistently: `accept` entries may be
+ * `*`, `mime/*` wildcards, exact mime types or extensions; `maxFileSize` is compared
+ * in bytes.
+ * @param {File} file - The file to validate.
+ * @param {string | string[] | undefined} accept - The accepted types, or `undefined`/`*` to allow any.
+ * @param {number | undefined} maxFileSize - The maximum allowed size in bytes, or `undefined`/`0` to skip the check.
+ * @returns {true | string} `true` when the file passes both checks, otherwise the matching
+ * {@link InputComponentErrors} key.
+ * @function validateFileConstraints
+ * @memberOf module:for-react
+ */
+export function validateFileConstraints(
+  file: File,
+  accept: string | string[] | undefined,
+  maxFileSize: number | undefined
+): true | string {
+  if (accept && accept !== '*') {
+    const acceptedExtensions = (Array.isArray(accept) ? accept : accept.split(',')).map((ext) =>
+      ext.trim().toLowerCase()
+    );
+    const accepted = acceptedExtensions.some((ext) => {
+      if (ext === '*') return true;
+      if (ext.endsWith('/*')) return file.type.toLowerCase().startsWith(ext.slice(0, -1));
+      if (ext.includes('/')) return file.type.toLowerCase() === ext;
+      return file.name.toLowerCase().endsWith(`.${ext.replace(/^\./, '')}`);
+    });
+    if (!accepted) return InputComponentErrors.notAllowed;
+  }
+  if (maxFileSize && file.size > maxFileSize) return InputComponentErrors.maxSize;
+  return true;
+}
+
+/**
+ * @description Copies a string to the system clipboard.
+ * @summary Writes the text with the async Clipboard API (`navigator.clipboard.writeText`)
+ * when running in a secure context. When the API is unavailable or `writeText`
+ * rejects, falls back to a hidden `<textarea>` with `document.execCommand('copy')`.
+ * Always resolves without throwing.
+ * @param {string} data - The text to copy to the clipboard.
+ * @returns {Promise<void>} Resolves once the copy attempt has completed.
+ * @function copyToClipboard
+ * @memberOf module:for-react
+ */
+export async function copyToClipboard(data: string): Promise<void> {
+  const win = getWindow() as (Window & KeyValue) | undefined;
+  const clipboard = typeof navigator !== 'undefined' ? navigator.clipboard : undefined;
+  if (clipboard && win?.isSecureContext) {
+    try {
+      await clipboard.writeText(data);
+      return;
+    } catch {
+      // Fall through to the textarea fallback.
+    }
+  }
+  if (typeof document === 'undefined' || !document.body) return;
+  const textarea = document.createElement('textarea');
+  textarea.value = data;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.top = '0';
+  textarea.style.left = '0';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  try {
+    textarea.select();
+    if (typeof document.execCommand === 'function') {
+      document.execCommand('copy');
+    }
+  } catch {
+    // Copy failures are swallowed; the call always resolves.
+  } finally {
+    document.body.removeChild(textarea);
+  }
+}
+
+/**
+ * @description Escapes HTML-significant characters in a plain string.
+ * @summary Replaces `&`, `<`, `>`, `"` and `'` with their HTML entities so untrusted
+ * text can be embedded in markup or `{0}`-style interpolations destined for HTML
+ * bindings without executing.
+ * @param {unknown} value - The value to convert to text and escape.
+ * @returns {string} The escaped text.
+ * @function escapeHtml
+ * @memberOf module:for-react
+ */
+export function escapeHtml(value: unknown): string {
+  return `${value}`.replace(
+    /[&<>"']/g,
+    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch] as string
+  );
+}
+
+/**
+ * @description Checks whether a value can be accessed as a string-keyed object.
+ * @summary Arrays also satisfy this runtime object check; no prototype or own-property validation is performed.
+ * @param value - Value to inspect.
+ * @returns Whether `value` is a non-null object.
+ * @function isObject
+ * @memberOf module:for-react
+ */
+export const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+/**
+ * @description Reads a property from an unknown object-like value.
+ * @summary Returns `undefined` when the source is not an object or the property is nullish;
+ * otherwise returns the property unchanged without validating or cloning it.
+ * @param source - Object-like value to read.
+ * @param key - Property name to read.
+ * @returns Property value, or `undefined` when unavailable.
+ * @function getInObject
+ * @memberOf module:for-react
+ */
+export const getInObject = (source: unknown, key: string): unknown | undefined => {
+  if (!isObject(source)) return undefined;
+  const value = source[key];
+  return value ?? undefined;
+};
+
+/**
+ * @description Reads the resolved hidden flag from definition properties.
+ * @summary Evaluates `props.visibility.hidden === true` without inspecting authored `props.hidden`.
+ * @param {Record<string, unknown> | undefined} props - Definition properties object.
+ * @returns {boolean} `true` when `props.visibility.hidden` is `true`, otherwise `false`.
+ * @function isDefinitionVisibilityHidden
+ * @memberOf module:for-react
+ */
+export function isDefinitionVisibilityHidden(props: Record<string, unknown> | undefined): boolean {
+  return (props?.['visibility'] as Record<string, unknown> | undefined)?.['hidden'] === true;
+}
+
+/**
+ * @description Result of evaluating resolved visibility and `includeHidden` inheritance for a definition node.
+ * @interface IDefinitionVisibility
+ * @memberOf module:for-react
+ */
+export interface IDefinitionVisibility {
+  /** @description Whether the definition is denied by a render/show gate. */
+  renderDenied: boolean;
+  /** @description Whether the definition (or an ancestor) is hidden by `props.visibility.hidden === true`. */
+  isBooleanHidden: boolean;
+  /** @description Whether `includeHidden` is active on the node or inherited from its context. */
+  includeHidden: boolean;
+  /** @description Whether the node should be omitted from rendering, forms and layout. */
+  shouldSkip: boolean;
+  /** @description Whether the node should be rendered visually hidden (`visibility.hidden === true` with `includeHidden === true`). */
+  shouldRenderHidden: boolean;
+}
+
+/**
+ * @description Resolves visibility and `includeHidden` opt-in for a definition node.
+ * @summary Reads only `props.visibility.hidden === true`, never authored `props.hidden`,
+ * and inherits both `hidden` and `includeHidden` from the supplied context.
+ * @param {Record<string, unknown> | undefined} definition - Definition node (or object carrying `props` and `renderSatisfied`).
+ * @param {Object} [context] - Inherited visibility context from an ancestor or session.
+ * @param {boolean} [context.inheritedHidden=false] - Whether an ancestor is hidden.
+ * @param {boolean} [context.inheritedIncludeHidden=false] - Whether an ancestor or session sets `includeHidden: true`.
+ * @param {string} [context.operation] - Active CRUD operation context (kept for signature compatibility).
+ * @returns {IDefinitionVisibility} Resolved visibility flags.
+ * @function resolveDefinitionVisibility
+ * @memberOf module:for-react
+ */
+export function resolveDefinitionVisibility(
+  definition: Record<string, unknown> | undefined,
+  context: {
+    inheritedHidden?: boolean;
+    inheritedIncludeHidden?: boolean;
+    operation?: string;
+  } = {}
+): IDefinitionVisibility {
+  const props = (definition?.['props'] as Record<string, unknown> | undefined) ?? {};
+  const renderDenied = definition?.['renderSatisfied'] === false;
+  const includeHidden = Boolean(context.inheritedIncludeHidden) || props['includeHidden'] === true;
+  const isBooleanHidden = Boolean(context.inheritedHidden) || isDefinitionVisibilityHidden(props);
+  return {
+    renderDenied,
+    isBooleanHidden,
+    includeHidden,
+    shouldSkip: renderDenied || (isBooleanHidden && !includeHidden),
+    shouldRenderHidden: !renderDenied && isBooleanHidden && includeHidden,
+  };
+}
+
+/**
+ * @description Resolves the gap of a form component's own layout grid.
+ * @summary Returns the value when it is one of `FormLayoutGaps`. The grid vocabulary
+ * of `LayoutGridGaps` is accepted too, with its grid meaning: `collapse` resolves to
+ * `none` and the empty `LayoutGridGaps.none` to `default`. Anything else (unset or
+ * unknown) resolves to {@link FORM_LAYOUT_GAP} (`medium`).
+ * @param {unknown} value - The `gap` input, or the `gap` model prop when the input is unset.
+ * @returns {FormLayoutGap} A valid form gap.
+ * @function resolveFormLayoutGap
+ * @memberOf module:for-react
+ */
+export function resolveFormLayoutGap(value: unknown): FormLayoutGap {
+  if (value === LayoutGridGaps.collapse) return FormLayoutGaps.none;
+  if (value === LayoutGridGaps.none) return FormLayoutGaps.default;
+  return (Object.values(FormLayoutGaps) as unknown[]).includes(value) ? (value as FormLayoutGap) : FORM_LAYOUT_GAP;
+}
+
+/**
+ * @description Merges a partial theme override over a base theme, one level deep.
+ * @summary Returns a new object; every top-level key absent from `override` (or set
+ * to `undefined`) keeps the base value. When both the base and override values for a
+ * key are plain objects, they are merged one level; any other value replaces the base
+ * value. Neither argument is mutated.
+ * @template T - Theme object type.
+ * @param {T} base - Base theme object (never mutated).
+ * @param {Partial<T>} [override] - Optional partial theme override.
+ * @returns {T} A new theme object with the override applied.
+ * @function mergeTheme
+ * @memberOf module:for-react
+ */
+export function mergeTheme<T extends object>(base: T, override?: ThemeOverride<T>): T {
+  const merged: Record<string, unknown> = { ...(base as Record<string, unknown>) };
+  if (!override) return merged as T;
+  for (const [key, value] of Object.entries(override)) {
+    if (value === undefined) continue;
+    const baseValue = merged[key];
+    merged[key] =
+      isObject(value) &&
+      !Array.isArray(value) &&
+      isObject(baseValue) &&
+      !Array.isArray(baseValue)
+        ? { ...baseValue, ...value }
+        : value;
+  }
+  return merged as T;
 }

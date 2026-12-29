@@ -11,7 +11,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useChat } from "@ai-sdk/react";
-import { getWindow } from "../../lib/utils/window.js";
+import { getWindow } from "../../lib/utils/helpers.js";
 import { GraphBackendUnavailableError } from "../../diagrams/execution/GraphExecutionService.js";
 import { AgentChatLegacyChatTransportAdapter } from "../services/AgentChatLegacyChatTransportAdapter.js";
 import type { AgentChatTransportBody } from "../services/GraphRunAgentChatTransport.js";

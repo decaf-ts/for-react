@@ -9,8 +9,9 @@ import {
   isValidBase64,
   stripHTML,
 } from "../../src/lib/utils/helpers";
+import { sanitizeHtml } from "../../src/lib/utils/helpers";
 import { modelBuilderStructuredDefinitionOf } from "../../src/lib/utils/structured-output";
-import { truncate, sanitizeHtml } from "../../src/lib/pipes/truncate";
+import { truncate } from "../../src/lib/pipes/truncate";
 import { safeHtml } from "../../src/lib/pipes/safe-html";
 import { translate } from "../../src/lib/pipes/translate";
 import { I18nLoader } from "../../src/lib/i18n/Loader";

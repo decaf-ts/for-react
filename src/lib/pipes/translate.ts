@@ -6,21 +6,21 @@ import { I18nLoader } from "../i18n/Loader.js";
  * @description Translates a key synchronously using the active dictionary.
  * @summary Returns the input untouched for empty values or when
  * {@link I18nLoader.enabled} is off, otherwise resolves the key and
- * interpolates the optional parameters via the translation service.
+ * interpolates the optional parameters through the active translation service.
  * @param {string} value - Translation key or phrase to resolve.
- * @param {TranslateParams} [args] - Optional interpolation parameters passed to the translation service.
+ * @param {...unknown[]} args - Optional interpolation parameters; the first argument is forwarded to the translation service.
  * @returns {string} The translated string, or the original value when translation is unavailable.
  * @memberOf module:for-react
  */
-export function translate(value: string, ...args: [] | [TranslateParams]): string {
+export function translate(value: string, ...args: unknown[]): string {
   if (!value?.length) return value;
   if (!I18nLoader.enabled) return value;
-  return translateKey(value, args[0]);
+  return translateKey(value, args[0] as TranslateParams);
 }
 
 /**
  * @description Hook that translates a key and re-renders on language changes.
- * @summary Subscribes to the translation context through {@link useTranslate}
+ * @summary Delegates to {@link useTranslate} in `src/lib/services/RgxContext.tsx`
  * so the component updates when the active language changes. Empty values and
  * a disabled loader short-circuit to the original value.
  * @param {string} value - Translation key or phrase to resolve.

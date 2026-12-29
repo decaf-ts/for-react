@@ -1,21 +1,10 @@
-/**
- * @description Strips HTML tags and trims surrounding whitespace.
- * @summary Removes anything that looks like a tag via a non-greedy tag regex,
- * leaving the remaining text content, then trims both ends. This is a display
- * helper, not a general-purpose HTML sanitiser.
- * @param {string} value - The string that may contain HTML markup.
- * @returns {string} The tag-free, trimmed text.
- * @memberOf module:for-react
- */
-export function sanitizeHtml(value: string): string {
-  return value.replace(/<[^>]+>/g, "").trim();
-}
+import { sanitizeHtml } from "../utils/helpers.js";
 
 /**
  * @description Shortens text to a maximum length, appending a trail.
- * @summary Sanitises the input with {@link sanitizeHtml} first, then truncates
- * to `limit` characters and appends `trail` when the cleaned text is longer.
- * Returns an empty string for falsy input.
+ * @summary Strips HTML tags and trims the input, then truncates to `limit`
+ * characters and appends `trail` only when the cleaned text is longer. Returns
+ * an empty string for null, undefined or empty input.
  * @param {string} value - The text to shorten.
  * @param {number} [limit=30] - Maximum number of characters to keep.
  * @param {string} [trail="..."] - Suffix appended when truncation occurs.
@@ -26,7 +15,7 @@ export function sanitizeHtml(value: string): string {
  */
 export function truncate(value: string, limit = 30, trail = "..."): string {
   if (!value) return "";
-  const sanitized = sanitizeHtml(value);
+  const sanitized = (sanitizeHtml(value) as string).trim();
   return sanitized.length > limit
     ? `${sanitized.substring(0, limit)}${trail}`
     : sanitized;
