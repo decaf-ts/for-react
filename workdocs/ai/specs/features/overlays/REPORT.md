@@ -289,3 +289,293 @@ post-unmount re-attach is neutralized and delayed-removal guarded.
 `DecafModalSnapshot`, `DecafModalHandle`, `DecafModalProps`, `DecafModalElement`,
 `extractRenderableImages`, `DecafModal`; `DecafModalConfirmProps`, `DecafModalConfirm`;
 `presentModal`, `presentModalConfirm`, `presentModalAlert` (`modal.helpers.ts`).
+
+
+## Implementer report (S4-S6)
+
+**Code index:** not used: no Graphify index (`graphify-out/` absent) and no CodeGraph index (`.codegraph/` absent); the prompt's Code map paths and the for-angular reference at `dade7939` were opened directly.
+
+### What was built
+
+- **S4 (commit `8f63c5a`)** - `DecafOffcanvas`:
+  - `src/lib/components/offcanvas/{theme.ts,DecafOffcanvas.tsx,offcanvas.css,README.md,DecafOffcanvas.stories.tsx}`;
+    `theme.ts` copied byte for byte from for-angular `offcanvas/theme.ts`, `offcanvas.css` ports the
+    `.dcf-offcanvas-panel { max-width: 100vw; }` rule.
+  - `DecafOffcanvas` ports the root/mask/panel class composition, header/title/slots/close variants
+    and override props, body/children/renderer content/empty message, footer slot, lifecycle
+    callbacks (`onWillOpen`/`onOpen`/`onWillClose`/`onClose`/`onIsOpenChange`), `DecafOffcanvasHandle`
+    through the React 19 `ref`, focus capture/restore/containment, Escape/outside-click rules,
+    exact body scroll lock and the Popover API fullscreen top layer with the deferred exit and
+    320 ms fallback. No Ionic elements are rendered.
+  - Spec: `tests/unit/components/offcanvas.spec.tsx`; parity extended with `offcanvasTheme`.
+- **S5 (commit `c3fba90`)** - `DecafToast` docs/story/spec:
+  - `src/lib/components/toast/{README.md,DecafToast.stories.tsx}` and
+    `tests/unit/components/toast.spec.tsx`; `DecafToast.tsx`, `theme.ts` and `toast.css` were
+    already delivered in S1/S5 scope and needed no further wiring.
+- **S6 (commit `51d1766`)** - contract, parity, removals, engine and gates:
+  - deleted `src/lib/components/modal/RgxModal.tsx`; exported `DecafModal`, `DecafModalConfirm`,
+    `modal.helpers`, `DecafOffcanvas`, `DecafToast` from `src/lib/components/index.ts`; registered
+    the four `ngx-decaf-*` tags to the Decaf components in `register-defaults.ts`; exported
+    `overlay-host` from `src/lib/utils/index.ts`.
+  - `src/lib/engine/RgxRenderingEngine.tsx`: removed `presentModalBridge` and the static modal
+    imports; `getToast`/`getSpinner` now return the `getRgxToast`/`getRgxSpinner` singletons
+    directly (exposing `inform` and the full contract); `getModal` rejects with an `InternalError`
+    without `document`, defaults `globals.operation` to `OperationKeys.CREATE` and lazily imports
+    `modal.helpers.js`.
+  - `src/lib/engine/model-resolution.ts` (new): pure `resolveModelComponent`/`modelSupportOf`
+    helper shared by the engine and the overlay components (see flagged decision below).
+  - specs: extended `overlays-contract.spec.tsx` (four components, four themes, legacy removal,
+    tags, root exports), `surface.spec.ts`, `rendering.spec.tsx`, `components.spec.tsx`,
+    `security-f2-html-sinks.spec.tsx`; added `tests/unit/engine/overlay-engine.spec.tsx`;
+    updated modal/offcanvas resolver spies; `.storybook/preview.ts` seeds the i18n catalogs;
+    `src/assets/core.css` refreshed by `npm run build:prod`.
+
+### Proofs ran (verbatim results)
+
+Scoped checks.md commands:
+
+```
+=== host ===
+PASS tests/unit/utils/overlay-host.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        0.534 s, estimated 1 s
+exit: 0
+=== spinner ===
+PASS tests/unit/utils/overlay-spinner.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       14 passed, 14 total
+Snapshots:   0 total
+Time:        0.775 s, estimated 1 s
+exit: 0
+=== toast-util ===
+PASS tests/unit/utils/overlay-toast.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       13 passed, 13 total
+Snapshots:   0 total
+Time:        0.727 s, estimated 1 s
+exit: 0
+=== modal ===
+PASS tests/unit/components/modal.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       27 passed, 27 total
+Snapshots:   0 total
+Time:        2.681 s, estimated 3 s
+exit: 0
+=== confirm ===
+PASS tests/unit/components/modal-confirm.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       14 passed, 14 total
+Snapshots:   0 total
+Time:        1.844 s, estimated 2 s
+exit: 0
+=== helpers ===
+PASS tests/unit/components/modal-helpers.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        1.75 s, estimated 2 s
+exit: 0
+=== offcanvas ===
+PASS tests/unit/components/offcanvas.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       37 passed, 37 total
+Snapshots:   0 total
+Time:        1.462 s, estimated 2 s
+exit: 0
+=== toast ===
+PASS tests/unit/components/toast.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       18 passed, 18 total
+Snapshots:   0 total
+Time:        0.871 s, estimated 1 s
+exit: 0
+=== contract ===
+PASS tests/unit/components/overlays-contract.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Snapshots:   0 total
+Time:        0.896 s, estimated 1 s
+exit: 0
+=== parity ===
+PASS tests/unit/components/overlays-theme-parity.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       1 passed, 1 total
+Snapshots:   0 total
+Time:        0.583 s, estimated 1 s
+exit: 0
+=== engine ===
+PASS tests/unit/engine/overlay-engine.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       5 passed, 5 total
+Snapshots:   0 total
+Time:        1.852 s, estimated 2 s
+exit: 0
+=== legacy ===
+PASS tests/unit/utils.spec.tsx
+PASS tests/unit/security-f2-html-sinks.spec.tsx
+PASS tests/unit/engine/core/exports.spec.ts
+PASS tests/unit/surface.spec.ts
+Test Suites: 8 passed, 8 total
+Tests:       66 passed, 66 total
+Snapshots:   0 total
+Time:        2.724 s, estimated 3 s
+exit: 0
+=== s2 ===
+PASS tests/unit/security-f2-html-sinks.spec.tsx
+PASS tests/unit/security-f3-url-allowlist.spec.tsx
+PASS tests/integration/fa2-svg-sanitizer.spec.tsx
+PASS tests/unit/barcode-sink-gate.spec.tsx
+Test Suites: 5 passed, 5 total
+Tests:       44 passed, 44 total
+Snapshots:   0 total
+Time:        1.404 s
+exit: 0
+```
+
+Gates at the final head:
+
+```
+npm run lint: exit 0 (no output)
+npx tsc --noEmit -p tsconfig.json: TypeScript: No errors found, exit 0
+npm run test:all:
+Test Suites: 245 passed, 245 total
+Tests:       3334 passed, 3334 total
+Snapshots:   0 total
+Time:        87.356 s
+(Ran all test suites matching /tests. real 1m28.120s)
+npm run build:prod && npm run test:lib:
+test:lib OK — 13 esm, 12 cjs and 50 declared targets verified
+(real 0m21.731s, exit 0)
+npm run test:circular:
+✅ Congratulations, no circular dependency was found in your project.
+(exit 0)
+node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs:
+ok: 34 rows, 357 for-angular sources, 25 contracts
+(exit 0)
+npm run build-storybook:
+Storybook build completed successfully
+(real 0m10.470s, exit 0)
+npm run build:demo:
+✓ built in 22.79s (real 0m23.476s, exit 0)
+lib/styles.css: 13 occurrences of dcf-modal-component / dcf-offcanvas-panel / dcf-toast-container
+```
+
+### Deviations, difficulties and flagged decisions
+
+- **DECISION FLAGGED FOR REVIEW:** extracted `src/lib/engine/model-resolution.ts` (new file,
+  outside `## Files to change`) and switched `DecafModal`/`DecafOffcanvas` to call its
+  `resolveModelComponent`; `RgxRenderingEngine.resolveModelComponent` delegates to the same
+  function. Reason: `dpdm` detected the cycle `RgxRenderingEngine -> modal.helpers -> DecafModal
+  -> RgxRenderingEngine` (the dynamic import of `modal.helpers` still counts as an edge), so
+  keeping the lazy import required by criterion 49 and `test:circular` green meant breaking the
+  component -> engine import. Alternative: keep the component import of the engine and drop the
+  lazy helper import (violates criterion 49) or duplicate resolution logic. The public engine
+  method and its behaviour are unchanged; modal/offcanvas specs spy on the shared resolver.
+- **DECISION FLAGGED FOR REVIEW:** `src/assets/core.css` was refreshed by `npm run build:prod`
+  (generated file, R07/R08 precedent); committed in S6.
+- **DECISION FLAGGED FOR REVIEW:** `.storybook/preview.ts` now seeds `I18nLoader.cache` with the
+  bundled `en`/`pt` catalogs. The Storybook visual check showed `DecafModalConfirm` (and the
+  offcanvas empty message) rendering raw translation keys; the preview had never loaded the
+  catalogs. Alternative: leave the keys in the stories. The change affects only Storybook and
+  makes the stories match the runtime app.
+- **Offcanvas story focus:** React's `autoFocus` prop does not emit a DOM `autofocus` attribute,
+  so the story's panel focus lands on the first focusable control (the close button) rather than
+  the story's search input; the component honours the documented `[autofocus]` attribute (proven
+  in `offcanvas.spec.tsx`). No behaviour change.
+- **S4/S6 file overlap:** the `DecafOffcanvas` import swap to `model-resolution` landed in S6
+  because the cycle was only caught by the S6 circular gate; S4's commit precedes the swap.
+- **Not run:** none; every row gate and proof passed at the final head.
+
+### Frontend report (S4-S6)
+
+**Reference Map** (files opened this run; `file:line`):
+
+- Target/analog: `../for-angular/src/lib/components/offcanvas/offcanvas.component.ts:83,399,432,507,572,718`,
+  `../for-angular/src/lib/components/offcanvas/offcanvas.component.html:1`,
+  `../for-angular/src/lib/components/offcanvas/offcanvas.component.scss:8`,
+  `../for-angular/src/lib/components/offcanvas/theme.ts:149,180`,
+  `../for-angular/src/lib/components/offcanvas/README.md:1`,
+  `../for-angular/src/lib/components/offcanvas/offcanvas.stories.ts:22`,
+  `../for-angular/src/lib/components/offcanvas/offcanvas.component.spec.ts:121`,
+  `../for-angular/src/lib/components/toast/toast.component.ts:65,350,400,467`,
+  `../for-angular/src/lib/components/toast/toast.component.html:1`,
+  `../for-angular/src/lib/components/toast/toast.component.scss:1`,
+  `../for-angular/src/lib/components/toast/theme.ts:38,55`,
+  `../for-angular/src/lib/components/toast/README.md:1`,
+  `../for-angular/src/lib/components/toast/toast.stories.ts:21`,
+  `../for-angular/src/lib/components/toast/toast.component.spec.ts:12`,
+  `../for-angular/src/lib/utils/NgxToast.ts:35`, `../for-angular/src/lib/utils/NgxSpinner.ts:40`,
+  `../for-angular/src/lib/engine/NgxRenderingEngine.ts:417,427,469`.
+- Kit primitives composed: `src/lib/components/button/DecafButton.tsx:156`,
+  `src/lib/components/button/theme.ts:30,113,142`, `src/lib/components/icon/DecafIcon.tsx:95`,
+  `src/lib/components/loading/DecafLoading.tsx:39,53,159`,
+  `src/lib/components/spinner/DecafSpinner.tsx:32,55`,
+  `src/lib/components/toast/DecafToast.tsx:45,75,265`,
+  `src/lib/components/component-renderer/RgxComponentRenderer.tsx:29`,
+  `src/lib/utils/overlay-host.ts:38`, `src/lib/utils/helpers.ts:311,548,1005`,
+  `src/lib/shared/theme-testing.ts:65`, `src/lib/services/RgxContext.tsx:161`,
+  `src/lib/hooks/useRgxBase.ts:74`, `src/lib/engine/constants.ts:26`.
+- Component pattern: `src/lib/components/modal/DecafModal.tsx:292,711,833`,
+  `src/lib/components/modal/DecafModalConfirm.tsx:75,116`, `src/lib/components/modal/README.md:1`,
+  `src/lib/components/modal/modal.css:1`, `src/lib/components/offcanvas/theme.ts:180`,
+  `src/lib/components/offcanvas/offcanvas.css:8`, `src/lib/components/toast/toast.css:6`,
+  `src/lib/components/offcanvas/DecafOffcanvas.tsx:1`, `src/lib/components/toast/DecafToast.tsx:265`.
+- Rules/skills applied: repository `AGENTS.md`, `decaf-react-component` skill, `spec-lean`
+  slice discipline; `I18nLoader` catalogs `src/lib/i18n/data/en.json:994,1452` and
+  `src/lib/i18n/data/pt.json:994,1452`; Storybook `.storybook/main.ts:11`, `.storybook/preview.ts:10`.
+
+**Deviations from the analog and why:** offcanvas `header`/`footer` projection slots are named
+ReactNode props; `DecafOffcanvasHandle` is exposed through the React 19 `ref` prop; the fullscreen
+top layer uses the native Popover API with a dynamic feature check and a 320 ms hide fallback;
+model resolution goes through the shared pure helper to avoid an engine/modal cycle; toast
+README/story/spec follow the React CSF3 meta pattern and import `toast.css`; Storybook preview
+loads the bundled i18n catalogs so translated confirm/offcanvas text renders.
+
+**Quality checklist:**
+
+- Decoration: **verified** (no gradient wash, eyebrow, dot meta or invented chrome; every class
+  comes from the byte-identical theme constants; offcanvas and toast match the for-angular
+  visual contract in light/dark screenshots).
+- States and feedback: **verified** (offcanvas closed/inert, open, push, overlay mask,
+  fullscreen top layer, close variants; toast closed/presented/enter/exit/duration/buttons;
+  confirm plain/alert/code gate; modal open/close; all checked in specs and Storybook).
+- Accessibility: **verified** by specs and browser walk: dialog role/aria-modal/aria-labelledby,
+  translated labels, inert/aria-hidden closed panel, focus move/restore/containment, Tab wrap,
+  Escape/defaultPrevented, outside-click rules, toast `role="status"`/`aria-live`, code input
+  label/description; **not checked**: measured contrast ratios and visible focus screenshots on
+  every control.
+- Visual verification (Storybook, `delegate verifies`, `npm run build-storybook` then served
+  `storybook-static`):
+  - BEFORE: none - new components (the legacy modal had no Storybook story).
+  - AFTER screenshots (light and dark, 1280 px and 375 px) in
+    `workdocs/ai/specs/features/overlays/evidence/` (untracked; POLICY says screenshots are not
+    committed):
+    `after-overlays-modal-{light,dark}-{1280,375}.png`,
+    `after-overlays-modal-confirm-{light,dark}-{1280,375}.png`,
+    `after-overlays-offcanvas-{light,dark}-{1280,375}.png`,
+    `after-overlays-toast-{light,dark}-{1280,375}.png`;
+    plus variant captures `after-overlays-modal-confirm-alert-light-1280.png`,
+    `after-overlays-modal-confirm-code-light-1280.png`,
+    `after-overlays-offcanvas-{fullscreen,push,overlay,button-close,left-side}-light-1280.png`,
+    `after-overlays-offcanvas-fullscreen-dark-1280.png`,
+    `after-overlays-toast-{all-colors,stacked,buttons,position-top}-light-1280.png`.
+  - Checked: modal opens on IonModal and the close button dismisses it; confirm renders its
+    message/badge/Confirm+Cancel buttons and the alert OK button; the confirm code gate locks
+    Confirm until the six-character code is typed (verified unlocked with the code); the
+    offcanvas renders each side/mode/mask/close variant, the fullscreen story shows the panel in
+    the top layer, Escape closes it and focus returns to the opener button; the toast renders
+    positions/layouts/colors/buttons, Undo dismisses it, AutoDismiss disappears after 3 s, and
+    the dark screenshots are dark (verified). Storybook preview now renders translated labels.
+- Kit findings worth a ticket: none.
+
+**Documented symbols** (JSDoc/TSDoc added or updated in S4-S6): `OffcanvasSide`, `OffcanvasMode`,
+`OffcanvasState`, `OffcanvasCloseVariant`, `IOffcanvasCloseButtonProps`,
+`IOffcanvasCloseSettings`, `IOffcanvasTheme`, `offcanvasTheme` (`offcanvas/theme.ts`);
+`DecafOffcanvasHandle`, `DecafOffcanvasProps`, `DecafOffcanvas` (`offcanvas/DecafOffcanvas.tsx`);
+`LIST_CONTAINER_TAG`, `FORM_FALLBACK_TAG`, `modelSupportOf`, `resolveModelComponent`
+(`engine/model-resolution.ts`); `RgxRenderingEngine.getToast`, `RgxRenderingEngine.getSpinner`,
+`RgxRenderingEngine.getModal` (`engine/RgxRenderingEngine.tsx`). S5 documented the existing
+`DecafToastHandle`, `DecafToastProps`, `DecafToast` in `toast/README.md`; no `DecafToast` source
+changes were needed.
