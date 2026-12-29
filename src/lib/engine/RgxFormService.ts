@@ -23,11 +23,7 @@ import {
   RgxFormControl,
   RgxFormGroup,
 } from "./form-controls.js";
-import type {
-  RgxFormParent,
-  RgxValidationErrors,
-  RgxValidatorFn,
-} from "./form-controls.js";
+import type { RgxFormParent, RgxValidatorFn } from "./form-controls.js";
 import {
   asLength,
   cleanSpaces,
@@ -816,6 +812,8 @@ export class RgxFormService {
 
   /**
    * @description Builds control validators from field props.
+   * @summary Spawns the control-based {@link ValidatorFactory} validator for
+   * every supported validation key present with a non-null, non-`false` value.
    * @param {KeyValue} props - Field properties.
    * @return {RgxValidatorFn[]} Control validators.
    * @private
@@ -824,19 +822,10 @@ export class RgxFormService {
     const supportedValidationKeys = Validation.keys();
     return Object.keys(props)
       .filter((key) => supportedValidationKeys.includes(key))
-      .filter((key) => key !== "type" && key !== "design:type")
       .filter((key) => props[key] !== false && props[key] != null)
-      .map((key) => {
-        const legacy = ValidatorFactory.spawn(
-          props as unknown as FieldProperties,
-          key
-        );
-        const validator: RgxValidatorFn = (control) => {
-          const error = legacy(control.value);
-          return error ? ({ [key]: error } as RgxValidationErrors) : null;
-        };
-        return validator;
-      });
+      .map((key) =>
+        ValidatorFactory.spawn(props as unknown as FieldProperties, key)
+      );
   }
 
   /**

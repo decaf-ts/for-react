@@ -1,5 +1,6 @@
 import type React from "react";
 import type { Constructor } from "@decaf-ts/decoration";
+import { ComparisonValidationKeys } from "@decaf-ts/decorator-validation";
 import type { FieldProperties, FieldDefinition } from "@decaf-ts/ui-decorators";
 
 /**
@@ -31,6 +32,16 @@ export type StringOrBoolean = "true" | "false" | boolean;
  * @memberOf module:for-react
  */
 export type FieldUpdateMode = "change" | "blur" | "submit";
+
+/**
+ * @description Validation key of a comparison validator.
+ * @summary Extracted from {@link ComparisonValidationKeys} so comparison
+ * validation calls stay type-safe.
+ * @typeDef ComparisonValidationKey
+ * @memberOf module:for-react
+ */
+export type ComparisonValidationKey =
+  (typeof ComparisonValidationKeys)[keyof typeof ComparisonValidationKeys];
 
 /**
  * @description React-facing alias of the decaf field definition shape.

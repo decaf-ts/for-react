@@ -740,14 +740,24 @@ describe("RgxFormService", () => {
       type: "text",
       required: false,
     } as IFormComponentProperties);
-    expect((form.get("n") as RgxFormControl).validators).toHaveLength(0);
+    const optional = form.get("n") as RgxFormControl;
+    optional.setValue("");
+    expect(optional.valid).toBe(true);
+    expect(optional.validators.map((validator) => validator.name)).not.toContain(
+      "requiredValidator"
+    );
     RgxFormService.addControlFromProps(form, {
       name: "nullable",
       path: "nullable",
       type: "text",
       required: null,
     } as unknown as IFormComponentProperties);
-    expect((form.get("nullable") as RgxFormControl).validators).toHaveLength(0);
+    const nullable = form.get("nullable") as RgxFormControl;
+    nullable.setValue("");
+    expect(nullable.valid).toBe(true);
+    expect(nullable.validators.map((validator) => validator.name)).not.toContain(
+      "requiredValidator"
+    );
 
     RgxFormService.addControlFromProps(form, {
       name: "agree",
