@@ -254,6 +254,27 @@ and Tailwind overlay transitions) come from POLICY S1 and the React platform and
 - for-angular skills: `decaf-angular-component`, `decaf-angular-styling`, `decaf-angular-testing`, `decaf-angular-storybook`, `decaf-code-smells`
 - `/home/demerson/development/saaskit/utils/ai/skills/spec-lean/references/plan.md` and `checks.md` - spec schema
 
+## Skills
+
+Repository-local skills: `workdocs/ai/skills/` holds none before this row; R06 creates
+`workdocs/ai/skills/decaf-react-component/SKILL.md` from the finished button (AD-013) and the implementer loads it from
+S6 on. Every skill that suits the row, collected from the global catalog and the for-angular reference skills:
+
+- `spec-lean` - plan, checks, proofs and the slice discipline of this row.
+- `typescript` - typed props and unions, `import type`, barrel exports and the shared type module.
+- `context7-mcp` - current React 19 ref-as-prop, Storybook 10 CSF3 and Tailwind 4 utility facts before writing them.
+- for-angular `decaf-angular-component` - component folder layout, `theme.ts` contract, shared-first reuse, README and naming rules (reference; Angular syntax does not apply).
+- for-angular `decaf-angular-styling` - token family, dark variant on `dcf-palette-dark`, control-size tokens and no hard-coded values (reference).
+- for-angular `decaf-angular-testing` - spec coverage against the reference cases, theme-slot DOM assertions, adapted from Vitest to Jest.
+- for-angular `decaf-angular-storybook` - story coverage rule and canonical story set, adapted to React CSF3.
+- for-angular `decaf-code-smells` - smells to keep out of the new component code.
+- `frontend-design` - craft and self-critique pass; the analog and the kit win over aesthetics.
+- `accessibility-audit` - WCAG 2.2 AA names, roles, keyboard paths, focus and contrast for the nine components.
+- `security-check` - HTML, SVG and URL sinks (POLICY S1/S2) and the five security specs.
+- `playwright-cli`, `playwright-tests` - the Storybook visual check and e2e reference for the UI row.
+- `vitest` - reference only; Jest stays the runner.
+- `code-reviewer` - the reviewer's review method; not used by the implementer.
+
 ## Complexity
 
 - Score: 7
