@@ -56,8 +56,11 @@ and `getSnapshot()`. The React 19 `ref` prop is forwarded to the rendered `ion-m
   the variant hooks (`dcf-modal-fullscreen`, `dcf-modal-no-borders`, `dcf-fullscreen-expanded`,
   `dcf-modal-lightbox`, `dcf-modal-expand`, `dcf-modal-no-header`,
   `dcf-modal-header-transparent`, `dcf-modal-no-title`) and the dark palette class.
-- **Renderer hops**: `model` wins over `tag`; the model tag resolves through
-  `RgxRenderingEngine.resolveModelComponent`. Both render one `RgxComponentRenderer` with
+- **Renderer hops**: `model` wins over `tag`; the model tag resolves through the shared
+  `resolveModelComponent` helper in `src/lib/engine/model-resolution.ts` (the method
+  `RgxRenderingEngine.resolveModelComponent` delegates to it; the component calls the helper
+  directly to keep the engine -> modal helper -> modal component import acyclic). Both render
+  one `RgxComponentRenderer` with
   `globals` plus `isModalChild: true` and an `onListenEvent` callback routed to `handleEvent`;
   `tag` renders only with truthy `globals`. Neither source, `inlineContent` nor `children`
   renders the `loadingContainer` with `DecafSpinner`.
