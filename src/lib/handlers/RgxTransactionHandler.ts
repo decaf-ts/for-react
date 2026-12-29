@@ -755,10 +755,17 @@ export class RgxTransactionHandler<M extends Model> extends RgxEventHandler<
             cached !== null &&
             String((cached as KeyValue)[pk]) === String(uid)
         );
-      const check = alreadyLoaded || (uid ? await repository.read(uid) : false);
-      result = await (!check
-        ? repository.create(m as M)
-        : repository.update(m as M));
+      let check: unknown = alreadyLoaded;
+      if (!check && uid) {
+        try {
+          check = await repository.read(uid);
+        } catch {
+          check = false;
+        }
+      }
+      result = await (check
+        ? repository.update(m as M)
+        : repository.create(m as M));
     }
     return (result as M) ?? null;
   }

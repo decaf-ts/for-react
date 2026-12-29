@@ -1,4 +1,4 @@
-import { Metadata, uses } from "@decaf-ts/decoration";
+import { Metadata, uses, type Constructor } from "@decaf-ts/decoration";
 import { Model, Primitives } from "@decaf-ts/decorator-validation";
 import type { PrimaryKeyType } from "@decaf-ts/db-decorators";
 import { injectRepository } from "./decorators.js";
@@ -103,7 +103,16 @@ export function getModelAndRepository<M extends Model>(
     if (!pk) return undefined;
     let pkType = "string";
     try {
-      pkType = Metadata.type(repository.class, pk)?.name ?? "string";
+      pkType =
+        Metadata.type(repository.class, pk)?.name ??
+        (
+          Model as unknown as {
+            pkProps?: (
+              c: Constructor<Model>
+            ) => { type?: { name?: string } } | undefined;
+          }
+        ).pkProps?.(repository.class as Constructor<Model>)?.type?.name ??
+        "string";
     } catch {
       pkType = "string";
     }
