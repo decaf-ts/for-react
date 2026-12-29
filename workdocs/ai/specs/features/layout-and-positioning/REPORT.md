@@ -116,6 +116,7 @@ exit 0 (`ok: 34 rows, 357 for-angular sources, 25 contracts`). No gate was red b
 
 planner: not available
 implementer: not available (this harness exposes no token counters)
+reviewer: not available (this harness exposes no token counters)
 
 ## Implementer report - S1 to S3
 
