@@ -579,3 +579,55 @@ loads the bundled i18n catalogs so translated confirm/offcanvas text renders.
 `RgxRenderingEngine.getModal` (`engine/RgxRenderingEngine.tsx`). S5 documented the existing
 `DecafToastHandle`, `DecafToastProps`, `DecafToast` in `toast/README.md`; no `DecafToast` source
 changes were needed.
+
+## Fix round 1 report (R09)
+
+**Fix commit:** `4af9bf2` - `DECAF-895: fix(modal): render confirm body in helper modals and show title once`
+
+### Findings addressed
+
+- **F1 (Blocker) - helper confirm/alert opened an empty modal:** `DecafModalConfirm` now detects
+  the modal-child bridge (`isModalChild` + `onListenEvent` supplied by `DecafModal`'s
+  `RgxComponentRenderer` `globals`) and, in that mode, renders only the confirm body; its
+  confirm/cancel actions route through `onListenEvent` to the outer modal's `handleEvent`
+  instead of mounting a nested `DecafModal`. Standalone `<DecafModalConfirm isOpen ...>` still
+  renders its own `DecafModal`, now with the header title left empty (`title=""`) while the
+  confirm body keeps the translated `h2` title, so the title renders once (was twice:
+  header `h3` + body `h2`). `modal.helpers.ts` registers `ngx-decaf-modal-confirm` to
+  `DecafModalConfirm` when the host has not called `registerDefaultComponents` yet, so
+  `presentModalConfirm`, `presentModalAlert` and `engine.getModal({ tag:
+  "ngx-decaf-modal-confirm" })` render the body without a host registration precondition.
+  README updated with the confirm composition contract and gotcha.
+- **F1b (Major) - helper proofs passed with an empty modal:** `modal-helpers.spec.tsx` C24 tests
+  now wait for and assert the rendered confirm body inside the opened outer modal: body text
+  (title + message), `.dcf-icon-badge`, buttons count/shape, alert body marker, single title,
+  and that the confirm button routes through the bridge to the outer `IonModal.dismiss` with
+  `{ role: "confirm", data }` and role `"confirm"`. `modal-confirm.spec.tsx` now also asserts
+  the standalone title renders once and no header `h3` exists.
+
+### Reviewer probe rerun (equivalent, temporary spec deleted after the run)
+
+```
+PROBE_COMPARE {"inlineBody":"<div class=\"dcf-modal-content\" id=\"dcf-modal-content\"><p>hello probe</p></div>","confirmBody":"<div class=\"dcf-modal-confirm-body relative flex flex-col p-6\"><div class=\"dcf-icon-badge mb-3 inline-flex h-10 w-10 items-center justify-center rounded-full te","confirmBodyEmpty":false}
+PROBE_ALERT {"alertBodyEmpty":false,"hasBadge":true}
+```
+
+### Gates ran at fix commit
+
+- `npm run lint`: exit 0.
+- `npx tsc --noEmit -p tsconfig.json`: exit 0.
+- Affected specs (`modal`, `modal-confirm`, `modal-helpers`, `overlays-contract`,
+  `overlays-theme-parity`, `engine/overlay-engine`, and the legacy subset `surface`,
+  `rendering`, `components`, `utils`, `security-f2-html-sinks`, `theme-contract`,
+  `engine/core/exports`, `styles-bundle`):
+
+```
+Test Suites: 14 passed, 14 total
+Tests:       127 passed, 127 total
+Snapshots:   0 total
+Time:        9.332 s, estimated 11 s
+```
+
+- `npm run test:circular`: `✅ Congratulations, no circular dependency was found in your project.`
+
+**Tokens:** implementer: not available (this harness exposes no token counters).
