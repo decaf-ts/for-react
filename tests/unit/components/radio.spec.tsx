@@ -444,6 +444,30 @@ describe("DecafRadio", () => {
       elementWithClasses(container, "flex justify-between items-end")
     ).toBeTruthy();
 
+    rerender({
+      name: "plan",
+      label: "Plan",
+      options,
+      value: "a",
+      justify: "start",
+      alignment: "start",
+    });
+    expect(
+      elementWithClasses(container, "flex justify-start items-start")
+    ).toBeTruthy();
+
+    rerender({
+      name: "plan",
+      label: "Plan",
+      options,
+      value: "a",
+      justify: "start",
+      alignment: "center",
+    });
+    expect(
+      elementWithClasses(container, "flex justify-start items-center")
+    ).toBeTruthy();
+
     rerender({ name: "plan", label: "Plan", options, value: "a", size: "sm" });
     expectSlotRendered(
       container,
@@ -488,6 +512,19 @@ describe("DecafRadio", () => {
       labelPlacement: "fixed",
     });
     expectSlotRendered(container, "order-1 w-40 shrink-0");
+
+    rerender({
+      name: "plan",
+      label: "Plan",
+      options,
+      value: "a",
+      labelPlacement: "floating",
+    });
+    expect(container.querySelector(".order-1")).toBeNull();
+    expect(container.querySelector(".order-2")).toBeNull();
+    expect(
+      elementWithClasses(container, "flex justify-start items-center")
+    ).toBeTruthy();
 
     rerender({
       name: "plan",

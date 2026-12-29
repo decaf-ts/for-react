@@ -40,6 +40,9 @@ field theme one level deep and accepts the input field props minus the clear-but
   toggle entirely.
 - Required announcement uses `aria-required="true"`; the native `required` attribute is never
   emitted.
+- `disabled` or a disabled bound control (`control.disabled`) sets the native `disabled`
+  attribute, disables the toggle and ignores input/change events. A bound control stays
+  caller-owned and is never mutated.
 - `error`/`success` overrides apply over the control-derived state, the standalone error
   renders only while `error && !inCrudField`, the hint keeps rendering independently and
   `aria-describedby` follows the shared caller-error-helper order.

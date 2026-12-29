@@ -46,7 +46,9 @@ export interface DecafTextAreaProps extends IFormFieldBaseProps {
  * @summary Renders the read-only branch for READ/DELETE operations or `readonly`, otherwise
  * the label with required mark, the group wrapper, the native `<textarea>` with the mapped
  * attributes and the hook classes plus the dark palette class, the standalone field error and
- * the translated hint. The `autofocus` prop focuses the textarea in an effect.
+ * the translated hint. The `autofocus` prop focuses the textarea in an effect. `disabled` or a
+ * disabled bound control disables the native textarea and ignores edit events; the bound
+ * control stays caller-owned and is never mutated.
  * @param {DecafTextAreaProps} props - Field binding, sizing, validation and event props.
  * @returns {React.ReactElement} The rendered text area.
  * @memberOf module:for-react
@@ -96,6 +98,7 @@ export function DecafTextArea(props: DecafTextAreaProps): React.ReactElement {
   const resolvedTheme = mergeTheme<ITextAreaTheme>(textAreaTheme, theme);
   const darkClass = isDarkMode ? ReactEngineKeys.DARK_PALETTE_CLASS : "";
   const isError = effectiveError(error, field.error);
+  const isDisabled = disabled || Boolean(field.control?.disabled);
   const isReadonlyBranch =
     operation === OperationKeys.READ ||
     operation === OperationKeys.DELETE ||
@@ -151,6 +154,7 @@ export function DecafTextArea(props: DecafTextAreaProps): React.ReactElement {
       : String(currentValue);
 
   const handleInput = (event: React.FormEvent<HTMLTextAreaElement>): void => {
+    if (isDisabled) return;
     const next = event.currentTarget.value;
     field.setValue(next);
     onValueChange?.(next);
@@ -164,6 +168,7 @@ export function DecafTextArea(props: DecafTextAreaProps): React.ReactElement {
   };
 
   const handleChange = (event: React.FormEvent<HTMLTextAreaElement>): void => {
+    if (isDisabled) return;
     const next = event.currentTarget.value;
     field.setValue(next);
     onValueChange?.(next);
@@ -222,7 +227,7 @@ export function DecafTextArea(props: DecafTextAreaProps): React.ReactElement {
           autoFocus={autofocus}
           spellCheck={spellcheck}
           readOnly={readonly}
-          disabled={disabled}
+          disabled={isDisabled}
           aria-required={required ? "true" : undefined}
           aria-invalid={isError ? true : undefined}
           aria-describedby={describedBy}

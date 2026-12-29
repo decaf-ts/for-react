@@ -240,12 +240,14 @@ describe("DecafInputField", () => {
       expect(input().classList.contains("border-error-500")).toBe(false);
 
       rerender({ size: "small", disabled: true });
+      expect(input().disabled).toBe(true);
       for (const token of formFieldTheme.disabled.split(" ")) {
         expect(input().classList.contains(token)).toBe(true);
       }
       expect(input().classList.contains("border-error-500")).toBe(false);
 
       rerender({ size: "large", error: true });
+      expect(input().disabled).toBe(false);
       for (const token of inputFieldTheme.size.large.split(" ")) {
         expect(input().classList.contains(token)).toBe(true);
       }
@@ -263,6 +265,44 @@ describe("DecafInputField", () => {
       });
       media.dispose();
     }
+  });
+
+  it("disables the native input for the disabled prop and a disabled control", () => {
+    const onInput = jest.fn();
+    const onValueChange = jest.fn();
+    const disabledProp = renderInput({
+      name: "email",
+      disabled: true,
+      onInput,
+      onValueChange,
+    });
+    const propInput = disabledProp.container.querySelector(
+      "input"
+    ) as HTMLInputElement;
+    expect(propInput.disabled).toBe(true);
+    fireEvent.input(propInput, { target: { value: "typed" } });
+    expect(onInput).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
+    disabledProp.unmount();
+
+    const control = new RgxFormControl("initial");
+    control.disable();
+    const disabledControl = renderInput({
+      name: "email",
+      formControl: control,
+      value: "initial",
+      onInput,
+      onValueChange,
+    });
+    const controlInput = disabledControl.container.querySelector(
+      "input"
+    ) as HTMLInputElement;
+    expect(controlInput.disabled).toBe(true);
+    expect(controlInput.classList.contains("cursor-not-allowed")).toBe(true);
+    fireEvent.input(controlInput, { target: { value: "typed" } });
+    expect(onInput).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(control.value).toBe("initial");
   });
 
   it("renders the clear button only for clearable types with a value enabled and not disabled", () => {

@@ -110,7 +110,9 @@ function resolveFillPercent(options: {
  * @summary Renders the inline label (with required mark) or the translated fallback
  * `aria-label`, the native range input with `--dcf-range-fill`, the optional readout, the
  * standalone field error and the hint. The bound control drives the displayed value and is
- * never written during render.
+ * never written during render. `disabled` or a disabled bound control disables the native
+ * input, drops the fill and ignores edit events; the bound control stays caller-owned and is
+ * never mutated.
  * @param {DecafRangeProps} props - Slider binding, bounds, readout, theme and event props.
  * @returns {React.ReactElement} The rendered range field.
  * @memberOf module:for-react
@@ -160,11 +162,12 @@ export function DecafRange(props: DecafRangeProps): React.ReactElement {
   const boundControl = field.control;
   const rawValue = boundControl ? boundControl.value : localValue;
   const effectiveValue = resolveEffectiveValue(rawValue, min, max);
+  const isDisabled = disabled || Boolean(field.control?.disabled);
   const fillPercent = resolveFillPercent({
     effectiveValue,
     min,
     max,
-    disabled,
+    disabled: isDisabled,
   });
   const isError = effectiveError(error, field.error);
   const describedBy = resolveDescribedBy({
@@ -176,7 +179,7 @@ export function DecafRange(props: DecafRangeProps): React.ReactElement {
     hasControl: Boolean(formControl),
     hasHelper: Boolean(hint || helperText),
   });
-  const stateClasses = disabled
+  const stateClasses = isDisabled
     ? resolvedTheme.disabled
     : "cursor-pointer bg-gray-200 dark:bg-gray-700";
   const inputClasses = [
@@ -207,6 +210,7 @@ export function DecafRange(props: DecafRangeProps): React.ReactElement {
   };
 
   const handleInput = (event: React.FormEvent<HTMLInputElement>): void => {
+    if (isDisabled) return;
     const detail = commit(event);
     field.emitInput(detail);
     onListenEvent?.({
@@ -217,6 +221,7 @@ export function DecafRange(props: DecafRangeProps): React.ReactElement {
   };
 
   const handleChange = (event: React.FormEvent<HTMLInputElement>): void => {
+    if (isDisabled) return;
     const detail = commit(event);
     field.emitChange(detail);
     onListenEvent?.({
@@ -264,7 +269,7 @@ export function DecafRange(props: DecafRangeProps): React.ReactElement {
         max={max}
         step={step}
         value={inputValue}
-        disabled={disabled}
+        disabled={isDisabled}
         aria-label={
           label ? undefined : translate("component.range.aria_label")
         }

@@ -155,6 +155,26 @@ describe("DecafCheckbox", () => {
     });
     expectSlotRendered(container, "order-1 w-40 shrink-0 mr-2");
 
+    rerender({
+      name: "agree",
+      label: "Terms",
+      labelPlacement: "floating",
+    });
+    expect(label().querySelector(".order-2")).toBeNull();
+    expectSlotRendered(container, `${checkboxTheme.optionText} ml-2`);
+
+    rerender({ name: "agree", label: "Terms", alignment: "center" });
+    expect(label().classList.contains("items-center")).toBe(true);
+
+    rerender({ name: "agree", label: "Terms", alignment: "start" });
+    expect(label().classList.contains("items-start")).toBe(true);
+
+    rerender({ name: "agree", label: "Terms", justify: "start" });
+    expect(label().classList.contains("justify-start")).toBe(true);
+
+    rerender({ name: "agree", label: "Terms", justify: "space-between" });
+    expect(label().classList.contains("justify-between")).toBe(true);
+
     rerender({ name: "agree", label: "Terms", color: "gray", checked: true });
     const input = container.querySelector(
       "input[type='checkbox']"

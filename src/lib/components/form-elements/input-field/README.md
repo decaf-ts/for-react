@@ -58,6 +58,9 @@ the inline clear button of the browser date and time picker types (`date`, `time
   class (`dcf-palette-dark`) while in dark mode.
 - Required announcement uses `aria-required="true"`; the native `required` attribute is never
   emitted.
+- `disabled` or a disabled bound control (`control.disabled`) sets the native `disabled`
+  attribute, applies the disabled state classes, hides the clear button and ignores
+  input/change/clear events. A bound control stays caller-owned and is never mutated.
 - Clear button rule: `!disableClear && clearableType (case-insensitive) &&
   (clearInput || (!required && !!value)) && !!value && !disabled && !readonly`. Clicking it
   clears the value, writes `null` and dirty to the resolved control and calls `onValueChange`.

@@ -119,6 +119,29 @@ describe("DecafRange", () => {
     expect(input().classList.contains("cursor-pointer")).toBe(false);
   });
 
+  it("disables the native input for a disabled bound control", () => {
+    const control = new RgxFormControl(30);
+    control.disable();
+    const onInput = jest.fn();
+    const onValueChange = jest.fn();
+    const { container } = renderRange({
+      name: "volume",
+      formControl: control,
+      onInput,
+      onValueChange,
+    });
+    const input = container.querySelector("input") as HTMLInputElement;
+    expect(input.disabled).toBe(true);
+    for (const token of rangeTheme.disabled.split(" ")) {
+      expect(input.classList.contains(token)).toBe(true);
+    }
+    expect(input.style.getPropertyValue("--dcf-range-fill")).toBe("0%");
+    fireEvent.input(input, { target: { value: "64" } });
+    expect(onInput).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(control.value).toBe(30);
+  });
+
   it("reflects value min max and step in the native input", () => {
     const { container } = renderRange({
       name: "volume",

@@ -46,6 +46,9 @@ effect, matching the for-angular reference.
   `whitespace-pre-wrap` or `-` when empty.
 - Required announcement uses `aria-required="true"`; the native `required` attribute is never
   emitted.
+- `disabled` or a disabled bound control (`control.disabled`) sets the native `disabled`
+  attribute and ignores input/change events; the bound control stays caller-owned and is never
+  mutated.
 - The error (only while `error && !inCrudField`) and the hint are independent blocks;
   `aria-describedby` follows the shared caller-error-helper order.
 

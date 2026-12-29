@@ -85,6 +85,8 @@ function buildPasswordFieldClass(options: {
  * @summary Renders the masked read-only branch for READ/DELETE operations or `readonly`,
  * otherwise the label, the group wrapper, the native password input with the show/hide toggle
  * overlay, the standalone field error and the translated hint. No clear button ever renders.
+ * `disabled` or a disabled bound control disables the native input and the toggle and ignores
+ * edit events; the bound control stays caller-owned and is never mutated.
  * @param {DecafPasswordFieldProps} props - Field binding, visibility, validation and event props.
  * @returns {React.ReactElement} The rendered password field.
  * @memberOf module:for-react
@@ -133,6 +135,7 @@ export function DecafPasswordField(
   const darkClass = isDarkMode ? ReactEngineKeys.DARK_PALETTE_CLASS : "";
   const isError = effectiveError(error, field.error);
   const isSuccess = effectiveSuccess(success, field.success);
+  const isDisabled = disabled || Boolean(field.control?.disabled);
   const [showPassword, setShowPassword] = useState(false);
   const isReadonlyBranch =
     operation === OperationKeys.READ ||
@@ -145,7 +148,7 @@ export function DecafPasswordField(
       : value;
 
   const togglePasswordVisibility = (): void => {
-    if (!disabled && !readonly) setShowPassword((visible) => !visible);
+    if (!isDisabled && !readonly) setShowPassword((visible) => !visible);
   };
 
   if (isReadonlyBranch) {
@@ -173,7 +176,7 @@ export function DecafPasswordField(
   const inputClasses = buildPasswordFieldClass({
     sizeClass: resolvedTheme.size[size],
     className,
-    disabled,
+    disabled: isDisabled,
     error: isError,
     success: isSuccess,
     darkClass,
@@ -196,6 +199,7 @@ export function DecafPasswordField(
       : String(currentValue);
 
   const handleInput = (event: React.FormEvent<HTMLInputElement>): void => {
+    if (isDisabled) return;
     const raw = event.currentTarget.value;
     field.setValue(raw);
     onValueChange?.(raw);
@@ -209,6 +213,7 @@ export function DecafPasswordField(
   };
 
   const handleChange = (event: React.FormEvent<HTMLInputElement>): void => {
+    if (isDisabled) return;
     const raw = event.currentTarget.value;
     field.setValue(raw);
     onValueChange?.(raw);
@@ -262,6 +267,7 @@ export function DecafPasswordField(
             pattern={pattern ?? ""}
             autoComplete={autocomplete}
             readOnly={readonly}
+            disabled={isDisabled}
             aria-required={required ? "true" : undefined}
             aria-invalid={isError ? true : undefined}
             aria-describedby={describedBy}
@@ -277,7 +283,7 @@ export function DecafPasswordField(
                 name={showPassword ? "eye-off" : "eye"}
                 button
                 size={18}
-                disabled={disabled || readonly}
+                disabled={isDisabled || readonly}
                 className={resolvedTheme.toggleIcon}
                 ariaLabel={translate(
                   showPassword ? "common.hide_password" : "common.show_password"

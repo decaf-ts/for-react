@@ -98,7 +98,9 @@ function buildInputFieldClass(options: {
  * the label with required mark, the group wrapper, the native input with its mapped
  * attributes, the inline clear button of the browser picker types, the standalone field error
  * and the translated hint. The native input text is the single writer: external value or
- * control changes write the DOM only when `matchesFieldValue` is false.
+ * control changes write the DOM only when `matchesFieldValue` is false. `disabled` or a
+ * disabled bound control disables the native input and ignores edit and clear events; the
+ * bound control stays caller-owned and is never mutated.
  * @param {DecafInputFieldProps} props - Field binding, layout, validation and event props.
  * @returns {React.ReactElement} The rendered input field.
  * @memberOf module:for-react
@@ -150,6 +152,7 @@ export function DecafInputField(props: DecafInputFieldProps): React.ReactElement
   const darkClass = isDarkMode ? ReactEngineKeys.DARK_PALETTE_CLASS : "";
   const isError = effectiveError(error, field.error);
   const isSuccess = effectiveSuccess(success, field.success);
+  const isDisabled = disabled || Boolean(field.control?.disabled);
   const isReadonlyBranch =
     operation === OperationKeys.READ ||
     operation === OperationKeys.DELETE ||
@@ -206,7 +209,7 @@ export function DecafInputField(props: DecafInputFieldProps): React.ReactElement
     clearableType &&
     (clearInput || (!required && !!currentValue)) &&
     !!currentValue &&
-    !disabled &&
+    !isDisabled &&
     !readonly;
 
   if (isReadonlyBranch) {
@@ -238,7 +241,7 @@ export function DecafInputField(props: DecafInputFieldProps): React.ReactElement
   const inputClasses = buildInputFieldClass({
     sizeClass: resolvedTheme.size[size],
     className,
-    disabled,
+    disabled: isDisabled,
     error: isError,
     success: isSuccess,
     clearable: showClear,
@@ -253,6 +256,7 @@ export function DecafInputField(props: DecafInputFieldProps): React.ReactElement
     type === "number" ? (raw === "" ? null : +raw) : raw;
 
   const handleInput = (event: React.FormEvent<HTMLInputElement>): void => {
+    if (isDisabled) return;
     const raw = event.currentTarget.value;
     const parsed = parseValue(raw);
     pendingEchoRef.current = { raw, parsed };
@@ -268,6 +272,7 @@ export function DecafInputField(props: DecafInputFieldProps): React.ReactElement
   };
 
   const handleChange = (event: React.FormEvent<HTMLInputElement>): void => {
+    if (isDisabled) return;
     const raw = event.currentTarget.value;
     const parsed = parseValue(raw);
     pendingEchoRef.current = { raw, parsed };
@@ -283,6 +288,7 @@ export function DecafInputField(props: DecafInputFieldProps): React.ReactElement
   };
 
   const handleClear = (event: React.MouseEvent<HTMLButtonElement>): void => {
+    if (isDisabled) return;
     field.handleClearValue(event.nativeEvent);
     if (inputRef.current) inputRef.current.value = "";
     onValueChange?.(undefined);
@@ -336,6 +342,7 @@ export function DecafInputField(props: DecafInputFieldProps): React.ReactElement
             }
             spellCheck={spellcheck}
             readOnly={readonly}
+            disabled={isDisabled}
             autoFocus={autofocus}
             aria-required={required ? "true" : undefined}
             aria-invalid={isError ? true : undefined}

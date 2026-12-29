@@ -168,6 +168,7 @@ describe("DecafTextArea", () => {
         className: "extra-class",
         disabled: true,
       });
+      expect(textarea().disabled).toBe(true);
       for (const token of formFieldTheme.disabled.split(" ")) {
         expect(textarea().classList.contains(token)).toBe(true);
       }
@@ -178,6 +179,7 @@ describe("DecafTextArea", () => {
         formControl: control,
         className: "extra-class",
       });
+      expect(textarea().disabled).toBe(false);
       for (const token of formFieldTheme.success.split(" ")) {
         expect(textarea().classList.contains(token)).toBe(true);
       }
@@ -187,6 +189,42 @@ describe("DecafTextArea", () => {
       });
       media.dispose();
     }
+  });
+
+  it("disables the native textarea for the disabled prop and a disabled control", () => {
+    const onInput = jest.fn();
+    const onValueChange = jest.fn();
+    const disabledProp = renderTextArea({
+      name: "bio",
+      disabled: true,
+      onInput,
+      onValueChange,
+    });
+    const propTextarea = disabledProp.container.querySelector(
+      "textarea"
+    ) as HTMLTextAreaElement;
+    expect(propTextarea.disabled).toBe(true);
+    fireEvent.input(propTextarea, { target: { value: "typed" } });
+    expect(onInput).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
+    disabledProp.unmount();
+
+    const control = new RgxFormControl("initial");
+    control.disable();
+    const disabledControl = renderTextArea({
+      name: "bio",
+      formControl: control,
+      onInput,
+      onValueChange,
+    });
+    const controlTextarea = disabledControl.container.querySelector(
+      "textarea"
+    ) as HTMLTextAreaElement;
+    expect(controlTextarea.disabled).toBe(true);
+    fireEvent.input(controlTextarea, { target: { value: "typed" } });
+    expect(onInput).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(control.value).toBe("initial");
   });
 
   it("declares autoGrow without changing the rendered attributes", () => {

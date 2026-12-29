@@ -158,6 +158,9 @@ describe("DecafPasswordField", () => {
     });
     const toggle = () => container.querySelector("button") as HTMLButtonElement;
     expect(toggle().disabled).toBe(true);
+    expect((container.querySelector("input") as HTMLInputElement).disabled).toBe(
+      true
+    );
     fireEvent.click(toggle());
     expect((container.querySelector("input") as HTMLInputElement).type).toBe(
       "password"
@@ -171,6 +174,47 @@ describe("DecafPasswordField", () => {
     expect(container.querySelector("input")).toBeNull();
     expect(container.querySelector("button")).toBeNull();
     expect(container.textContent).toContain("••••••••");
+  });
+
+  it("disables the native input for the disabled prop and a disabled control", () => {
+    const onInput = jest.fn();
+    const onValueChange = jest.fn();
+    const disabledProp = renderPassword({
+      name: "password",
+      disabled: true,
+      onInput,
+      onValueChange,
+    });
+    const propInput = disabledProp.container.querySelector(
+      "input"
+    ) as HTMLInputElement;
+    expect(propInput.disabled).toBe(true);
+    fireEvent.input(propInput, { target: { value: "typed" } });
+    expect(onInput).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
+    disabledProp.unmount();
+
+    const control = new RgxFormControl("initial");
+    control.disable();
+    const disabledControl = renderPassword({
+      name: "password",
+      formControl: control,
+      value: "initial",
+      onInput,
+      onValueChange,
+    });
+    const controlInput = disabledControl.container.querySelector(
+      "input"
+    ) as HTMLInputElement;
+    expect(controlInput.disabled).toBe(true);
+    expect(
+      (disabledControl.container.querySelector("button") as HTMLButtonElement)
+        .disabled
+    ).toBe(true);
+    fireEvent.input(controlInput, { target: { value: "typed" } });
+    expect(onInput).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(control.value).toBe("initial");
   });
 
   it("labels the toggle with the translated show and hide password keys", () => {

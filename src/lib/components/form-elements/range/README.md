@@ -44,6 +44,9 @@ suffix, the shared error/hint contract and the `range.css` stylesheet.
 - Element classes: `dcf-range-input`, `w-full appearance-none rounded-full`, the size slot,
   the disabled or enabled track classes, the focus slot, caller `className` and the dark
   palette class.
+- `disabled` or a disabled bound control (`control.disabled`) sets the native `disabled`
+  attribute, applies the disabled track classes, drops the fill to `0%` and ignores
+  input/change events; the bound control stays caller-owned and is never mutated.
 - `range.css` carries `.dcf-range-input`, the webkit/moz thumb rules, the disabled thumb rules
   and the `.dcf-range-input.dcf-palette-dark` variant.
 
