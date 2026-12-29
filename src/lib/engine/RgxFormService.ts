@@ -1,8 +1,12 @@
+import { OperationKeys } from "@decaf-ts/db-decorators";
 import { Metadata, type Constructor } from "@decaf-ts/decoration";
 import {
+  formatDate,
   Model,
   ModelKeys,
+  parseDate,
   Primitives,
+  Validation,
 } from "@decaf-ts/decorator-validation";
 import {
   escapeHtml,
@@ -11,6 +15,7 @@ import {
   parseToNumber,
 } from "@decaf-ts/ui-decorators";
 import type { FieldProperties } from "@decaf-ts/ui-decorators";
+import { BaseComponentProps } from "./constants.js";
 import type { IFormComponentProperties } from "./interfaces.js";
 import {
   RgxAbstractControl,
@@ -18,11 +23,17 @@ import {
   RgxFormControl,
   RgxFormGroup,
 } from "./form-controls.js";
-import type { RgxFormParent } from "./form-controls.js";
+import type {
+  RgxFormParent,
+  RgxValidationErrors,
+  RgxValidatorFn,
+} from "./form-controls.js";
 import {
   asLength,
+  cleanSpaces,
   dateFromString,
   isDefinitionVisibilityHidden,
+  isValidDate,
 } from "../utils/helpers.js";
 import {
   ControlFieldProps,
@@ -105,6 +116,21 @@ export class RgxFormService {
    */
   static markAsField(control: RgxAbstractControl): void {
     this.displayOnly.delete(control);
+  }
+
+  /**
+   * @description Tells whether a form group has an active display control with no value.
+   * @summary Lets a form keep emitting submit when it holds only display elements.
+   * @param {RgxFormGroup} formGroup - Group to inspect.
+   * @return {boolean} `true` when at least one active visible display control is empty.
+   */
+  static hasEmptyDisplay(formGroup: RgxFormGroup): boolean {
+    return Object.values(formGroup.controls).some(
+      (control) =>
+        this.isEmptyDisplay(control) &&
+        (control.enabled || formGroup.disabled) &&
+        !this.resolvesHidden(this.getPropsFromControl(control))
+    );
   }
 
   /**
@@ -288,6 +314,36 @@ export class RgxFormService {
       return cloned;
     }
     throw new Error("Unsupported control type");
+  }
+
+  /**
+   * @description Checks whether a primary key value is unique in its form array.
+   * @param {RgxFormGroup} formGroup - Row group to check.
+   * @param {OperationKeys} [_operation=OperationKeys.CREATE] - Active operation.
+   * @param {number} [index] - Index of the row; defaults to the last row.
+   * @return {boolean} `false` when another row already holds the same primary key.
+   */
+  static isUniqueOnGroup(
+    formGroup: RgxFormGroup,
+    _operation: OperationKeys = OperationKeys.CREATE,
+    index?: number
+  ): boolean {
+    void _operation;
+    const formArray = formGroup.parent as RgxFormArray;
+    if (!formArray) return true;
+    if (index === undefined || index === null) index = formArray.length - 1;
+    const pk = this.getComponentPropsFromGroupArray(
+      formArray,
+      BaseComponentProps.PK as string
+    ) as string;
+    const controlName = Object.keys(formGroup.controls)[0];
+    if (controlName !== pk || !pk) return true;
+    const controlValue = cleanSpaces(`${formGroup.get(pk)?.value}`, true);
+    return !formArray.controls.some((group, i) => {
+      if (!(group instanceof RgxFormGroup)) return false;
+      const value = cleanSpaces(`${group.get(pk)?.value}`, true);
+      return i !== index && value === controlValue;
+    });
   }
 
   /**
@@ -680,7 +736,112 @@ export class RgxFormService {
   }
 
   /**
+   * @description Validates every field of a control tree.
+   * @summary Marks controls touched and dirty, runs validators, applies the form-array
+   * required/disabled rules and skips hidden controls without `includeHidden`.
+   * @param {RgxAbstractControl} control - Control to validate.
+   * @param {string} [pk] - Optional primary key name for uniqueness validation.
+   * @param {string} [path] - Optional path to the control.
+   * @return {boolean} `true` when the control is valid or disabled.
+   * @throws {Error} When no control is found or the type is unknown.
+   */
+  static validateFields(
+    control: RgxAbstractControl,
+    pk?: string,
+    path?: string
+  ): boolean {
+    control = path
+      ? (control.get(path) as RgxAbstractControl)
+      : control;
+    if (!control)
+      throw new Error(`No control found at path: ${path || "root"}.`);
+    const isAllowed = [RgxFormArray, RgxFormGroup, RgxFormControl].some(
+      (type) => control instanceof type
+    );
+    if (!isAllowed)
+      throw new Error(`Unknown control type at: ${path || "root"}`);
+    const controlProps = this.getPropsFromControl(control);
+    if (this.resolvesHidden(controlProps)) return true;
+    control.markAsTouched();
+    control.markAsDirty();
+    control.updateValueAndValidity({ emitEvent: true });
+    if (control instanceof RgxFormGroup) {
+      Object.values(control.controls).forEach((childControl) => {
+        this.validateFields(childControl);
+      });
+    }
+    if (control instanceof RgxFormArray) {
+      const totalGroups = control.length;
+      const hasValid = control.controls.some((child) => child.valid);
+      const parentProps = (control.componentProps || {}) as KeyValue;
+      const childControl = control.at(0);
+      if (totalGroups === 1 && childControl) {
+        const parent = childControl.parent as RgxAbstractControl;
+        if (!parentProps.required) {
+          parent.setErrors(null);
+          parent.updateValueAndValidity({ emitEvent: true });
+          const value = childControl.value as KeyValue;
+          const hasValue =
+            parentProps.isMultiple &&
+            Object.keys(value).some(
+              (key) =>
+                value[key] !== null &&
+                value[key] !== undefined &&
+                value[key] !== ""
+            );
+          if (!hasValue) childControl.disable();
+        } else {
+          this.validateFields(childControl);
+        }
+      } else if (totalGroups > 1 && hasValid) {
+        for (let i = control.length - 1; i >= 0; i--) {
+          const child = control.at(i) as RgxAbstractControl;
+          if (!child.valid) {
+            const parent = child.parent as RgxAbstractControl;
+            parent.setErrors(null);
+            parent.updateValueAndValidity({ emitEvent: true });
+            child.disable();
+          } else {
+            this.validateFields(child);
+          }
+        }
+      } else {
+        Object.values(control.controls).forEach((child) => {
+          this.validateFields(child);
+        });
+      }
+    }
+    return control.disabled ? true : control.valid;
+  }
+
+  /**
+   * @description Builds control validators from field props.
+   * @param {KeyValue} props - Field properties.
+   * @return {RgxValidatorFn[]} Control validators.
+   * @private
+   */
+  private static validatorsFromProps(props: KeyValue): RgxValidatorFn[] {
+    const supportedValidationKeys = Validation.keys();
+    return Object.keys(props)
+      .filter((key) => supportedValidationKeys.includes(key))
+      .filter((key) => key !== "type" && key !== "design:type")
+      .filter((key) => props[key] !== false && props[key] != null)
+      .map((key) => {
+        const legacy = ValidatorFactory.spawn(
+          props as unknown as FieldProperties,
+          key
+        );
+        const validator: RgxValidatorFn = (control) => {
+          const error = legacy(control.value);
+          return error ? ({ [key]: error } as RgxValidationErrors) : null;
+        };
+        return validator;
+      });
+  }
+
+  /**
    * @description Creates a form control from field properties.
+   * @summary Preserves falsy seeds, normalizes date seeds and attaches validators.
    * @param {FieldProperties} props - Field properties.
    * @param {FieldUpdateMode} [updateMode="change"] - Update mode.
    * @return {RgxFormControl} The created control.
@@ -691,16 +852,59 @@ export class RgxFormService {
     updateMode: FieldUpdateMode = "change"
   ): RgxFormControl {
     const propsRecord = asRecord(props);
+    const validators = this.validatorsFromProps(propsRecord);
     const rawValue: unknown = props.value;
-    const value =
-      rawValue !== undefined && rawValue !== null ? rawValue : undefined;
+    let value: unknown = undefined;
+    if (rawValue !== undefined && rawValue !== null) {
+      if (props.type === HTML5InputTypes.CHECKBOX) value = rawValue;
+      else if (
+        props.type === HTML5InputTypes.DATE ||
+        props.type === HTML5InputTypes.DATETIME_LOCAL
+      )
+        value = this.seedDate(props);
+      else value = rawValue;
+    }
     const updateOn = (propsRecord["updateMode"] ??
       propsRecord["updateOn"] ??
       updateMode) as FieldUpdateMode;
     return new RgxFormControl(value, {
+      validators,
       updateOn,
       disabled: props.disabled,
     });
+  }
+
+  /**
+   * @description Normalizes a DATE or DATETIME_LOCAL seed.
+   * @param {FieldProperties} props - Field properties carrying type, format and value.
+   * @return {unknown} The normalized seed, verbatim unformatted string, or `undefined`.
+   * @private
+   */
+  private static seedDate(props: FieldProperties): unknown {
+    const raw: unknown = props.value;
+    const pattern =
+      props.type === HTML5InputTypes.DATE
+        ? "yyyy-MM-dd"
+        : "yyyy-MM-ddTHH:mm";
+    let date: Date | undefined;
+    if (raw instanceof Date) {
+      date = raw;
+    } else if (typeof props.format === "string" && props.format) {
+      try {
+        date = parseDate(props.format, raw as string);
+      } catch {
+        return undefined;
+      }
+    } else {
+      return raw;
+    }
+    if (
+      !date ||
+      (date instanceof Date && Number.isNaN(date.getTime())) ||
+      !isValidDate(date)
+    )
+      return undefined;
+    return formatDate(date, pattern);
   }
 
   /**
