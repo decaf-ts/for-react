@@ -103,3 +103,169 @@ All green at base `8caaf023a83814b52d7956e48b61443644bdc3e4` (see `evidence/base
 
 - planner: not available
 - implementer: not available
+
+## Implementer report - S1 to S3 (partial run)
+
+Code index: no index - use the paths below -> no `.codegraph/` or `graphify-out/` exists in this checkout; the
+prompt's Code map paths, the for-angular reference files and the R10 React files were read directly.
+
+### Commits
+
+- S1 select and multi-select: `6d6b263dbb20144c4d300b68783e8d76f66c3535`
+- S2 multi-input and file-input: `c4658dd8b88e49b888bad748ed28baf75266eccd`
+- S3 date-picker and time-picker (with the forced `flatpickr` `^4.6.13` dependency and `npm run do-install`
+  lockfile refresh): `6b7280d6a7f4f93a694d0738d70569475f60f67d`
+
+### What was built
+
+- S1: `select/select-combobox.ts` (`useRgxCombobox` shared hook), `select/theme.ts`, `select/DecafSelect.tsx`
+  (native combobox and Ionic `IonSelect` branches, `resolveSelectInterface`, `DecafSelectHandle`, clear strip,
+  read branch, `onListenEvent`), `multi-select/theme.ts`, `multi-select/DecafMultiSelect.tsx` (chips, removable
+  selection, multiselectable panel, selection change contract), READMEs, CSF3 stories, `select.spec.tsx`,
+  `multi-select.spec.tsx`, `form-elements-pickers-contract.spec.tsx`, `form-elements-pickers-theme-parity.spec.ts`.
+- S2: `multi-input/theme.ts`, `multi-input/multi-input.css`, `multi-input/DecafMultiInput.tsx` (IonReorderGroup
+  rows, clean payload, keyboard reorder, maxItems counter, read branch), `file-input/theme.ts`,
+  `file-input/DecafFileInput.tsx` (validation, base64/files serialization, preview row, focus moves, live region,
+  read branch), READMEs, stories, `multi-input.spec.tsx`, `file-input.spec.tsx`, contract/parity extended.
+- S3: `package.json` adds `"flatpickr": "^4.6.13"` in `dependencies` (only entry changed; `package-lock.json`
+  refreshed by `npm run do-install`), `date-picker/theme.ts`, `date-picker/date-picker.css`,
+  `date-picker/DecafDatePicker.tsx` (lazy Flatpickr effect, localized alt formats, typed invalid-text guard,
+  clear strip, visible alt-input attribute sync), `time-picker/theme.ts`, `time-picker/DecafTimePicker.tsx`
+  (lazy time-only Flatpickr, `H:i` contract), READMEs, stories (date-picker story imports
+  `flatpickr/dist/flatpickr.min.css`), `date-picker.spec.tsx`, `time-picker.spec.tsx`, contract/parity extended.
+
+### Proofs run (verbatim results)
+
+```text
+=== form-elements-pickers-contract.spec.tsx
+PASS tests/unit/components/form-elements-pickers-contract.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Time:        0.803 s, estimated 1 s
+=== form-elements-pickers-theme-parity.spec.ts
+PASS tests/unit/components/form-elements-pickers-theme-parity.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Time:        0.615 s, estimated 1 s
+=== select.spec.tsx
+PASS tests/unit/components/select.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       20 passed, 20 total
+Time:        0.858 s, estimated 1 s
+=== multi-select.spec.tsx
+PASS tests/unit/components/multi-select.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       11 passed, 11 total
+Time:        0.702 s, estimated 1 s
+=== multi-input.spec.tsx
+PASS tests/unit/components/multi-input.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       13 passed, 13 total
+Time:        0.798 s, estimated 1 s
+=== file-input.spec.tsx
+PASS tests/unit/components/file-input.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       17 passed, 17 total
+Time:        0.731 s, estimated 1 s
+=== date-picker.spec.tsx
+PASS tests/unit/components/date-picker.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       11 passed, 11 total
+Time:        0.764 s, estimated 1 s
+=== time-picker.spec.tsx
+PASS tests/unit/components/time-picker.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Time:        1.125 s
+=== tsc
+TypeScript: No errors found
+tsc exit=0
+```
+
+Scoped ESLint on all S1-S3 component folders and specs: `ESLint: No issues found`. A temporary real-Flatpickr
+smoke spec (jsdom init/value formatting/unmount plus typed valid/invalid Enter) passed and was removed before the
+S3 commit. Full row gates (`npm run test:all`, `npm run build:prod && npm run test:lib`, `npm run test:circular`,
+`check-program.mjs`, `npm run build-storybook`) and S4/S5 proofs are left for S5.
+
+### Deviations and flagged decisions
+
+DECISION FLAGGED FOR REVIEW: parity spec carries the partial test name `matches SELECT_SEARCH_THRESHOLD to the
+for-angular reference` in S1-S3 vs the final checks name `matches SELECT_SEARCH_THRESHOLD and
+FOLDER_INPUT_ICON_SIZE to the for-angular reference` - `folder-input/theme.ts` does not exist before S4, so the
+FOLDER_INPUT_ICON_SIZE assertion and the combined test name are deferred to S4/S5.
+
+DECISION FLAGGED FOR REVIEW: `DecafDatePicker` renders the Flatpickr source input with an explicit
+`type="hidden"` prop vs letting Flatpickr toggle the type imperatively - React re-renders cleared Flatpickr's
+runtime `type="hidden"`, leaving two visible inputs; the explicit hidden prop keeps only the synced visible alt
+input rendered after initialization.
+
+DECISION FLAGGED FOR REVIEW: the S1-S3 contract and parity specs cover the components delivered so far (select,
+multi-select, multi-input, file-input, date-picker, time-picker); the folder-input entry and
+`FOLDER_INPUT_ICON_SIZE` parity assertion complete them in S4/S5.
+
+The date-picker component imports `date-picker.css` itself (in addition to the stylesheet being picked up by
+`scripts/bundle-styles.mjs`) so the `.flatpickr-wrapper` width rule also reaches Storybook and consumers;
+`flatpickr/dist/flatpickr.min.css` remains a story/consumer import per the plan.
+
+### Frontend report
+
+Reference Map:
+
+- Target components: `src/lib/components/form-elements/{select,multi-select,multi-input,date-picker,time-picker,file-input}/`
+  (S4 folder-input remains).
+- Analog: `../for-angular/src/lib/components/form-elements/select/select.component.ts:84`,
+  `../for-angular/src/lib/components/form-elements/select/select.component.html:1`,
+  `../for-angular/src/lib/components/form-elements/select/theme.ts:94`,
+  `../for-angular/src/lib/components/form-elements/multi-select/multi-select.component.ts:68`,
+  `../for-angular/src/lib/components/form-elements/multi-input/multi-input.component.ts:72`,
+  `../for-angular/src/lib/components/form-elements/file-input/file-input.component.ts:85`,
+  `../for-angular/src/lib/components/form-elements/date-picker/date-picker.component.ts:72`,
+  `../for-angular/src/lib/components/form-elements/time-picker/time-picker.component.ts:65`.
+- React analogs consumed: `src/lib/components/form-elements/input-field/DecafInputField.tsx:112`,
+  `src/lib/components/form-elements/label/DecafLabel.tsx:70`,
+  `src/lib/components/form-elements/error-message/DecafFieldError.tsx:50`,
+  `src/lib/components/form-elements/form-field-props.ts:38,184,232,271,301,317`,
+  `src/lib/hooks/useRgxField.ts:145`, `src/lib/hooks/useRgxSelectorField.ts:85`,
+  `src/lib/hooks/useRgxOverlayPanel.ts:71`, `src/lib/components/dropdown/DecafDropdown.tsx:183`.
+- Kit primitives composed: `src/lib/components/button/DecafButton.tsx:156`,
+  `src/lib/components/icon/DecafIcon.tsx:95`, `src/lib/components/image/DecafImage.tsx:52`, plus the shared
+  label/error/input-field components and Ionic `IonSelect`/`IonSelectOption`/`IonReorderGroup`/`IonReorder`.
+- Styles and tokens inherited: `src/lib/engine/form-field-config.ts:43` (`formFieldTheme`),
+  `src/lib/components/form-elements/input-field/theme.ts:66`, `src/lib/utils/helpers.ts:1005` (`mergeTheme`),
+  `src/lib/engine/constants.ts:27` (`ReactEngineKeys.DARK_PALETTE_CLASS`), `src/lib/services/RgxContext.tsx:161`
+  (`useTranslate`), `src/lib/services/RgxContext.tsx:181` (`useCurrentLang`).
+- Repository rules applied: `workdocs/ai/skills/decaf-react-component/SKILL.md:18` (folder layout, type-only
+  themes, function components, `ref` handle), `AGENTS.md` gate list and commit format.
+
+Deviations from the analog and why:
+
+- Angular class inheritance between select and multi-select is replaced by the shared `useRgxCombobox` hook
+  (`select-combobox.ts`); React function components expose `open`/`close`/`toggleDropdown` through the React 19
+  `ref` handle instead of template methods; `parseSelectLabel` is intentionally not ported (plan doors 1, 2, 4).
+- Multi-select omits the unused inherited select interface props (plan door 5).
+- Date picker hides the source input explicitly and syncs attributes/classes onto Flatpickr's visible alt input;
+  the Angular `required` spec conflict is resolved as `aria-required` only (plan assumptions).
+- Multi-input's Row inputs are controlled React inputs using the clean-payload comparison effect; Ionic reorder
+  events use the Ionic 9 React `onIonReorderEnd` detail contract.
+- File input follows the R03 control snapshot/subscription and never binds a control value writer to the native
+  file input.
+
+Quality checklist:
+
+- Decoration: `verified` - no reflex decoration added; classes come from the for-angular theme constants byte for
+  byte (parity specs pass).
+- States and feedback: `verified` - editable/read branches, disabled, error, success, clearable, empty and
+  loading-less S1-S3 states covered by the component specs; folder-input states remain for S4.
+- Accessibility: `verified` - semantic roles, unique accessible names, keyboard models, focus moves/restores,
+  live regions and described-by order proven in `select.spec.tsx`, `multi-select.spec.tsx`,
+  `multi-input.spec.tsx`, `file-input.spec.tsx`, `date-picker.spec.tsx`, `time-picker.spec.tsx`.
+- Visual verification: `not visually verified` - S4 folder-input stories do not exist yet and the Storybook
+  build/visual pass belongs to S5 C50; owner must check the S1-S3 stories (`Form Elements/Select`,
+  `Form Elements/Multi Select`, `Form Elements/Multi Input`, `Form Elements/File Input`,
+  `Form Elements/Date Picker`, `Form Elements/Time Picker`) in light/dark at 375 px and 1280 px, the select
+  combobox and Ionic branches, multi-select chips, multi-input add/remove/keyboard reorder, date picker
+  calendar/typed commit/clear, time picker selection, file preview/removal and dark palette screenshots.
+
+Kit findings worth a ticket: none from this partial run.
+
+Tokens: implementer harness token usage not available.
