@@ -8,7 +8,7 @@ import { RgxFileUpload } from "../../src/lib/components/file-upload/RgxFileUploa
 import { RgxFilter } from "../../src/lib/components/filter/RgxFilter";
 import { RgxList } from "../../src/lib/components/list/RgxList";
 import { RgxListItem } from "../../src/lib/components/list-item/RgxListItem";
-import { RgxModal } from "../../src/lib/components/modal/RgxModal";
+import { DecafModal } from "../../src/lib/components/modal/DecafModal";
 import { RgxModelBuilder } from "../../src/lib/components/model-builder/RgxModelBuilder";
 import { RgxPagination } from "../../src/lib/components/pagination/RgxPagination";
 import { RgxSearchbar } from "../../src/lib/components/searchbar/RgxSearchbar";
@@ -144,14 +144,22 @@ describe("components", () => {
     expect(screen.getByText("a.png")).toBeInTheDocument();
   });
 
-  it("renders modals through a portal", () => {
+  it("renders DecafModal through IonModal", async () => {
     render(
-      <RgxModal isOpen title="Dialog">
-        Modal body
-      </RgxModal>
+      <DecafModal
+        isOpen
+        uid="components-modal"
+        title="Dialog"
+        inlineContent="Modal body"
+      />
     );
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByText("Modal body")).toBeInTheDocument();
+    const ion = document.querySelector("ion-modal") as HTMLElement;
+    expect(ion).toBeTruthy();
+    ion.dispatchEvent(new CustomEvent("ionMount"));
+    await waitFor(() =>
+      expect(screen.getByText("Modal body")).toBeInTheDocument()
+    );
+    expect(document.querySelector('section[role="dialog"]')).toBeTruthy();
   });
 
   it("renders stepped forms and advances pages", () => {

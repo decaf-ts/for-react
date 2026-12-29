@@ -9,8 +9,13 @@ import type { Preview } from "@storybook/react-vite";
 import "../src/tailwind.css";
 import "../src/assets/theme/overrides/ionic.css";
 import { setupDecafIonic } from "../src/lib/shared/ionic";
+import { I18nLoader } from "../src/lib/i18n/Loader";
+import en from "../src/lib/i18n/data/en.json";
+import pt from "../src/lib/i18n/data/pt.json";
 
 setupDecafIonic();
+I18nLoader.cache["en"] = { ...(I18nLoader.cache["en"] ?? {}), ...en };
+I18nLoader.cache["pt"] = { ...(I18nLoader.cache["pt"] ?? {}), ...pt };
 
 const preview: Preview = {
   tags: ["autodocs"],

@@ -48,59 +48,14 @@ import {
   uiModelOf,
   uiPropertiesOf,
 } from "./decoration-readers.js";
-import type { RgxModalProps } from "../components/modal/RgxModal.js";
-import { presentRgxModal } from "../components/modal/RgxModal.js";
 import { defaultRouterService } from "../services/RgxRouterService.js";
+import {
+  FORM_FALLBACK_TAG,
+  LIST_CONTAINER_TAG,
+  resolveModelComponent as resolveModel,
+} from "./model-resolution.js";
 import { getRgxToast } from "../utils/RgxToast.js";
 import { getRgxSpinner } from "../utils/RgxSpinner.js";
-
-function presentModalBridge(props: RgxModalProps): IDecafModal {
-  let handle: ReturnType<typeof presentRgxModal>;
-  const ensurePresented = () => {
-    if (!handle) handle = presentRgxModal({ ...props, isOpen: true });
-    return handle;
-  };
-  const bridge: Record<string, unknown> = {
-    isOpen: true,
-    title: props.title,
-    tag: props.tag,
-    options: props.options,
-    globals: props.globals,
-    inlineContent: props.inlineContent,
-    inlineContentPosition: props.inlineContentPosition ?? "bottom",
-    fullscreen: props.fullscreen ?? false,
-    expandable: props.expandable ?? false,
-    borders: props.borders ?? true,
-    lightBox: props.lightBox ?? false,
-    headerTransparent: props.headerTransparent ?? false,
-    headerBackground: props.headerBackground ?? "transparent",
-    showHeader: props.showHeader ?? true,
-    showCloseButton: props.showCloseButton ?? true,
-    expanded: false,
-    iconColor: "",
-    willDismissEvent: { emit: () => undefined },
-    ngOnInit: async () => undefined,
-    prepare: async () => undefined,
-    parseInlineContent: () => undefined,
-    create: async () => {
-      ensurePresented();
-      return bridge;
-    },
-    present: async () => {
-      ensurePresented();
-    },
-    handleEvent: async () => undefined,
-    handleWillDismiss: async () => ({}),
-    handleExpandToggle: () => undefined,
-    cancel: async () => {
-      ensurePresented()?.dismiss("cancel");
-    },
-    confirm: async (event?: unknown) => {
-      ensurePresented()?.dismiss("confirm", event);
-    },
-  };
-  return bridge as unknown as IDecafModal;
-}
 
 function generateRendererId() {
   return Math.random().toString(36).replace(".", "");
@@ -125,10 +80,10 @@ export class RgxRenderingEngine extends RenderingEngine<
   static readonly HIDDEN_ON_KEY = HIDDEN_ON_KEY;
 
   /** @description Fixed selector used when a model declares list mode. */
-  static readonly LIST_CONTAINER_TAG = "ngx-decaf-list";
+  static readonly LIST_CONTAINER_TAG = LIST_CONTAINER_TAG;
 
   /** @description Fallback form renderer for CRUD operations on list-only models. */
-  static readonly FORM_FALLBACK_TAG = "ngx-decaf-crud-form";
+  static readonly FORM_FALLBACK_TAG = FORM_FALLBACK_TAG;
 
   /** @description Cached list item metadata keyed by decorated model class. */
   private static readonly listItemMetadata = new WeakMap<
@@ -278,17 +233,7 @@ export class RgxRenderingEngine extends RenderingEngine<
       operation?: string;
     } = {}
   ): string | ComponentType | undefined {
-    if (opts.explicitTag) return opts.explicitTag;
-    const ctor = modelConstructorOf(model);
-    if (!ctor) return undefined;
-    const support = RgxRenderingEngine.modelSupport(ctor);
-    if (!support) return undefined;
-    const tag = uiModelOf(ctor)?.tag;
-    if (opts.operation && (tag || (support.list && !support.form))) {
-      return tag ?? RgxRenderingEngine.FORM_FALLBACK_TAG;
-    }
-    if (support.list) return RgxRenderingEngine.LIST_CONTAINER_TAG;
-    return tag;
+    return resolveModel(model, opts);
   }
 
   /**
@@ -650,46 +595,62 @@ export class RgxRenderingEngine extends RenderingEngine<
     return defaultRouterService as unknown as IDecafRouter;
   }
 
+  /**
+   * @description Returns the shared toast helper singleton.
+   * @summary Delegates to {@link getRgxToast}; options configure the singleton on first creation
+   * only and later calls keep the existing instance.
+   * @param {DecafToastOptions} options - Toast configuration applied on first creation.
+   * @return {Promise<IDecafToast>} The `RgxToast` singleton.
+   */
   override async getToast(options: DecafToastOptions): Promise<IDecafToast> {
-    const toast = getRgxToast(options);
-    return {
-      options,
-      error: (message: string) => toast.error(message),
-      warn: (message: string) => toast.warn(message),
-      success: async (message: string) => {
-        await toast.success(message);
-      },
-      show: async (message: string, overrides?: DecafToastOptions) => {
-        await toast.show(message, overrides);
-      },
-      create: async (overrides: DecafToastOptions) => {
-        await toast.show(overrides.message, overrides);
-        return {};
-      },
-    };
+    return getRgxToast(options);
   }
 
+  /**
+   * @description Returns the shared loading-overlay helper singleton.
+   * @summary Delegates to {@link getRgxSpinner}; options configure the singleton on first
+   * creation only and later calls keep the existing instance.
+   * @param {DecafSpinnerOptions} options - Loading overlay configuration applied on first creation.
+   * @return {Promise<IDecafSpinner>} The `RgxSpinner` singleton.
+   */
   override async getSpinner(
     options: DecafSpinnerOptions
   ): Promise<IDecafSpinner> {
-    const spinner = getRgxSpinner(options);
-    return {
-      isVisible: () => spinner.isVisible(),
-      show: async (message, overrides) =>
-        spinner.show(message, overrides),
-      update: async (message, isProgressUpdate) =>
-        spinner.update(message, isProgressUpdate),
-      remove: async () => spinner.remove(),
-      getOptions: async (overrides, message) =>
-        spinner.getOptions(overrides, message),
-      getMessage: async () => spinner.getMessage(),
-    };
+    return getRgxSpinner(options);
   }
 
+  /**
+   * @description Creates, prepares and presents a modal component.
+   * @summary Lazily loads the modal helper (no static import from the modal folder), defaults
+   * `globals.operation` to `OperationKeys.CREATE` when absent and returns the presented
+   * `IDecafModal` adapter. Rejects with an `InternalError` when no `document` is available.
+   * @template C - Decaf component contract the props are partial of.
+   * @param {Partial<C>} component - Properties applied to the modal.
+   * @return {Promise<IDecafModal>} The presented modal adapter.
+   * @throws {InternalError} When no `document` is available to mount the modal.
+   */
   override async getModal<C extends DecafComponent<Model>>(
     component: Partial<C>
   ): Promise<IDecafModal> {
-    return presentModalBridge(component as unknown as RgxModalProps);
+    if (typeof document === "undefined") {
+      throw new InternalError(
+        "RgxRenderingEngine.getModal() requires a document to mount the modal; no document is available on the server."
+      );
+    }
+    const inputs = { ...(component as Record<string, unknown>) };
+    const globals = { ...((inputs["globals"] as KeyValue | undefined) ?? {}) };
+    if (!globals["operation"]) globals["operation"] = OperationKeys.CREATE;
+    inputs["globals"] = globals;
+    const { presentModal } = await import(
+      "../components/modal/modal.helpers.js"
+    );
+    const modal = await presentModal(inputs as never);
+    if (!modal) {
+      throw new InternalError(
+        "RgxRenderingEngine.getModal() requires a document to mount the modal; no document is available on the server."
+      );
+    }
+    return modal;
   }
 
   private renderChildren(

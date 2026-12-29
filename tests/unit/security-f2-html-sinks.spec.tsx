@@ -10,10 +10,10 @@
  * re-introduces a raw sink fails here.
  */
 import React from "react";
-import { render } from "@testing-library/react";
+import { act, render, waitFor } from "@testing-library/react";
 import { DecafCardDescription } from "../../src/lib/components/card/DecafCardDescription";
 import { DecafEmptyState } from "../../src/lib/components/empty-state/DecafEmptyState";
-import { RgxModal } from "../../src/lib/components/modal/RgxModal";
+import { DecafModal } from "../../src/lib/components/modal/DecafModal";
 
 const PAYLOAD =
   '<b>bold</b><script>window.__f2Xss=true</script><img src=x onerror=alert(1)><a href="javascript:alert(1)">x</a>';
@@ -65,13 +65,28 @@ describe("[SAA-2140 F2] DecafCardDescription content sanitization", () => {
   });
 });
 
-describe("[SAA-2140 F2] RgxModal inlineContent sanitization", () => {
+describe("[SAA-2140 F2] DecafModal inlineContent sanitization", () => {
   beforeEach(() => {
     (window as WindowWithFlag).__f2Xss = false;
   });
 
-  it("sanitizes string inlineContent inside the open portal", () => {
-    render(<RgxModal isOpen title="Dialog" inlineContent={PAYLOAD} />);
+  it("sanitizes string inlineContent inside the open modal", async () => {
+    render(
+      <DecafModal
+        isOpen
+        uid="security-modal"
+        title="Dialog"
+        inlineContent={PAYLOAD}
+      />
+    );
+    const ion = document.querySelector("ion-modal") as HTMLElement;
+    expect(ion).not.toBeNull();
+    act(() => {
+      ion.dispatchEvent(new CustomEvent("ionMount"));
+    });
+    await waitFor(() =>
+      expect(document.querySelector(".dcf-modal-content")).not.toBeNull()
+    );
 
     const content = document.querySelector<HTMLElement>(".dcf-modal-content");
     expect(content).not.toBeNull();

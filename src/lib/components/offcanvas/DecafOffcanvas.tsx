@@ -18,7 +18,7 @@ import React, {
 import type { Model } from "@decaf-ts/decorator-validation";
 import { useTranslate } from "../../services/RgxContext.js";
 import { useRgxBase } from "../../hooks/useRgxBase.js";
-import { RgxRenderingEngine } from "../../engine/RgxRenderingEngine.js";
+import { resolveModelComponent } from "../../engine/model-resolution.js";
 import { RgxComponentRenderer } from "../component-renderer/RgxComponentRenderer.js";
 import { DecafButton } from "../button/DecafButton.js";
 import { DecafIcon } from "../icon/DecafIcon.js";
@@ -594,9 +594,7 @@ export function DecafOffcanvas(
     .trim();
 
   const titleText = translatable ? translate(title) : title;
-  const resolvedModelTag = model
-    ? RgxRenderingEngine.resolveModelComponent(model)
-    : undefined;
+  const resolvedModelTag = model ? resolveModelComponent(model) : undefined;
   const rendererGlobals: KeyValue = globals ?? {};
 
   return (

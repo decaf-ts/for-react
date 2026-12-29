@@ -25,7 +25,7 @@ import {
   type OffcanvasSide,
   type OffcanvasState,
 } from "../../../src/lib/components/offcanvas/theme";
-import { RgxRenderingEngine } from "../../../src/lib/engine/RgxRenderingEngine";
+import * as modelResolution from "../../../src/lib/engine/model-resolution";
 import { RgxComponentRegistry } from "../../../src/lib/engine/ComponentRegistry";
 import type { KeyValue } from "../../../src/lib/engine/types";
 
@@ -493,7 +493,7 @@ describe("DecafOffcanvas", () => {
     expect(received["operation"]).toBe("read");
 
     const resolveSpy = jest
-      .spyOn(RgxRenderingEngine, "resolveModelComponent")
+      .spyOn(modelResolution, "resolveModelComponent")
       .mockReturnValue("ngx-decaf-offcanvas-spec-model");
     rerender({
       model: new OffcanvasProbeModel({ name: "offcanvas-model" }),

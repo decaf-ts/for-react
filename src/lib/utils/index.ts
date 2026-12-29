@@ -8,5 +8,6 @@ export * from "./helpers.js";
 export * from "./constants.js";
 export * from "./DecafFakerRepository.js";
 export * from "./structured-output.js";
+export * from "./overlay-host.js";
 export * from "./RgxSpinner.js";
 export * from "./RgxToast.js";

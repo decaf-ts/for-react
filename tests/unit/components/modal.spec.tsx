@@ -24,7 +24,7 @@ import {
   type DecafModalProps,
 } from "../../../src/lib/components/modal/DecafModal";
 import { modalTheme } from "../../../src/lib/components/modal/theme";
-import { RgxRenderingEngine } from "../../../src/lib/engine/RgxRenderingEngine";
+import * as modelResolution from "../../../src/lib/engine/model-resolution";
 import { RgxComponentRegistry } from "../../../src/lib/engine/ComponentRegistry";
 import type { KeyValue } from "../../../src/lib/engine/types";
 
@@ -739,7 +739,7 @@ describe("DecafModal", () => {
 
   it("renders the model hop through RgxComponentRenderer and prefers it over tag", async () => {
     const resolveSpy = jest
-      .spyOn(RgxRenderingEngine, "resolveModelComponent")
+      .spyOn(modelResolution, "resolveModelComponent")
       .mockReturnValue("ngx-decaf-modal-model");
     const { mountBody } = renderModal({
       uid: "modal-model",
@@ -785,7 +785,7 @@ describe("DecafModal", () => {
     expect(typeof received["onListenEvent"]).toBe("function");
 
     jest
-      .spyOn(RgxRenderingEngine, "resolveModelComponent")
+      .spyOn(modelResolution, "resolveModelComponent")
       .mockReturnValue(undefined);
     rerender({
       uid: "modal-tag",
@@ -801,7 +801,7 @@ describe("DecafModal", () => {
 
   it("ignores field events and confirms or cancels on child emissions", async () => {
     jest
-      .spyOn(RgxRenderingEngine, "resolveModelComponent")
+      .spyOn(modelResolution, "resolveModelComponent")
       .mockReturnValue("ngx-decaf-modal-model");
     const { mountBody, ion } = renderModal({
       uid: "modal-events",

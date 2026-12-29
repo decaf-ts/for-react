@@ -19,7 +19,7 @@ import type { Model } from "@decaf-ts/decorator-validation";
 import { useTranslate } from "../../services/RgxContext.js";
 import { useRgxBase } from "../../hooks/useRgxBase.js";
 import { ActionRoles, ReactEngineKeys } from "../../engine/constants.js";
-import { RgxRenderingEngine } from "../../engine/RgxRenderingEngine.js";
+import { resolveModelComponent } from "../../engine/model-resolution.js";
 import { RgxComponentRenderer } from "../component-renderer/RgxComponentRenderer.js";
 import { DecafButton } from "../button/DecafButton.js";
 import { DecafIcon } from "../icon/DecafIcon.js";
@@ -708,9 +708,9 @@ export function DecafModal(props: DecafModalProps): React.ReactElement {
 
   let mainContent: React.ReactNode = null;
   if (effectiveModel) {
-    const resolvedTag = RgxRenderingEngine.resolveModelComponent(
-      effectiveModel
-    ) as string | undefined;
+    const resolvedTag = resolveModelComponent(effectiveModel) as
+      | string
+      | undefined;
     if (resolvedTag) {
       mainContent = (
         <RgxComponentRenderer
