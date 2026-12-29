@@ -1,0 +1,309 @@
+/**
+ * @module lib/hooks/useRgxModel
+ * @description CRUD model hook for Decaf React components.
+ * @summary Composes {@link useRgxRepository} with record loading, event routing and transaction
+ * handler selection. For READ, UPDATE and DELETE the hook loads the record at the model id through
+ * the transaction handler; for CREATE it exposes a new empty instance. Submits build the
+ * {@link IDcfTransactionContext} whose `instance` is the node handle and delegate to the selected
+ * {@link RgxTransactionHandler}.
+ */
+import { useCallback, useRef, useState } from "react";
+import { OperationKeys, type CrudOperations, type PrimaryKeyType } from "@decaf-ts/db-decorators";
+import type { Constructor } from "@decaf-ts/decoration";
+import { Model } from "@decaf-ts/decorator-validation";
+import { ComponentEventNames } from "../engine/constants.js";
+import type { IRgxNode } from "../engine/interfaces.js";
+import { RgxRenderNode, RgxRenderSession } from "../engine/render-tree.js";
+import type { DecafRepository, KeyValue } from "../engine/types.js";
+import {
+  getTransactionHandlerClass,
+} from "../engine/providers.js";
+import { RgxTransactionHandler } from "../handlers/RgxTransactionHandler.js";
+import type {
+  CrudEvent,
+  IDcfTransactionContext,
+  IModelComponentSubmitEvent,
+} from "../handlers/types.js";
+import {
+  useRgxRepository,
+  type IRgxRepository,
+  type IRgxRepositoryOptions,
+} from "./useRgxRepository.js";
+
+/**
+ * @description Options accepted by {@link useRgxModel}.
+ * @summary Extends the repository options with the model operation, feedback flag and an
+ * optional per-hook transaction handler instance.
+ * @interface IRgxModelOptions
+ * @template M - Model type handled by the hook.
+ * @memberOf module:for-react
+ */
+export interface IRgxModelOptions<M extends Model>
+  extends IRgxRepositoryOptions<M> {
+  operation?: CrudOperations | "";
+  notification?: boolean;
+  transactionHandler?: RgxTransactionHandler<M>;
+}
+
+/**
+ * @description Result returned by {@link useRgxModel}.
+ * @summary Extends the repository hook surface with the error message, operations, refreshing
+ * flag, notification flag, selected transaction handler and the model load, event and submit
+ * methods.
+ * @interface IRgxModel
+ * @template M - Model type handled by the hook.
+ * @memberOf module:for-react
+ */
+export interface IRgxModel<M extends Model> extends IRgxRepository<M> {
+  errorMessage: string | undefined;
+  activeOperation: CrudOperations | "";
+  currentOperation: CrudOperations | "";
+  refreshing: boolean;
+  notification: boolean;
+  transactionHandler: RgxTransactionHandler<M>;
+  load(uid?: PrimaryKeyType): Promise<M | undefined>;
+  refresh(uid?: PrimaryKeyType): Promise<void>;
+  handleRead(uid: PrimaryKeyType): Promise<M | undefined>;
+  handleEvent(
+    evt: unknown,
+    repository?: DecafRepository<M>,
+    instance?: unknown
+  ): Promise<void>;
+  submit(
+    event: CrudEvent<M>,
+    repository?: DecafRepository<M>,
+    redirect?: boolean
+  ): Promise<IModelComponentSubmitEvent<M>>;
+}
+
+/**
+ * @description React hook replacing the reference model directive.
+ * @summary Owns the loaded record, error message and refreshing state; delegates reads and
+ * submits to the transaction handler selected in the order option instance, application
+ * provider class, then {@link RgxTransactionHandler}. When no node option is supplied the hook
+ * builds a detached node handle whose `listenEvent` output reaches the `onListen` callback.
+ * @template M - Model type handled by the hook.
+ * @param {IRgxModelOptions<M>} [options={}] - Model and repository options and callbacks.
+ * @return {IRgxModel<M>} The model hook surface.
+ * @memberOf module:for-react
+ */
+export function useRgxModel<M extends Model = Model>(
+  options: IRgxModelOptions<M> = {}
+): IRgxModel<M> {
+  type ModelData = M | M[] | KeyValue | KeyValue[] | undefined;
+  const repo = useRgxRepository<M>(options);
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+  const repoRef = useRef(repo);
+  repoRef.current = repo;
+
+  const [errorMessage, setErrorMessage] = useState<string | undefined>(
+    undefined
+  );
+  const [refreshing, setRefreshing] = useState(false);
+  const [activeOperation] = useState<CrudOperations | "">("");
+  const [modelState, setModelState] = useState<Model | string | undefined>(
+    undefined
+  );
+  const [dataState, setDataState] = useState<ModelData>(options.data);
+  const dataRef = useRef<ModelData>(dataState);
+
+  const detachedRef = useRef<IRgxNode | undefined>(undefined);
+  const defaultHandlerRef = useRef<RgxTransactionHandler<M> | undefined>(
+    undefined
+  );
+
+  const updateData = useCallback((value: ModelData) => {
+    dataRef.current = value;
+    setDataState(value);
+  }, []);
+
+  const getHost = useCallback((): IRgxNode => {
+    if (optionsRef.current.node) return optionsRef.current.node;
+    if (!detachedRef.current) {
+      const session = new RgxRenderSession((event) => {
+        if (event.name === "listenEvent")
+          optionsRef.current.onListen?.(event.event);
+      });
+      detachedRef.current = new RgxRenderNode({
+        id: "rgx-model-detached",
+        tag: "rgx-model",
+        kind: "display",
+        session,
+        props: {},
+      });
+    }
+    return detachedRef.current;
+  }, []);
+
+  if (!defaultHandlerRef.current) {
+    const HandlerClass = (getTransactionHandlerClass() ??
+      RgxTransactionHandler) as unknown as Constructor<RgxTransactionHandler<M>>;
+    defaultHandlerRef.current = new HandlerClass(getHost());
+  }
+
+  const currentOperationValue = useCallback((): CrudOperations | "" => {
+    return ((optionsRef.current.operation || activeOperation) ||
+      "") as CrudOperations | "";
+  }, [activeOperation]);
+
+  const createTransactionContext = useCallback(
+    (repository?: DecafRepository<M>): IDcfTransactionContext<M> => {
+      const currentRepo = repoRef.current;
+      const opts = optionsRef.current;
+      const modelSource = currentRepo.model;
+      const modelName =
+        opts.modelName ||
+        currentRepo.modelName ||
+        (modelSource instanceof Model
+          ? modelSource.constructor.name
+          : typeof modelSource === "string"
+            ? modelSource
+            : "");
+      return {
+        instance: getHost(),
+        repository: repository ?? currentRepo.repository,
+        current: dataRef.current ?? currentRepo.data,
+        modelId: currentRepo.modelId,
+        operation: currentOperationValue(),
+        pk: currentRepo.pk,
+        pkType: currentRepo.pkType,
+        handlers: opts.handlers || {},
+        modelName,
+        notification: opts.notification,
+        isModalChild: opts.isModalChild,
+        componentName: opts.componentName,
+      };
+    },
+    [currentOperationValue, getHost]
+  );
+
+  const selectedHandler = useCallback((): RgxTransactionHandler<M> => {
+    return optionsRef.current.transactionHandler ?? defaultHandlerRef.current!;
+  }, []);
+
+  const handleRead = useCallback(
+    async (uid: PrimaryKeyType): Promise<M | undefined> => {
+      return selectedHandler().read(uid, createTransactionContext());
+    },
+    [createTransactionContext, selectedHandler]
+  );
+
+  const load = useCallback(
+    async (uid?: PrimaryKeyType): Promise<M | undefined> => {
+      setErrorMessage(undefined);
+      setRefreshing(true);
+      try {
+        const operation = currentOperationValue() as CrudOperations;
+        if (operation === OperationKeys.CREATE) {
+          const repository = repoRef.current.repository;
+          return repository
+            ? new (repository.class as Constructor<M>)()
+            : undefined;
+        }
+        if (
+          ![OperationKeys.READ, OperationKeys.UPDATE, OperationKeys.DELETE].includes(
+            operation as OperationKeys
+          )
+        ) {
+          return undefined;
+        }
+        const id = (uid ?? repoRef.current.modelId) as PrimaryKeyType;
+        if (!id || !`${id}`.trim().length) {
+          setErrorMessage("errors.not_found");
+          return undefined;
+        }
+        updateData(undefined);
+        const record = await handleRead(id);
+        if (!record) {
+          setErrorMessage("errors.not_found");
+          return undefined;
+        }
+        updateData(record);
+        return record;
+      } finally {
+        setRefreshing(false);
+      }
+    },
+    [currentOperationValue, handleRead, updateData]
+  );
+
+  const refresh = useCallback(
+    async (uid?: PrimaryKeyType): Promise<void> => {
+      const loaded = await load(uid);
+      if (loaded) setModelState(loaded);
+    },
+    [load]
+  );
+
+  const submit = useCallback(
+    async (
+      event: CrudEvent<M>,
+      repository?: DecafRepository<M>,
+      redirect: boolean = false
+    ): Promise<IModelComponentSubmitEvent<M>> => {
+      return selectedHandler().process(
+        event,
+        redirect,
+        createTransactionContext(repository)
+      );
+    },
+    [createTransactionContext, selectedHandler]
+  );
+
+  const handleEvent = useCallback(
+    async (
+      evt: unknown,
+      repository?: DecafRepository<M>,
+      instance?: unknown
+    ): Promise<void> => {
+      const event = evt as CrudEvent<M>;
+      const { name, handler, role } = event;
+      if (handler && role) {
+        const clazz = instance || getHost();
+        return (await handler.bind(clazz)(
+          event,
+          event.data || {},
+          clazz,
+          role
+        )) as void;
+      }
+      switch (name) {
+        case ComponentEventNames.SUBMIT:
+          await submit(event, repository, true);
+          break;
+        default:
+          getHost().emit("listenEvent", event);
+      }
+    },
+    [getHost, submit]
+  );
+
+  const setModel = useCallback(
+    (model?: Model | string): void => {
+      setModelState(undefined);
+      repoRef.current.setModel(model);
+    },
+    []
+  );
+
+  const currentOperation = currentOperationValue();
+  const transactionHandler = options.transactionHandler ?? defaultHandlerRef.current!;
+  return {
+    ...repo,
+    model: modelState ?? repo.model,
+    data: dataState,
+    errorMessage,
+    activeOperation,
+    currentOperation,
+    refreshing,
+    notification: options.notification ?? true,
+    transactionHandler,
+    setModel,
+    load,
+    refresh,
+    handleRead,
+    handleEvent,
+    submit,
+  };
+}
