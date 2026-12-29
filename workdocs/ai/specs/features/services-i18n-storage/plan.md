@@ -220,6 +220,18 @@ Every HTML sink is sanitized, the pipes keep their signatures, and the shared he
 
 **Open questions:** none - the row follows the approved program decisions and the for-angular contract.
 
+## Skills
+
+- Repository-local skills: none exist yet (`workdocs/ai/skills/` does not exist; R06 creates `decaf-react-component`).
+- Implementer and reviewer: `spec-lean` (plan, checks, build, verification gates), `typescript` (store snapshots,
+  key-provider and public API types), `context7-mcp` (React 19, React Router and WebCrypto/IndexedDB facts),
+  `security-check` (HTML, SVG and URL sinks, storage encryption and key material; the row named in POLICY.md),
+  for-angular `decaf-angular-renderer` (engine and decorator contract reference), for-angular `decaf-angular-testing`
+  (what each ported spec must cover). Reviewer also: `code-reviewer`.
+- Reference only: `vitest` (React testing patterns; Jest stays the runner). Not applicable: `frontend-design`,
+  `accessibility-audit`, `playwright-cli`, `playwright-tests` and the Angular component/styling skills, because this
+  row adds no screen or component; `decaf-code-smells` applies only when reviewing the rewritten helper/service code.
+
 ## Sources
 
 - [POLICY.md](../for-react-new-pattern-program/POLICY.md) - program rules, especially E7, E13, E16, S1, S2, W3, W5
