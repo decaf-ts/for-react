@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { RgxCard } from "../../src/lib";
+import { DecafCard } from "../../src/lib";
 import { CardTitle } from "../components/CardTitle";
 import { DemoForm, DemoFormField } from "../components/DemoForm";
 import "../models/DemoModel";
@@ -51,7 +51,7 @@ export function CrudPage() {
       <h2 id="crud-title" className="app-visually-hidden">
         CRUD form
       </h2>
-      <RgxCard type="shadow">
+      <DecafCard boxShadow="default">
         <DemoForm
           id="demo-crud-form"
           fields={fields}
@@ -63,11 +63,11 @@ export function CrudPage() {
           submitLabel="common.submit"
           onSubmit={(data) => setSubmitted(data)}
         />
-      </RgxCard>
+      </DecafCard>
       {submitted ? (
-        <RgxCard title="crud.submitted" type="clear">
+        <DecafCard title="crud.submitted" boxShadow="none">
           <pre className="app-json">{JSON.stringify(submitted, null, 2)}</pre>
-        </RgxCard>
+        </DecafCard>
       ) : null}
     </section>
   );

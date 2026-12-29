@@ -9,16 +9,17 @@
  * These probes assert the POST-FIX behaviour required by SAA-1811:
  *   - `RgxList` subtitle interpolation  (`RgxList.tsx` search branch)
  *   - `RgxTable` subtitle interpolation (`RgxTable.tsx` search branch)
- *   - `RgxEmptyState` highlight span    (`RgxEmptyState.tsx` searchSubtitle path)
+ *   - `DecafEmptyState` subtitle interpolation (`DecafEmptyState.tsx` search path)
  *
  * The assertion is behavioural: no executable node/attribute may exist in the
  * rendered empty state, and the user value must appear as inert text.
  */
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { RgxEmptyState } from "../../src/lib/components/empty-state/RgxEmptyState";
+import { DecafEmptyState } from "../../src/lib/components/empty-state/DecafEmptyState";
 import { RgxList } from "../../src/lib/components/list/RgxList";
 import { RgxTable } from "../../src/lib/components/table/RgxTable";
+import { I18nLoader } from "../../src/lib/i18n/Loader";
 
 const PAYLOAD = `<img src=x onerror=alert(document.domain)>`;
 const SVG_PAYLOAD = `<svg onload=alert(document.domain)></svg>`;
@@ -27,17 +28,11 @@ const BREAKOUT_PAYLOAD = `"><img src=x onerror=alert(document.domain)>`;
 type WindowWithFlag = Window & { __fa1Executed?: boolean };
 
 function expectInertEmptyState(container: HTMLElement, payload: string): void {
-  const root = container.querySelector(".decaf-empty-state-component");
-  expect(root).toBeTruthy();
-  const scope = root as HTMLElement;
+  expect(container.querySelector("script")).toBeNull();
+  expect(container.querySelector("[onerror]")).toBeNull();
+  expect(container.querySelector("[onload]")).toBeNull();
 
-  // The trusted icon SVG lives outside the subtitle; only the subtitle must be
-  // free of executable markup.
-  expect(scope.querySelector("script")).toBeNull();
-  expect(scope.querySelector("[onerror]")).toBeNull();
-  expect(scope.querySelector("[onload]")).toBeNull();
-
-  const subtitle = scope.querySelector("p");
+  const subtitle = container.querySelector("p[role='heading']");
   expect(subtitle).toBeTruthy();
   const sink = subtitle as HTMLElement;
   expect(sink.querySelector("img")).toBeNull();
@@ -95,14 +90,28 @@ describe("[SAA-1803 F1] FA-1 empty-state search subtitle XSS regression (for-rea
     expectInertEmptyState(container, PAYLOAD);
   });
 
-  it("RgxEmptyState highlight span escapes searchValue before embedding", () => {
-    const { container } = render(
-      <RgxEmptyState searchValue={PAYLOAD} searchSubtitle="No results for {0}" />
-    );
+  it("DecafEmptyState escapes the search value before the subtitle interpolation", () => {
+    const original = I18nLoader.cache;
+    I18nLoader.enabled = true;
+    I18nLoader.cache = {
+      en: {
+        "fa1.subtitle": 'No results for <span class="font-bold">{0}</span>',
+      },
+    };
+    try {
+      const { container } = render(
+        <DecafEmptyState
+          subtitle="fa1.subtitle"
+          searchValue={PAYLOAD}
+        />
+      );
 
-    expectInertEmptyState(container, PAYLOAD);
-    // The trusted template markup (highlight span) still renders.
-    expect(container.querySelector(".dcf-highlight")).toBeTruthy();
+      expectInertEmptyState(container, PAYLOAD);
+      // The trusted template markup (the bold span) still renders.
+      expect(container.querySelector(".font-bold")).toBeTruthy();
+    } finally {
+      I18nLoader.cache = original;
+    }
   });
 
   it.each([
@@ -117,10 +126,13 @@ describe("[SAA-1803 F1] FA-1 empty-state search subtitle XSS regression (for-rea
       `<svg><use href="data:image/svg+xml;base64,PHN2Zz48c2NyaXB0PmFsZXJ0KDEpPC9zY3JpcHQ+PC9zdmc+#x"/></svg>`,
     ],
   ])(
-    "RgxEmptyState keeps %s payload inert",
+    "DecafEmptyState keeps %s payload inert",
     (_name: string, payload: string) => {
       const { container } = render(
-        <RgxEmptyState searchValue={payload} searchSubtitle="No results for {0}" />
+        <DecafEmptyState
+          subtitle="component.list.search.subtitle"
+          searchValue={payload}
+        />
       );
 
       expectInertEmptyState(container, payload);

@@ -6,7 +6,8 @@
  * (`src/assets/core.css`), the compiled Ionic overrides
  * (`src/assets/theme/overrides/ionic.css`) and the legacy `src/lib/**\/*.css`
  * component sheets sorted by path; the script also copies
- * `src/assets/icons-sprites.svg` to `lib/assets/icons-sprites.svg`. Entry
+ * `src/assets/icons-sprites.svg` to `lib/assets/icons-sprites.svg` and
+ * `src/assets/images/grid-image/` to `lib/assets/images/grid-image/`. Entry
  * bundles (`lib/<entry>/styles.css`) keep their legacy component sheets.
  * Exits 1 when the build directory, either compiled stylesheet or the icons
  * sprite is missing, without writing the affected output.
@@ -27,6 +28,8 @@ const COMPILED_THEME = path.join(
 );
 const ICONS_SPRITE_SOURCE = path.join(root, "src", "assets", "icons-sprites.svg");
 const ICONS_SPRITE_OUTPUT = path.join(root, "lib", "assets", "icons-sprites.svg");
+const GRID_IMAGE_SOURCE = path.join(root, "src", "assets", "images", "grid-image");
+const GRID_IMAGE_OUTPUT = path.join(root, "lib", "assets", "images", "grid-image");
 
 function walk(dir) {
   return fs
@@ -108,6 +111,29 @@ function copyIconsSprite() {
   );
 }
 
+function copyGridImages() {
+  if (!fs.existsSync(GRID_IMAGE_SOURCE)) {
+    console.error(
+      `[bundle-styles] missing grid image directory: ${path.relative(root, GRID_IMAGE_SOURCE).split(path.sep).join("/")}`
+    );
+    process.exit(1);
+  }
+  fs.mkdirSync(GRID_IMAGE_OUTPUT, { recursive: true });
+  const files = fs
+    .readdirSync(GRID_IMAGE_SOURCE, { withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .sort((a, b) => a.name.localeCompare(b.name));
+  for (const entry of files) {
+    fs.copyFileSync(
+      path.join(GRID_IMAGE_SOURCE, entry.name),
+      path.join(GRID_IMAGE_OUTPUT, entry.name)
+    );
+  }
+  console.log(
+    `[bundle-styles] copied ${files.length} grid images to ${path.relative(root, GRID_IMAGE_OUTPUT).split(path.sep).join("/")}`
+  );
+}
+
 if (!fs.existsSync(path.join(root, "lib"))) {
   console.error("[bundle-styles] missing lib directory; run build-scripts first");
   process.exit(1);
@@ -119,6 +145,7 @@ bundleRootStyles(
 );
 
 copyIconsSprite();
+copyGridImages();
 
 bundle(
   path.join(root, "src", "gantt"),

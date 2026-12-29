@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { RgxCard } from "../../src/lib";
+import { DecafCard } from "../../src/lib";
 import { CardTitle } from "../components/CardTitle";
 import { DemoForm } from "../components/DemoForm";
 import { Logo } from "../components/Logo";
@@ -19,7 +19,7 @@ export function LoginPage() {
       <h2 id="login-title" className="app-visually-hidden">
         {new LoginForm().constructor.name}
       </h2>
-      <RgxCard type="shadow">
+      <DecafCard boxShadow="default">
         <DemoForm
           id="login-form"
           fields={[
@@ -47,7 +47,7 @@ export function LoginPage() {
           }}
           onCancel={() => setMessage(null)}
         />
-      </RgxCard>
+      </DecafCard>
       {message ? (
         <p role="status" aria-live="polite" className="app-status">
           {message}

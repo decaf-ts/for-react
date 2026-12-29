@@ -3,7 +3,7 @@ import { OperationKeys } from "@decaf-ts/db-decorators";
 import { CrudOperations } from "@decaf-ts/db-decorators";
 import { KeyValue } from "../../engine/types.js";
 import { IPagedComponentProperties } from "@decaf-ts/ui-decorators";
-import { RgxCard } from "../card/RgxCard.js";
+import { DecafCard } from "../card/DecafCard.js";
 import { translateKey } from "../../services/RgxTranslateService.js";
 
 /**
@@ -163,7 +163,12 @@ export const RgxSteppedForm: React.FC<RgxSteppedFormProps> = ({
       <form className={["dcf-steped-form", className].filter(Boolean).join(" ")} noValidate>
         <div className="dcf-single-step">
           {resolvedPages.map((page, index) => (
-            <RgxCard key={index} body={cardBody} type={cardType} className={className}>
+            <DecafCard
+              key={index}
+              size={cardBody}
+              boxShadow={cardType === "shadow" ? "default" : "none"}
+              className={className}
+            >
               {(page.title || page.description) && (
                 <div className="dcf-information">
                   {page.title && <div className="dcf-title">{translateKey(page.title)}</div>}
@@ -173,7 +178,7 @@ export const RgxSteppedForm: React.FC<RgxSteppedFormProps> = ({
                 </div>
               )}
               {renderPage ? renderPage(page, index) : renderPageItems(page)}
-            </RgxCard>
+            </DecafCard>
           ))}
           <div className="dcf-buttons-container dcf-flex dcf-flex-right">
             <button type="button" className="dcf-button light" onClick={onCancel}>

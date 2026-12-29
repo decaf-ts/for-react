@@ -79,9 +79,14 @@ describe("dynamic model rendering", () => {
 
   it("registers every component selector exposed by for-angular", () => {
     const expected = [
+      "ngx-decaf-alert",
       "ngx-decaf-badge",
       "ngx-decaf-button",
       "ngx-decaf-card",
+      "ngx-decaf-card-title",
+      "ngx-decaf-card-subtitle",
+      "ngx-decaf-card-description",
+      "ngx-decaf-card-meta",
       "ngx-decaf-component-renderer",
       "ngx-decaf-container",
       "ngx-decaf-crud-field",

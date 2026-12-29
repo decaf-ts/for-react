@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { RgxCard, RgxModelBuilder } from "../../src/lib";
+import { DecafCard, RgxModelBuilder } from "../../src/lib";
 import { CardTitle } from "../components/CardTitle";
 
 export function ModelBuilderPage() {
@@ -15,17 +15,17 @@ export function ModelBuilderPage() {
       <h2 id="model-builder-title" className="app-visually-hidden">
         Model builder
       </h2>
-      <RgxCard type="shadow">
+      <DecafCard boxShadow="default">
         <RgxModelBuilder
           preview
           onBuild={(built) => setDefinition(built)}
           onChange={(changed) => setDefinition(changed)}
         />
-      </RgxCard>
+      </DecafCard>
       {definition ? (
-        <RgxCard title="model_builder.definition" type="clear">
+        <DecafCard title="model_builder.definition" boxShadow="none">
           <pre className="app-json">{JSON.stringify(definition, null, 2)}</pre>
-        </RgxCard>
+        </DecafCard>
       ) : null}
     </section>
   );

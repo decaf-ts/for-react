@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { RgxCard, RgxList } from "../../src/lib";
+import { DecafCard, RgxList } from "../../src/lib";
 import { CardTitle } from "../components/CardTitle";
 import { AIModel, AIVendorModel } from "../models/AIVendorModel";
 
@@ -48,7 +48,7 @@ export function ListModelPage() {
       <h2 id="list-model-title" className="app-visually-hidden">
         Model lists
       </h2>
-      <RgxCard type="shadow">
+      <DecafCard boxShadow="default">
         <RgxList
           type={type}
           model={type === "infinite" ? AIVendorModel : AIModel}
@@ -58,7 +58,7 @@ export function ListModelPage() {
           showRefresher={false}
           enableFilter={false}
         />
-      </RgxCard>
+      </DecafCard>
     </section>
   );
 }

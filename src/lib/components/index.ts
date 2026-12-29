@@ -1,24 +1,34 @@
 /**
  * @file Components barrel.
- * @description Re-exports the React UI kit: renderers, CRUD and form surfaces, layout
- * primitives, lists, tables and the default component registrations.
+ * @description Re-exports the React UI kit: renderers, surfaces, CRUD and form surfaces,
+ * layout primitives, lists, tables and the default component registrations.
  * @summary Single import point for the component surface.
  */
+export * from "./alert/DecafAlert.js";
 export * from "./badge/DecafBadge.js";
 export * from "./button/DecafButton.js";
-export * from "./card/RgxCard.js";
+export * from "./card/DecafCard.js";
+export * from "./card/DecafCardTitle.js";
+export * from "./card/DecafCardSubtitle.js";
+export * from "./card/DecafCardDescription.js";
+export * from "./card/DecafCardMeta.js";
 export * from "./component-renderer/RgxComponentRenderer.js";
-export * from "./container/RgxContainer.js";
+export * from "./container/DecafContainer.js";
 export * from "./crud-field/RgxCrudField.js";
 export * from "./crud-form/RgxCrudForm.js";
 export * from "./dashboard/RgxDashboard.js";
 export * from "./dashboard/dashboard.types";
 export * from "./dashboard/dashboard.utils";
-export * from "./empty-state/RgxEmptyState.js";
+export * from "./empty-state/DecafEmptyState.js";
 export * from "./fieldset/RgxFieldset.js";
 export * from "./file-upload/RgxFileUpload.js";
 export * from "./filter/RgxFilter.js";
 export * from "./icon/DecafIcon.js";
+export * from "./image/DecafImage.js";
+export * from "./image/DecafImageGrid.js";
+export * from "./image/responsive-image/DecafResponsiveImage.js";
+export * from "./image/two-column-image-grid/DecafTwoColumnImageGrid.js";
+export * from "./image/three-column-image-grid/DecafThreeColumnImageGrid.js";
 export * from "./loading/DecafLoading.js";
 export * from "./layout/RgxLayout.js";
 export * from "./list/RgxList.js";

@@ -1,11 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { CrudOperations, OperationKeys } from "@decaf-ts/db-decorators";
-import { escapeHtml } from "@decaf-ts/ui-decorators";
 import { KeyValue } from "../../engine/types.js";
 import { IBaseCustomEvent } from "../../engine/interfaces.js";
 import { ComponentEventNames } from "../../engine/constants.js";
 import { RgxSearchbar } from "../searchbar/RgxSearchbar.js";
-import { RgxEmptyState } from "../empty-state/RgxEmptyState.js";
+import { DecafEmptyState } from "../empty-state/DecafEmptyState.js";
 import { RgxPagination } from "../pagination/RgxPagination.js";
 import { RgxTooltip } from "../../directives/RgxTooltip.js";
 import { translateKey } from "../../services/RgxTranslateService.js";
@@ -66,7 +65,7 @@ function cellValue(row: KeyValue, key: string): string {
  * `preserve` are truncated through {@link RgxTooltip}. Action buttons are shown
  * when `allowOperations` is true and the matching operations are present,
  * emitting a window `listItemClickEvent` and calling `onAction`. Empty results
- * render a {@link RgxEmptyState} and all views are paginated by `pageSize`.
+ * render a {@link DecafEmptyState} and all views are paginated by `pageSize`.
  * @param {RgxTableProps} props - Values that control the rows and behaviour.
  * @returns {React.ReactElement} The rendered table with its controls.
  * @memberOf module:for-react
@@ -254,18 +253,18 @@ export const RgxTable: React.FC<RgxTableProps> = ({
           </tbody>
         </table>
       ) : (
-        <RgxEmptyState
+        <DecafEmptyState
           title={
             search
-              ? translateKey("component.list.search.title") || "No results found"
-              : translateKey("component.list.empty.title") || "No data"
+              ? "component.list.search.title"
+              : "component.list.empty.title"
           }
           subtitle={
             search
-              ? translateKey("component.list.search.subtitle", { "0": escapeHtml(search) }) ||
-                `No results for "${escapeHtml(search)}"`
-              : translateKey("component.list.empty.subtitle") || ""
+              ? "component.list.search.subtitle"
+              : "component.list.empty.subtitle"
           }
+          searchValue={search}
           icon={search ? "ti-search" : "ti-folder-open"}
         />
       )}

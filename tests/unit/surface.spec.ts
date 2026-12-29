@@ -13,22 +13,32 @@ describe(`public api surface (${target})`, () => {
 
   it("exports the complete component surface", () => {
     const components = [
+      "DecafAlert",
       "DecafBadge",
       "DecafButton",
+      "DecafCard",
+      "DecafCardDescription",
+      "DecafCardMeta",
+      "DecafCardSubtitle",
+      "DecafCardTitle",
+      "DecafContainer",
+      "DecafEmptyState",
       "DecafIcon",
+      "DecafImage",
+      "DecafImageGrid",
       "DecafLink",
       "DecafLoading",
       "DecafLogo",
       "DecafProgress",
+      "DecafResponsiveImage",
       "DecafSpinner",
       "DecafText",
-      "RgxCard",
+      "DecafThreeColumnImageGrid",
+      "DecafTwoColumnImageGrid",
       "RgxComponentRenderer",
-      "RgxContainer",
       "RgxCrudField",
       "RgxCrudForm",
       "RgxDashboard",
-      "RgxEmptyState",
       "RgxFieldset",
       "RgxFileUpload",
       "RgxFilter",
@@ -47,6 +57,9 @@ describe(`public api surface (${target})`, () => {
     ];
     components.forEach((name) => {
       expect((api as unknown as Record<string, unknown>)[name]).toBeDefined();
+    });
+    ["RgxCard", "RgxContainer", "RgxEmptyState"].forEach((name) => {
+      expect((api as unknown as Record<string, unknown>)[name]).toBeUndefined();
     });
   });
 

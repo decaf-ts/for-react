@@ -1,9 +1,8 @@
 /**
  * @module tests/unit/styling/styles-bundle.spec
- * @description Proves the built styles bundle copies the icons sprite into
- * `lib/assets`, orders the compiled core CSS, compiled Ionic overrides and
- * legacy component CSS in the root `lib/styles.css`, and fails without the
- * compiled inputs.
+ * @description Proves the built styles bundle copies the icons sprite and the fixed grid images
+ * into `lib/assets`, orders the compiled core CSS, compiled Ionic overrides and legacy component
+ * CSS in the root `lib/styles.css`, and fails without the compiled inputs.
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -13,6 +12,7 @@ import path from "node:path";
 const ROOT = path.resolve(__dirname, "../../..");
 const SCRIPT = path.join(ROOT, "scripts", "bundle-styles.mjs");
 const SPRITE_MARKUP = "<svg><symbol id=\"tabler-probe\"></symbol></svg>\n";
+const GRID_IMAGE_MARKUP = "<svg><symbol id=\"grid-probe\"></symbol></svg>\n";
 const ENTRIES = [
   "gantt",
   "diagrams",
@@ -48,6 +48,11 @@ function createWorkspace(options: { core?: boolean; ionic?: boolean } = {}) {
     );
   }
   writeFile(dir, "src/assets/icons-sprites.svg", SPRITE_MARKUP);
+  writeFile(
+    dir,
+    "src/assets/images/grid-image/image-01.svg",
+    GRID_IMAGE_MARKUP
+  );
   writeFile(dir, "src/lib/zeta.css", ".legacy-zeta{}\n");
   writeFile(dir, "src/lib/alpha.css", ".legacy-alpha{}\n");
   for (const entry of ENTRIES) {
@@ -78,6 +83,16 @@ describe("bundle-styles", () => {
     const emitted = path.join(dir, "lib/assets/icons-sprites.svg");
     expect(fs.existsSync(emitted)).toBe(true);
     expect(fs.readFileSync(emitted, "utf8")).toBe(SPRITE_MARKUP);
+  });
+
+  it("copies the fixed grid images into the library assets", () => {
+    const dir = createWorkspace();
+    const result = runBundle(dir);
+
+    expect(result.status).toBe(0);
+    const emitted = path.join(dir, "lib/assets/images/grid-image/image-01.svg");
+    expect(fs.existsSync(emitted)).toBe(true);
+    expect(fs.readFileSync(emitted, "utf8")).toBe(GRID_IMAGE_MARKUP);
   });
 
   it("orders compiled core theme and legacy styles", () => {

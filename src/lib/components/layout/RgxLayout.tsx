@@ -1,6 +1,6 @@
 import React from "react";
 import { RgxComponentRenderer } from "../component-renderer/RgxComponentRenderer.js";
-import { RgxCard } from "../card/RgxCard.js";
+import { DecafCard } from "../card/DecafCard.js";
 import { ReactEngineKeys } from "../../engine/constants.js";
 import { KeyValue } from "../../engine/types.js";
 import { translateKey } from "../../services/RgxTranslateService.js";
@@ -97,7 +97,7 @@ function definitionRow(definition: KeyValue): number {
  * grouped into rows using their `props.row` value treating missing or invalid
  * values as row 1. Each column is rendered through the rendering engine when a
  * `definition` is present, otherwise via {@link RgxComponentRenderer}; columns
- * tagged `ngx-decaf-crud-form` are wrapped in a {@link RgxCard}. Grid, gap,
+ * tagged `ngx-decaf-crud-form` are wrapped in a {@link DecafCard}. Grid, gap,
  * match, border and column-width classes are derived from the corresponding
  * props. Returns `null` when there are no rows to render.
  * @param {RgxLayoutProps} props - Component properties.
@@ -197,9 +197,12 @@ export const RgxLayout: React.FC<RgxLayoutProps> = ({
                 : null;
               const content =
                 col.tag === "ngx-decaf-crud-form" ? (
-                  <RgxCard body={cardBody} type={cardType}>
+                  <DecafCard
+                    size={cardBody}
+                    boxShadow={cardType === "shadow" ? "default" : "none"}
+                  >
                     {renderedDefinition || <RgxComponentRenderer {...sharedProps} />}
-                  </RgxCard>
+                  </DecafCard>
                 ) : (
                   renderedDefinition || <RgxComponentRenderer {...sharedProps} />
                 );

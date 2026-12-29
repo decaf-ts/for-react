@@ -1,8 +1,8 @@
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { RgxCard } from "../../src/lib/components/card/RgxCard";
-import { RgxContainer } from "../../src/lib/components/container/RgxContainer";
-import { RgxEmptyState } from "../../src/lib/components/empty-state/RgxEmptyState";
+import { DecafCard } from "../../src/lib/components/card/DecafCard";
+import { DecafContainer } from "../../src/lib/components/container/DecafContainer";
+import { DecafEmptyState } from "../../src/lib/components/empty-state/DecafEmptyState";
 import { RgxFieldset } from "../../src/lib/components/fieldset/RgxFieldset";
 import { RgxFileUpload } from "../../src/lib/components/file-upload/RgxFileUpload";
 import { RgxFilter } from "../../src/lib/components/filter/RgxFilter";
@@ -23,9 +23,9 @@ void _RgxDashboard;
 describe("components", () => {
   it("renders cards", () => {
     render(
-      <RgxCard title="Hello" subtitle="World">
+      <DecafCard title="Hello" description="World">
         Body
-      </RgxCard>
+      </DecafCard>
     );
     expect(screen.getByText("Hello")).toBeInTheDocument();
     expect(screen.getByText("World")).toBeInTheDocument();
@@ -33,13 +33,13 @@ describe("components", () => {
   });
 
   it("renders containers with flex classes", () => {
-    const { container } = render(<RgxContainer position="center">Content</RgxContainer>);
+    const { container } = render(<DecafContainer position="center">Content</DecafContainer>);
     expect(container.querySelector(".dcf-flex-center")).toBeTruthy();
     expect(screen.getByText("Content")).toBeInTheDocument();
   });
 
   it("renders empty states", () => {
-    render(<RgxEmptyState title="Nothing here" subtitle="Try again" />);
+    render(<DecafEmptyState title="Nothing here" subtitle="Try again" />);
     expect(screen.getByText("Nothing here")).toBeInTheDocument();
     expect(screen.getByText("Try again")).toBeInTheDocument();
   });

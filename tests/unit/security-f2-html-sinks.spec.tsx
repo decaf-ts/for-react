@@ -11,9 +11,9 @@
  */
 import React from "react";
 import { render } from "@testing-library/react";
-import { RgxCard } from "../../src/lib/components/card/RgxCard";
+import { DecafCardDescription } from "../../src/lib/components/card/DecafCardDescription";
+import { DecafEmptyState } from "../../src/lib/components/empty-state/DecafEmptyState";
 import { RgxModal } from "../../src/lib/components/modal/RgxModal";
-import { RgxEmptyState } from "../../src/lib/components/empty-state/RgxEmptyState";
 
 const PAYLOAD =
   '<b>bold</b><script>window.__f2Xss=true</script><img src=x onerror=alert(1)><a href="javascript:alert(1)">x</a>';
@@ -52,42 +52,16 @@ function expectSanitizedSink(scope: HTMLElement): void {
   expect((window as WindowWithFlag).__f2Xss).toBeFalsy();
 }
 
-describe("[SAA-2140 F2] RgxCard inlineContent sanitization", () => {
+describe("[SAA-2140 F2] DecafCardDescription content sanitization", () => {
   beforeEach(() => {
     (window as WindowWithFlag).__f2Xss = false;
   });
 
-  it.each(["top", "bottom"] as const)(
-    "sanitizes string inlineContent at the %s position",
-    (position) => {
-      const { container } = render(
-        <RgxCard
-          title="Card"
-          inlineContent={PAYLOAD}
-          inlineContentPosition={position}
-        >
-          <span>body</span>
-        </RgxCard>
-      );
-
-      const content = container.querySelector<HTMLElement>(
-        ".dcf-card-content"
-      );
-      expect(content).not.toBeNull();
-      expectSanitizedSink(content as HTMLElement);
-      expect(content?.textContent).toContain("body");
-    }
-  );
-
-  it("keeps ReactNode inlineContent as ordinary React output", () => {
-    const { container } = render(
-      <RgxCard inlineContent={<b>trusted</b>}>
-        <span>body</span>
-      </RgxCard>
-    );
-    expect(container.querySelector(".dcf-card-content b")?.textContent).toBe(
-      "trusted"
-    );
+  it("sanitizes a hostile DecafCardDescription content item while preserving benign markup", () => {
+    const { container } = render(<DecafCardDescription content={PAYLOAD} />);
+    const content = container.querySelector<HTMLElement>("p span");
+    expect(content).not.toBeNull();
+    expectSanitizedSink(content as HTMLElement);
   });
 });
 
@@ -106,27 +80,19 @@ describe("[SAA-2140 F2] RgxModal inlineContent sanitization", () => {
   });
 });
 
-describe("[SAA-2140 F2] RgxEmptyState title/subtitle sanitization", () => {
+describe("[SAA-2140 F2] DecafEmptyState subtitle sanitization", () => {
   beforeEach(() => {
     (window as WindowWithFlag).__f2Xss = false;
   });
 
-  it("sanitizes a hostile title while preserving benign markup", () => {
+  it("sanitizes a hostile DecafEmptyState subtitle while preserving benign markup", () => {
     const { container } = render(
-      <RgxEmptyState title={PAYLOAD} subtitle="Subtitle" />
+      <DecafEmptyState title="Title" subtitle={PAYLOAD} />
     );
 
-    const title = container.querySelector<HTMLElement>("h4.dcf-ititle");
-    expect(title).not.toBeNull();
-    expectSanitizedSink(title as HTMLElement);
-  });
-
-  it("sanitizes a hostile subtitle while preserving benign markup", () => {
-    const { container } = render(
-      <RgxEmptyState title="Title" subtitle={PAYLOAD} />
+    const subtitle = container.querySelector<HTMLElement>(
+      "p[role='heading'] span"
     );
-
-    const subtitle = container.querySelector<HTMLElement>("p.dcf-subtitle");
     expect(subtitle).not.toBeNull();
     expectSanitizedSink(subtitle as HTMLElement);
   });
@@ -178,36 +144,34 @@ function expectNoSmilMutation(scope: HTMLElement): void {
 }
 
 describe("[SAA-2144 F8] SMIL animation-element bypass sanitization", () => {
-  it("strips the <set> href-mutation payload from RgxCard inlineContent", () => {
+  it("sanitizes the SMIL set payload from DecafCardDescription content", () => {
     const { container } = render(
-      <RgxCard inlineContent={SMIL_PAYLOAD}>
-        <span>body</span>
-      </RgxCard>
+      <DecafCardDescription content={SMIL_PAYLOAD} />
     );
 
-    const content = container.querySelector<HTMLElement>(".dcf-card-content");
+    const content = container.querySelector<HTMLElement>("p span");
     expect(content).not.toBeNull();
     expectNoSmilMutation(content as HTMLElement);
   });
 
-  it("strips every SMIL animation element from RgxEmptyState title", () => {
+  it("strips every SMIL animation element from DecafEmptyState subtitle", () => {
     const { container } = render(
-      <RgxEmptyState title={SMIL_ELEMENT_PAYLOAD} subtitle="Subtitle" />
+      <DecafEmptyState title="Title" subtitle={SMIL_ELEMENT_PAYLOAD} />
     );
 
-    const title = container.querySelector<HTMLElement>("h4.dcf-ititle");
-    expect(title).not.toBeNull();
-    expectNoSmilMutation(title as HTMLElement);
+    const subtitle = container.querySelector<HTMLElement>(
+      "p[role='heading'] span"
+    );
+    expect(subtitle).not.toBeNull();
+    expectNoSmilMutation(subtitle as HTMLElement);
   });
 
-  it("strips the legacy <animateColor> href-mutation payload from RgxCard inlineContent", () => {
+  it("sanitizes the legacy animateColor payload from DecafCardDescription content", () => {
     const { container } = render(
-      <RgxCard inlineContent={ANIMATE_COLOR_PAYLOAD}>
-        <span>body</span>
-      </RgxCard>
+      <DecafCardDescription content={ANIMATE_COLOR_PAYLOAD} />
     );
 
-    const content = container.querySelector<HTMLElement>(".dcf-card-content");
+    const content = container.querySelector<HTMLElement>("p span");
     expect(content).not.toBeNull();
     expectNoSmilMutation(content as HTMLElement);
     expect(content?.querySelector("animatecolor")).toBeNull();

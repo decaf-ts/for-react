@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { CrudOperations } from "@decaf-ts/db-decorators";
-import { escapeHtml } from "@decaf-ts/ui-decorators";
 import {
   IBaseCustomEvent,
   IFilterQuery,
@@ -11,7 +10,7 @@ import {
 } from "../../engine/interfaces.js";
 import { DefaultListEmptyOptions, ListComponentsTypes } from "../../engine/constants.js";
 import { KeyValue } from "../../engine/types.js";
-import { RgxEmptyState } from "../empty-state/RgxEmptyState.js";
+import { DecafEmptyState } from "../empty-state/DecafEmptyState.js";
 import { RgxPagination } from "../pagination/RgxPagination.js";
 import { RgxSearchbar } from "../searchbar/RgxSearchbar.js";
 import { RgxSearchbarProps } from "../searchbar/RgxSearchbar.js";
@@ -96,7 +95,7 @@ function matchesSearch(item: KeyValue, search: string, keys: string[]): boolean 
  * `renderItem` when given, otherwise through {@link RgxListItem}. Item clicks
  * emit a `listItemClickEvent` window event before invoking `onItemClick`, and
  * the refresh action emits a `RefreshEvent` alongside `onRefresh`. An empty or
- * search-miss result shows a {@link RgxEmptyState}, and the pagination control
+ * search-miss result shows a {@link DecafEmptyState}, and the pagination control
  * is rendered only in paginated mode.
  * @param {RgxListProps} props - Component properties.
  * @returns {React.ReactElement} The rendered list container.
@@ -308,26 +307,23 @@ export const RgxList: React.FC<RgxListProps> = ({
             )}
           </div>
         ) : (
-          <RgxEmptyState
+          <DecafEmptyState
             title={
               search
-                ? translateKey("component.list.search.title") ||
-                  "No results found"
-                : translateKey("component.list.empty.title") ||
-                  emptyOptions.title
+                ? "component.list.search.title"
+                : "component.list.empty.title"
             }
             subtitle={
               search
-                ? translateKey("component.list.search.subtitle", { "0": escapeHtml(search) }) ||
-                  `No results for "${escapeHtml(search)}"`
-                : translateKey("component.list.empty.subtitle") ||
-                  emptyOptions.subtitle
+                ? "component.list.search.subtitle"
+                : "component.list.empty.subtitle"
             }
+            searchValue={search}
             icon={search ? "ti-search" : itemIcon || emptyOptions.icon}
             showIcon
             buttonText={emptyOptions.buttonText}
             buttonLink={emptyOptions.link || undefined}
-            onButtonClick={onCreate}
+            onButton={onCreate}
             className="dcf-empty-data"
           />
         )}

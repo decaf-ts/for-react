@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import {
-  RgxCard,
-  RgxEmptyState,
+  DecafCard,
+  DecafEmptyState,
   RgxFormService,
 } from "../../src/lib";
 import { CardTitle } from "../components/CardTitle";
@@ -77,7 +77,7 @@ export function ComponentsPage() {
               Selected product: {selectedProduct}
             </p>
           ) : (
-            <RgxEmptyState
+            <DecafEmptyState
               title="components.no_selection.title"
               subtitle="components.no_selection.subtitle"
               showIcon={false}
@@ -85,9 +85,9 @@ export function ComponentsPage() {
           )}
         </>
       ) : (
-        <RgxCard type="shadow">
+        <DecafCard boxShadow="default">
           <ExpiryDateField formProvider={expiryForm} />
-        </RgxCard>
+        </DecafCard>
       )}
     </section>
   );
