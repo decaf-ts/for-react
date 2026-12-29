@@ -9,8 +9,8 @@
 import type { I18nResourceConfig } from "../engine/interfaces.js";
 import { FunctionLike, KeyValue } from "../engine/types.js";
 import { cleanSpaces, getLocaleFromClassName } from "../utils/helpers.js";
-import en from "./data/en.json";
-import pt from "./data/pt.json";
+import en from "./data/en.json" with { type: "json" };
+import pt from "./data/pt.json" with { type: "json" };
 
 const libLanguage: Record<string, KeyValue> = {
   en: en as KeyValue,

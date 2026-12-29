@@ -10,13 +10,15 @@
 import { OperationKeys } from '@decaf-ts/db-decorators';
 import { InjectableRegistryImp, InjectablesRegistry } from '@decaf-ts/injectable-decorators';
 import { Primitives } from '@decaf-ts/decorator-validation';
+import { Logging } from '@decaf-ts/logging';
 import { LayoutGridGaps } from '@decaf-ts/ui-decorators';
 import { KeyValue, StringOrBoolean } from '../engine/types.js';
 import type { IMenuItem } from '../engine/interfaces.js';
 import { FunctionLike } from '../engine/types.js';
-import { getLogger } from '../for-react-common.js';
 import type { RgxTranslateService } from '../services/RgxTranslateService.js';
 import { ComponentKeys, FORM_LAYOUT_GAP, FormLayoutGaps, InputComponentErrors } from './constants.js';
+
+const log = Logging.for('for-react');
 
 /**
  * @description Supported form layout gap values.
@@ -366,7 +368,7 @@ export function isValidDate(date: string | Date | number): boolean {
     return !!(new Date(date));
    })();
   } catch(error: unknown) {
-    getLogger(isValidDate).error(error as Error | string);
+    log.for(isValidDate).error(error as Error | string);
     return false;
   }
 }
