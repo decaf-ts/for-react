@@ -17,6 +17,11 @@ import { passwordFieldTheme } from "../../../src/lib/components/form-elements/pa
 import { textAreaTheme } from "../../../src/lib/components/form-elements/text-area/theme";
 import { rangeTheme } from "../../../src/lib/components/form-elements/range/theme";
 import { pinTheme } from "../../../src/lib/components/form-elements/pin/theme";
+import { checkboxTheme } from "../../../src/lib/components/form-elements/checkbox/theme";
+import {
+  radioModes,
+  radioTheme,
+} from "../../../src/lib/components/form-elements/radio/theme";
 
 const REFERENCE = path.join(__dirname, "../../../../for-angular");
 
@@ -114,6 +119,18 @@ describe("R10 form elements theme parity", () => {
       constants
     );
     expect(pinTheme).toEqual(pin["pinTheme"]);
+
+    const checkbox = loadReference(
+      "src/lib/components/form-elements/checkbox/theme.ts",
+      constants
+    );
+    expect(checkboxTheme).toEqual(checkbox["checkboxTheme"]);
+
+    const radio = loadReference(
+      "src/lib/components/form-elements/radio/theme.ts",
+      { checkboxTheme: checkbox["checkboxTheme"] }
+    );
+    expect(radioTheme).toEqual(radio["radioTheme"]);
   });
 
   it("matches INPUT_FIELD_CLEAR_BUTTON_TYPES and radioModes to the for-angular reference", () => {
@@ -123,5 +140,15 @@ describe("R10 form elements theme parity", () => {
     expect(INPUT_FIELD_CLEAR_BUTTON_TYPES).toEqual(
       input["INPUT_FIELD_CLEAR_BUTTON_TYPES"]
     );
+    const constants = referenceConstants();
+    const checkbox = loadReference(
+      "src/lib/components/form-elements/checkbox/theme.ts",
+      constants
+    );
+    const radio = loadReference(
+      "src/lib/components/form-elements/radio/theme.ts",
+      { checkboxTheme: checkbox["checkboxTheme"] }
+    );
+    expect(radioModes).toEqual(radio["radioModes"]);
   });
 });

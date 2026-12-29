@@ -30,6 +30,8 @@ import {
   DecafPin,
   type DecafPinHandle,
 } from "../../../src/lib/components/form-elements/pin/DecafPin";
+import { DecafCheckbox } from "../../../src/lib/components/form-elements/checkbox/DecafCheckbox";
+import { DecafRadio } from "../../../src/lib/components/form-elements/radio/DecafRadio";
 
 const ROOT = path.join(__dirname, "../../..");
 
@@ -118,6 +120,27 @@ const COMPONENTS: IR10Component[] = [
     story: "src/lib/components/form-elements/pin/DecafPin.stories.tsx",
     spec: "tests/unit/components/pin.spec.tsx",
     extra: ["src/lib/components/form-elements/pin/pin-modal.ts"],
+  },
+  {
+    name: "DecafCheckbox",
+    folder: "src/lib/components/form-elements/checkbox",
+    component: "DecafCheckbox.tsx",
+    theme: "src/lib/components/form-elements/checkbox/theme.ts",
+    readme: "src/lib/components/form-elements/checkbox/README.md",
+    story:
+      "src/lib/components/form-elements/checkbox/DecafCheckbox.stories.tsx",
+    spec: "tests/unit/components/checkbox.spec.tsx",
+  },
+  {
+    name: "DecafRadio",
+    folder: "src/lib/components/form-elements/radio",
+    component: "DecafRadio.tsx",
+    theme: "src/lib/components/form-elements/radio/theme.ts",
+    readme: "src/lib/components/form-elements/radio/README.md",
+    story: "src/lib/components/form-elements/radio/DecafRadio.stories.tsx",
+    spec: "tests/unit/components/radio.spec.tsx",
+    css: "src/lib/components/form-elements/radio/radio.css",
+    cssImport: "./radio.css",
   },
 ];
 
@@ -244,6 +267,12 @@ describe("R10 form elements contract", () => {
         "var(--color-primary-500, #5b2ecc)",
         "var(--color-primary-400, #7d56dd)",
       ],
+      "src/lib/components/form-elements/radio/radio.css": [
+        ".radio-dot",
+        ".radio-input:checked + .radio-control .radio-dot",
+        "prefers-reduced-motion",
+        "transform: scale(0)",
+      ],
     };
     for (const entry of COMPONENTS) {
       if (!entry.css) continue;
@@ -307,6 +336,8 @@ describe("R10 form elements contract", () => {
         <DecafTextArea name="contract-bio" label="Bio" rows={2} />
         <DecafRange name="contract-range" label="Range" value={35} />
         <DecafPin key="contract-pin" ref={pinRef} name="contract-pin" label="PIN" />
+        <DecafCheckbox name="contract-checkbox" label="Checkbox" />
+        <DecafRadio name="contract-radio" label="Radio" options={[{ value: "a", text: "A" }]} />
       </RgxServicesProvider>
     );
     const result = render(<React.StrictMode>{all}</React.StrictMode>);
@@ -316,6 +347,8 @@ describe("R10 form elements contract", () => {
     expect(result.container.querySelector("textarea")).toBeTruthy();
     expect(result.container.querySelector("input[type='range']")).toBeTruthy();
     expect(result.container.querySelector("input[autocomplete='one-time-code']")).toBeTruthy();
+    expect(result.container.querySelector("input[type='checkbox']")).toBeTruthy();
+    expect(result.container.querySelector("input[type='radio']")).toBeTruthy();
     result.unmount();
 
     const win = (globalThis as unknown as { window?: unknown }).window;
@@ -329,6 +362,8 @@ describe("R10 form elements contract", () => {
       expect(html).toContain("<textarea");
       expect(html).toContain('type="range"');
       expect(html).toContain("one-time-code");
+      expect(html).toContain('type="checkbox"');
+      expect(html).toContain('type="radio"');
     } finally {
       (globalThis as unknown as { window?: unknown }).window = win;
     }
@@ -429,6 +464,12 @@ describe("R10 form elements contract", () => {
         "component.pin.confirm",
         "component.pin.mismatch",
         "component.pin.digit",
+      ],
+      "src/lib/components/form-elements/checkbox/DecafCheckbox.tsx": [
+        "common.yes",
+        "common.no",
+        "common.enabled",
+        "common.disabled",
       ],
     };
     for (const [file, keys] of Object.entries(keysByFile)) {

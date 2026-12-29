@@ -1,0 +1,22 @@
+/*
+ * Radio stylesheet ported from the for-angular `radio/radio.component.scss`.
+ * The native input is visually hidden (sr-only) and drives the control through
+ * sibling selectors: the inner dot stays collapsed while unchecked and scales
+ * from 0 to 1 only when the radio is checked. Size and colour tokens come from
+ * Tailwind utilities in the theme map; this file owns only the transition and
+ * transform behaviour.
+ */
+.radio-dot {
+  transform: scale(0);
+}
+
+.radio-input:checked + .radio-control .radio-dot {
+  transform: scale(1);
+  transition: all 0.2s cubic-bezier(0.35, 0.9, 0.4, 0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radio-dot {
+    transition: none !important;
+  }
+}

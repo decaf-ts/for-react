@@ -26,6 +26,8 @@ export interface DecafLabelProps {
   className?: string;
   /** @description Stable instance identifier; optional. */
   uid?: string;
+  /** @description Optional DOM id set on the label element (used for group labels). */
+  id?: string;
   /** @description HTML `for` attribute linking the label to a control; omitted when empty. */
   for?: string;
   /** @description Label text or translation key rendered inside the label; default `""`. */
@@ -68,6 +70,7 @@ const LABEL_BASE_CLASS =
 export function DecafLabel({
   theme,
   className = "",
+  id,
   for: forId = "",
   label = "",
   text = "",
@@ -86,7 +89,7 @@ export function DecafLabel({
     .trim();
 
   return (
-    <label htmlFor={forId || undefined} className={elementClass}>
+    <label id={id || undefined} htmlFor={forId || undefined} className={elementClass}>
       {displayLabel ? <span>{translate(displayLabel)}</span> : null}
       {children}
       {required ? (
