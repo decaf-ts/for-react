@@ -201,6 +201,21 @@ describe("useRgxList", () => {
     expect(result.current.nextBookmark).toBe("");
   });
 
+  it("initialize loads filtered data into the exposed data and refreshes items", async () => {
+    const { result } = renderHook(() =>
+      useRgxList({
+        modelName: "ListHookFixtureModel",
+        filter: Condition.attribute<ListHookFixtureModel>(
+          "id" as keyof ListHookFixtureModel
+        ) as never,
+        modelId: 3,
+      })
+    );
+    await act(async () => result.current.initialize());
+    expect(result.current.data).toMatchObject([{ id: 3, name: "item-3" }]);
+    expect(result.current.items.length).toBeGreaterThan(0);
+  });
+
   it("derives list item metadata from decorations", () => {
     const { result } = renderHook(() =>
       useRgxList({ modelName: DecoratedListHookFixture.name })

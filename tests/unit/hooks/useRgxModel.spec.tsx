@@ -4,7 +4,7 @@
  * pipeline and transaction handler selection.
  */
 import { act, renderHook } from "@testing-library/react";
-import { oneToOne, pk } from "@decaf-ts/core";
+import { Condition, oneToOne, pk } from "@decaf-ts/core";
 import { Metadata } from "@decaf-ts/decoration";
 import { OperationKeys, readonly, timestamp } from "@decaf-ts/db-decorators";
 import {
@@ -58,6 +58,19 @@ class ModelHookItem extends Model {
   category!: ModelHookCategory;
 
   constructor(args: ModelArg<ModelHookItem> = {}) {
+    super(args);
+  }
+}
+
+@model()
+class ModelHookInitRecord extends Model {
+  @pk({ type: Number })
+  id!: number;
+
+  @required()
+  name!: string;
+
+  constructor(args: ModelArg<ModelHookInitRecord> = {}) {
     super(args);
   }
 }
@@ -182,6 +195,11 @@ describe("useRgxModel", () => {
       );
       await childRepository.create(
         new ModelHookWrapperChild({ id: 20, label: "wrapped-child" })
+      );
+      const initRepository = getModelAndRepository("ModelHookInitRecord")!
+        .repository as DecafRepository<ModelHookInitRecord>;
+      await initRepository.create(
+        new ModelHookInitRecord({ id: 3, name: "three" })
       );
       seeded = true;
     }
@@ -409,6 +427,20 @@ describe("useRgxModel", () => {
     );
     expect(outcome.success).toBe(false);
     expect((outcome.message ?? "").length).toBeGreaterThan(0);
+  });
+
+  it("initialize loads filtered data into the exposed data", async () => {
+    const { result } = renderHook(() =>
+      useRgxModel({
+        modelName: "ModelHookInitRecord",
+        filter: Condition.attribute<ModelHookInitRecord>(
+          "id" as keyof ModelHookInitRecord
+        ) as never,
+        modelId: 3,
+      })
+    );
+    await act(async () => result.current.initialize());
+    expect(result.current.data).toMatchObject([{ id: 3, name: "three" }]);
   });
 
   it("refresh loads the record and sets the model", async () => {

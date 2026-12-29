@@ -8,7 +8,7 @@
  * to repository observation events.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Condition, type OrderDirection } from "@decaf-ts/core";
+import { Condition, type AttributeOption, type OrderDirection } from "@decaf-ts/core";
 import {
   OperationKeys,
   type CrudOperations,
@@ -706,6 +706,34 @@ export function useRgxList<M extends Model = Model>(
     }
   }, []);
 
+  const initialize = useCallback(async (): Promise<void> => {
+    const opts = optionsRef.current;
+    const repoApi = repoRef.current;
+    if (!repoApi.repository) return;
+    const filter = opts.filter;
+    if (!filter) return;
+    const state = stateRef.current;
+    const modelId = repoApi.modelId;
+    const value = !modelId || !`${modelId}`.trim().length ? null : modelId;
+    if (value === null) {
+      state.data = [];
+      rerender();
+      return;
+    }
+    const results = await repoApi.query(
+      (filter as unknown as AttributeOption<M>).eq(
+        value as PrimaryKeyType
+      ) as unknown as Condition<M>
+    );
+    state.data = (results ?? []) as unknown as KeyValue[];
+    rerender();
+    if (state.data) {
+      await apiRef.current.refresh();
+      state.data = (results ?? []) as unknown as KeyValue[];
+      rerender();
+    }
+  }, [rerender]);
+
   const refresh = useCallback(
     async (force: boolean = false): Promise<void> => {
       const state = stateRef.current;
@@ -1065,6 +1093,7 @@ export function useRgxList<M extends Model = Model>(
     get effectiveMapper() {
       return effectiveMapperValue();
     },
+    initialize,
     refresh,
     observe,
     getFromModel,

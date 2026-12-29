@@ -8,6 +8,7 @@
  * {@link RgxTransactionHandler}.
  */
 import { useCallback, useRef, useState } from "react";
+import { Condition, type AttributeOption } from "@decaf-ts/core";
 import { OperationKeys, type CrudOperations, type PrimaryKeyType } from "@decaf-ts/db-decorators";
 import type { Constructor } from "@decaf-ts/decoration";
 import { Model } from "@decaf-ts/decorator-validation";
@@ -96,6 +97,7 @@ export function useRgxModel<M extends Model = Model>(
   optionsRef.current = options;
   const repoRef = useRef(repo);
   repoRef.current = repo;
+  const apiRef = useRef<IRgxModel<M>>(undefined as never);
 
   const [errorMessage, setErrorMessage] = useState<string | undefined>(
     undefined
@@ -228,6 +230,29 @@ export function useRgxModel<M extends Model = Model>(
     [currentOperationValue, handleRead, updateData]
   );
 
+  const initialize = useCallback(async (): Promise<void> => {
+    const opts = optionsRef.current;
+    const repoApi = repoRef.current;
+    if (!repoApi.repository) return;
+    const filter = opts.filter;
+    if (!filter) return;
+    const modelId = repoApi.modelId;
+    const value = !modelId || !`${modelId}`.trim().length ? null : modelId;
+    if (value === null) {
+      updateData([]);
+      return;
+    }
+    const results = await repoApi.query(
+      (filter as unknown as AttributeOption<M>).eq(
+        value as PrimaryKeyType
+      ) as unknown as Condition<M>
+    );
+    updateData(results as unknown as ModelData);
+    if (dataRef.current) {
+      await apiRef.current.refresh();
+    }
+  }, [updateData]);
+
   const refresh = useCallback(
     async (uid?: PrimaryKeyType): Promise<void> => {
       const loaded = await load(uid);
@@ -289,7 +314,7 @@ export function useRgxModel<M extends Model = Model>(
 
   const currentOperation = currentOperationValue();
   const transactionHandler = options.transactionHandler ?? defaultHandlerRef.current!;
-  return {
+  const api: IRgxModel<M> = {
     ...repo,
     model: modelState ?? repo.model,
     data: dataState,
@@ -300,10 +325,13 @@ export function useRgxModel<M extends Model = Model>(
     notification: options.notification ?? true,
     transactionHandler,
     setModel,
+    initialize,
     load,
     refresh,
     handleRead,
     handleEvent,
     submit,
   };
+  apiRef.current = api;
+  return api;
 }
