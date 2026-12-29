@@ -1,0 +1,32 @@
+/*
+ * Layout utilities ported from the for-angular `layout.component.scss`, adapted to the React
+ * column DOM: the grid host is a `div.dcf-grid`, columns are direct `div` children and the
+ * column content is the first child of the column element. No rule reaches a nested grid.
+ * This sheet never declares a `:root` palette.
+ */
+
+.dcf-grid.dcf-grid-bordered > div > :not(.dcf-grid) {
+  display: block;
+  padding: var(--dcf-padding-small) var(--dcf-padding);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--dcf-color-gray-2);
+  background: transparent;
+}
+
+.dcf-grid > .dcf-grid-title > * {
+  padding: unset;
+  margin: unset;
+  font-size: var(--text-base) !important;
+  font-weight: 600;
+  background: none;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.dcf-grid.dcf-grid-match > div > :not(.dcf-grid) {
+  height: 100% !important;
+}

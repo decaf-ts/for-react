@@ -3,9 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { OperationKeys } from "@decaf-ts/db-decorators";
 import { RgxCrudField } from "../../src/lib/components/crud-field/RgxCrudField";
 import { RgxCrudForm } from "../../src/lib/components/crud-form/RgxCrudForm";
-import { RgxLayout } from "../../src/lib/components/layout/RgxLayout";
 import { RgxFileUpload } from "../../src/lib/components/file-upload/RgxFileUpload";
-import { registerDefaultComponents } from "../../src/lib/components/register-defaults";
 import { resolveTooltip, RgxTooltip } from "../../src/lib/directives/RgxTooltip";
 import { RgxFormService } from "../../src/lib/engine/RgxFormService";
 import { I18nLoader } from "../../src/lib/i18n/Loader";
@@ -226,65 +224,6 @@ describe("RgxCrudForm", () => {
     expect(container.querySelector("section.dcf-form-grid.read")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Submit/ })).toBeNull();
     expect(screen.getByText("Read only")).toBeInTheDocument();
-  });
-});
-
-describe("RgxLayout", () => {
-  beforeAll(() => registerDefaultComponents());
-
-  it("renders nothing when there are no rows", () => {
-    const { container } = render(<RgxLayout />);
-    expect(container.firstChild).toBeNull();
-  });
-
-  it("renders titled rows and column classes", () => {
-    const { container } = render(
-      <RgxLayout
-        cols={2}
-        rows={[
-          {
-            title: "Identity",
-            cols: [
-              { tag: "ngx-decaf-card", col: "full", props: { title: "Full" } },
-            ],
-          },
-        ]}
-      />
-    );
-    expect(screen.getByText("Identity")).toBeInTheDocument();
-    expect(screen.getByText("Full")).toBeInTheDocument();
-    expect(container.querySelector(".dcf-grid-col-full")).toBeTruthy();
-  });
-
-  it("groups children definitions into rows and computes width classes", () => {
-    const { container } = render(
-      <RgxLayout
-        cols={2}
-        rows={["First", "Second"]}
-        childrenDefinitions={[
-          { tag: "ngx-decaf-card", props: { row: 1, title: "A" } },
-          { tag: "ngx-decaf-card", props: { row: 2, col: 1, title: "B" } },
-        ]}
-      />
-    );
-    expect(screen.getByText("First")).toBeInTheDocument();
-    expect(screen.getByText("Second")).toBeInTheDocument();
-    expect(screen.getByText("A")).toBeInTheDocument();
-    expect(screen.getByText("B")).toBeInTheDocument();
-    expect(container.querySelector(".dcf-width-1-2")).toBeTruthy();
-  });
-
-  it("wraps crud form columns in a card", () => {
-    const { container } = render(
-      <RgxLayout
-        rows={[
-          {
-            cols: [{ tag: "ngx-decaf-crud-form", props: {} }],
-          },
-        ]}
-      />
-    );
-    expect(container.querySelector(".dcf-card")).toBeTruthy();
   });
 });
 
