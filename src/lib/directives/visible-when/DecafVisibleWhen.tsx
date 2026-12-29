@@ -7,7 +7,7 @@
  * winning), and the component renders its children only when the resolved rule yields `true`.
  * The context passes data (`requires`), never a function.
  */
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { getLogger } from "../../for-react-common.js";
 import { DEFAULT_ACCESS_RULE, useRgxAccessRules } from "./config.js";
 import type { IRgxAccessContext } from "./config.js";
@@ -34,9 +34,14 @@ export interface DecafVisibleWhenProps {
   children?: React.ReactNode;
 }
 
-interface IAsyncDecision {
+interface IEvaluation {
+  sync: boolean | undefined;
+  promise: Promise<boolean> | null;
+}
+
+interface ISettledDecision {
   deps: unknown[];
-  value: boolean | undefined;
+  value: boolean;
 }
 
 function sameDeps(left: unknown[], right: unknown[]): boolean {
@@ -46,13 +51,34 @@ function sameDeps(left: unknown[], right: unknown[]): boolean {
   );
 }
 
+function evaluateRule(
+  rules: Record<string, (ctx: IRgxAccessContext) => boolean | Promise<boolean>> | undefined,
+  ruleName: string,
+  context: IRgxAccessContext
+): IEvaluation {
+  if (!rules) return { sync: true, promise: null };
+  const candidate = rules[ruleName];
+  if (!candidate) return { sync: false, promise: null };
+  const result = candidate(context);
+  if (typeof result === "boolean") return { sync: result === true, promise: null };
+  const promise = Promise.resolve(result);
+  // Observe rejections immediately so no created Promise is ever left unhandled, even when
+  // the effect never attaches its own handlers (unmount before commit or stale state).
+  void promise.then(
+    () => undefined,
+    () => undefined
+  );
+  return { sync: undefined, promise };
+}
+
 /**
  * @description Renders its children only when the resolved access rule allows it.
  * @summary Without a rules provider the children always render. With a provider, the named rule
- * receives `{ requires, operation, route: undefined, data }`; only a boolean or resolved
- * Promise value `=== true` allows the children, otherwise `else` renders when given. Children are
- * never mounted while denied (or pending a Promise); input or rules changes re-evaluate and
- * discard a late-resolved previous Promise; an unknown rule name logs a warning and hides.
+ * receives `{ requires, operation, route: undefined, data }` once per dependency identity;
+ * only a boolean or resolved Promise value `=== true` allows the children, otherwise `else`
+ * renders when given. Children are never mounted while denied (or pending a Promise); input or
+ * rules changes re-evaluate and discard a late-resolved previous Promise; an unknown rule name
+ * logs a warning and hides.
  * @param {DecafVisibleWhenProps} props - Requirement, rule and branch props.
  * @returns {React.ReactNode} The allowed children, the `else` branch or nothing.
  * @memberOf module:for-react
@@ -78,37 +104,12 @@ export function DecafVisibleWhen({
   const context: IRgxAccessContext = { requires, operation, route: undefined, data };
   const deps: unknown[] = [rules, ruleName, requires, operation, data];
 
-  const [asyncDecision, setAsyncDecision] = useState<IAsyncDecision>({
-    deps,
-    value: undefined,
-  });
-  let currentAsync = asyncDecision;
-  if (!sameDeps(asyncDecision.deps, deps)) {
-    currentAsync = { deps, value: undefined };
-    setAsyncDecision(currentAsync);
-  }
+  const evaluation = useMemo<IEvaluation>(
+    () => evaluateRule(rules, ruleName, context),
+    [rules, ruleName, requires, operation, data]
+  );
 
-  const pendingRef = useRef<Promise<boolean> | null>(null);
-  pendingRef.current = null;
-
-  let decision: boolean | undefined;
-  if (!rules) {
-    decision = true;
-  } else {
-    const candidate = rules[ruleName];
-    if (!candidate) {
-      decision = false;
-    } else {
-      const result = candidate(context);
-      if (typeof result === "boolean") {
-        decision = result === true;
-      } else {
-        pendingRef.current = Promise.resolve(result);
-        decision = sameDeps(currentAsync.deps, deps) ? currentAsync.value : undefined;
-      }
-    }
-  }
-  const pending = pendingRef.current;
+  const [settled, setSettled] = useState<ISettledDecision | null>(null);
 
   useEffect(() => {
     if (!rules) return;
@@ -119,24 +120,29 @@ export function DecafVisibleWhen({
       );
       return;
     }
-    if (!pending) return;
+    const promise = evaluation.promise;
+    if (!promise) return;
     let active = true;
-    pending.then(
+    const currentDeps = [rules, ruleName, requires, operation, data];
+    promise.then(
       (value) => {
-        if (active) setAsyncDecision({ deps, value: value === true });
+        if (active) setSettled({ deps: currentDeps, value: value === true });
       },
       () => {
-        if (active) setAsyncDecision({ deps, value: false });
+        if (active) setSettled({ deps: currentDeps, value: false });
       }
     );
     return () => {
       active = false;
     };
-  }, [rules, ruleName, requires, operation, data]);
+  }, [evaluation, rules, ruleName, requires, operation, data]);
 
   if (!rules) {
     return <>{children}</>;
   }
+  const settledValue =
+    settled && sameDeps(settled.deps, deps) ? settled.value : undefined;
+  const decision = evaluation.sync !== undefined ? evaluation.sync : settledValue;
   if (decision === undefined) {
     return null;
   }

@@ -134,10 +134,12 @@ describe("DecafVisibleWhen", () => {
 
   it("renders nothing while an async rule is pending and follows its resolution", async () => {
     let allowRule: (value: boolean) => void = () => undefined;
-    const allow = (): Promise<boolean> =>
-      new Promise<boolean>((resolve) => {
-        allowRule = resolve;
-      });
+    const allow = jest.fn(
+      (): Promise<boolean> =>
+        new Promise<boolean>((resolve) => {
+          allowRule = resolve;
+        })
+    );
     const allowed = render(
       withRules(
         { default: allow },
@@ -151,12 +153,15 @@ describe("DecafVisibleWhen", () => {
       allowRule(true);
     });
     expect(allowed.container.textContent).toBe("Allowed");
+    expect(allow).toHaveBeenCalledTimes(1);
 
     let denyRule: (value: boolean) => void = () => undefined;
-    const deny = (): Promise<boolean> =>
-      new Promise<boolean>((resolve) => {
-        denyRule = resolve;
-      });
+    const deny = jest.fn(
+      (): Promise<boolean> =>
+        new Promise<boolean>((resolve) => {
+          denyRule = resolve;
+        })
+    );
     const denied = render(
       withRules(
         { default: deny },
@@ -170,6 +175,7 @@ describe("DecafVisibleWhen", () => {
       denyRule(false);
     });
     expect(denied.container.textContent).toBe("Denied");
+    expect(deny).toHaveBeenCalledTimes(1);
   });
 
   it("passes requires operation route and data to the rule", () => {
@@ -226,6 +232,48 @@ describe("DecafVisibleWhen", () => {
       resolvers[0](false);
     });
     expect(container.textContent).toBe("Allowed");
+  });
+
+  it("evaluates the rule once per input state and handles a rejected async rule", async () => {
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown): void => {
+      unhandled.push(reason);
+    };
+    process.on("unhandledRejection", onUnhandled);
+    try {
+      let rejectRule: (reason?: unknown) => void = () => undefined;
+      const rule = jest.fn(
+        () =>
+          new Promise<boolean>((_, reject) => {
+            rejectRule = reject;
+          })
+      );
+      const rules: AccessRules = { default: rule };
+      const tree = (requires: string): React.ReactElement =>
+        withRules(
+          rules,
+          <DecafVisibleWhen requires={requires} else={<span>Denied</span>}>
+            <span>Allowed</span>
+          </DecafVisibleWhen>
+        );
+      const { container, rerender } = render(tree("first"));
+      expect(rule).toHaveBeenCalledTimes(1);
+      rerender(tree("first"));
+      expect(rule).toHaveBeenCalledTimes(1);
+      rerender(tree("second"));
+      expect(rule).toHaveBeenCalledTimes(2);
+      await act(async () => {
+        rejectRule(new Error("rule backend failed"));
+      });
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      });
+      expect(container.textContent).toBe("Denied");
+      expect(rule).toHaveBeenCalledTimes(2);
+      expect(unhandled).toEqual([]);
+    } finally {
+      process.off("unhandledRejection", onUnhandled);
+    }
   });
 
   it("never mounts children while denied", () => {
