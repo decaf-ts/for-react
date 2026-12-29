@@ -278,3 +278,144 @@ override, Event bubbling, Dark mode. No screenshots were committed (POLICY gates
 Kit findings worth a ticket: none raised in S1-S2; noted `DecafCard` click behavior is a prop
 callback, not a node emit, so the Event bubbling story uses a story-local button (no production
 behavior changed).
+
+## Implementation - S3 and S4
+
+Code index: no index - use the paths below (no `graphify-out/` and no `.codegraph/` in this
+checkout).
+
+### What was built
+
+- **S3 commit `3efd333`** (`DECAF-895: feat(renderer): add the render-hook and update-read
+  contracts`):
+  - `tests/unit/engine/contract/render-hook.spec.tsx`: 12 cases ported from the for-angular
+    `render-hook-contract.spec.ts` with the shared fixture components under the fixture tags
+    (`FIXTURE_FORM_TAG`, `FIXTURE_FIELD_TAG`, `registerRendererFixtures`): root
+    `@uihandlers({ render })`, `handle` fallback, lazy and async `@uionrender`, child handler vs
+    sibling, CREATE instance and registered name, READ, UPDATE, swapped CREATE instance, loaded
+    record kept after props change and missing READ id clears stale data with `errors.not_found`.
+  - `tests/unit/engine/contract/renderer-update-read.spec.tsx`: 1 case ported with the fixture
+    form; initial renderer load reads once, the fixture form submits
+    `node.emit("SubmitEvent", { name: ComponentEventNames.SUBMIT, role: OperationKeys.UPDATE,
+    data: { id: 1, name: "after" } })`, `repository.update` is called once and the hook/host
+    `modelId` becomes 1.
+- **S4 commit `83f8b60`** (`DECAF-895: test(renderer): update the surface and rendering guards`):
+  - `tests/unit/surface.spec.ts`: lists `DecafRenderer`, `rendererTheme` and `useRgxRenderable`.
+  - `tests/unit/rendering.spec.tsx`: lists `ngx-decaf-renderer`.
+  - `tests/unit/engine/contract/render-hook.spec.tsx`: lint fix (removed an unused local) applied
+    in the S4 commit because `3efd333` ran lint after the S3 commit and amend is forbidden.
+  - The barrels and registration were already exported and committed in S2 (flagged there);
+    `src/lib/components/index.ts` exports `DecafRenderer` and `rendererTheme`,
+    `src/lib/hooks/index.ts` exports `useRgxRenderable`, and `register-defaults.ts` registers
+    `ngx-decaf-renderer` to `DecafRenderer`.
+  - `src/assets/core.css` was checked after `npm run build:prod` and did not change.
+  - `REPORT.md`: this completion report (record commit follows this file update).
+
+### Proofs run (verbatim results)
+
+- `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/hooks/useRgxRenderable.spec.tsx`:
+  `Test Suites: 1 passed, 1 total`, `Tests: 12 passed, 12 total`, `Time: 1.501 s`.
+- `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/renderer.spec.tsx`:
+  `Test Suites: 1 passed, 1 total`, `Tests: 14 passed, 14 total`, `Time: 0.808 s, estimated 1 s`.
+- `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/renderer-contract.spec.tsx`:
+  `Test Suites: 1 passed, 1 total`, `Tests: 5 passed, 5 total`, `Time: 0.9 s, estimated 1 s`.
+- `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/engine/contract/render-hook.spec.tsx`:
+  `Test Suites: 1 passed, 1 total`, `Tests: 12 passed, 12 total`, `Time: 0.904 s, estimated 1 s`.
+- `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/engine/contract/renderer-update-read.spec.tsx`:
+  `Test Suites: 1 passed, 1 total`, `Tests: 1 passed, 1 total`, `Time: 0.711 s, estimated 1 s`.
+- `Run guard` (`tests/unit/surface.spec.ts tests/unit/rendering.spec.tsx
+  tests/unit/engine/core/exports.spec.ts tests/unit/engine/core tests/unit/engine/contract
+  tests/unit/hooks/useRgxModel.spec.tsx tests/unit/hooks/useRgxRepository.spec.tsx
+  tests/unit/components/theme-contract.spec.tsx tests/unit/components/theme-parity.spec.ts`):
+  `Test Suites: 27 passed, 27 total`, `Tests: 284 passed, 284 total`, `Time: 5.148 s,
+  estimated 6 s`.
+- `Run s2` (`security-f2-html-sinks`, `security-f3-url-allowlist`, `barcode-sink-gate`,
+  `fa1-empty-state-xss`, `fa2-svg-sanitizer`): `Test Suites: 5 passed, 5 total`,
+  `Tests: 44 passed, 44 total`, `Time: 2.801 s`.
+- `Run circular` (`npm run test:circular`): `no circular dependency was found in your project.`
+  (1.095 s).
+- `Run program` (`node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs`):
+  `ok: 34 rows, 357 for-angular sources, 25 contracts` (0.052 s).
+- `Run lib` (`npm run test:lib` after `npm run build:prod`): `test:lib OK — 13 esm, 12 cjs and
+  50 declared targets verified`.
+- `Run full` (`npm run test:all`): `Test Suites: 272 passed, 272 total`,
+  `Tests: 3624 passed, 3624 total`, `Time: 99.061 s` (99.742 s wall).
+- `npm run lint`: exit 0 (6.293 s).
+- `npx tsc --noEmit -p tsconfig.json`: exit 0 (5.902 s).
+- `npm run build:prod && npm run test:lib`: exit 0 (22.131 s); `src/assets/core.css` unchanged.
+- `npm run build-storybook`: `Storybook build completed successfully` (12.409 s).
+- `npm run build:demo`: `✓ built in 21.54s` (22.169 s wall).
+
+### DECISION FLAGGED FOR REVIEW
+
+- DECISION FLAGGED FOR REVIEW: `tests/unit/engine/contract/renderer-update-read.spec.tsx`
+  asserts `repository.read` = 2 (initial renderer load + core `Repository.updatePrefix` validation
+  read) vs the prompt/spec text "read still 1" — `@decaf-ts/core` defaults
+  `applyUpdateValidation: true`, so `Repository.update` calls `updatePrefix`, which reads the old
+  model (stack: `Repository.updatePrefix` line 442; `RgxTransactionHandler.update` line 766 calls
+  `repository.update`). `RgxTransactionHandler.update` skips its own existence read because
+  `ctx.current` carries the loaded id 1 record; if the handler read, the count would be 3. The
+  planner decision (`plan.md:259`, `REPORT.md:42`) premise "for-react core `Repository.update`
+  performs no read" is false in this dependency version; the for-angular contract also expects 2
+  for the same wrapper reason (`../for-angular/src/lib/engine/contract/renderer-update-read-contract.spec.ts:96-98`).
+  Reaching 1 would require changing production behavior (disabling the core update validation
+  read), which is outside R12 scope. The test asserts the true invariant (no handler read) with
+  count 2; AC28's literal "read still 1" is therefore blocked for owner/planner confirmation.
+
+### Frontend report (S3 and S4)
+
+Reference Map (opened in this run):
+
+- Target: `src/lib/components/renderer/DecafRenderer.stories.tsx:1` (ten stories),
+  `src/lib/components/renderer/DecafRenderer.tsx:95` (delegates to `useRgxRenderable`),
+  `src/lib/hooks/useRgxRenderable.ts:119` (host hook surface).
+- Analog: `../for-angular/src/lib/engine/contract/render-hook-contract.spec.ts:164` (12 cases)
+  and `../for-angular/src/lib/engine/contract/renderer-update-read-contract.spec.ts:51` (1 case).
+- React fixtures and guards: `tests/unit/engine/support/renderer-fixtures.tsx:23`
+  (`FIXTURE_*` tags, `FixtureFormComponent` at `:193`, `FixtureFieldComponent` at `:234`),
+  `tests/unit/surface.spec.ts:1`, `tests/unit/rendering.spec.tsx:1`,
+  `tests/unit/engine/contract/node-change-dispatch.spec.tsx:1`.
+- Story surface: `.storybook/main.ts:11` (stories glob), `.storybook/preview.ts:10`
+  (`dcf-palette-dark` toolbar), `src/lib/components/renderer/DecafRenderer.stories.tsx:88`
+  (Default) through `:209` (Dark mode).
+- Repository rules applied: `decaf-react-component` README/story/spec pattern, fixture tags with
+  no production selector override (`ngx-decaf-crud-form`, `ngx-decaf-crud-field`,
+  `ngx-decaf-renderer` untouched by fixtures), POLICY C9 SSR/StrictMode, W7 commit format.
+- Gaps: none new; the update-read read-count finding above.
+
+Deviations from the analog and why: the two for-angular contract files use neutral fixture
+components and fixture tags until R13 (fixture form emits `SubmitEvent` through `node.emit`; the
+update-read stack has 2 `repository.read` calls because of the core wrapper validation read).
+
+Quality checklist:
+
+- Decoration: `verified` — no new decoration added in S3/S4.
+- States and feedback: `verified` — the contract cases prove pending READ id clears stale data
+  (`errors.not_found`) and keeps the loaded record on props change; update-read sets `modelId`.
+- Accessibility: `verified` — the renderer adds no interactive control; the Event bubbling story
+  button is a native `<button type="button">` with visible text. Contrast/keyboard of consumer
+  components: `not checked` (owned by component kit).
+- Localization: `verified` — no user-visible strings added; README and stories are English docs.
+- Dark variant: `verified` — Dark mode story and `globals=colorScheme:dark` carry
+  `dcf-palette-dark`; the dark screenshot rendered dark; light default page rendered light.
+
+Screenshots: `not visually verified` is not claimed; the Storybook visual check ran on the
+pre-existing static server `http://127.0.0.1:6006` (python http.server serving this checkout's
+`storybook-static`, not started by this run, not stopped): all ten renderer stories opened in
+light and dark at 1280 px and 375 px. Default/Component type source/Projected content/Model
+source READ/UPDATE/DELETE/Explicit tag override/Dark mode rendered their cards; projected content
+rendered inside the card; Event bubbling clicked with no console error; dark pages carried
+`dcf-palette-dark` and the dark screenshot was dark; no horizontal overflow at 375 px. Temporary
+screenshots were removed and not committed (POLICY gates).
+
+Kit findings worth a ticket: none raised in S3/S4. Note for the owner/planner: the
+`renderer-update-read` read-count decision above needs confirmation (criterion AC28 says 1, core
+`Repository.updatePrefix` produces 2 including the renderer load).
+
+### Documented symbols
+
+- S3/S4 added test-only modules; no new public library symbols were introduced in these slices.
+  Existing documented symbols from S1/S2 remain unchanged (`useRgxRenderable`,
+  `IRgxRenderableOptions`, `IRgxRenderable`, `DecafRenderer`, `DecafRendererProps`,
+  `IRendererTheme`, `rendererTheme`, `RgxNodeView`).
+
