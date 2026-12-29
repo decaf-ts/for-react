@@ -83,3 +83,89 @@ export interface ILoadingEventDetail<T = unknown> {
   /** @description Role that caused the dismissal (e.g. `backdrop`, `timeout`). */
   role?: string;
 }
+
+/**
+ * @description Elevation steps accepted by card surfaces.
+ * @summary Selects one of the shadow scale entries of the card theme; `none` is flat and
+ * `large` is the most pronounced.
+ * @typeDef ElementBoxShadow
+ * @memberOf module:lib/shared/types
+ */
+export type ElementBoxShadow = "none" | "small" | "default" | "medium" | "large";
+
+/**
+ * @description Positioning values accepted by flex containers.
+ * @summary Extends the basic alignment tokens with the flex-specific alignment, stretch and
+ * distribution values.
+ * @typeDef FlexPosition
+ * @memberOf module:lib/shared/types
+ */
+export type FlexPosition =
+  | "left"
+  | "center"
+  | "right"
+  | "top"
+  | "bottom"
+  | "stretch"
+  | "middle"
+  | "around"
+  | "between";
+
+/**
+ * @description Content arrangements supported by toast layouts.
+ * @summary Selects the compact single-line row or the multi-row stacked arrangement.
+ * @typeDef ToastLayout
+ * @memberOf module:lib/shared/types
+ */
+export type ToastLayout = "baseline" | "stacked";
+
+/**
+ * @description Color accepted by the toast surface.
+ * @summary Prefers the shared semantic palette, keeping editor autocomplete for it, while
+ * still accepting arbitrary strings.
+ * @typeDef ToastColor
+ * @memberOf module:lib/shared/types
+ */
+export type ToastColor = ElementColor | string;
+
+/**
+ * @description Action button rendered inside a toast or alert.
+ * @summary Models the overlay button with first-class `color`, `fill` and `className` properties
+ * consumed by the toast and alert components.
+ * @interface IToastButton
+ * @memberOf module:lib/shared/types
+ */
+export interface IToastButton {
+  /** @description Visible button label. */
+  text?: string;
+  /** @description Optional icon name rendered before the label. */
+  icon?: string;
+  /** @description Click handler; returning `false` keeps the toast open. */
+  handler?: () => boolean | void | Promise<boolean | void>;
+  /** @description Side of the toast where the button is rendered. */
+  side?: "start" | "end";
+  /** @description Semantic role; `cancel` renders with neutral styling. */
+  role?: string;
+  /** @description Extra HTML attributes applied to the button element. */
+  htmlAttributes?: Record<string, unknown>;
+  /** @description Semantic color override for the action button. */
+  color?: ElementColor;
+  /** @description Visual fill treatment for the action button. */
+  fill?: ElementFill;
+  /** @description Custom classes applied to the action button. */
+  className?: string | string[];
+}
+
+/**
+ * @description Payload emitted by toast and alert lifecycle events.
+ * @summary Carries optional event data and the role that caused the event.
+ * @template T - Type of the optional event data.
+ * @interface IToastEventDetail
+ * @memberOf module:lib/shared/types
+ */
+export interface IToastEventDetail<T = unknown> {
+  /** @description Optional data associated with the event. */
+  data?: T;
+  /** @description Role that caused the event (e.g. `cancel`, `timeout`). */
+  role?: string;
+}

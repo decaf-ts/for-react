@@ -1,0 +1,142 @@
+/*
+ * Container utilities ported from the for-angular `container.component.scss`.
+ * Breakpoints are literals (640px and 992px) taken from `src/assets/theme/breakpoints.scss`.
+ * This sheet never declares a `:root` palette.
+ */
+
+/* `flow-root` only while the container is not a flex box: this sheet is unlayered, so a plain
+ * `display` here would beat both the `flex` utility (layered) and the `dcf-flex` class. */
+.dcf-container:not(.flex):not(.dcf-flex) {
+  display: flow-root;
+}
+
+.dcf-container {
+  box-sizing: content-box;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: calc(var(--spacing) * 3.75);
+  padding-right: calc(var(--spacing) * 3.75);
+}
+
+/* A flex container keeps every direct child at the full width, as the block container does. */
+.dcf-container:is(.flex, .dcf-flex) > * {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .dcf-container {
+    padding-left: calc(var(--spacing) * 7.5);
+    padding-right: calc(var(--spacing) * 7.5);
+  }
+}
+
+@media (min-width: 992px) {
+  .dcf-container {
+    padding-left: calc(var(--spacing) * 10);
+    padding-right: calc(var(--spacing) * 10);
+  }
+}
+
+.dcf-container > :last-child {
+  margin-bottom: 0;
+}
+
+.dcf-container .dcf-container {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.dcf-container-xsmall {
+  max-width: 750px;
+}
+.dcf-container-small {
+  max-width: 900px;
+}
+.dcf-container-large {
+  max-width: 1400px;
+}
+.dcf-container-xlarge {
+  max-width: 1600px;
+}
+.dcf-container-expand {
+  max-width: none;
+}
+
+.dcf-container-expand-left {
+  margin-left: 0;
+}
+.dcf-container-expand-right {
+  margin-right: 0;
+}
+
+@media (min-width: 640px) {
+  .dcf-container-expand-left.dcf-container-xsmall,
+  .dcf-container-expand-right.dcf-container-xsmall {
+    max-width: calc(50% + (750px / 2) - calc(var(--spacing) * 7.5));
+  }
+  .dcf-container-expand-left.dcf-container-small,
+  .dcf-container-expand-right.dcf-container-small {
+    max-width: calc(50% + (900px / 2) - calc(var(--spacing) * 7.5));
+  }
+}
+
+@media (min-width: 992px) {
+  .dcf-container-expand-left,
+  .dcf-container-expand-right {
+    max-width: calc(50% + (1200px / 2) - calc(var(--spacing) * 10));
+  }
+  .dcf-container-expand-left.dcf-container-xsmall,
+  .dcf-container-expand-right.dcf-container-xsmall {
+    max-width: calc(50% + (750px / 2) - calc(var(--spacing) * 7.5));
+  }
+  .dcf-container-expand-left.dcf-container-small,
+  .dcf-container-expand-right.dcf-container-small {
+    max-width: calc(50% + (900px / 2) - calc(var(--spacing) * 7.5));
+  }
+  .dcf-container-expand-left.dcf-container-large,
+  .dcf-container-expand-right.dcf-container-large {
+    max-width: calc(50% + (1400px / 2) - calc(var(--spacing) * 10));
+  }
+  .dcf-container-expand-left.dcf-container-xlarge,
+  .dcf-container-expand-right.dcf-container-xlarge {
+    max-width: calc(50% + (1600px / 2) - calc(var(--spacing) * 10));
+  }
+}
+
+.dcf-container-item-padding-remove-left,
+.dcf-container-item-padding-remove-right {
+  width: calc(100% + calc(var(--spacing) * 3.75));
+}
+.dcf-container-item-padding-remove-left {
+  margin-left: calc(var(--spacing) * -3.75);
+}
+.dcf-container-item-padding-remove-right {
+  margin-right: calc(var(--spacing) * -3.75);
+}
+
+@media (min-width: 640px) {
+  .dcf-container-item-padding-remove-left,
+  .dcf-container-item-padding-remove-right {
+    width: calc(100% + calc(var(--spacing) * 7.5));
+  }
+  .dcf-container-item-padding-remove-left {
+    margin-left: calc(var(--spacing) * -7.5);
+  }
+  .dcf-container-item-padding-remove-right {
+    margin-right: calc(var(--spacing) * -7.5);
+  }
+}
+
+@media (min-width: 992px) {
+  .dcf-container-item-padding-remove-left,
+  .dcf-container-item-padding-remove-right {
+    width: calc(100% + calc(var(--spacing) * 10));
+  }
+  .dcf-container-item-padding-remove-left {
+    margin-left: calc(var(--spacing) * -10);
+  }
+  .dcf-container-item-padding-remove-right {
+    margin-right: calc(var(--spacing) * -10);
+  }
+}
