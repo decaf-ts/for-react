@@ -98,6 +98,17 @@ const COMPONENTS: IR11Component[] = [
       "src/lib/components/form-elements/time-picker/DecafTimePicker.stories.tsx",
     spec: "tests/unit/components/time-picker.spec.tsx",
   },
+  {
+    name: "DecafFolderInput",
+    folder: "src/lib/components/form-elements/folder-input",
+    component: "DecafFolderInput.tsx",
+    theme: "src/lib/components/form-elements/folder-input/theme.ts",
+    readme: "src/lib/components/form-elements/folder-input/README.md",
+    story:
+      "src/lib/components/form-elements/folder-input/DecafFolderInput.stories.tsx",
+    spec: "tests/unit/components/folder-input.spec.tsx",
+    extra: ["src/lib/components/form-elements/folder-input/paths.ts"],
+  },
 ];
 
 const OPTIONS = [

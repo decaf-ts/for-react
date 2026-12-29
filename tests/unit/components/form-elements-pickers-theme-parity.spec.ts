@@ -16,6 +16,10 @@ import { multiInputTheme } from "../../../src/lib/components/form-elements/multi
 import { fileInputTheme } from "../../../src/lib/components/form-elements/file-input/theme";
 import { datePickerTheme } from "../../../src/lib/components/form-elements/date-picker/theme";
 import { timePickerTheme } from "../../../src/lib/components/form-elements/time-picker/theme";
+import {
+  FOLDER_INPUT_ICON_SIZE,
+  folderInputTheme,
+} from "../../../src/lib/components/form-elements/folder-input/theme";
 
 const REFERENCE = path.join(__dirname, "../../../../for-angular");
 
@@ -120,9 +124,16 @@ describe("R11 pickers theme parity", () => {
     expect(timePickerTheme).toEqual(
       referenceTimePicker["timePickerTheme"]
     );
+
+    const referenceFolderInput = loadReference(
+      "src/lib/components/form-elements/folder-input/theme.ts"
+    );
+    expect(folderInputTheme).toEqual(
+      referenceFolderInput["folderInputTheme"]
+    );
   });
 
-  it("matches SELECT_SEARCH_THRESHOLD to the for-angular reference", () => {
+  it("matches SELECT_SEARCH_THRESHOLD and FOLDER_INPUT_ICON_SIZE to the for-angular reference", () => {
     const constants = referenceConstants();
     const reference = loadReference(
       "src/lib/components/form-elements/select/theme.ts",
@@ -130,6 +141,12 @@ describe("R11 pickers theme parity", () => {
     );
     expect(SELECT_SEARCH_THRESHOLD).toEqual(
       reference["SELECT_SEARCH_THRESHOLD"]
+    );
+    const referenceFolder = loadReference(
+      "src/lib/components/form-elements/folder-input/theme.ts"
+    );
+    expect(FOLDER_INPUT_ICON_SIZE).toEqual(
+      referenceFolder["FOLDER_INPUT_ICON_SIZE"]
     );
   });
 });
