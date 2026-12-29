@@ -27,6 +27,51 @@ describe("engine core exports", () => {
     expect(pkg.RgxCrudFieldHostContext).toBeDefined();
   });
 
+  it("removes the repository directive, Dynamic and the axios adapter from the package root", async () => {
+    const pkg = (await import("../../../../src/index")) as Record<
+      string,
+      unknown
+    >;
+    expect(pkg.RgxRepositoryDirective).toBeUndefined();
+    expect(pkg.Dynamic).toBeUndefined();
+    expect(pkg.DecafAxiosHttpAdapter).toBeUndefined();
+  });
+
+  it("keeps the ModelBuilder and AttributeBuilder re-exports on the package root", async () => {
+    const pkg = await import("../../../../src/index");
+    expect(pkg.ModelBuilder).toBeDefined();
+    expect(pkg.AttributeBuilder).toBeDefined();
+  });
+
+  it("exports the data and transaction hooks and handlers from the package root", async () => {
+    const pkg = (await import("../../../../src/index")) as Record<
+      string,
+      unknown
+    >;
+    [
+      "useRgxRepository",
+      "useRgxModel",
+      "useRgxList",
+      "RgxEventHandler",
+      "RgxTransactionHandler",
+      "getDbAdapter",
+      "getDbAdapterFlavour",
+      "provideDecafModelTransactionHandler",
+      "getTransactionHandlerClass",
+      "RgxDbAdapterProvider",
+      "useDbAdapterFlavour",
+      "injectService",
+      "injectRepository",
+      "parsePkValue",
+      "getModelAndRepository",
+      "DecafFakerRepository",
+      "SessionRamAdapter",
+      "SESSION_RAM_FLAVOUR",
+    ].forEach((name) => {
+      expect(pkg[name]).toBeDefined();
+    });
+  });
+
   it("requires React 19 as a peer", () => {
     const pkg = JSON.parse(
       fs.readFileSync(

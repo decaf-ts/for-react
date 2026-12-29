@@ -1,9 +1,8 @@
-import { Condition, Context, OrderDirection, pk } from "@decaf-ts/core";
+import { Context, pk } from "@decaf-ts/core";
 import type { RamFlags } from "@decaf-ts/core/ram";
 import { Model, model, required, type ModelArg } from "@decaf-ts/decorator-validation";
 import { WindowColorSchemes } from "../../src/lib/engine/constants";
 import { SessionRamAdapter } from "../../src/lib/engine/SessionRamAdapter";
-import { RgxRepositoryDirective } from "../../src/lib/engine/RgxRepositoryDirective";
 import { RgxMediaService } from "../../src/lib/services/RgxMediaService";
 import {
   I18nLoader,
@@ -221,91 +220,5 @@ describe("SessionRamAdapter", () => {
       adapter.read(SessionSpecRecord, "1", new Context<RamFlags>())
     ).rejects.toBeDefined();
     expect(localStorage.getItem(dbName)).toBeNull();
-  });
-});
-
-describe("RgxRepositoryDirective", () => {
-  const buildRepository = () => ({
-    read: jest.fn().mockResolvedValue({ id: "1", name: "A" }),
-    delete: jest.fn().mockResolvedValue({ id: "1" }),
-    deleteAll: jest.fn().mockResolvedValue([{ id: "1" }]),
-    query: jest.fn().mockResolvedValue([{ id: "1", name: "A" }]),
-    create: jest.fn().mockResolvedValue({ id: "1" }),
-    update: jest.fn().mockResolvedValue({ id: "1" }),
-  });
-
-  it("returns no repository when the model cannot be resolved", () => {
-    const directive = new RgxRepositoryDirective("UnregisteredDirectiveModel");
-    expect(directive.repository).toBeUndefined();
-    expect(directive.from).toBeInstanceOf(Function);
-  });
-
-  it("reads through an attached repository", async () => {
-    const repository = buildRepository();
-    const directive = new RgxRepositoryDirective().from(repository as never);
-    await expect(directive.read("1")).resolves.toEqual({ id: "1", name: "A" });
-    expect(repository.read).toHaveBeenCalledWith("1");
-  });
-
-  it("deletes single ids and arrays of ids or records", async () => {
-    const repository = buildRepository();
-    const directive = new RgxRepositoryDirective().from(repository as never);
-
-    await directive.delete("1", "id");
-    expect(repository.delete).toHaveBeenCalledWith("1");
-
-    await directive.delete([{ id: "2" }, { id: "3" }] as never, "id");
-    expect(repository.deleteAll).toHaveBeenCalledWith(["2", "3"]);
-
-    await directive.delete(["4", "5"], "id");
-    expect(repository.deleteAll).toHaveBeenLastCalledWith(["4", "5"]);
-  });
-
-  it("queries with the configured condition and paging defaults", async () => {
-    const repository = buildRepository();
-    const directive = new RgxRepositoryDirective().from(repository as never);
-    directive.filterBy = "name";
-    directive.modelId = "A";
-    directive.limit = 7;
-
-    await expect(directive.query()).resolves.toEqual([{ id: "1", name: "A" }]);
-    const [condition, orderBy, direction, limit, offset] =
-      repository.query.mock.calls[0];
-    expect(condition).toBeInstanceOf(Condition);
-    expect(orderBy).toBe("id");
-    expect(direction).toBe(OrderDirection.ASC);
-    expect(limit).toBe(7);
-    expect(offset).toBe(0);
-  });
-
-  it("paginates from a page number into a query offset", async () => {
-    const repository = buildRepository();
-    const directive = new RgxRepositoryDirective().from(repository as never);
-
-    await expect(
-      directive.paginate(undefined, "id", OrderDirection.DSC, 3, 5)
-    ).resolves.toEqual({
-      data: [{ id: "1", name: "A" }],
-      paginator: { page: 3, limit: 5 },
-    });
-    expect(repository.query.mock.calls[0][3]).toBe(5);
-    expect(repository.query.mock.calls[0][4]).toBe(10);
-    expect(repository.query.mock.calls[0][2]).toBe(OrderDirection.DSC);
-  });
-
-  it("refreshes the cached query from the repository", async () => {
-    const repository = buildRepository();
-    const directive = new RgxRepositoryDirective().from(repository as never);
-    await directive.refresh();
-    expect((directive as unknown as { _query: unknown[] })._query).toEqual([
-      { id: "1", name: "A" },
-    ]);
-  });
-
-  it("re-initializes when the model is replaced", () => {
-    const directive = new RgxRepositoryDirective();
-    directive.setModel("UnregisteredDirectiveModel");
-    expect(directive.repository).toBeUndefined();
-    expect(directive.model).toBe("UnregisteredDirectiveModel");
   });
 });

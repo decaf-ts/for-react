@@ -54,11 +54,9 @@ describe(`public api surface (${target})`, () => {
       "RgxFormFieldDirective",
       "RgxPageDirective",
       "RgxModelPageDirective",
-      "RgxRepositoryDirective",
       "ValidatorFactory",
       "RgxEventEmitter",
       "SessionRamAdapter",
-      "DecafAxiosHttpAdapter",
       "RgxMediaService",
       "RgxTranslateService",
       "RgxRouterService",
@@ -135,24 +133,10 @@ describe(`engine parity (${target})`, () => {
     expect(api.getModelAndRepository("UnregisteredModel")).toBeUndefined();
   });
 
-  it("normalizes an empty repository directive", async () => {
-    const directive = new api.RgxRepositoryDirective();
-    expect(directive.repository).toBeUndefined();
-    await expect(directive.query()).resolves.toEqual([]);
-    await expect(directive.paginate()).resolves.toEqual({ data: [] });
-  });
-
   it("resolves the window-backed adapter flavour", () => {
     (window as unknown as Record<string, unknown>)["DB_ADAPTER_PROVIDER"] =
       "session";
     expect(api.getDbAdapterFlavour()).toBe("session");
   });
 
-  it("exposes bookmark and statement URL rewriting", () => {
-    const adapter = new api.DecafAxiosHttpAdapter();
-    expect(
-      adapter.parseStatementURL("http://api/users/statement/find/asc")
-    ).toBe("http://api/users/find?direction=asc");
-    expect(api.DecafAxiosHttpAdapter.getEventHeaders()).toEqual({});
-  });
 });
