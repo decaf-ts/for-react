@@ -1,196 +1,265 @@
 /**
- * @description Outcome reported when a toast settles.
- * @summary Resolves to `"dismiss"` on timeout or click by default, and allows
- * any custom string so richer toast flows can report their own result.
- * @memberOf module:for-react
+ * @module lib/utils/RgxToast
+ * @description Toast notification helper backed by the first-party {@link DecafToast}.
+ * @summary Exposes the `RgxToast` singleton and the `getRgxToast()` factory used by the
+ * rendering engine to show informational, success, warning and error messages.
  */
-export type RgxToastRole = "cancel" | "confirm" | "dismiss" | string;
+import React from "react";
+import type {
+  DecafToastOptions,
+  DecafToastRole,
+  IDecafToast,
+} from "@decaf-ts/ui-decorators";
+import {
+  DecafToast,
+  type DecafToastHandle,
+} from "../components/toast/DecafToast.js";
+import { DEFAULT_TOAST_OPTIONS } from "./constants.js";
+import { mountOverlay, type OverlayHost } from "./overlay-host.js";
+import type { IToastEventDetail, ToastOptions } from "../shared/types.js";
+
+/** @description Toast handle returned by {@link RgxToast.create} after presentation. */
+export type RgxToastInstance = DecafToastHandle;
+
+/** @description Cached singleton returned by {@link getRgxToast}. */
+let instance: RgxToast | undefined;
 
 /**
- * @description Configuration for a {@link RgxToast} message.
- * @summary Controls auto-dismiss timing, screen position, animation, colour,
- * text and extra CSS classes.
+ * @description Inert toast handle used when no DOM is available.
+ * @summary Resolves every lifecycle call without throwing so server rendering stays safe.
+ * @return {RgxToastInstance} The inert handle.
+ * @function createInertToastHandle
  * @memberOf module:for-react
  */
-export interface RgxToastOptions {
-  duration?: number;
-  position?: "top" | "bottom" | "middle";
-  animated?: boolean;
-  color?: string;
-  message?: string;
-  cssClass?: string;
-}
-
-const DefaultOptions: RgxToastOptions = {
-  duration: 3000,
-  position: "top",
-  animated: true,
-};
-
-function getDocument(): Document | undefined {
-  return (globalThis as Record<string, unknown>)["document"] as
-    | Document
-    | undefined;
-}
-
-function createToast(
-  message: string,
-  options: RgxToastOptions
-): Promise<RgxToastRole> {
-  const doc = getDocument();
-  if (!doc?.body) {
-    return Promise.resolve("dismiss");
-  }
-  return new Promise<RgxToastRole>((resolve) => {
-    const element = doc.createElement("div");
-    element.className = [
-      "dcf-toast",
-      `dcf-toast-${options.position || "top"}`,
-      options.color ? `dcf-toast-${options.color}` : "",
-      options.cssClass || "",
-    ]
-      .filter(Boolean)
-      .join(" ");
-    element.setAttribute("role", "status");
-    element.textContent = message;
-    doc.body.appendChild(element);
-    let settled = false;
-    const dismiss = (role: RgxToastRole) => {
-      if (settled) return;
-      settled = true;
-      element.remove();
-      resolve(role);
-    };
-    element.addEventListener("click", () => dismiss("dismiss"));
-    const duration = options.duration ?? DefaultOptions.duration ?? 3000;
-    if (duration > 0) {
-      setTimeout(() => dismiss("dismiss"), duration);
-    }
-  });
+function createInertToastHandle(): RgxToastInstance {
+  const detail = <T = unknown,>(): Promise<IToastEventDetail<T>> =>
+    Promise.resolve({ data: undefined as T | undefined, role: undefined });
+  return {
+    present: async () => undefined,
+    dismiss: async () => false,
+    onWillDismiss: detail,
+    onDidDismiss: detail,
+  };
 }
 
 /**
- * @description Imperative toast helper for transient notifications.
- * @summary Appends a `role="status"` element to `document.body` and resolves
- * when it is dismissed by click or timeout. Colour-specific helpers
- * ({@link error}, {@link success}, {@link warn}, {@link inform}) wrap
- * {@link show} with preset styling. Without a DOM body it resolves `"dismiss"`
- * immediately.
- * @memberOf module:for-react
+ * @description Toast notification helper backed by {@link DecafToast}.
+ * @summary Wraps host-mounted {@link DecafToast} instances with a small API for semantic
+ * messages. `error` and `warn` await dismissal and return the role, so callers can react to
+ * user interaction.
+ * @class RgxToast
+ * @param {ToastOptions} [options={}] - Default toast options, merged over {@link DEFAULT_TOAST_OPTIONS}.
+ * @implements {IDecafToast}
+ * @example
+ * ```typescript
+ * const toast = getRgxToast();
+ * await toast.success("Saved.");
+ * if ((await toast.warn("This cannot be undone")) !== "cancel") proceed();
+ * ```
  */
-export class RgxToast {
+export class RgxToast implements IDecafToast {
   /**
-   * @description Effective options applied to every toast from this instance.
+   * @description Base configuration reused by every toast operation.
    * @memberOf module:for-react
    */
-  options: RgxToastOptions;
+  options: DecafToastOptions;
+
+  /** @description Toast currently on screen, so it can be dismissed or replaced. */
+  private current: RgxToastInstance | null = null;
+
+  /** @description Serialization queue for overlapping presentation requests. */
+  private queue: Promise<void> = Promise.resolve();
 
   /**
-   * @description Creates a toast helper with merged default options.
-   * @summary Combines the library defaults with the supplied overrides into the
-   * instance-level {@link options}.
-   * @param {Partial<RgxToastOptions>} [options={}] - Overrides for the default toast options.
+   * @description Creates a toast helper with defaults merged under the supplied options.
+   * @param {ToastOptions} [options={}] - Overrides for the default toast options.
    * @memberOf module:for-react
    */
-  constructor(options: Partial<RgxToastOptions> = {}) {
-    this.options = { ...DefaultOptions, ...options };
+  constructor(options: ToastOptions = {}) {
+    this.options = { ...DEFAULT_TOAST_OPTIONS, ...options } as DecafToastOptions;
   }
 
   /**
-   * @description Shows an error-styled toast.
-   * @summary Renders the message with the `danger` colour and the instance's
-   * default duration.
-   * @param {string} message - Text to display.
-   * @returns {Promise<RgxToastRole>} The dismissal role once the toast settles.
+   * @description Displays an error toast and waits for its dismissal.
+   * @param {string} message - The error message to display.
+   * @return {Promise<DecafToastRole>} The role that dismissed the toast.
    * @memberOf module:for-react
    */
-  async error(message: string): Promise<RgxToastRole> {
-    return createToast(message, { ...this.options, color: "danger" });
+  async error(message: string): Promise<DecafToastRole> {
+    return this.showAndAwaitDismiss(message, "danger");
   }
 
   /**
-   * @description Shows a toast with the given message and options.
-   * @summary Merges instance options with a 5-second default duration and any
-   * per-call overrides, then renders the toast and waits for dismissal.
-   * @param {string} message - Text to display.
-   * @param {Partial<RgxToastOptions>} [options={}] - Per-toast overrides.
-   * @returns {Promise<RgxToastRole>} The dismissal role once the toast settles.
+   * @description Displays a warning toast and waits for its dismissal.
+   * @param {string} message - The warning message to display.
+   * @return {Promise<DecafToastRole>} The role that dismissed the toast.
    * @memberOf module:for-react
    */
-  async show(
-    message: string,
-    options: Partial<RgxToastOptions> = {}
-  ): Promise<RgxToastRole> {
-    return createToast(message, {
-      ...this.options,
-      duration: 5000,
+  async warn(message: string): Promise<DecafToastRole> {
+    return this.showAndAwaitDismiss(message, "warning");
+  }
+
+  /**
+   * @description Displays a success toast and resolves once presented.
+   * @param {string} message - The success message to display.
+   * @return {Promise<void>} Resolves once the toast is presented.
+   * @memberOf module:for-react
+   */
+  async success(message: string): Promise<void> {
+    await this.show(message, { color: "success" });
+  }
+
+  /**
+   * @description Displays a neutral, informational toast.
+   * @param {string} message - The message to display.
+   * @param {ToastOptions} [options={}] - Extra configuration, merged over the toast defaults.
+   * @return {Promise<void>} Resolves once the toast is presented.
+   * @memberOf module:for-react
+   */
+  async inform(message: string, options: ToastOptions = {}): Promise<void> {
+    await this.show(message, {
+      ...DEFAULT_TOAST_OPTIONS,
       ...options,
+      color: "dark",
     });
   }
 
   /**
-   * @description Shows an informational toast.
-   * @summary Delegates to {@link show} with the `dark` colour applied.
-   * @param {string} message - Text to display.
-   * @param {Partial<RgxToastOptions>} [options={}] - Per-toast overrides.
-   * @returns {Promise<RgxToastRole>} The dismissal role once the toast settles.
+   * @description Presents a toast, dismissing any toast still on screen.
+   * @summary Serializes concurrent requests, replaces the active toast and waits for presentation.
+   * @param {string} message - The message to display.
+   * @param {ToastOptions} [options] - Toast configuration overrides.
+   * @return {Promise<void>} Resolves once the toast is presented.
    * @memberOf module:for-react
    */
-  async inform(
+  async show(message: string, options?: ToastOptions): Promise<void> {
+    await this.present(message, options);
+  }
+
+  /**
+   * @description Queues a task after every earlier toast lifecycle operation.
+   * @template T - Result type of the task.
+   * @param {function(): Promise<T>} task - Serialized operation.
+   * @return {Promise<T>} The task result.
+   * @memberOf module:for-react
+   */
+  private enqueue<T>(task: () => Promise<T>): Promise<T> {
+    const run = this.queue.then(task, task);
+    this.queue = run.then(
+      () => undefined,
+      () => undefined
+    );
+    return run;
+  }
+
+  /**
+   * @description Presents a toast after dismissing the current toast.
+   * @param {string} message - Message to display.
+   * @param {ToastOptions} [options] - Toast configuration overrides.
+   * @return {Promise<RgxToastInstance>} The presented toast handle.
+   * @memberOf module:for-react
+   */
+  private present(
     message: string,
-    options: Partial<RgxToastOptions> = {}
-  ): Promise<RgxToastRole> {
-    return this.show(message, { ...options, color: "dark" });
+    options?: ToastOptions
+  ): Promise<RgxToastInstance> {
+    return this.enqueue(async () => {
+      await this.dismissCurrent();
+      return this.create({
+        ...this.options,
+        ...options,
+        message,
+      } as ToastOptions);
+    });
   }
 
   /**
-   * @description Shows a success-styled toast.
-   * @summary Delegates to {@link show} with the `success` colour applied.
-   * @param {string} message - Text to display.
-   * @returns {Promise<RgxToastRole>} The dismissal role once the toast settles.
+   * @description Creates and presents a toast component, then tracks it as the active one.
+   * @summary Merges {@link DEFAULT_TOAST_OPTIONS}, maps the legacy `cssClass` option to the
+   * component `className` input, forwards only the enumerated keys and mounts the component
+   * through the overlay host. The host is destroyed 50 ms after `didDismiss`.
+   * @param {ToastOptions} options - Toast configuration.
+   * @return {Promise<RgxToastInstance>} The created and presented toast handle.
    * @memberOf module:for-react
    */
-  async success(message: string): Promise<RgxToastRole> {
-    return this.show(message, { color: "success" });
+  async create(options: ToastOptions): Promise<RgxToastInstance> {
+    const { cssClass, ...rest } = options ?? {};
+    const resolvedOptions = {
+      ...DEFAULT_TOAST_OPTIONS,
+      ...rest,
+    } as DecafToastOptions & Record<string, unknown>;
+    const optionKeys = [
+      "message",
+      "header",
+      "color",
+      "duration",
+      "position",
+      "animated",
+      "className",
+      "buttons",
+      "icon",
+      "layout",
+      "translucent",
+    ] as const;
+    const props: Record<string, unknown> = {};
+    for (const key of optionKeys) {
+      if (resolvedOptions[key] !== undefined)
+        props[key] = resolvedOptions[key];
+    }
+    if (cssClass !== undefined) props["className"] = cssClass;
+    const toastRef = React.createRef<DecafToastHandle>();
+    const hostRef: { current?: OverlayHost } = {};
+    props["ref"] = toastRef;
+    props["onDidDismiss"] = () => {
+      setTimeout(() => hostRef.current?.unmount(), 50);
+    };
+    const mounted = mountOverlay(React.createElement(DecafToast, props));
+    hostRef.current = mounted;
+    const handle = toastRef.current;
+    if (!mounted || !handle) return createInertToastHandle();
+    this.current = handle;
+    await handle.present();
+    return handle;
   }
 
   /**
-   * @description Shows a warning-styled toast.
-   * @summary Renders the message with the `warning` colour using the instance's
-   * default options.
-   * @param {string} message - Text to display.
-   * @returns {Promise<RgxToastRole>} The dismissal role once the toast settles.
+   * @description Creates a colored toast, presents it and resolves with the dismissal role.
+   * @param {string} message - Message to display.
+   * @param {string} color - Semantic color passed to the toast component.
+   * @return {Promise<DecafToastRole>} Role returned by the dismissal event.
    * @memberOf module:for-react
    */
-  async warn(message: string): Promise<RgxToastRole> {
-    return createToast(message, { ...this.options, color: "warning" });
+  private async showAndAwaitDismiss(
+    message: string,
+    color: string
+  ): Promise<DecafToastRole> {
+    const toast = await this.present(message, { color });
+    const { role }: IToastEventDetail = await toast.onDidDismiss();
+    if (this.current === toast) this.current = null;
+    return role;
+  }
+
+  /**
+   * @description Dismisses the toast currently on screen, if any.
+   * @return {Promise<void>} Resolves after the active toast is dismissed.
+   * @memberOf module:for-react
+   */
+  private async dismissCurrent(): Promise<void> {
+    if (!this.current) return;
+    await this.current.dismiss();
+    this.current = null;
   }
 }
 
-let instance: RgxToast | undefined;
-
 /**
- * @description Returns the shared {@link RgxToast} singleton.
- * @summary Lazily creates the singleton with the supplied options on first use;
- * subsequent calls return the same instance so toast configuration is shared
- * application-wide.
- * @param {Partial<RgxToastOptions>} [options={}] - Options applied when the singleton is first created.
- * @returns {RgxToast} The shared toast instance.
+ * @description Returns the shared toast helper.
+ * @summary Creates the singleton on first call; options passed afterwards are ignored because
+ * the instance already exists.
+ * @param {ToastOptions} [options={}] - Configuration applied on first creation only.
+ * @return {RgxToast} The singleton instance.
  * @memberOf module:for-react
  */
-export function getRgxToast(
-  options: Partial<RgxToastOptions> = {}
-): RgxToast {
-  if (!instance) {
-    instance = new RgxToast(options);
-  }
+export function getRgxToast(options: ToastOptions = {}): RgxToast {
+  if (!instance) instance = new RgxToast(options);
   return instance;
 }
-
-/**
- * @description Backwards-compatible alias of {@link getRgxToast}.
- * @summary Retains the Angular-era `getNgxToast` name so migrated code keeps
- * resolving the same singleton.
- * @memberOf module:for-react
- */
-export const getNgxToast = getRgxToast;

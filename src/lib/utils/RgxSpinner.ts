@@ -1,173 +1,339 @@
 /**
- * @description Configuration for the {@link RgxSpinner} overlay.
- * @summary Controls the overlay's class, label, spinner glyph, backdrop
- * behaviour and optional auto-dismiss duration.
+ * @module lib/utils/RgxSpinner
+ * @description Loading overlay helper backed by the first-party loading component.
+ * @summary Exposes the `RgxSpinner` singleton and the `getRgxSpinner()` factory used by the
+ * rendering engine to show, update and dismiss a single shared loading overlay rendered by
+ * {@link DecafLoading} through the overlay host.
+ */
+import React from "react";
+import type {
+  DecafSpinnerOptions,
+  IDecafSpinner,
+} from "@decaf-ts/ui-decorators";
+import { getLogger } from "../for-react-common.js";
+import { DecafLoading, type DecafLoadingHandle } from "../components/loading/DecafLoading.js";
+import { DEFAULT_SPINNER_OPTIONS } from "./constants.js";
+import { mountOverlay, type OverlayHost } from "./overlay-host.js";
+
+/** @description Cached singleton returned by {@link getRgxSpinner}. */
+let instance: RgxSpinner | undefined;
+
+/**
+ * @description In-flight presentation promise serializing concurrent show calls.
+ * @summary Module-level lock (the helper is a singleton) preventing overlapping overlay creation
+ * while allowing later calls to update the message.
+ */
+let inFlightShow: Promise<void> | undefined;
+
+/**
+ * @description Minimal observable store carrying the live loading message.
+ * @summary Lets the mounted {@link DecafLoading} element update its `message` prop without
+ * remounting the overlay.
+ * @interface LoadingMessageStore
  * @memberOf module:for-react
  */
-export interface RgxSpinnerOptions {
-  cssClass?: string;
-  message?: string;
-  spinner?: string;
-  backdropDismiss?: boolean;
-  showBackdrop?: boolean;
-  animated?: boolean;
-  duration?: number;
-}
-
-const defaultOptions: RgxSpinnerOptions = {
-  cssClass: "dcf-loading",
-  duration: undefined,
-  message: "Loading...",
-  spinner: "crescent",
-  backdropDismiss: false,
-  showBackdrop: true,
-  animated: true,
-};
-
-function getDocument(): Document | undefined {
-  return (globalThis as Record<string, unknown>)["document"] as
-    | Document
-    | undefined;
+interface LoadingMessageStore {
+  getSnapshot: () => string | undefined;
+  subscribe: (listener: () => void) => () => void;
+  set: (message: string | undefined) => void;
 }
 
 /**
- * @description Imperative loading overlay with optional progress updates.
- * @summary Appends a `role="status"` element to `document.body` on {@link show},
- * updates its label or percentage on {@link update}, and removes it on
- * {@link remove}. In non-DOM environments the element is simulated so calls
- * remain safe without a document.
+ * @description Creates the live message store for one mounted overlay.
+ * @param {string | undefined} initial - Initial message.
+ * @return {LoadingMessageStore} The observable store.
+ * @function createLoadingMessageStore
  * @memberOf module:for-react
  */
-export class RgxSpinner {
-  private element?: HTMLElement;
+function createLoadingMessageStore(
+  initial: string | undefined
+): LoadingMessageStore {
+  let value = initial;
+  const listeners = new Set<() => void>();
+  return {
+    getSnapshot: () => value,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    set: (message) => {
+      value = message;
+      listeners.forEach((listener) => listener());
+    },
+  };
+}
+
+/**
+ * @description Props of the internal {@link LoadingHarness} component.
+ * @interface LoadingHarnessProps
+ * @memberOf module:for-react
+ */
+interface LoadingHarnessProps {
+  store: LoadingMessageStore;
+  loadingProps: Record<string, unknown>;
+  handleRef: React.RefObject<DecafLoadingHandle | null>;
+}
+
+/**
+ * @description Internal wrapper binding the live message store to {@link DecafLoading}.
+ * @param {LoadingHarnessProps} props - Store, forwarded loading props and handle ref.
+ * @return {React.ReactElement} The rendered loading overlay.
+ * @function LoadingHarness
+ * @memberOf module:for-react
+ */
+function LoadingHarness(props: LoadingHarnessProps): React.ReactElement {
+  const message = React.useSyncExternalStore(
+    props.store.subscribe,
+    props.store.getSnapshot,
+    props.store.getSnapshot
+  );
+  return React.createElement(DecafLoading, {
+    ...props.loadingProps,
+    message,
+    ref: props.handleRef,
+  });
+}
+
+/**
+ * @description Tracked overlay state owned by {@link RgxSpinner}.
+ * @interface SpinnerOverlay
+ * @memberOf module:for-react
+ */
+interface SpinnerOverlay {
+  handleRef: React.RefObject<DecafLoadingHandle | null>;
+  store: LoadingMessageStore;
+  host: OverlayHost;
+  destroyed: boolean;
+  destroy: () => void;
+}
+
+/**
+ * @description Loading overlay manager for first-party UI flows.
+ * @summary Keeps a single overlay alive across calls, tracking its message and progress so
+ * callers update the existing spinner instead of stacking new ones. The overlay is rendered
+ * by {@link DecafLoading} through the overlay host and destroyed 50 ms after `didDismiss`.
+ * @class RgxSpinner
+ * @param {Partial<DecafSpinnerOptions>} [options={}] - Default loading overlay options.
+ * @implements {IDecafSpinner}
+ * @example
+ * ```typescript
+ * const spinner = getRgxSpinner();
+ * await spinner.show("Loading data...");
+ * await spinner.update("Processing...", 50);
+ * await spinner.remove();
+ * ```
+ */
+export class RgxSpinner implements IDecafSpinner {
+  /**
+   * @description Loading overlay currently presented, or `undefined` when none is visible.
+   * @summary Tracks the single loading overlay managed by this helper.
+   */
+  private overlay?: SpinnerOverlay;
+
+  /** @description Latest message shown, reused by progress updates. */
   private message = "";
+
+  /** @description Last progress percentage emitted for the visible overlay. */
   private progress = 0;
-  private options: RgxSpinnerOptions = { ...defaultOptions };
+
+  /** @description Overlay defaults merged into every `show()` call. */
+  private readonly options: DecafSpinnerOptions;
 
   /**
-   * @description Reports whether a spinner overlay is currently mounted.
-   * @returns {boolean} `true` when an element is present.
+   * @description Creates the spinner helper with defaults merged under the supplied options.
+   * @param {Partial<DecafSpinnerOptions>} [options={}] - Overlay option overrides.
+   * @memberOf module:for-react
+   */
+  constructor(options: Partial<DecafSpinnerOptions> = {}) {
+    this.options = { ...DEFAULT_SPINNER_OPTIONS, ...options };
+  }
+
+  /**
+   * @description Reports whether an overlay is currently visible.
+   * @return {boolean} True when a loading overlay is presented.
    * @memberOf module:for-react
    */
   isVisible(): boolean {
-    return !!this.element;
+    return !!this.overlay;
   }
 
   /**
-   * @description Shows the overlay, or updates it if already visible.
-   * @summary Accepts either a message string plus options or a single options
-   * object. Creates and mounts the overlay markup when absent; otherwise
-   * forwards to {@link update}. Without a DOM body it records a stub element so
-   * visibility stays consistent.
-   * @param {string | RgxSpinnerOptions} message - Message text or a full options object.
-   * @param {RgxSpinnerOptions} [options] - Options used when `message` is a string.
-   * @returns {Promise<void>} Resolves once the overlay is shown or updated.
+   * @description Presents the loading overlay, or updates it when one is already visible.
+   * @summary Serializes presentation, updates an existing overlay and applies effective options
+   * to a new overlay. When a show call is already in flight, concurrent calls apply only their
+   * message. Mount failures are logged through `getLogger`.
+   * @param {string | Record<string, any>} [message] - Message text, or a full options object whose
+   * `message` becomes the displayed text.
+   * @param {Record<string, any>} [options] - Overlay configuration overrides.
+   * @return {Promise<void>} Resolves once the overlay is presented.
    * @memberOf module:for-react
    */
   async show(
-    message: string | RgxSpinnerOptions,
-    options?: RgxSpinnerOptions
+    message?: string | Record<string, any>,
+    options?: Record<string, any>
   ): Promise<void> {
-    if (typeof message === "object") {
+    if (typeof message === "object" && message !== null) {
       options = message;
-      message = (options.message as string) || defaultOptions.message!;
+      message = options["message"] as string | undefined;
     }
-    if (this.isVisible()) return this.update(message);
-    this.message = message;
-    const doc = getDocument();
-    if (!doc?.body) {
-      this.element = {} as HTMLElement;
-      return;
+    const visibleMessage =
+      typeof message === "string" && message.trim() ? message : undefined;
+    this.message = visibleMessage ?? "";
+    if (inFlightShow) {
+      await inFlightShow;
+      return this.update(visibleMessage);
     }
-    const element = doc.createElement("div");
-    element.className = [
-      this.options.cssClass,
-      options?.cssClass,
-      "dcf-spinner-overlay",
-    ]
-      .filter(Boolean)
-      .join(" ");
-    element.setAttribute("role", "status");
-    element.setAttribute("aria-live", "polite");
-    const spinner = doc.createElement("div");
-    spinner.className = "dcf-spinner";
-    spinner.textContent = String((options?.spinner || this.options.spinner) as string);
-    const label = doc.createElement("div");
-    label.className = "dcf-spinner-message";
-    label.textContent = message;
-    element.appendChild(spinner);
-    element.appendChild(label);
-    doc.body.appendChild(element);
-    this.element = element;
+    const presentation = (async () => {
+      try {
+        if (this.isVisible()) return await this.update(visibleMessage);
+        const effective = await this.getOptions(options, visibleMessage);
+        const { cssClass, ...loadingOptions } =
+          effective as DecafSpinnerOptions & Record<string, any>;
+        const optionKeys = [
+          "overlayIndex",
+          "id",
+          "spinner",
+          "spinnerColor",
+          "message",
+          "className",
+          "showBackdrop",
+          "backdropDismiss",
+          "duration",
+          "translucent",
+          "animated",
+          "keyboardClose",
+          "htmlAttributes",
+        ] as const;
+        const props: Record<string, unknown> = {};
+        for (const key of optionKeys) {
+          if (loadingOptions[key] !== undefined)
+            props[key] = loadingOptions[key];
+        }
+        const className = cssClass ?? props["className"];
+        if (className !== undefined) props["className"] = className;
+        const store = createLoadingMessageStore(
+          typeof effective.message === "string" ? effective.message : undefined
+        );
+        const handleRef = React.createRef<DecafLoadingHandle>();
+        const overlayRef: { current?: SpinnerOverlay } = {};
+        const destroy = (): void => {
+          const current = overlayRef.current;
+          if (!current || current.destroyed) return;
+          current.destroyed = true;
+          if (this.overlay === current) this.overlay = undefined;
+          current.host.unmount();
+        };
+        props["onDidDismiss"] = () => {
+          setTimeout(destroy, 50);
+        };
+        const mounted = mountOverlay(
+          React.createElement(LoadingHarness, { store, loadingProps: props, handleRef })
+        );
+        if (!mounted) return;
+        const overlay: SpinnerOverlay = {
+          handleRef,
+          store,
+          host: mounted,
+          destroyed: false,
+          destroy,
+        };
+        overlayRef.current = overlay;
+        this.overlay = overlay;
+        await handleRef.current?.present();
+      } catch (error: unknown) {
+        getLogger(RgxSpinner).error(
+          (error as Error)?.message || String(error)
+        );
+      }
+    })();
+    inFlightShow = presentation;
+    try {
+      await presentation;
+    } finally {
+      inFlightShow = undefined;
+    }
   }
 
   /**
-   * @description Updates the overlay message or progress.
-   * @summary When `isProgressUpdate` is a number it advances the progress
-   * percentage (clamped to 99 until removal) and renders `message (n%)`;
-   * otherwise the label is replaced with the new message. If no overlay is
-   * mounted, {@link show} is called instead.
-   * @param {string} message - New message or progress label.
-   * @param {boolean | number} [isProgressUpdate=false] - `true`/number to render progress, `false` for a plain message.
-   * @returns {Promise<void>} Resolves once the overlay is updated.
+   * @description Updates the overlay message, optionally advancing progress.
+   * @summary Opens a new overlay when none is visible. A numeric `isProgressUpdate` sets the
+   * percentage (never regressing, capped at 99); `true` treats `message` as the percentage.
+   * @param {string} [message] - The new message to display.
+   * @param {boolean | number} [isProgressUpdate=false] - Progress percentage or progress-label mode.
+   * @return {Promise<void>} Resolves once the overlay is updated.
    * @memberOf module:for-react
    */
   async update(
-    message: string,
+    message?: string,
     isProgressUpdate: boolean | number = false
   ): Promise<void> {
-    if (!this.element) return this.show(message, { duration: 5000 });
-    const label = this.element.querySelector?.(".dcf-spinner-message");
-    if (isProgressUpdate) {
-      if (typeof isProgressUpdate === "number" && Number(isProgressUpdate)) {
-        if (isProgressUpdate <= this.progress) isProgressUpdate = this.progress + 10;
-        this.progress = isProgressUpdate;
-        if (this.progress > 100) this.progress = 99;
-        if (label) label.textContent = `${message} (${this.progress}%)`;
-      } else if (label) {
-        label.textContent = `${this.message} (${message}%)`;
-      }
-    } else {
-      this.message = message;
-      if (label) label.textContent = message;
+    const visibleMessage =
+      typeof message === "string" && message.trim() ? message : undefined;
+    if (!this.overlay)
+      return await this.show(visibleMessage, { duration: 5000 });
+
+    if (!isProgressUpdate) {
+      this.message = visibleMessage ?? "";
+      this.overlay.store.set(visibleMessage);
+      return;
     }
+
+    if (typeof isProgressUpdate === "number") {
+      if (isProgressUpdate <= this.progress) isProgressUpdate = this.progress + 10;
+      this.progress = Math.min(isProgressUpdate, 99);
+      this.overlay.store.set(
+        visibleMessage
+          ? `${visibleMessage} (${this.progress}%)`
+          : `Progress (${this.progress}%)`
+      );
+      return;
+    }
+
+    this.overlay.store.set(
+      visibleMessage
+        ? this.message
+          ? `${this.message} (${visibleMessage}%)`
+          : `Progress (${visibleMessage}%)`
+        : this.message || "Progress"
+    );
   }
 
   /**
-   * @description Removes the overlay from the DOM and resets progress.
-   * @summary Detaches the mounted element (when present) and clears the current
-   * progress so the next {@link show} starts fresh.
-   * @returns {Promise<void>} Resolves once the overlay is removed.
+   * @description Dismisses the overlay and resets progress.
+   * @summary Clears the tracked overlay and progress state, awaiting the overlay dismissal.
+   * @return {Promise<void>} Resolves once the overlay is removed.
    * @memberOf module:for-react
    */
   async remove(): Promise<void> {
-    const element = this.element;
-    this.element = undefined;
+    const overlay = this.overlay;
+    this.overlay = undefined;
     this.progress = 0;
-    if (element?.remove) element.remove();
+    if (overlay) await overlay.handleRef.current?.dismiss();
   }
 
   /**
-   * @description Merges caller options over the current spinner options.
-   * @summary Returns a new options object combining the instance defaults, the
-   * supplied overrides and an optional message, without mutating the instance.
-   * @param {RgxSpinnerOptions} [options={}] - Overrides to apply.
-   * @param {string} [message] - Optional message to set on the result.
-   * @returns {Promise<RgxSpinnerOptions>} The effective options.
+   * @description Merges caller options over the defaults.
+   * @param {Record<string, any>} [options={}] - Custom overlay options.
+   * @param {string} [message] - Message overriding `options.message`.
+   * @return {Promise<DecafSpinnerOptions>} The merged configuration.
    * @memberOf module:for-react
    */
   async getOptions(
-    options: RgxSpinnerOptions = {},
+    options: Record<string, any> = {},
     message?: string
-  ): Promise<RgxSpinnerOptions> {
-    return Object.assign({}, this.options, options, {
-      message: message || this.options.message,
-    });
+  ): Promise<DecafSpinnerOptions> {
+    const merged = { ...this.options, ...options } as DecafSpinnerOptions;
+    const resolvedMessage = message ?? merged["message"];
+    merged.message =
+      typeof resolvedMessage === "string" && resolvedMessage.trim()
+        ? resolvedMessage
+        : undefined;
+    return merged;
   }
 
   /**
-   * @description Returns the message currently held by the spinner.
-   * @returns {Promise<string>} The current message text.
+   * @description Returns the message currently tracked by the spinner.
+   * @return {Promise<string>} The current loading message.
    * @memberOf module:for-react
    */
   async getMessage(): Promise<string> {
@@ -175,31 +341,17 @@ export class RgxSpinner {
   }
 }
 
-let instance: RgxSpinner | undefined;
-
 /**
- * @description Returns the shared {@link RgxSpinner} singleton.
- * @summary Lazily creates the singleton on first use and applies the supplied
- * options to it. Later calls return the same instance, so spinner state is
- * shared application-wide.
- * @param {Partial<RgxSpinnerOptions>} [options={}] - Options applied when the singleton is first created.
- * @returns {RgxSpinner} The shared spinner instance.
+ * @description Returns the shared spinner helper.
+ * @summary Creates the singleton on first call; options passed afterwards are ignored because
+ * the instance already exists.
+ * @param {Partial<DecafSpinnerOptions>} [options={}] - Configuration applied on first creation only.
+ * @return {RgxSpinner} The singleton instance.
  * @memberOf module:for-react
  */
 export function getRgxSpinner(
-  options: Partial<RgxSpinnerOptions> = {}
+  options: Partial<DecafSpinnerOptions> = {}
 ): RgxSpinner {
-  if (!instance) {
-    instance = new RgxSpinner();
-    instance.getOptions(options);
-  }
+  if (!instance) instance = new RgxSpinner(options);
   return instance;
 }
-
-/**
- * @description Backwards-compatible alias of {@link getRgxSpinner}.
- * @summary Retains the Angular-era `getNgxSpinner` name so migrated code keeps
- * resolving the same singleton.
- * @memberOf module:for-react
- */
-export const getNgxSpinner = getRgxSpinner;

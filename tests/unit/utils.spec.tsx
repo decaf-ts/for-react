@@ -141,24 +141,42 @@ describe("router service", () => {
 });
 
 describe("spinner and toast", () => {
-  it("shows, updates, and removes a spinner overlay", async () => {
-    const spinner = getRgxSpinner();
+  it("shows updates and removes a component-backed spinner overlay", async () => {
+    const spinner = getRgxSpinner({
+      animated: false,
+      duration: 0,
+      showBackdrop: false,
+    });
     await spinner.show("Loading");
+    await waitFor(() =>
+      expect(document.querySelector(".dcf-loading")).toBeTruthy()
+    );
     expect(spinner.isVisible()).toBe(true);
     expect(await spinner.getMessage()).toBe("Loading");
     await spinner.update("Half", 50);
-    expect(document.querySelector(".dcf-spinner-overlay")).toBeTruthy();
+    await waitFor(() =>
+      expect(document.querySelector(".dcf-loading")?.textContent).toContain(
+        "Half (50%)"
+      )
+    );
     await spinner.remove();
+    await waitFor(() =>
+      expect(document.querySelector(".dcf-loading")).toBeNull()
+    );
     expect(spinner.isVisible()).toBe(false);
   });
 
   it("renders toasts and resolves a role", async () => {
-    jest.useFakeTimers();
-    const toast = getRgxToast({ duration: 10 });
-    const promise = toast.success("Saved");
-    expect(document.querySelector(".dcf-toast")).toBeTruthy();
-    jest.advanceTimersByTime(6000);
-    await expect(promise).resolves.toBe("dismiss");
-    jest.useRealTimers();
+    const toast = getRgxToast({ duration: 10, animated: false });
+    const promise = toast.error("Saved");
+    await waitFor(() =>
+      expect(
+        document.querySelector('.dcf-toast-container [role="status"]')
+      ).toBeTruthy()
+    );
+    await expect(promise).resolves.toBe("timeout");
+    await waitFor(() =>
+      expect(document.querySelector(".dcf-toast-container")).toBeNull()
+    );
   });
 });

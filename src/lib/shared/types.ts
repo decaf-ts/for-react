@@ -6,6 +6,32 @@
  * Mirrors the for-angular `shared/types` component unions so both libraries accept the same values.
  */
 import { ElementSizes, LayoutGridGaps } from "@decaf-ts/ui-decorators";
+import { ActionRoles } from "../engine/constants.js";
+
+export type {
+  DecafSpinnerOptions,
+  DecafToastOptions,
+  DecafToastRole,
+  IDecafSpinner,
+  IDecafToast,
+} from "@decaf-ts/ui-decorators";
+
+/**
+ * @description Screen anchor of a toast notification.
+ * @summary Selects the viewport edge or center from which the toast enters.
+ * @typeDef ToastPosition
+ * @memberOf module:lib/shared/types
+ */
+export type ToastPosition = "top" | "bottom" | "middle";
+
+/**
+ * @description Semantic role assigned to a modal or overlay action.
+ * @summary Derived from {@link ActionRoles} so callers can pass the action role names and
+ * the CRUD operation keys through the same union.
+ * @typeDef ActionRole
+ * @memberOf module:lib/shared/types
+ */
+export type ActionRole = (typeof ActionRoles)[keyof typeof ActionRoles];
 
 /**
  * @description Semantic palette names accepted by library UI components.
@@ -169,6 +195,40 @@ export interface IToastEventDetail<T = unknown> {
   /** @description Role that caused the event (e.g. `cancel`, `timeout`). */
   role?: string;
 }
+
+/**
+ * @description Partial toast options accepted by the toast service entry points.
+ * @summary Every member is optional and merged over the toast defaults; unlike the external
+ * `DecafToastOptions`, `duration` accepts any number so a caller overrides only what it needs.
+ * @typeDef ToastOptions
+ * @memberOf module:lib/shared/types
+ */
+export type ToastOptions = Partial<{
+  /** @description Visible toast message. */
+  message: string;
+  /** @description Optional toast header. */
+  header: string;
+  /** @description Semantic color driving the palette and default status icon. */
+  color: ToastColor;
+  /** @description Auto-dismiss duration in milliseconds; `0` keeps it on screen. */
+  duration: number;
+  /** @description Screen anchor from which the toast enters. */
+  position: ToastPosition;
+  /** @description Whether the enter/exit transitions run. */
+  animated: boolean;
+  /** @description Custom classes applied to the toast surface. */
+  className: string;
+  /** @description Legacy alias mapped to `className` by the toast service. */
+  cssClass: string | string[];
+  /** @description Action buttons rendered inside the toast. */
+  buttons: IToastButton[];
+  /** @description Icon overriding the color-derived one. */
+  icon: string;
+  /** @description Content arrangement of the toast. */
+  layout: ToastLayout;
+  /** @description Whether the toast surface renders translucent. */
+  translucent: boolean;
+}>;
 
 /**
  * @description Semantic palette names accepted by the tooltip surface.

@@ -7,6 +7,10 @@
 import { OperationKeys } from "@decaf-ts/db-decorators";
 import type { CrudOperations } from "@decaf-ts/db-decorators";
 import { LayoutGridGaps } from "@decaf-ts/ui-decorators";
+import type {
+  DecafSpinnerOptions,
+  DecafToastOptions,
+} from "@decaf-ts/ui-decorators";
 
 /**
  * @description Runtime list of the supported CRUD operation roles.
@@ -21,6 +25,61 @@ export const CrudOperationRoles = [
   OperationKeys.UPDATE,
   OperationKeys.DELETE,
 ] as CrudOperations[];
+
+/**
+ * @description Default modal presentation options.
+ * @summary Supplies the baseline behavior used when library components open a modal:
+ * backdrop, animation, dismissal and focus-trap settings.
+ * @property {string} component - Component identifier or selector for the modal content.
+ * @property {boolean} showBackdrop - Whether the modal backdrop is visible.
+ * @property {boolean} backdropDismiss - Whether backdrop interaction dismisses the modal.
+ * @property {boolean} animated - Whether modal transitions are animated.
+ * @property {boolean} canDismiss - Whether the modal can be dismissed.
+ * @property {boolean} showBackdropTapClose - Whether backdrop taps close the modal.
+ * @property {boolean} focusTrap - Whether focus remains trapped inside the modal.
+ * @const DefaultModalOptions
+ * @memberOf module:lib/utils/constants
+ */
+export const DefaultModalOptions = {
+  component: "",
+  showBackdrop: true,
+  backdropDismiss: false,
+  animated: true,
+  canDismiss: true,
+  showBackdropTapClose: true,
+  focusTrap: true,
+};
+
+/**
+ * @description Baseline loading overlay settings merged before any caller override.
+ * @summary Defines the default message, spinner design, classes and backdrop behavior for the
+ * shared loading overlay.
+ * @const DEFAULT_SPINNER_OPTIONS
+ * @type {DecafSpinnerOptions}
+ * @memberOf module:lib/utils/constants
+ */
+export const DEFAULT_SPINNER_OPTIONS: DecafSpinnerOptions = {
+  cssClass: "decaf-loading",
+  duration: undefined,
+  message: "Loading...",
+  spinner: "crescent",
+  backdropDismiss: false,
+  showBackdrop: true,
+  animated: true,
+};
+
+/**
+ * @description Baseline toast settings merged before any caller override.
+ * @summary Defines the default duration, position and animation behavior for created toasts.
+ * @const DEFAULT_TOAST_OPTIONS
+ * @type {Partial<DecafToastOptions>}
+ * @memberOf module:lib/utils/constants
+ */
+export const DEFAULT_TOAST_OPTIONS: Partial<DecafToastOptions> = {
+  duration: 3000,
+  position: "top",
+  animated: true,
+};
 
 /**
  * @description Translation keys shared by component titles.

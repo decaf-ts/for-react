@@ -1,4 +1,5 @@
 import { UIKeys } from "@decaf-ts/ui-decorators";
+import { OperationKeys } from "@decaf-ts/db-decorators";
 import { VALIDATION_PARENT_KEY } from "@decaf-ts/decorator-validation";
 import type { ICrudFormOptions, IListEmptyOptions } from "./interfaces.js";
 
@@ -157,7 +158,12 @@ export const ActionRoles = {
   confirm: "confirm",
   submit: "submit",
   clear: "clear",
+  close: "close",
   back: "back",
+  [OperationKeys.CREATE]: OperationKeys.CREATE,
+  [OperationKeys.READ]: OperationKeys.READ,
+  [OperationKeys.UPDATE]: OperationKeys.UPDATE,
+  [OperationKeys.DELETE]: OperationKeys.DELETE,
 } as const;
 
 /**
