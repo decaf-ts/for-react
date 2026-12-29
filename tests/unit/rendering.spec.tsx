@@ -79,6 +79,8 @@ describe("dynamic model rendering", () => {
 
   it("registers every component selector exposed by for-angular", () => {
     const expected = [
+      "ngx-decaf-badge",
+      "ngx-decaf-button",
       "ngx-decaf-card",
       "ngx-decaf-component-renderer",
       "ngx-decaf-container",
@@ -91,6 +93,9 @@ describe("dynamic model rendering", () => {
       "ngx-decaf-filter",
       "ngx-decaf-icon",
       "ngx-decaf-layout",
+      "ngx-decaf-link",
+      "ngx-decaf-loading",
+      "ngx-decaf-logo",
       "ngx-decaf-list",
       "ngx-decaf-list-item",
       "ngx-decaf-modal",
@@ -98,9 +103,12 @@ describe("dynamic model rendering", () => {
       "ngx-decaf-model-builder",
       "ngx-decaf-model-renderer",
       "ngx-decaf-pagination",
+      "ngx-decaf-progress",
       "ngx-decaf-searchbar",
+      "ngx-decaf-spinner",
       "ngx-decaf-stepped-form",
       "ngx-decaf-table",
+      "ngx-decaf-text",
     ];
     expected.forEach((tag) => {
       expect(RgxComponentRegistry.get(tag)).toBeDefined();

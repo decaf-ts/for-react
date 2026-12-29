@@ -79,7 +79,7 @@ describe("engine core exports", () => {
         "utf8"
       )
     ) as { peerDependencies: Record<string, string> };
-    expect(pkg.peerDependencies.react).toBe("^19.0.0");
-    expect(pkg.peerDependencies["react-dom"]).toBe("^19.0.0");
+    expect(pkg.peerDependencies.react).toBe(">=19");
+    expect(pkg.peerDependencies["react-dom"]).toBe(">=19");
   });
 });

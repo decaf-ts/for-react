@@ -13,6 +13,15 @@ describe(`public api surface (${target})`, () => {
 
   it("exports the complete component surface", () => {
     const components = [
+      "DecafBadge",
+      "DecafButton",
+      "DecafIcon",
+      "DecafLink",
+      "DecafLoading",
+      "DecafLogo",
+      "DecafProgress",
+      "DecafSpinner",
+      "DecafText",
       "RgxCard",
       "RgxComponentRenderer",
       "RgxContainer",
@@ -23,7 +32,6 @@ describe(`public api surface (${target})`, () => {
       "RgxFieldset",
       "RgxFileUpload",
       "RgxFilter",
-      "DecafIcon",
       "RgxLayout",
       "RgxList",
       "RgxListItem",
@@ -63,6 +71,7 @@ describe(`public api surface (${target})`, () => {
       "RgxServicesProvider",
       "RgxI18nProvider",
       "useTranslate",
+      "useRgxSvg",
       "useRgxTranslateService",
       "useRgxRouterService",
       "I18nLoader",
@@ -90,6 +99,13 @@ describe(`public api surface (${target})`, () => {
       expect(
         (available as unknown as Record<string, unknown>)[name]
       ).toBeDefined();
+    });
+  });
+
+  it("does not export the removed Rgx icon and SVG directive", () => {
+    const removed = ["RgxIcon", "RgxSvgDirective"];
+    removed.forEach((name) => {
+      expect((api as unknown as Record<string, unknown>)[name]).toBeUndefined();
     });
   });
 
