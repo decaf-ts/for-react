@@ -402,6 +402,8 @@ export interface IRgxNodeEvent {
  * @description Normalized request accepted by `RgxRenderingEngine.renderRequest`.
  * @summary Names the tree, its source (a decorated model or an explicit component) and
  * the per-request overrides (`operation`, `tag`, `handlers`, `globals`, `parentForm`, `sink`).
+ * A leaf `RgxFormControl` supplied as `parentForm` becomes the session form and binds
+ * rendered children through their `props.formControl`.
  * @memberOf module:for-react
  */
 export interface IRgxRenderRequest {

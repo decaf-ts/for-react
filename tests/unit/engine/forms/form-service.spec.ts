@@ -704,6 +704,19 @@ describe("RgxFormService", () => {
     expect(seedData["hiddenFalse"]).toBe(false);
   });
 
+  it("binds a direct child to a leaf control passed as parent form", () => {
+    const leaf = new RgxFormControl("root");
+    const props = {
+      name: "code",
+      path: "user.code",
+      childOf: "user",
+      type: "text",
+    } as IFormComponentProperties;
+    expect(RgxFormService.addControlFromProps(leaf, props)).toBe(leaf);
+    expect(props.formControl).toBe(leaf);
+    expect(props.formGroup).toBeUndefined();
+  });
+
   it("registers a field control from props with validators and seeded value", () => {
     const form = new RgxFormGroup({});
     RgxFormService.addControlFromProps(form, {

@@ -354,12 +354,13 @@ export abstract class RgxAbstractControl {
 
   /**
    * @description Recomputes errors, publishes and propagates to the parent.
+   * @param {boolean} [emitEvent=true] - Whether listeners are notified up the tree.
    * @return {void}
    * @internal
    */
-  childChanged(): void {
+  childChanged(emitEvent: boolean = true): void {
     this._errors = this.computeErrors();
-    this.publish(true, true);
+    this.publish(emitEvent, true);
   }
 
   /**
@@ -374,7 +375,7 @@ export abstract class RgxAbstractControl {
     if (emitEvent) {
       for (const listener of [...this._listeners]) listener();
     }
-    if (propagate) this.notifyParent();
+    if (propagate) this.notifyParent(emitEvent);
   }
 
   /**
@@ -413,11 +414,12 @@ export abstract class RgxAbstractControl {
 
   /**
    * @description Notifies the parent that this control changed.
+   * @param {boolean} [emitEvent=true] - Whether listeners are notified up the tree.
    * @return {void}
    * @protected
    */
-  protected notifyParent(): void {
-    if (this._parent) this._parent.childChanged();
+  protected notifyParent(emitEvent: boolean = true): void {
+    if (this._parent) this._parent.childChanged(emitEvent);
   }
 
   /**

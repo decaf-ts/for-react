@@ -463,7 +463,9 @@ export class RgxFormService {
   /**
    * @description Adds a control from component props at its page, path and childOf position.
    * @summary Handles multi-page forms by placing controls in the page group at `page - 1`.
-   * @param {RgxFormParent | RgxFormControl} form - Root form or page group.
+   * A leaf control passed as the form binds the child by putting that control on
+   * `props.formControl` (a leaf has no child map to attach to) and drops `props.formGroup`.
+   * @param {RgxFormParent | RgxFormControl} form - Root form, page group or leaf control.
    * @param {IFormComponentProperties} props - Control properties.
    * @param {Partial<IFormComponentProperties>} [parentProps] - Parent properties.
    * @param {boolean} [displayOnly=false] - Whether the control belongs to a display element.
@@ -476,6 +478,18 @@ export class RgxFormService {
     parentProps?: Partial<IFormComponentProperties>,
     displayOnly: boolean = false
   ): RgxFormParent | RgxFormControl {
+    if (form instanceof RgxFormControl) {
+      if (!this.resolvesHidden(props, parentProps ?? {})) {
+        this.register(form, props as FieldProperties);
+        if (displayOnly) this.displayOnly.add(form);
+        else this.displayOnly.delete(form);
+        props.formControl = form;
+      } else {
+        delete props.formControl;
+      }
+      delete props.formGroup;
+      return form;
+    }
     const parentPages = asLength(
       parentProps?.pages as number | unknown[] | undefined
     );

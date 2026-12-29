@@ -121,6 +121,65 @@ describe("READ/DELETE form group engine contract", () => {
     }
   );
 
+  it.each([OperationKeys.CREATE, OperationKeys.UPDATE])(
+    "binds flat and nested children of a leaf parentForm control for %s",
+    (operation) => {
+      const flatParent = new RgxFormControl("root");
+      const flat = engine.renderRequest({
+        id: `leaf-flat-${operation}-${counter++}`,
+        source: {
+          kind: "component",
+          component: "ngx-decaf-crud-form",
+          props: {},
+          children: [
+            {
+              tag: "ngx-decaf-empty-state",
+              props: {
+                title: "Child",
+                name: "code",
+                path: "code",
+                type: "text",
+              },
+            } as unknown as ReactFieldDefinition,
+          ],
+        },
+        operation,
+        parentForm: flatParent,
+      });
+      expect(flat.session.formGroup).toBe(flatParent);
+      expect(flat.formGroup).toBe(flatParent);
+      expect(flat.root?.props["formGroup"]).toBe(flatParent);
+      expect(flat.root?.children[0].props["formControl"]).toBe(flatParent);
+
+      const nestedParent = new RgxFormControl("root");
+      const nested = engine.renderRequest({
+        id: `leaf-nested-${operation}-${counter++}`,
+        source: {
+          kind: "component",
+          component: "ngx-decaf-crud-form",
+          props: {},
+          children: [
+            {
+              tag: "ngx-decaf-empty-state",
+              props: {
+                title: "Child",
+                name: "code",
+                path: "user.code",
+                childOf: "user",
+                type: "text",
+              },
+            } as unknown as ReactFieldDefinition,
+          ],
+        },
+        operation,
+        parentForm: nestedParent,
+      });
+      expect(nested.session.formGroup).toBe(nestedParent);
+      expect(nested.root?.children[0].props["formControl"]).toBe(nestedParent);
+      expect(nested.root?.children[0].props["formGroup"]).toBeUndefined();
+    }
+  );
+
   it.each([OperationKeys.READ, OperationKeys.DELETE])(
     "does not create a group in renderNode for %s",
     (operation) => {

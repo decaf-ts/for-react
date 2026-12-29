@@ -187,6 +187,55 @@ describe("form controls model", () => {
     expect(inner.valid).toBe(false);
   });
 
+  it("notifies group and array subscribers once per setValue and respects emitEvent false", () => {
+    const group = new RgxFormGroup({
+      a: new RgxFormControl("a"),
+      b: new RgxFormControl("b"),
+    });
+    const listener = jest.fn();
+    group.subscribe(listener);
+    group.setValue({ a: "x", b: "y" });
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(group.value).toEqual({ a: "x", b: "y" });
+    listener.mockClear();
+    group.setValue({ a: "x", b: "y" }, { emitEvent: false });
+    expect(listener).not.toHaveBeenCalled();
+    expect(group.value).toEqual({ a: "x", b: "y" });
+
+    const one = new RgxFormGroup({ one: new RgxFormControl("a") });
+    const oneListener = jest.fn();
+    one.subscribe(oneListener);
+    one.setValue({ one: "b" });
+    expect(oneListener).toHaveBeenCalledTimes(1);
+    oneListener.mockClear();
+    one.setValue({ one: "b" }, { emitEvent: false });
+    expect(oneListener).not.toHaveBeenCalled();
+
+    const array = new RgxFormArray([
+      new RgxFormControl("a"),
+      new RgxFormControl("b"),
+    ]);
+    const arrayListener = jest.fn();
+    array.subscribe(arrayListener);
+    array.setValue(["x", "y"]);
+    expect(arrayListener).toHaveBeenCalledTimes(1);
+    expect(array.value).toEqual(["x", "y"]);
+    arrayListener.mockClear();
+    array.setValue(["z", "w"], { emitEvent: false });
+    expect(arrayListener).not.toHaveBeenCalled();
+    expect(array.value).toEqual(["z", "w"]);
+
+    const inner = new RgxFormGroup({ c: new RgxFormControl("c") });
+    const outer = new RgxFormGroup({ inner });
+    const outerListener = jest.fn();
+    outer.subscribe(outerListener);
+    inner.setValue({ c: "d" });
+    expect(outerListener).toHaveBeenCalledTimes(1);
+    outerListener.mockClear();
+    inner.setValue({ c: "e" }, { emitEvent: false });
+    expect(outerListener).not.toHaveBeenCalled();
+  });
+
   it("resets a control to empty value and pristine untouched state", () => {
     const control = new RgxFormControl("", {
       validators: [(candidate) =>
