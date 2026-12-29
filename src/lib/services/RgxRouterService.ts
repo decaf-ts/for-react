@@ -1,13 +1,15 @@
+import { ComponentEventNames } from "@decaf-ts/ui-decorators";
 import { Primitives } from "@decaf-ts/decorator-validation";
 import { RouteDirections } from "../engine/constants.js";
 import { KeyValue } from "../engine/types.js";
+import { getWindow } from "../utils/helpers.js";
 
-function getWindow(): (Window & KeyValue) | undefined {
-  return (globalThis as KeyValue)["window"] as (Window & KeyValue) | undefined;
+function currentWindow(): (Window & KeyValue) | undefined {
+  return getWindow() as (Window & KeyValue) | undefined;
 }
 
 function currentUrl(): string {
-  return getWindow()?.location?.href || "";
+  return currentWindow()?.location?.href || "";
 }
 
 function queryParams(): URLSearchParams {
@@ -32,7 +34,8 @@ export interface RouterNavigateOptions {
 /**
  * @description React-idiomatic replacement for the Angular router service.
  * @summary Uses the browser History API directly, exposing query-param helpers,
- * navigation helpers and previous-URL tracking that work in any React runtime.
+ * navigation helpers and previous-URL tracking that work in any React runtime
+ * without Angular imports.
  * @memberOf module:for-react
  */
 export class RgxRouterService {
@@ -103,39 +106,40 @@ export class RgxRouterService {
   }
 
   /**
-   * @description Returns the current pathname without a leading slash.
+   * @description Returns the current pathname without one leading slash.
    * @summary Reads `window.location.pathname`, defaulting to `/`, and strips the
    * leading `/`.
    * @returns {string} The current path relative to the site root.
    * @memberOf module:for-react
    */
   getCurrentUrl(): string {
-    const url = getWindow()?.location?.pathname || "/";
+    const url = currentWindow()?.location?.pathname || "/";
     return url.replace(/^\//, "");
   }
 
   /**
    * @description Returns the URL recorded before the last navigation.
-   * @summary Returns the value captured by {@link navigate} or {@link backToLastPage}.
-   * @returns {string} The previous full URL, or an empty string when unknown.
+   * @summary Returns `undefined` before any navigation, and the captured URL
+   * after {@link navigate} or {@link backToLastPage}.
+   * @returns {string | undefined} The previous full URL, or `undefined` when unknown.
    * @memberOf module:for-react
    */
-  getPreviousUrl(): string {
-    return this.previousUrl || "";
+  getPreviousUrl(): string | undefined {
+    return this.previousUrl;
   }
 
   /**
    * @description Navigates to the previous history entry.
-   * @summary Records the current URL, dispatches a `BackButtonClickEvent` and asks
+   * @summary Records the current URL, dispatches the back-button event and asks
    * the browser history to go back. No-op outside a browser environment.
    * @returns {void}
    * @memberOf module:for-react
    */
   backToLastPage(): void {
-    const win = getWindow();
+    const win = currentWindow();
     if (!win) return;
     win.dispatchEvent(
-      new CustomEvent("BackButtonClickEvent", {
+      new CustomEvent(ComponentEventNames.BackButtonClickEvent, {
         bubbles: true,
         composed: true,
         cancelable: false,
@@ -149,8 +153,9 @@ export class RgxRouterService {
   /**
    * @description Navigates to a page using the History API.
    * @summary Pushes or replaces a history entry depending on the direction and
-   * options, then dispatches a synthetic `popstate` event. Returns false when the
-   * History API is unavailable or the operation throws.
+   * options, then dispatches a synthetic `popstate` event. `BACK` calls
+   * `history.back()`. Returns false when the History API is unavailable or the
+   * operation throws.
    * @param {string} page - The destination URL.
    * @param {RouteDirections} [direction] - The navigation direction; `BACK` invokes history back and `ROOT` forces a replace.
    * @param {RouterNavigateOptions} [options] - Optional replace flag and history state.
@@ -162,7 +167,7 @@ export class RgxRouterService {
     direction?: RouteDirections,
     options?: RouterNavigateOptions
   ): Promise<boolean> {
-    const win = getWindow();
+    const win = currentWindow();
     if (!win?.history) return false;
     this.previousUrl = currentUrl();
     const replace = options?.replace || direction === RouteDirections.ROOT;
