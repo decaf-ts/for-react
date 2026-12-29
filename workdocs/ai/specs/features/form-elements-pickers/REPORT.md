@@ -102,7 +102,7 @@ All green at base `8caaf023a83814b52d7956e48b61443644bdc3e4` (see `evidence/base
 ## Tokens
 
 - planner: not available
-- implementer: not available
+- implementer: not available (harness exposes none)
 
 ## Implementer report - S1 to S3 (partial run)
 
@@ -269,3 +269,240 @@ Quality checklist:
 Kit findings worth a ticket: none from this partial run.
 
 Tokens: implementer harness token usage not available.
+
+## Implementer report - S4 and S5 (completion run)
+
+Code index: no index - use the paths below -> no `.codegraph/` or `graphify-out/` exists in this checkout; the
+prompt's Code map paths, the for-angular folder-input reference files and the R10 React files were read directly.
+
+### Commits
+
+- S4 folder input: `7392c04f368e61ec24f5ab40cd3328d72bfe4df9`
+- S5 registration, barrels, contract and gates: `d3c670b94565d4a10da1bd33f61bf10ba7bfbcda`
+- S5 gate fix (picker stylesheets moved to stories, dark story backgrounds, refreshed `src/assets/core.css`):
+  `9283939032a52ba751b6e1419b576a7e1922d8ac`
+
+### What was built (S4)
+
+- `src/lib/components/form-elements/folder-input/paths.ts`: `FolderStep`, `folderRoot`, `folderSeparator`,
+  `normalizeFolderPath`, `isRootFolder`, `childFolder`, `parentFolder`, `folderName`, `folderSteps`,
+  `isInsideFolder` (POSIX, Windows drive and UNC paths; Windows comparisons case-insensitive).
+- `folder-input/theme.ts`: `IFolderInputTheme`, `folderInputTheme` and `FOLDER_INPUT_ICON_SIZE` byte-identical to
+  the for-angular reference, type-only module (no runtime imports).
+- `folder-input/DecafFolderInput.tsx`: `DecafFolderInput` composing the kit `DecafInputField`, `DecafLabel` and
+  unstyled `DecafButton`/`DecafIcon` controls; label or translated sr-only `component.folder_input.field`; folder
+  chooser strip at the start and tree chevron at the end with reserved padding; folder tree panel with crumbs,
+  up row, rows with name/badge/icon, enter button, loading skeletons, empty state, failure with Retry, truncated
+  note, footer actions and inline small new-folder field; handler resolution through `resolveHandler` with a
+  `node.handlers.get` fallback for `listFolders`, `createFolder` and `pickFolder`; browser chooser default
+  `pickFolderFromBrowser` guarded for server render; request tokens drop stale list/create/pick answers on close,
+  newer request and unmount; focus moves through a post-commit effect; keyboard model (ArrowUp/Down wrap,
+  Home/End, Enter, ArrowRight, ArrowLeft, Escape refocus, text inputs ignored); outputs `onInput`, `onChange`,
+  `onBlur`, `onFocus`, `onFolderChosen`, `onListenEvent` and the handler constants/types.
+- `folder-input/README.md` and `folder-input/DecafFolderInput.stories.tsx` (default, states, side by side, browse
+  options, tree open, new folder, loading, empty, error, root path, Windows paths, long content, theme override,
+  dark mode and dark open).
+- `tests/unit/components/folder-paths.spec.ts` (8 tests) and `tests/unit/components/folder-input.spec.tsx`
+  (22 tests) proving C35-C43 with the exact test names of `checks.md`.
+- Contract and parity specs extended with the folder-input entry, the folder theme/constant deep-equal and the
+  combined `matches SELECT_SEARCH_THRESHOLD and FOLDER_INPUT_ICON_SIZE to the for-angular reference` proof.
+
+### What was built (S5)
+
+- `src/lib/components/index.ts` exports the seven pickers, their themes, `useRgxCombobox`, `resolveSelectInterface`
+  (through the select barrel), the folder handler constants/types in their component module, `pickFolderFromBrowser`
+  and the path helpers; `src/lib/public-apis.ts` re-exports the barrel.
+- `src/lib/components/register-defaults.ts` registers exactly the seven tags: `ngx-decaf-select`,
+  `ngx-decaf-multi-select`, `ngx-decaf-multi-input`, `ngx-decaf-date-picker`, `ngx-decaf-time-picker`,
+  `ngx-decaf-file-input`, `ngx-decaf-folder-input`.
+- `tests/unit/surface.spec.ts` lists the seven components, seven theme constants and the two constants;
+  `tests/unit/rendering.spec.tsx` lists the seven tags.
+- `tests/unit/components/form-elements-pickers-contract.spec.tsx` adds the barrel/handler/path proof, renders
+  `DecafFolderInput` under StrictMode and server render, forwards folder events through `onListenEvent`, and
+  checks the shipped folder catalog keys.
+- Gate fix (`9283939`): `DecafDatePicker.tsx` and `DecafMultiInput.tsx` no longer import their CSS directly (the
+  built `test:lib` gate cannot resolve CSS modules from published JS); the date-picker and multi-input stories
+  import `date-picker.css` / `multi-input.css` like the R10 pattern, the date-picker README states the story
+  import, and the contract stylesheet proof checks the story import. The seven dark stories set the page background
+  inline (`#030712`, `minHeight: 100vh`) because `src/tailwind.css` excludes story files from Tailwind sources, and
+  `src/assets/core.css` was refreshed by `npm run build:prod`.
+
+### Proofs run (verbatim results at final head `9283939`)
+
+```text
+=== form-elements-pickers-contract.spec.tsx
+PASS tests/unit/components/form-elements-pickers-contract.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       9 passed, 9 total
+Time:        2.726 s
+=== form-elements-pickers-theme-parity.spec.ts
+PASS tests/unit/components/form-elements-pickers-theme-parity.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Time:        0.617 s
+=== select.spec.tsx
+PASS tests/unit/components/select.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       20 passed, 20 total
+Time:        0.866 s
+=== multi-select.spec.tsx
+PASS tests/unit/components/multi-select.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       11 passed, 11 total
+Time:        0.731 s
+=== multi-input.spec.tsx
+PASS tests/unit/components/multi-input.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       13 passed, 13 total
+Time:        0.805 s
+=== date-picker.spec.tsx
+PASS tests/unit/components/date-picker.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       11 passed, 11 total
+Time:        0.686 s
+=== time-picker.spec.tsx
+PASS tests/unit/components/time-picker.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Time:        1.086 s
+=== file-input.spec.tsx
+PASS tests/unit/components/file-input.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       17 passed, 17 total
+Time:        0.781 s
+=== folder-input.spec.tsx
+PASS tests/unit/components/folder-input.spec.tsx
+Test Suites: 1 passed, 1 total
+Tests:       22 passed, 22 total
+Time:        1.803 s
+=== folder-paths.spec.ts
+PASS tests/unit/components/folder-paths.spec.ts
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Time:        0.479 s
+=== guard group
+PASS tests/unit/components/form-elements-contract.spec.tsx
+PASS tests/unit/components/theme-contract.spec.tsx
+PASS tests/unit/surface.spec.ts
+PASS tests/unit/components/form-elements-theme-parity.spec.ts
+PASS tests/unit/rendering.spec.tsx
+PASS tests/unit/styling/styles-bundle.spec.ts
+PASS tests/unit/engine/core/exports.spec.ts
+PASS tests/unit/components/theme-parity.spec.ts
+Test Suites: 8 passed, 8 total
+Tests:       46 passed, 46 total
+Time:        2.021 s
+=== s2 group
+PASS tests/unit/security-f3-url-allowlist.spec.tsx
+PASS tests/unit/security-f2-html-sinks.spec.tsx
+PASS tests/integration/fa2-svg-sanitizer.spec.tsx
+PASS tests/unit/barcode-sink-gate.spec.tsx
+PASS tests/integration/fa1-empty-state-xss.spec.tsx
+Test Suites: 5 passed, 5 total
+Tests:       44 passed, 44 total
+Time:        2.573 s
+```
+
+Full gate results at final head `9283939`:
+
+```text
+npm run lint -> exit 0 (6.226 s)
+npx tsc --noEmit -p tsconfig.json -> exit 0 (5.240 s)
+npm run test:all -> exit 0 (97.375 s)
+Test Suites: 267 passed, 267 total
+Tests:       3580 passed, 3580 total
+Snapshots:   0 total
+Time:        96.804 s
+npm run build:prod -> exit 0; npm run test:lib -> exit 0 (21.889 s)
+test:lib OK — 13 esm, 12 cjs and 50 declared targets verified
+lib/styles.css: flatpickr-wrapper 2 matches; ion-reorder::part(icon) 1 match
+npm run test:circular -> exit 0 (1.035 s)
+Congratulations, no circular dependency was found in your project.
+node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs -> exit 0
+ok: 34 rows, 357 for-angular sources, 25 contracts
+npm run build-storybook -> exit 0 (10.965 s)
+Storybook build completed successfully
+npm run build:demo -> exit 0 (20.624 s)
+✓ built in 20.00s
+```
+
+### Deviations and flagged decisions (S4/S5)
+
+DECISION FLAGGED FOR REVIEW: removed the component-level stylesheet imports from `DecafDatePicker.tsx` and
+`DecafMultiInput.tsx` and moved them to their stories vs keeping the S3 deviation - publishing the pickers through
+the root barrel made `test:lib` fail resolving `multi-input.css`/`date-picker.css` JS modules; the R10 story-import
+pattern is restored and the contract stylesheet proof checks the story import.
+
+DECISION FLAGGED FOR REVIEW: `DecafFolderInputProps.handlers` typed `Record<string, unknown>` vs the door 11
+`Record<string, HandlerLike>` literal - `HandlerLike`'s `FunctionLike` rejects typed handler signatures under
+`strictFunctionTypes`; the wider record accepts handler functions and handler classes and the component casts to
+`HandlerLike` before `resolveHandler`.
+
+DECISION FLAGGED FOR REVIEW: the folder chosen output forwards through `onListenEvent` as
+`{ name: "folderChosenEvent", component: "DecafFolderInput", folder }` vs spreading the folder fields - the
+folder's `name` would overwrite the output event name; the nested `folder` keeps both.
+
+DECISION FLAGGED FOR REVIEW: the folder read branch labels the static path without a `for` attribute vs the
+Angular template binding `inputId` - no input exists in the read branch and the attribute would dangle.
+
+DECISION FLAGGED FOR REVIEW: `src/assets/core.css` was refreshed by `npm run build:prod` because of the new
+folder-input theme classes and committed in `9283939` (R07-R10 precedent).
+
+The seven dark story wrappers set `backgroundColor: "#030712"` and `minHeight: "100vh"` inline instead of the
+`bg-gray-950` class because `src/tailwind.css` excludes story files from Tailwind sources; `wrapperBg` measured
+`rgb(3, 7, 18)` in every dark story and no horizontal overflow occurred at 375 px or 1280 px.
+
+### Frontend report (S4/S5)
+
+Reference Map (files opened in this run):
+
+- Target: `src/lib/components/form-elements/folder-input/{paths.ts,theme.ts,DecafFolderInput.tsx,README.md,DecafFolderInput.stories.tsx}`.
+- Analog: `../for-angular/src/lib/components/form-elements/folder-input/folder-input.component.ts:252`,
+  `../for-angular/src/lib/components/form-elements/folder-input/folder-input.component.html:1`,
+  `../for-angular/src/lib/components/form-elements/folder-input/theme.ts:121`,
+  `../for-angular/src/lib/components/form-elements/folder-input/paths.ts:30-194`,
+  `../for-angular/src/lib/components/form-elements/folder-input/README.md:1`,
+  `../for-angular/src/lib/components/form-elements/folder-input/folder-input.stories.ts:1`.
+- Kit primitives composed: `src/lib/components/form-elements/input-field/DecafInputField.tsx:112`,
+  `src/lib/components/form-elements/label/DecafLabel.tsx:70`,
+  `src/lib/components/button/DecafButton.tsx:156`,
+  `src/lib/components/icon/DecafIcon.tsx:95`
+  (`DecafFieldError.tsx:50` is rendered by the composed `DecafInputField`, no duplicate alert).
+- Hooks and engine: `src/lib/hooks/useRgxField.ts:145`, `src/lib/services/RgxContext.tsx:161` (`useTranslate`),
+  `src/lib/engine/callback-registry.ts:39` (`resolveHandler`), `src/lib/engine/interfaces.ts:479` (`IRgxNode.handlers`),
+  `src/lib/engine/RgxNodeView.tsx:54`.
+- Styles and tokens inherited: `folder-input/theme.ts:121` (`folderInputTheme`, `FOLDER_INPUT_ICON_SIZE`),
+  `input-field/theme.ts:74` (`size.default`), `engine/form-field-config.ts:43` (`formFieldTheme`),
+  `utils/helpers.ts:1005` (`mergeTheme`), `engine/constants.ts:27` (`DARK_PALETTE_CLASS`),
+  `src/lib/i18n/data/{en,pt}.json` folder-input catalog keys.
+- Rules applied: `workdocs/ai/skills/decaf-react-component/SKILL.md:18` (folder layout, type-only theme, no
+  `forwardRef`, React 19 ref convention), `AGENTS.md` gates and commit format, POLICY W3 ordering.
+
+Deviations from the analog and why: Angular signals/templates/decorators become React state/JSX/effects; the
+composed `DecafInputField` owns the validation alert and hint; the unlabeled field renders a translated `sr-only`
+label and the read branch omits `for`; handlers resolve through `resolveHandler` with `node.handlers` fallback;
+the browser chooser is guarded with `typeof window`; focus moves run in a post-commit effect; `onFolderChosen`
+events bridge through `onListenEvent` under `folder`; `handlers` uses `Record<string, unknown>` for typed callbacks.
+
+Quality checklist:
+
+- Decoration: `verified` - no reflex decoration; classes come byte for byte from the for-angular theme (parity
+  spec and theme-override probe pass).
+- States and feedback: `verified` - loading skeletons, empty, failed with Retry, truncated note, disabled,
+  read-only, error, success, handler error alert, chosen/created announcements, inline new-folder busy/disabled.
+- Accessibility: `verified` - label association, labelled region/nav/list/status/alert, unique aria-labels
+  (`Open ana`, `Choose folder`, `Browse folders`), keyboard model and focus moves proven in spec and browser,
+  described-by order (validation error, handler error, helper), no dangling ids, 375 px no overflow.
+- Visual verification: `verified` in Storybook static build served on `127.0.0.1:6006` (pre-existing server);
+  all seven stories and galleries loaded with visible content in light and dark at 375 px and 1280 px; dark
+  wrapper background measured `rgb(3, 7, 18)` and no horizontal overflow; browser interactions: select combobox
+  open/select, searchable filter (`zzzz` -> 0 options + no-results; `option 1` -> 4 options), Ionic overlay opens;
+  multi-select toggle (`Beta`) keeps the panel open and remove clears; multi-input add/remove and ArrowDown swap
+  (`["beta","alpha",""]`) keeps focus on `Reorder item`; date picker opens calendar, picks `06/01/2024` and clears;
+  time picker sets `10:00` and clears; file input previews `report.pdf`, announces chosen/removed and returns to
+  the input; folder input opens the tree, enters `atlas`, creates `demo`, announces `Folder created: demo` and
+  closes on Escape returning focus to the toggle. BEFORE: none (new components). AFTER screenshots (not committed;
+  in `workdocs/ai/specs/features/form-elements-pickers/evidence/`):
+  `after-{select,multi-select,multi-input,date-picker,time-picker,file-input,folder-input}-{light,dark}-{375,1280}.png`.
+- Kit/Storybook finding: `src/tailwind.css` excludes story files from Tailwind sources, so story-only utility
+  classes such as `bg-gray-950` were not emitted; the dark stories now set the background inline.
