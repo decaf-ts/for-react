@@ -56,8 +56,10 @@
     `IRgxRenderSession`, `RgxRenderSession`), R04 `useRgxModel`/`RgxTransactionHandler`, and the R06 component
     pattern (`decaf-react-component` skill). No `src/lib/components/renderer/` folder and no
     `src/lib/hooks/useRgxRenderable.ts` exist today.
-  - Adaptation found: `RgxTransactionHandler.update` skips its own read when `ctx.current` carries the loaded
-    record, and the for-react core `Repository.update` performs no read. The React port of
-    `renderer-update-read` therefore expects one `repository.read` (the renderer load) when the handler
-    skips its upsert check; a repeated handler check would make it two. The invariant is the same as
-    for-angular (no handler read beyond the wrapper); the absolute count differs by stack.
+  - Confirmed contract read count: `RgxTransactionHandler.update` skips its own read when `ctx.current` carries the
+    loaded record, but the installed `@decaf-ts/core` base repository wraps `update` with `updatePrefix` and defaults
+    `applyUpdateValidation: true`, so `Repository.updatePrefix` (`node_modules/@decaf-ts/core/lib/cjs/repository/Repository.cjs:442`)
+    reads the old model. The `renderer-update-read` contract therefore expects `repository.read` 2 times total (renderer
+    load + core update validation read), the same as for-angular; a repeated handler existence read would raise it to 3.
+    The planner's earlier premise that core `Repository.update` performs no read was false and was corrected in the spec
+    decision (commit for the R12 spec correction).

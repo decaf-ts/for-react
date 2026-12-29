@@ -67,12 +67,12 @@ fixed lenses"). Each fork lists the three lenses; the judgement lives in `REPORT
   `ngx-decaf-fixture-leaf`, `ngx-decaf-fixture-plain`, `ngx-decaf-spec-item`), decorated fixture models using
   those tags, and a fixture form that submits through `node.emit("SubmitEvent", ...)`. Port all 12
   `render-hook` cases and the one `renderer-update-read` case; for the update case assert the handler adds no
-  existence read (for-react: one `repository.read` total, one `repository.update`).
+  existence read: `repository.read` 2 times total (renderer load + core `Repository.updatePrefix` validation read) and
+  one `repository.update`; a handler existence read would make read 3.
   Where it changes: the fixture module and the two contract specs. Blast radius: tests only; no production
   selector is overridden and R13 keeps the production names later. Pros: matches the prompt's "proven with
   fixture components", works before R13, isolates the contract to the new renderer. Cons: the fixture form
-  must emulate the submit event shape; the update-read absolute read count differs from for-angular (stack
-  difference documented). Risk: low.
+  must emulate the submit event shape. Risk: low.
 - **C-P3 structural:** rebuild `DecafCrudForm`/`DecafCrudField` in R12 so the contracts run against the final
   components.
   Where it changes: R13-owned CRUD folder and specs. Blast radius: another row's scope, routes and forms.

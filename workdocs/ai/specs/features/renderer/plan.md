@@ -218,10 +218,7 @@ Both contract files are ported against fixture components and pass all their cas
     fixture components - root `@uihandlers({ render })`, `handle` fallback, lazy and async `@uionrender`, child handler
     vs sibling, CREATE instance and registered name, READ, UPDATE, swapped CREATE instance, loaded record kept after
     props change, and missing READ id clears stale data with `errors.not_found` - and all 12 SHALL pass.
-28. WHEN `tests/unit/engine/contract/renderer-update-read.spec.tsx` runs THEN the renderer SHALL load the record once
-    (repository.read called 1 time), the fixture form SHALL submit an UPDATE through `node.emit("SubmitEvent", ...)`
-    and the repository SHALL receive 1 `update` call with `read` still at 1 call (no extra handler upsert read), and
-    the hook `modelId` SHALL become the persisted id.
+28. WHEN `tests/unit/engine/contract/renderer-update-read.spec.tsx` runs THEN the renderer SHALL load the record once, the fixture form SHALL submit an UPDATE through `node.emit("SubmitEvent", ...)`, the repository SHALL receive 1 `update` call with `repository.read` called 2 times total (the renderer load plus the core `Repository.updatePrefix` validation read, `applyUpdateValidation: true` by default; a handler existence read would raise the count to 3), and the hook `modelId` SHALL become the persisted id.
 29. The fixture module `tests/unit/engine/support/renderer-fixtures.tsx` SHALL register fixture tags
     `ngx-decaf-fixture-plain`, `ngx-decaf-fixture-read`, `ngx-decaf-fixture-node`, `ngx-decaf-fixture-leaf`,
     `ngx-decaf-fixture-form`, `ngx-decaf-fixture-field` and `ngx-decaf-spec-item` and SHALL NOT override a production
@@ -256,7 +253,7 @@ The updated guards and every row gate stay green.
 | Assumption | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
 | Contract fixtures | Fixture components registered under their own fixture tags, shared in `tests/unit/engine/support/renderer-fixtures.tsx`; the fixture form submits through `node.emit("SubmitEvent", ...)` | The production CRUD components are R13-owned and currently legacy; the prompt says proven with fixture components; fixture tags avoid overriding production selectors | y |
-| `renderer-update-read` read count | Repository.read is called 1 time total (the renderer load) when the handler skips its upsert read; repository.update is called 1 time | for-react `RgxTransactionHandler.update` skips its read when `ctx.current` carries the loaded record and core `Repository.update` performs no read; a repeated handler read would raise the count to 2; the for-angular absolute count (2) includes its wrapper read (evidence/reference-delta.md) | y |
+| `renderer-update-read` read count | Repository.read is called 2 times total (the renderer load plus the core `Repository.updatePrefix` validation read), and repository.update is called 1 time; the transaction handler adds no existence read (which would make it 3) | `Repository.update` is wrapped with `updatePrefix` and `applyUpdateValidation` defaults to `true` in `@decaf-ts/core`, so it reads the old model (`Repository.updatePrefix` line 442); `RgxTransactionHandler.update` skips its own read because `ctx.current` carries the loaded record; the for-angular contract expects the same 2 for the same wrapper read (evidence/reference-delta.md) | y |
 | Projection prop | `content?: ReactNode` on `DecafRenderer`, with `RgxNodeView` forwarding optional `children` inside the rendered component after node children | `children` is the for-angular structural definitions input and must keep its name (C6); E11 asks for one named ReactNode prop per projected region; the fixture leaf proves real projection inside the component | y |
 | Output callback name | `onListen?: (event: unknown) => void` per POLICY E8 (`listenEvent` -> `on` + name without `Event`) | The renderer's for-angular output is `listenEvent`; `onListenEvent` remains the R09 modal-child bridge prop inside component fields, not the renderer output | y |
 | Renderer host element | One host `<div>` carrying `id={uid}` and theme `base` + `className` around `RgxNodeView`, reflecting the Angular host element `<ngx-decaf-renderer>`; no wrapper per rendered node | R01 door 5 forbids a wrapper per node; the renderer itself is a host in for-angular and `expectThemeOverrideRendered` needs the theme `base` leaf in the DOM; default `base` is empty | y |
@@ -270,9 +267,11 @@ rules and the assumptions above.
 
 ## Differences from the source
 
-- `renderer-update-read` expects 1 `repository.read` total in for-react (initial renderer load; `RgxTransactionHandler.update`
-  skips its own read from `ctx.current` and core `Repository.update` performs no read) instead of for-angular's 2
-  (which includes its update wrapper read). The invariant proved is the same: the handler adds no upsert read.
+- `renderer-update-read` matches for-angular exactly: `repository.read` is called 2 times total (the initial renderer load
+  plus the core `Repository.updatePrefix` validation read; `applyUpdateValidation` defaults to `true` in `@decaf-ts/core`,
+  and `Repository.update` is wrapped with `updatePrefix`). `RgxTransactionHandler.update` skips its own existence read
+  because `ctx.current` carries the loaded record; if it added one the count would be 3. `repository.update` is called
+  once. The corrected decision replaces the earlier planner premise that core `Repository.update` performs no read.
 - `DecafRenderer` exposes `content?: ReactNode` for the projected region because `children` keeps the for-angular
   `RenderDefinition[]` input name (E11); `RgxNodeView` forwards that content inside the rendered component.
 - `DecafRenderer` exposes `onListen` (E8 output mapping) and `useRgxRenderable` returns `errorMessage`/state instead of

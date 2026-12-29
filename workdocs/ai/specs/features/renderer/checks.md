@@ -137,7 +137,7 @@ Proof: run contract | ✓ renders under StrictMode and on the server without win
 **C27** - `render-hook.spec.tsx` ports all 12 for-angular cases with fixture components and all pass (AC 27)
 Proof: run render-hook | Tests: 12 passed, 12 total
 
-**C28** - `renderer-update-read.spec.tsx` ports the case with the fixture form: read 1, update 1 and modelId set (AC 28)
+**C28** - `renderer-update-read.spec.tsx` ports the case with the fixture form: read 2 (renderer load plus core `Repository.updatePrefix` validation read), update 1 and modelId set; a handler existence read would make read 3 (AC 28)
 Proof: run update-read | Tests: 1 passed, 1 total
 
 **C29** - The fixture module registers the seven fixture tags and overrides no production selector (AC 29)

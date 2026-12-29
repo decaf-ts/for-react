@@ -15,10 +15,13 @@
   updated to `14b1b470`. Baseline gates all green at base `4d823ce` (`evidence/baseline-gates.md`): lint, tsc, scoped
   Jest 23 suites / 262 tests, `test:all` 267 suites / 3580 tests, `build:prod` + `test:lib`, circular, check-program.
   Three shape forks written with three lenses before judging (`evidence/PROPOSALS.md`), P2 for all three; flagged
-  decisions recorded in `REPORT.md` (`renderer-update-read` read count adaptation, `content` projection prop,
-  `onListen` callback name, host `<div>` wrapper, fixture tags, definition-without-session mapping). Both validators
-  exit 0: `validate_plan.py` 0 errors 0 warnings; `validate_checks.py --execute` 0 errors, 3 lone-command warnings on
-  `build-storybook`.
+  decisions recorded in `REPORT.md` (`content` projection prop, `onListen` callback name, host `<div>` wrapper,
+  fixture tags, definition-without-session mapping). Spec correction after the implementer's BLOCKED report (head
+  `c178624`): `renderer-update-read` expects `repository.read` 2 times total (renderer load plus core
+  `Repository.updatePrefix` validation read, `applyUpdateValidation: true`; handler adds no read -> 3 if it did), matching
+  for-angular; the earlier premise that core `Repository.update` performs no read was false and is corrected in
+  `plan.md`, `checks.md` and `REPORT.md` `## Decision`. Both validators exit 0: `validate_plan.py` 0 errors 0 warnings;
+  `validate_checks.py` 0 errors, 3 lone-command warnings on `build-storybook`.
 - **Code index:** no Graphify (`graphify-out/` absent) or CodeGraph (`.codegraph/` absent) index in this checkout;
   both prompts carry `First query: no index - use the paths below.` with the planner's code map (`file:line` symbols,
   callers and patterns).

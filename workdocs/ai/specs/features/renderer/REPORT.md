@@ -36,13 +36,17 @@ Chosen lens: **at the boundary (P2)** for every shape fork (`evidence/PROPOSALS.
   session sharing and the projection case; B-P3 (new `renderDefinition` engine API and projection registry) lost:
   over-built shared engine surface.
 - C-P2 (shared fixture components under fixture tags; port all 12 render-hook cases and the update-read case with the
-  stack-adapted read count) won; C-P1 (production selectors pointing at legacy `RgxCrudForm`/`RgxCrudField`) lost:
-  wrong behaviour before R13; C-P3 (rebuild DecafCrudForm/Field in R12) lost: R13 scope violation.
+  exact `repository.read` count 2: renderer load plus core `Repository.updatePrefix` validation read) won; C-P1
+  (production selectors pointing at legacy `RgxCrudForm`/`RgxCrudField`) lost: wrong behaviour before R13; C-P3
+  (rebuild DecafCrudForm/Field in R12) lost: R13 scope violation.
 
-DECISION FLAGGED FOR REVIEW: `renderer-update-read` expects 1 `repository.read` total in for-react vs for-angular's 2
-- `RgxTransactionHandler.update` skips its own read when `ctx.current` carries the loaded record and the for-react core
-`Repository.update` performs no read; a repeated handler upsert check would raise the count to 2. The invariant proved
-(no handler read beyond the wrapper) is the same; the absolute count differs by stack.
+DECIDED (planner correction, R12): `renderer-update-read` expects `repository.read` 2 times total in for-react and
+for-angular: the renderer's initial load (1) plus the core `Repository.updatePrefix` validation read (`applyUpdateValidation`
+defaults to `true` in `@decaf-ts/core`, whose base repository wraps `update` with `updatePrefix`; `Repository.updatePrefix`
+line 442 reads the old model). `RgxTransactionHandler.update` adds no existence read of its own because `ctx.current`
+carries the loaded record; if it did, the count would be 3. `repository.update` is called once and the fixture form's
+UPDATE submit sets the hook `modelId` to the persisted id. This corrects the earlier planner premise that core
+`Repository.update` performs no read and resolves the implementer's flagged decision treating the same invariant.
 
 DECISION FLAGGED FOR REVIEW: `DecafRenderer` accepts `content?: ReactNode` for projected content vs using React
 `children` - `children` keeps the for-angular `RenderDefinition[]` input name (C6) and E11 asks for one named ReactNode
