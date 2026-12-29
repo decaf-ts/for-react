@@ -8,7 +8,7 @@
 import React from "react";
 import fs from "node:fs";
 import path from "node:path";
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { RgxServicesProvider } from "../../../src/lib/services/RgxContext";
 import {
@@ -19,6 +19,11 @@ import {
 } from "../../../src/lib/components/form-elements/form-field-props";
 import { DecafLabel } from "../../../src/lib/components/form-elements/label/DecafLabel";
 import { DecafFieldError } from "../../../src/lib/components/form-elements/error-message/DecafFieldError";
+import {
+  DecafInputField,
+  type DecafInputFieldProps,
+} from "../../../src/lib/components/form-elements/input-field/DecafInputField";
+import { DecafPasswordField } from "../../../src/lib/components/form-elements/password-field/DecafPasswordField";
 
 const ROOT = path.join(__dirname, "../../..");
 
@@ -56,7 +61,37 @@ const COMPONENTS: IR10Component[] = [
     css: "src/lib/components/form-elements/error-message/error-message.css",
     cssImport: "./error-message.css",
   },
+  {
+    name: "DecafInputField",
+    folder: "src/lib/components/form-elements/input-field",
+    component: "DecafInputField.tsx",
+    theme: "src/lib/components/form-elements/input-field/theme.ts",
+    readme: "src/lib/components/form-elements/input-field/README.md",
+    story:
+      "src/lib/components/form-elements/input-field/DecafInputField.stories.tsx",
+    spec: "tests/unit/components/input-field.spec.tsx",
+  },
+  {
+    name: "DecafPasswordField",
+    folder: "src/lib/components/form-elements/password-field",
+    component: "DecafPasswordField.tsx",
+    theme: "src/lib/components/form-elements/password-field/theme.ts",
+    readme: "src/lib/components/form-elements/password-field/README.md",
+    story:
+      "src/lib/components/form-elements/password-field/DecafPasswordField.stories.tsx",
+    spec: "tests/unit/components/password-field.spec.tsx",
+  },
 ];
+
+function deepFreeze<T>(value: T): T {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const child of Object.values(value as Record<string, unknown>)) {
+      deepFreeze(child);
+    }
+  }
+  return value;
+}
 
 function read(relativePath: string): string {
   return fs.readFileSync(path.join(ROOT, relativePath), "utf8");
@@ -215,11 +250,14 @@ describe("R10 form elements contract", () => {
       <RgxServicesProvider>
         <DecafLabel label="Contract" for="contract-input" required />
         <DecafFieldError error="Contract error" errorId="contract-error" />
+        <DecafInputField name="contract-email" label="Email" hint="Hint" />
+        <DecafPasswordField name="contract-password" label="Password" required />
       </RgxServicesProvider>
     );
     const result = render(<React.StrictMode>{all}</React.StrictMode>);
     expect(result.container.querySelector("label")).toBeTruthy();
     expect(result.container.querySelector("[role='alert']")).toBeTruthy();
+    expect(result.container.querySelector("input[type='password']")).toBeTruthy();
     result.unmount();
 
     const win = (globalThis as unknown as { window?: unknown }).window;
@@ -229,6 +267,7 @@ describe("R10 form elements contract", () => {
       expect(html).toContain("Contract");
       expect(html).toContain('role="alert"');
       expect(html).toContain("dcf-error-message");
+      expect(html).toContain('type="password"');
     } finally {
       (globalThis as unknown as { window?: unknown }).window = win;
     }
@@ -243,6 +282,89 @@ describe("R10 form elements contract", () => {
         file,
         false,
       ]);
+    }
+  });
+
+  it("renders a deep-frozen props object without mutation", () => {
+    const props = deepFreeze<DecafInputFieldProps>({
+      name: "frozen-email",
+      label: "Email",
+      value: "x",
+      hint: "Hint",
+      theme: { hint: "frozen-hint" },
+      onInput: jest.fn(),
+    });
+    const result = render(
+      <RgxServicesProvider>
+        <DecafInputField {...props} />
+      </RgxServicesProvider>
+    );
+    expect(result.container.querySelector(".frozen-hint")).toBeTruthy();
+    expect(props.value).toBe("x");
+    expect(props.theme).toEqual({ hint: "frozen-hint" });
+  });
+
+  it("forwards output events through onListenEvent with the output event name", () => {
+    const onListenEvent = jest.fn();
+    const result = render(
+      <RgxServicesProvider>
+        <DecafInputField name="listen-email" onListenEvent={onListenEvent} />
+      </RgxServicesProvider>
+    );
+    const input = result.container.querySelector("input") as HTMLInputElement;
+    fireEvent.input(input, { target: { value: "a@b.c" } });
+    expect(onListenEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "inputEvent",
+        component: "DecafInputField",
+        value: "a@b.c",
+      })
+    );
+    fireEvent.change(input, { target: { value: "x@y.z" } });
+    expect(onListenEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "changeEvent",
+        component: "DecafInputField",
+        value: "x@y.z",
+      })
+    );
+  });
+
+  it("uses only shipped catalog keys for visible strings", () => {
+    const en = JSON.parse(read("src/lib/i18n/data/en.json"));
+    const pt = JSON.parse(read("src/lib/i18n/data/pt.json"));
+    const hasKey = (catalog: unknown, key: string): boolean =>
+      key
+        .split(".")
+        .reduce<unknown>(
+          (acc, part) =>
+            acc && typeof acc === "object"
+              ? (acc as Record<string, unknown>)[part]
+              : undefined,
+          catalog
+        ) !== undefined;
+    const keysByFile: Record<string, string[]> = {
+      "src/lib/components/form-elements/input-field/DecafInputField.tsx": [
+        "component.input_field.clear",
+      ],
+      "src/lib/components/form-elements/password-field/DecafPasswordField.tsx":
+        ["common.show_password", "common.hide_password"],
+    };
+    for (const [file, keys] of Object.entries(keysByFile)) {
+      const source = read(file);
+      for (const key of keys) {
+        expect([file, key, hasKey(en, key), hasKey(pt, key)]).toEqual([
+          file,
+          key,
+          true,
+          true,
+        ]);
+        expect([file, key, source.includes(`"${key}"`)]).toEqual([
+          file,
+          key,
+          true,
+        ]);
+      }
     }
   });
 });
