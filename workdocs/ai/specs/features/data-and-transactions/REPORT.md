@@ -212,3 +212,112 @@ index (`.codegraph/` absent) exist in this checkout.
 - DECISION FLAGGED FOR REVIEW: `useRgxRepository.delete` maps array entries that are models through the
   model's pk and keeps primitive keys as-is vs mapping every entry through `item[pk]` — AC29 covers arrays
   of models or keys, and indexing a primitive produced `undefined` and dropped the keys.
+
+## Implementation report (S4 to S6)
+
+**Scope delivered:** slices S4 (`useRgxModel`), S5 (`useRgxList`) and S6 (removals, exports,
+compatibility and full gates).
+
+**Code index:** no index -> CodeGraph and Graphify absent in this checkout (`.codegraph/` and
+`graphify-out/` missing); located symbols through the prompt's Code map, grep and the for-angular
+reference sources at `dade7939`.
+
+### What was built
+
+- **S4 - model hook (`79d18ba`):**
+  - `src/lib/hooks/useRgxModel.ts`: composes `useRgxRepository`; owns `errorMessage`,
+    `activeOperation`, `currentOperation` (`operation || activeOperation`), `refreshing`,
+    `notification`, `transactionHandler` (option instance, else provider class instantiated once
+    per hook with the node host, else `RgxTransactionHandler`), `load`, `refresh(uid)`,
+    `handleRead`, `handleEvent` (custom handler bound to `instance || node`, `SubmitEvent` to
+    `submit(event, repository, true)`, other events through `node.emit("listenEvent", event)`) and
+    `submit` (builds `IDcfTransactionContext` and delegates to the handler pipeline). A detached
+    `RgxRenderNode`/`RgxRenderSession` host is built lazily when no `node` option exists and its
+    `listenEvent` output reaches `onListen`.
+  - Spec: `tests/unit/hooks/useRgxModel.spec.tsx` (C32-C37).
+- **S5 - list hook (`3dbcd65`):**
+  - `src/lib/hooks/useRgxList.ts`: composes `useRgxRepository`; derives item metadata through
+    `RgxRenderingEngine.toItemDefinition`, owns paged/infinite state, `getFromModel` /
+    `getFromRequest`, `parseResult`, `mapResults` (object/function mappers and awaited
+    `valueParserFn` with raw-value fallback and one warning per failure), `getMoreData`,
+    `parseConditions` (pk-or-index chain and structured filters with number/date coercion),
+    observation routing (`handleObserveEvent` / own observer registration and 100 ms debounce),
+    create/update/delete reactions, search/filter/clear/paginate, 100 ms debounced clicks,
+    refresh events (suppressed for modal children), item tracking and search display; live
+    `source` subscription with unmount unsubscribe and state reset.
+  - Spec: `tests/unit/hooks/useRgxList.spec.tsx` (C38-C50).
+- **S6 - removals, exports, compatibility and gates (`3c681b0`):**
+  - Deleted `src/lib/engine/RgxRepositoryDirective.ts` and `src/lib/engine/overrides.ts`
+    (`DecafAxiosHttpAdapter`); `Dynamic` was already gone from `engine/decorators.ts` in S1.
+  - `src/lib/hooks/index.ts` exports the three hooks; `src/lib/engine/index.ts` drops the two
+    removed barrels; `src/lib/public-apis.ts` exports `handlers/index.js`.
+  - `tests/unit/engine/core/exports.spec.ts` updated with C51/C52; `tests/unit/surface.spec.ts`
+    and `tests/unit/services.spec.ts` updated for the removed symbols; `ModelBuilder` and
+    `AttributeBuilder` stay exported from the model-builder barrel.
+
+**Data shape:** no persisted entity schema changed; hooks keep React refs/state and read-only
+getters for list state.
+
+**Files changed (S4 to S6):**
+
+- `src/lib/hooks/useRgxModel.ts` (new)
+- `src/lib/hooks/useRgxList.ts` (new)
+- `src/lib/hooks/index.ts` (changed)
+- `src/lib/engine/index.ts` (changed)
+- `src/lib/engine/RgxRepositoryDirective.ts` (deleted)
+- `src/lib/engine/overrides.ts` (deleted)
+- `src/lib/public-apis.ts` (changed)
+- `tests/unit/hooks/useRgxModel.spec.tsx` (new)
+- `tests/unit/hooks/useRgxList.spec.tsx` (new)
+- `tests/unit/engine/core/exports.spec.ts` (changed)
+- `tests/unit/surface.spec.ts` (changed)
+- `tests/unit/services.spec.ts` (changed)
+- `workdocs/ai/specs/features/data-and-transactions/REPORT.md` (this report)
+
+### Proofs run (final head, all C1 to C54)
+
+- `NODE_ENV=test npx jest --watchman=false --runInBand tests/unit/engine/data/providers.spec.ts`
+  -> PASS, 9 passed / 9 total (C1-C6).
+- `... tests/unit/engine/data/session-ram-adapter.spec.ts` -> PASS, 7 passed / 7 total (C9-C10).
+- `... tests/unit/engine/data/faker-repository.spec.ts` -> PASS, 3 passed / 3 total (C7-C8).
+- `... tests/unit/handlers/event-handler.spec.ts` -> PASS, 5 passed / 5 total (C11-C13).
+- `... tests/unit/handlers/transaction-handler.spec.ts` -> PASS, 27 passed / 27 total (C11, C14-C24).
+- `... tests/unit/hooks/useRgxRepository.spec.tsx` -> PASS, 16 passed / 16 total (C25-C31).
+- `... tests/unit/hooks/useRgxModel.spec.tsx` -> PASS, 36 passed / 36 total (C32-C37).
+- `... tests/unit/hooks/useRgxList.spec.tsx` -> PASS, 39 passed / 39 total (C38-C50).
+- `... tests/unit/engine/core/exports.spec.ts tests/unit/surface.spec.ts tests/unit/services.spec.ts`
+  -> PASS, 23 passed / 23 total (C51-C53).
+- `... tests/unit/engine.spec.ts tests/unit/validation.spec.ts tests/unit/rendering.spec.tsx
+  tests/unit/visibility.spec.tsx tests/unit/form-validation-parity.spec.tsx
+  tests/unit/components-behavior.spec.tsx tests/unit/crud-field-provider-sync.spec.tsx`
+  -> PASS, 66 passed / 66 total (C53).
+- `... tests/unit/engine/core tests/unit/engine/contract` -> PASS, 19 suites, 197 tests (C53).
+- Gates (C54): `npm run lint` exit 0; `npx tsc --noEmit -p tsconfig.json` exit 0;
+  `npm run build:prod` exit 0; `npm run test:lib` exit 0
+  (`test:lib OK — 13 esm, 12 cjs and 50 declared targets verified`); `npm run test:circular`
+  exit 0 (`no circular dependency was found in your project`); `node
+  workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs` exit 0
+  (`ok: 34 rows, 357 for-angular sources, 25 contracts`); `npm run test:all` exit 0
+  (185 suites, 2705 tests, 62.538 s).
+
+### Flagged decisions
+
+- DECISION FLAGGED FOR REVIEW: `IRgxList` exposes three additive members needed by the checks —
+  `item: KeyValue`, `refreshing: boolean` and computed getters for the mutable list state — vs the
+  door 6 literal interface listing without `item`/`refreshing` — C38/C40/C42/C45/C50 assert item
+  metadata, refreshing toggling and state resets that the door shape did not name; the extra
+  members are additive and mirror the reference directive fields.
+- DECISION FLAGGED FOR REVIEW: `useRgxList` registers its own repository observer (directly on the
+  resolved repository) and routes observer payloads to its overridden `handleObserveEvent` vs
+  reusing `useRgxRepository.observe()` — the composed repository hook keeps its own observer
+  bound to its internal API, so observation events would not reach the list overrides; the list
+  observer keeps the reference routing (CREATE/DELETE immediate, other actions debounced 100 ms)
+  and detaches/unsubscribes on unmount.
+- DECISION FLAGGED FOR REVIEW: `useRgxList.getFromModel` calls `page` through the returned hook
+  object (`apiRef.current.page`) vs the internal repository hook — keeps the inherited method
+  replaceable for callers/tests and matches the reference directive's `this.page` call.
+- DECISION FLAGGED FOR REVIEW: `useRgxModel` keeps loaded `data` and `model` in its own React
+  state and only delegates repository resolution to `useRgxRepository` vs mutating the composed
+  hook's private state — the repository hook surface (door 4) has no data setter, and the
+  reference model directive owns `_data` directly; submit context uses the model hook's current
+  data.
