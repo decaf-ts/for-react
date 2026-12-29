@@ -729,4 +729,60 @@ Quality checklist:
 Kit findings worth a ticket: none new in S4-S6; the R3 hook `value`-prop initialization gap noted
 above is worked around inside the R10 components (same R3 observation recorded in S1-S3).
 
+## Implementer fix round 1
+
+Fix commit: `75e2b44` (`DECAF-895: fix(form-elements): disable native inputs when disabled and
+complete layout sweeps`), on top of the review head `264f118`.
+
+### Changes
+
+- `DecafInputField`, `DecafPasswordField`, `DecafTextArea` and `DecafRange` compute the
+  effective disabled state as `disabled || Boolean(field.control?.disabled)` and forward it to
+  the native control (`disabled` attribute), the state classes, the clear-button/toggle rules
+  and the fill (range).
+- Their input/change/clear handlers return early while disabled, so a disabled prop or a
+  disabled bound control cannot write the value, the control or emit events.
+- Bound controls stay caller-owned and are never mutated (matching the reference: only the
+  Angular internal fallback control was disabled there; React has no internal control, so the
+  disabled state lands on the native control).
+- Specs: `input-field.spec.tsx` (C9 proof now asserts native `disabled`; new test "disables the
+  native input for the disabled prop and a disabled control"), `password-field.spec.tsx` (C14
+  proof asserts native `disabled`; new test "disables the native input for the disabled prop
+  and a disabled control"), `text-area.spec.tsx` (C16 proof asserts native `disabled`; new test
+  "disables the native textarea for the disabled prop and a disabled control") and
+  `range.spec.tsx` (C18 proof asserts native `disabled`; new test "disables the native input
+  for a disabled bound control").
+- Checkbox/radio sweeps extended: `checkbox.spec.tsx` now covers `labelPlacement="floating"`,
+  `alignment` `center` and `start`, `justify` `start` and `space-between`; `radio.spec.tsx`
+  now covers `alignment` `start` and `center`, `justify="start"` and
+  `labelPlacement="floating"`.
+- READMEs and component JSDoc updated for the disabled behavior.
+
+### Disabled probe rerun at `75e2b44`
+
+Throwaway Jest probe (deleted immediately, `git status --porcelain tests/` clean):
+
+```
+PROBE_DISABLED {"inputField":true,"passwordField":true,"textArea":true,"range":true,"pin":true,"checkbox":true,"radio":true,"inputFieldWithControl":true}
+PROBE_CONTROL_DISABLED {"inputFieldDisabledControl":true,"passwordFieldDisabledControl":true,"textAreaDisabledControl":true,"rangeDisabledControl":true}
+Tests:       1 passed, 1 total
+```
+
+### Affected gates at `75e2b44`
+
+- `npx tsc --noEmit -p tsconfig.json` — `TypeScript: No errors found`.
+- `npm run lint` — passed (no findings).
+- Component specs (input-field, password-field, text-area, range, checkbox, radio):
+  `Test Suites: 6 passed, 6 total` / `Tests: 72 passed, 72 total` (Time: 1.19 s).
+- Contract, parity and legacy specs (`form-elements-contract`, `form-elements-theme-parity`,
+  `surface`, `rendering`, `theme-contract`, `theme-parity`, `engine/core/exports`,
+  `styling/styles-bundle`): `Test Suites: 8 passed, 8 total` / `Tests: 46 passed, 46 total`
+  (Time: 3.715 s).
+
+### Decisions
+
+- Bound controls remain caller-owned (the component reads `control.disabled` but never calls
+  `disable()` on a caller's control); only the native control carries the disabled state, which
+  is the React equivalent of the Angular internal-fallback-control disable.
+
 ## Reviewer report
