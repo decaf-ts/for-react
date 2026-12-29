@@ -4,7 +4,9 @@
  * @description Verifies that every target declared under the package `exports`
  * map exists on disk, that each esm and cjs artifact loads and exposes named
  * exports, that the root surface carries the baseline and model-builder runtime
- * exports, and that the esm and cjs subpath sets stay in parity. Wired into
+ * exports, that the esm and cjs subpath sets stay in parity, that the emitted
+ * root stylesheet carries the compiled theme and that the icons sprite is
+ * copied into the library assets. Wired into
  * `test:lib` and the `prepare-pr`/`prepare-release` chains so it runs after
  * `build:prod`; exits with code `1` when any check fails.
  * @summary Post-build smoke test over the emitted esm, cjs and type artifacts.
@@ -206,6 +208,35 @@ for (const [label, modules] of [
       throw new Error("built class is not recognised as a decaf Model");
   });
 }
+
+check("root styles.css carries compiled theme", () => {
+  const stylesheet = path.join(ROOT, "lib", "styles.css");
+  if (!fs.existsSync(stylesheet))
+    throw new Error("missing artifact lib/styles.css");
+  const css = fs.readFileSync(stylesheet, "utf8");
+  for (const marker of [
+    "tailwindcss v4",
+    "--dcf-control-height",
+    "--ion-color-primary",
+    ".dcf-palette-dark",
+  ]) {
+    if (!css.includes(marker))
+      throw new Error(`lib/styles.css is missing ${marker}`);
+  }
+});
+
+check("assets/icons-sprites.svg emitted", () => {
+  const emitted = path.join(ROOT, "lib", "assets", "icons-sprites.svg");
+  const source = path.join(ROOT, "src", "assets", "icons-sprites.svg");
+  if (!fs.existsSync(emitted))
+    throw new Error("missing artifact lib/assets/icons-sprites.svg");
+  if (!fs.existsSync(source))
+    throw new Error("missing source asset src/assets/icons-sprites.svg");
+  if (!fs.readFileSync(emitted).equals(fs.readFileSync(source)))
+    throw new Error(
+      "lib/assets/icons-sprites.svg does not match src/assets/icons-sprites.svg"
+    );
+});
 
 const esmSubpaths = [...esmModules.keys()].filter((key) => key !== ".");
 const cjsSubpaths = [...cjsModules.keys()].filter((key) => key !== ".");

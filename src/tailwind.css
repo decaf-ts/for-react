@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@import "./tailwind.theme.css" theme(static);
+
+/* Inlined here (not imported from the theme file): a `@custom-variant` declared
+   in an @import-ed file is not picked up by the utilities compile. Keep in sync
+   with src/tailwind.lib.css. */
+@custom-variant dark (&:where(.dcf-palette-dark, .dcf-palette-dark *));
+
+@source "../src/**/*.{ts,tsx}";
+@source not "../**/*.stories.*";
+@source not "../tests";
+@source not "../demo";
+@source not "../workdocs";
+@source not "../scripts";
