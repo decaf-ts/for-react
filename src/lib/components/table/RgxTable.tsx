@@ -6,7 +6,7 @@ import { ComponentEventNames } from "../../engine/constants.js";
 import { RgxSearchbar } from "../searchbar/RgxSearchbar.js";
 import { DecafEmptyState } from "../empty-state/DecafEmptyState.js";
 import { RgxPagination } from "../pagination/RgxPagination.js";
-import { RgxTooltip } from "../../directives/RgxTooltip.js";
+import { DecafTooltip } from "../../directives/tooltip/DecafTooltip.js";
 import { translateKey } from "../../services/RgxTranslateService.js";
 import { windowEventEmitter } from "../../utils/helpers.js";
 
@@ -62,7 +62,7 @@ function cellValue(row: KeyValue, key: string): string {
  * does changing the filter. Values that are objects are flattened: arrays are
  * joined, records with a `value` field render that value, and other objects are
  * JSON-stringified. When `maxContentLength` is positive, cells outside
- * `preserve` are truncated through {@link RgxTooltip}. Action buttons are shown
+ * `preserve` are truncated through {@link DecafTooltip}. Action buttons are shown
  * when `allowOperations` is true and the matching operations are present,
  * emitting a window `listItemClickEvent` and calling `onAction`. Empty results
  * render a {@link DecafEmptyState} and all views are paginated by `pageSize`.
@@ -202,7 +202,7 @@ export const RgxTable: React.FC<RgxTableProps> = ({
                   return (
                     <td key={header}>
                       {truncate ? (
-                        <RgxTooltip
+                        <DecafTooltip
                           options={{
                             text: value,
                             truncate: true,

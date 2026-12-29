@@ -96,6 +96,9 @@ describe("dynamic model rendering", () => {
       "ngx-decaf-fieldset",
       "ngx-decaf-file-upload",
       "ngx-decaf-filter",
+      "ngx-decaf-flex",
+      "ngx-decaf-grid",
+      "ngx-decaf-col",
       "ngx-decaf-icon",
       "ngx-decaf-layout",
       "ngx-decaf-link",
@@ -112,6 +115,7 @@ describe("dynamic model rendering", () => {
       "ngx-decaf-searchbar",
       "ngx-decaf-spinner",
       "ngx-decaf-stepped-form",
+      "ngx-decaf-tab",
       "ngx-decaf-table",
       "ngx-decaf-text",
     ];

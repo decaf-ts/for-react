@@ -4,7 +4,6 @@ import { OperationKeys } from "@decaf-ts/db-decorators";
 import { RgxCrudField } from "../../src/lib/components/crud-field/RgxCrudField";
 import { RgxCrudForm } from "../../src/lib/components/crud-form/RgxCrudForm";
 import { RgxFileUpload } from "../../src/lib/components/file-upload/RgxFileUpload";
-import { resolveTooltip, RgxTooltip } from "../../src/lib/directives/RgxTooltip";
 import { RgxFormService } from "../../src/lib/engine/RgxFormService";
 import { I18nLoader } from "../../src/lib/i18n/Loader";
 
@@ -224,56 +223,6 @@ describe("RgxCrudForm", () => {
     expect(container.querySelector("section.dcf-form-grid.read")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Submit/ })).toBeNull();
     expect(screen.getByText("Read only")).toBeInTheDocument();
-  });
-});
-
-describe("RgxTooltip", () => {
-  it("resolves long tooltip text, strips html and exposes a stable id prefix", () => {
-    const resolved = resolveTooltip("<b>Hello</b> this text is definitely long");
-    expect(resolved.active).toBe(true);
-    expect(resolved.text).toBe("Hello this text is definitely long");
-    expect(resolved.visible).toBe("Hello this text is definitely long");
-    expect(resolved.id).toMatch(/^dcf-tooltip-/);
-    expect(resolved.position).toBe("bottom");
-  });
-
-  it("keeps short tooltips inactive", () => {
-    const { container } = render(<RgxTooltip options="Short" />);
-    expect(container.querySelector("[role='tooltip']")).toBeNull();
-    expect(container.querySelector("[aria-describedby]")).toBeNull();
-    expect(screen.getByText("Short")).toBeInTheDocument();
-  });
-
-  it("renders an active tooltip with the full text", () => {
-    const text = "A very long tooltip body that goes past the default limit";
-    const { container } = render(<RgxTooltip options={text} />);
-    const tooltip = container.querySelector("[role='tooltip']");
-    expect(tooltip).toBeTruthy();
-    expect(tooltip?.textContent).toBe(text);
-    expect(container.querySelector("[aria-describedby]")?.getAttribute("aria-describedby")).toBe(
-      tooltip?.id
-    );
-  });
-
-  it("truncates the visible content when requested and keeps the full tooltip", () => {
-    const { container } = render(
-      <RgxTooltip
-        options={{ text: "abcdefghij", limit: 4, truncate: true, trail: "…", position: "bottom" }}
-      />
-    );
-    expect(screen.getByText("abcd…")).toBeInTheDocument();
-    const tooltip = container.querySelector("[role='tooltip']");
-    expect(tooltip?.textContent).toBe("abcdefghij");
-    expect(tooltip?.className).toContain("dcf-tooltip-bottom");
-  });
-
-  it("prefers explicit children for the visible content", () => {
-    render(
-      <RgxTooltip options="A very long tooltip body that goes past the default limit">
-        <button type="button">Details</button>
-      </RgxTooltip>
-    );
-    expect(screen.getByRole("button", { name: "Details" })).toBeInTheDocument();
   });
 });
 

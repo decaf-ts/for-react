@@ -19,7 +19,11 @@ import { RgxFilter } from "./filter/RgxFilter.js";
 import { DecafIcon } from "./icon/DecafIcon.js";
 import { DecafLink } from "../link/DecafLink.js";
 import { DecafLoading } from "./loading/DecafLoading.js";
-import { RgxLayout } from "./layout/RgxLayout.js";
+import { DecafLayout } from "./layout/DecafLayout.js";
+import { DecafGrid } from "./layout/grid/DecafGrid.js";
+import { DecafFlex } from "./layout/flex/DecafFlex.js";
+import { DecafCol } from "./layout/col/DecafCol.js";
+import { DecafTab } from "./tab/DecafTab.js";
 import { RgxList } from "./list/RgxList.js";
 import { RgxListItem } from "./list-item/RgxListItem.js";
 import { RgxModal, RgxModalConfirm } from "./modal/RgxModal.js";
@@ -67,7 +71,10 @@ export function registerDefaultComponents(): void {
   RgxComponentRegistry.register("ngx-decaf-link", DecafLink);
   RgxComponentRegistry.register("ngx-decaf-loading", DecafLoading);
   RgxComponentRegistry.register("ngx-decaf-logo", DecafLogo);
-  RgxComponentRegistry.register("ngx-decaf-layout", RgxLayout);
+  RgxComponentRegistry.register("ngx-decaf-layout", DecafLayout);
+  RgxComponentRegistry.register("ngx-decaf-grid", DecafGrid);
+  RgxComponentRegistry.register("ngx-decaf-flex", DecafFlex);
+  RgxComponentRegistry.register("ngx-decaf-col", DecafCol);
   RgxComponentRegistry.register("ngx-decaf-list", RgxList);
   RgxComponentRegistry.register("ngx-decaf-list-item", RgxListItem);
   RgxComponentRegistry.register("ngx-decaf-modal", RgxModal);
@@ -80,6 +87,7 @@ export function registerDefaultComponents(): void {
   RgxComponentRegistry.register("ngx-decaf-spinner", DecafSpinner);
   RgxComponentRegistry.register("ngx-decaf-stepped-form", RgxSteppedForm);
   RgxComponentRegistry.register("ngx-decaf-table", RgxTable);
+  RgxComponentRegistry.register("ngx-decaf-tab", DecafTab);
   RgxComponentRegistry.register("ngx-decaf-text", DecafText);
   registered = true;
 }

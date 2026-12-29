@@ -21,18 +21,27 @@ describe(`public api surface (${target})`, () => {
       "DecafCardMeta",
       "DecafCardSubtitle",
       "DecafCardTitle",
+      "DecafCol",
       "DecafContainer",
       "DecafEmptyState",
+      "DecafDropdown",
+      "DecafDropdownItem",
+      "DecafFlex",
+      "DecafGrid",
       "DecafIcon",
       "DecafImage",
       "DecafImageGrid",
       "DecafLink",
       "DecafLoading",
+      "DecafLayout",
       "DecafLogo",
       "DecafProgress",
       "DecafResponsiveImage",
       "DecafSpinner",
+      "DecafTab",
       "DecafText",
+      "DecafTooltip",
+      "DecafVisibleWhen",
       "DecafThreeColumnImageGrid",
       "DecafTwoColumnImageGrid",
       "RgxComponentRenderer",
@@ -42,7 +51,6 @@ describe(`public api surface (${target})`, () => {
       "RgxFieldset",
       "RgxFileUpload",
       "RgxFilter",
-      "RgxLayout",
       "RgxList",
       "RgxListItem",
       "RgxModal",
@@ -58,7 +66,15 @@ describe(`public api surface (${target})`, () => {
     components.forEach((name) => {
       expect((api as unknown as Record<string, unknown>)[name]).toBeDefined();
     });
-    ["RgxCard", "RgxContainer", "RgxEmptyState"].forEach((name) => {
+    [
+      "RgxCard",
+      "RgxContainer",
+      "RgxEmptyState",
+      "RgxLayout",
+      "resolveTooltip",
+      "RgxTooltipOptions",
+      "ResolvedTooltip",
+    ].forEach((name) => {
       expect((api as unknown as Record<string, unknown>)[name]).toBeUndefined();
     });
   });
@@ -85,6 +101,8 @@ describe(`public api surface (${target})`, () => {
       "RgxI18nProvider",
       "useTranslate",
       "useRgxSvg",
+      "useRgxGrid",
+      "useRgxOverlayPanel",
       "useRgxTranslateService",
       "useRgxRouterService",
       "I18nLoader",
@@ -92,7 +110,6 @@ describe(`public api surface (${target})`, () => {
       "safeHtml",
       "translate",
       "truncate",
-      "RgxTooltip",
       "RgxSpinner",
       "RgxToast",
       "getRgxSpinner",

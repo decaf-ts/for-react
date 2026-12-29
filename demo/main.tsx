@@ -8,7 +8,6 @@ import "@ionic/react/css/typography.css";
 import "../src/lib/components/crud-field/crud-field.component.css";
 import "../src/lib/components/crud-form/crud-form.component.css";
 import "../src/lib/components/dashboard/dashboard.component.css";
-import "../src/lib/components/layout/layout.component.css";
 import "../src/lib/components/pagination/pagination.component.css";
 import "../src/lib/components/searchbar/searchbar.component.css";
 import "../src/cron/CronSelector.css";

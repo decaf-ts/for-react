@@ -1,0 +1,72 @@
+/*
+ * Tooltip styles for DecafTooltip (src/lib/directives/tooltip/DecafTooltip.tsx).
+ * ----------------------------------------------------------------------------
+ * The component builds a `.dcf-tooltip` span INSIDE the host element only while it is shown
+ * (hover or keyboard focus) and lifts it to the top layer through the shared overlay-panel
+ * helper (Popover API, `popover="manual"`).
+ *
+ * Visual shape (radius, padding, typography, shadow) comes from the Tailwind
+ * utilities in `tooltipTheme` (src/lib/directives/tooltip/config.ts) — flowbite tooltip
+ * surface. This sheet owns the non-Tailwind parts: fallback absolute positioning without the
+ * Popover API, the arrow, drawn as a rotated `::after` square whose `background-color: inherit`
+ * picks up whatever tinted surface class (light OR dark palette) the theme applied, and the
+ * top-layer appear transition. The bubble's side class (`dcf-tooltip-top`/`dcf-tooltip-bottom`)
+ * and the `--dcf-tooltip-arrow` offset are written by the component from the side actually used.
+ *
+ * Deliberately low specificity (single class selectors, no !important) so host
+ * apps that ship their own `.dcf-tooltip` styles keep winning over these.
+ */
+
+.dcf-tooltip-parent {
+  position: relative;
+}
+
+.dcf-tooltip {
+  position: absolute;
+  /* Above the highest layer in the app (overlay 20000). */
+  z-index: 20001;
+  /* Abspos shrink-to-fit would cap the span at the host's half-width; max-content
+     lets it size to the text up to the theme's max-w-xs cap, then wrap. */
+  width: max-content;
+  pointer-events: none;
+  opacity: 1;
+  overflow: visible;
+  transition: opacity 0.15s ease-in-out;
+}
+
+@starting-style {
+  .dcf-tooltip {
+    opacity: 0;
+  }
+}
+
+/* Fallback without the Popover API: the bubble stays absolutely positioned against the host. */
+.dcf-tooltip:not([popover]).dcf-tooltip-top {
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.dcf-tooltip:not([popover]).dcf-tooltip-bottom {
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.dcf-tooltip::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background-color: inherit;
+  transform: translateX(-50%) rotate(45deg);
+  left: var(--dcf-tooltip-arrow, 50%);
+}
+
+.dcf-tooltip-top::after {
+  bottom: -4px;
+}
+
+.dcf-tooltip-bottom::after {
+  top: -4px;
+}
