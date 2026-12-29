@@ -342,4 +342,388 @@ Quality checklist:
 Kit findings worth a ticket: none observed in S1-S3; the R3 hook null-snapshot observation is
 recorded under Difficulties and worked around inside the R10 components without editing R3.
 
+## Implementer report - S4 to S6
+
+### Scope
+
+Completed slices S4 (pin and pin modal), S5 (checkbox and radio) and S6 (contract, parity,
+registration, exports, stylesheet refresh, gates and Storybook visual check) of R10
+(`form-elements-text`) on branch `DECAF-895_newForReact`, on top of `9f92cdd`.
+
+### Slice commits
+
+| Slice | Commit | Summary |
+| --- | --- | --- |
+| S4 | `1bad033` | `pin` (`DecafPin`, theme, `pin-modal`), README, story, `pin.spec.tsx`, `pin-modal.spec.tsx`, contract/parity updates |
+| S5 | `531c68e` | `checkbox` and `radio` (components, themes, `radio.css`, READMEs, stories, specs), `DecafLabel` id prop, contract/parity updates |
+| S6 | `1db3785` | `components/index.ts`, `register-defaults.ts`, `surface.spec.ts`, `rendering.spec.tsx`, `DecafInputField` clear DOM write, `DecafRadio` label click clear, refreshed `src/assets/core.css`; this report is in the closing docs commit |
+
+### What was built (S4 to S6)
+
+- `pin/`: `DecafPin` with `DecafPinHandle` (`reset`, `focusOnField`) through the React 19 `ref`
+  prop, numeric/alphanumeric input filtering, forward spread, paste, Backspace/Delete (including
+  keyCode 229 handling), confirm stage, mismatch + `resetOnMismatch`, external `code`/`value`/
+  control normalization with `code` winning, internal fallback control, masked read-only branch,
+  per-box `sr-only` labels and `onListenEvent` forwarding of all six outputs; `pin-modal.ts`
+  `presentModalPin` with tag registration, `presentModal`, `dcf-modal-pin` classes, globals
+  `{ role: confirm, ...props, alert: false }`, default presented adapter and `awaitDismiss` code
+  or cancel resolution.
+- `checkbox/`: `DecafCheckbox` with box, switch (`role="switch"`), options group and read-only
+  badge branches, value-derived checked state, indeterminate clearing, layout/color classes,
+  CREATE auto-select, hint/error described-by joins and `onListenEvent`.
+- `radio/`: `DecafRadio` with options radiogroup and single branch, selection, `allowEmptySelection`
+  click clear, disabled guards, default/checkbox/switcher modes, CREATE auto-select, read-only
+  matched label, `radio.css`, size/color/placement/alignment classes and `onListenEvent`.
+- S6: nine component tags registered in `registerDefaultComponents`; components barrel exports the
+  nine components, `presentModalPin`, `form-field-props` and all theme constants/interfaces;
+  `public-apis.ts` keeps re-exporting the barrel and shared types; `surface.spec.ts` and
+  `rendering.spec.tsx` list the nine names/tags and assert no legacy form-element aliases;
+  `src/assets/core.css` refreshed by `npm run build:prod`.
+- Data shape: none (in-memory R03 controls only).
+
+### Proofs run (verbatim results)
+
+Scoped S4 run (`NODE_ENV=test npx jest --watchman=false --verbose --runInBand
+tests/unit/components/pin.spec.tsx tests/unit/components/pin-modal.spec.tsx`, Time: 2.537 s):
+
+```
+PASS tests/unit/components/pin-modal.spec.tsx
+  presentModalPin
+    ✓ registers the pin tag and presents ngx-decaf-pin with the modal pin classes and globals (203 ms)
+    ✓ returns undefined without a document (202 ms)
+    ✓ returns the presented adapter by default without awaiting dismissal (239 ms)
+    ✓ resolves the confirmed code when awaitDismiss is true (201 ms)
+    ✓ resolves undefined when awaitDismiss is true and the modal is cancelled (201 ms)
+    ✓ confirms the modal with the code when codeCompleteEvent carries data (206 ms)
+    ✓ ignores a data-less codeChangeEvent in the modal (205 ms)
+
+PASS tests/unit/components/pin.spec.tsx
+  DecafPin
+    ✓ renders four boxes with sr-only digit labels and numeric attributes (5 ms)
+    ✓ renders the box type length and masking attributes (13 ms)
+    ✓ resolves a non-positive or non-finite length to four boxes (11 ms)
+    ✓ masks filled boxes by default and renders digits plainly when isCodeHidden is false (4 ms)
+    ✓ renders the icon title reason mismatch hint and shared field error with described-by ids (19 ms)
+    ✓ overrides every theme slot through the theme prop (27 ms)
+    ✓ accepts digits advances focus and emits partial and complete code events (6 ms)
+    ✓ rejects characters outside onlyNumbers and accepts alphanumerics when false (5 ms)
+    ✓ filters pasted text from the focused box and blurs after a paste (5 ms)
+    ✓ clears the current box on Backspace and moves back unless isPrevFocusableAfterClearing is false (8 ms)
+    ✓ clears in place on Delete without moving focus (4 ms)
+    ✓ runs the confirm step and reports a mismatch inline without completing (10 ms)
+    ✓ resets on mismatch only when resetOnMismatch is true (16 ms)
+    ✓ completes after the corrected confirmation entry (11 ms)
+    ✓ applies an external code prop and value or control changes normalized (8 ms)
+    ✓ focuses the initial field and the last box on click when configured (5 ms)
+    ✓ renders the readonly masked display with bullets or plain digits (1 ms)
+    ✓ exposes the ref handle reset and focusOnField with the index bound check (10 ms)
+    ✓ forwards output events through onListenEvent with the output names (12 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       26 passed, 26 total
+```
+
+Scoped S5 run (checkbox, radio, contract, parity, label; Time: 1.218 s):
+
+```
+PASS tests/unit/components/checkbox.spec.tsx
+  DecafCheckbox
+    ✓ renders the single box appearance with the label and check icon when checked (19 ms)
+    ✓ renders the indeterminate minus icon and clears it on change (8 ms)
+    ✓ applies justify alignment label placement and color classes (6 ms)
+    ✓ renders label and option text as text never as markup (3 ms)
+    ✓ renders the switch appearance with the hidden role switch input and track and knob classes (3 ms)
+    ✓ toggles the switch and emits changeEvent with the string boolean value (3 ms)
+    ✓ ignores clicks when disabled and paints the disabled switch (3 ms)
+    ✓ announces required on the single inputs and never on the options group (6 ms)
+    ✓ renders the options checkbox group and toggles array values (5 ms)
+    ✓ disables single options and labels the group through aria-labelledby (3 ms)
+    ✓ auto-selects the first option in a required create options group (3 ms)
+    ✓ derives checked from a non-null value and leaves it untouched when the value is null (3 ms)
+    ✓ renders the readonly badge with yes no or enabled disabled keys per appearance (4 ms)
+    ✓ renders the hint per branch and the shared field error with described-by ids (6 ms)
+    ✓ overrides every theme slot through the theme prop (30 ms)
+
+PASS tests/unit/components/radio.spec.tsx
+  DecafRadio
+    ✓ falls an unknown mode value back to the default appearance (5 ms)
+    ✓ renders the options radiogroup with a shared name and translated labels (4 ms)
+    ✓ selects an option updates the value and emits a change event (5 ms)
+    ✓ allows clearing the selection only when allowEmptySelection is true (3 ms)
+    ✓ renders the default checkbox and switcher modes with their control classes (8 ms)
+    ✓ ignores clicks on disabled options and the disabled group (3 ms)
+    ✓ renders label and option text as text never as markup (1 ms)
+    ✓ renders the single radio branch with checked and change semantics (4 ms)
+    ✓ auto-selects the first option in a required create group (3 ms)
+    ✓ renders the readonly branch with the matched translated option label (2 ms)
+    ✓ renders the hint and the shared field error with described-by ids (2 ms)
+    ✓ applies size color placement and alignment classes (4 ms)
+    ✓ overrides every theme slot through the theme prop (38 ms)
+
+PASS tests/unit/components/form-elements-contract.spec.tsx
+  R10 form elements contract
+    ✓ exports InputFieldSize from the shared types and the public api
+    ✓ resolves described-by ids in caller error helper order without duplicates
+    ✓ matches field values with string equality empty equivalence and number-only numeric equivalence
+    ✓ applies explicit error and success overrides over control-derived state
+    ✓ ships the ported stylesheets beside their components
+    ✓ gives every R10 component its folder README story and spec
+    ✓ keeps every R10 theme module free of runtime imports
+    ✓ renders every R10 component under StrictMode and on the server without window
+    ✓ never uses forwardRef or dangerouslySetInnerHTML in an R10 component
+    ✓ renders a deep-frozen props object without mutation
+    ✓ forwards output events through onListenEvent with the output event name
+    ✓ renders label text from label or text as text never as markup
+    ✓ uses only shipped catalog keys for visible strings
+
+PASS tests/unit/components/form-elements-theme-parity.spec.ts
+  R10 form elements theme parity
+    ✓ matches every R10 theme constant to the for-angular reference
+    ✓ matches INPUT_FIELD_CLEAR_BUTTON_TYPES and radioModes to the for-angular reference
+
+PASS tests/unit/components/label.spec.tsx
+  DecafLabel
+    ✓ renders label text from label or text as text never as markup
+    ✓ sets the htmlFor attribute when for is provided and omits it when empty
+    ✓ renders the required asterisk with the theme requiredMark slot and aria-hidden when required
+    ✓ applies className to the label element with the default classes
+    ✓ renders children beside the display label span
+    ✓ overrides every theme slot through the theme prop
+    ✓ appends the dark palette class while the scheme is dark and enableDarkMode is true
+```
+
+Final affected re-run after the S6 visual-check fixes (radio, checkbox, input-field, contract; Time: 1.038 s):
+
+```
+Test Suites: 4 passed, 4 total
+Tests:       53 passed, 53 total
+```
+
+S1-S3 proof re-runs (every `Run` command in `checks.md` was executed in this run):
+
+```
+Run contract:  Test Suites: 1 passed, 1 total  Tests: 13 passed, 13 total  Time: 0.616 s
+Run parity:    Test Suites: 1 passed, 1 total  Tests: 2 passed, 2 total   Time: 0.653 s
+Run label:     Test Suites: 1 passed, 1 total  Tests: 7 passed, 7 total   Time: 0.51 s
+Run error:     Test Suites: 1 passed, 1 total  Tests: 5 passed, 5 total   Time: 0.516 s
+Run input:     Test Suites: 1 passed, 1 total  Tests: 12 passed, 12 total Time: 0.603 s
+Run password:  Test Suites: 1 passed, 1 total  Tests: 9 passed, 9 total   Time: 0.613 s
+Run textarea:  Test Suites: 1 passed, 1 total  Tests: 8 passed, 8 total   Time: 0.583 s
+Run range:     Test Suites: 1 passed, 1 total  Tests: 11 passed, 11 total Time: 0.565 s
+Run pin:       Test Suites: 1 passed, 1 total  Tests: 19 passed, 19 total Time: 0.775 s
+Run pinmodal:  Test Suites: 1 passed, 1 total  Tests: 7 passed, 7 total   Time: 2.201 s
+Run checkbox:  Test Suites: 1 passed, 1 total  Tests: 15 passed, 15 total Time: 0.728 s
+Run radio:     Test Suites: 1 passed, 1 total  Tests: 13 passed, 13 total Time: 0.671 s
+```
+
+Run surface (surface, rendering, theme-contract, theme-parity, exports, styles-bundle; Time: 1.663 s):
+
+```
+PASS tests/unit/surface.spec.ts
+    ✓ exports the complete component surface
+    ✓ exports engine, services, pipes, and utils
+    ✓ does not export the removed Rgx icon and SVG directive
+    ✓ exports the for-angular helper parity functions
+PASS tests/unit/rendering.spec.tsx
+    ✓ converts ui-decorators metadata into a field definition
+    ✓ renders a model through the engine and the component registry
+    ✓ renders a model instance through RgxModelRenderer
+    ✓ registers every component selector exposed by for-angular
+    ✓ keeps form state in the shared form service
+PASS tests/unit/components/theme-contract.spec.tsx
+    ✓ gives every primitive its folder README story spec and theme module
+    ✓ keeps every theme module free of runtime imports
+    ✓ renders every primitive under StrictMode and on the server without window
+    ✓ never uses forwardRef in a component source
+PASS tests/unit/styling/styles-bundle.spec.ts
+    ✓ orders compiled core theme and legacy styles
+PASS tests/unit/engine/core/exports.spec.ts
+    ✓ exports the engine core from the package root
+PASS tests/unit/components/theme-parity.spec.ts
+    ✓ matches every component theme constant to the for-angular reference
+Test Suites: 6 passed, 6 total
+Tests:       31 passed, 31 total
+```
+
+Run s2 (5 POLICY S2 specs; Time: 2.601 s):
+
+```
+PASS tests/unit/security-f3-url-allowlist.spec.tsx
+PASS tests/unit/security-f2-html-sinks.spec.tsx
+    ✓ sanitizes string inlineContent inside the open modal
+PASS tests/integration/fa2-svg-sanitizer.spec.tsx
+PASS tests/unit/barcode-sink-gate.spec.tsx
+PASS tests/integration/fa1-empty-state-xss.spec.tsx
+Test Suites: 5 passed, 5 total
+Tests:       44 passed, 44 total
+```
+
+Run full (`npm run test:all`, final, Time: 85.38 s):
+
+```
+Test Suites: 257 passed, 257 total
+Tests:       3455 passed, 3455 total
+Snapshots:   0 total
+```
+
+Run lib (`npm run build:prod && npm run test:lib`, final; build 19.8 s, test:lib 2.8 s):
+
+```
+[patch-barcode-exports] marked "./barcode" ESM-only (import condition only)
+test:lib OK — 13 esm, 12 cjs and 50 declared targets verified
+```
+
+Run circular (`npm run test:circular`, Time: 1.2 s):
+
+```
+• Circular Dependencies
+  ✅ Congratulations, no circular dependency was found in your project.
+```
+
+Run program (`node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs`):
+
+```
+ok: 34 rows, 357 for-angular sources, 25 contracts
+```
+
+Row gates (final, foreground, one at a time):
+
+- `npm run lint` — `ESLint: No issues found` (6.9 s).
+- `npx tsc --noEmit -p tsconfig.json` — `No errors found` (5.6 s).
+- `npm run build-storybook` — `Storybook build completed successfully` (10.2 s).
+- `lib/styles.css` checked: `dcf-range-input` (9 matches), `radio-dot` (3), `dcf-error-message` (2).
+
+### Story visual check (BROWSER)
+
+Opened the nine new stories in Storybook (static build served on 127.0.0.1:6006) in light and
+dark at 1280 px and 375 px: `label`, `field-error`, `input-field`, `password-field`, `text-area`,
+`pin`, `checkbox`, `radio`, `range`. Each story rendered its branches/galleries/states/theme
+override (default story plus gallery/state stories inspected in DOM); dark mode applied
+`dcf-palette-dark`, a dark screenshot is dark (verified on `after-checkbox--dark-1280.png`), and
+light layouts fit 375 px (`after-pin--light-375.png` verified). Interaction checks performed in
+the browser:
+
+- `input-field` clear button: cleared the date input from `2026-12-29` to `""`.
+- `password-field` toggle: input type switched `password` → `text`; aria-label switched
+  `Show password` → `Hide password`.
+- `pin` confirm story: typing `1234` switched the title to "Confirm your PIN" and cleared the
+  boxes; typing `9999` showed "The PINs do not match. Try again." with the entry kept.
+- `checkbox` switches and options groups toggled checked state on label click.
+- `radio` mode story selection changed in all three groups; the options-group deselect story
+  cleared on first click and selected again on the second click.
+- `range` readout story: value 64 updated the readout to `64%` and `--dcf-range-fill` to `64%`.
+- Keyboard walk: Tab reached the switch/radio/pin/range/input controls; Space toggled the switch;
+  ArrowRight moved the radio selection and incremented the range (readout 40% → 41%); typing
+  `12` in pin filled boxes 1–2 and moved focus to box 3; Backspace moved focus back.
+
+BEFORE: none (new components). AFTER screenshots (not committed; in the flow folder's evidence
+directory):
+
+`workdocs/ai/specs/features/form-elements-text/evidence/after-{label,field-error,input-field,password-field,text-area,pin,checkbox,radio,range}--{light,dark}-{375,1280}.png`
+
+### Deviations from the plan / analog
+
+- `DecafLabel` gained an optional `id` prop so group labels (`checkbox`/`radio`) can be the
+  `aria-labelledby` target on the rendered `<label>` element (the Angular host carries the id).
+- `DecafRadio` option labels carry an `onClick` guard that clears the selection when
+  `allowEmptySelection` is true and the clicked option is already selected (and prevents the
+  browser from restoring the checked state); native `change` never fires for an already-selected
+  radio in a real browser, while the jest click test still bubbles to the label handler.
+- `DecafRadio` option/selection state compares `currentValue` through `field.compareValues`
+  instead of `field.isSelected`, because `useRgxField` does not initialize its local value from
+  the `value` prop (R3 hook contract kept untouched).
+- `DecafInputField` clear button also clears `inputRef.current.value` directly so an uncontrolled
+  or fixed-`value` field visually clears (AC13) while the control-bound single-writer path keeps
+  draining through the value/control effect.
+- `form-elements-contract.spec.tsx` extends the pattern list to all nine components (including
+  `pin-modal.ts` and `radio.css`), renders all nine under StrictMode/SSR (pin with ref and a
+  caller key), checks the new shipped catalog keys and adds the label-as-text contract proof.
+- `form-elements-theme-parity.spec.ts` evaluates the reference disabled-class constants and the
+  reference checkbox theme so the expanded inline React theme strings compare exactly.
+- The pin-modal "returns undefined without a document" proof mocks `mountOverlay` to return
+  `undefined` (jsdom installs `document` as non-configurable), matching the R09 modal-helpers
+  server proof.
+- Storybook dev server on port 6006 failed to boot its preview in this environment (Vite dep
+  chunk error `Cannot read properties of undefined (reading 'env')`); the built
+  `storybook-static` output was served on the same port for the visual check. The server was
+  stopped by PID afterwards.
+
+DECISION FLAGGED FOR REVIEW: `DecafLabel` optional `id` prop vs wrapping the label in an
+id-carrying wrapper element — React needs a real element id for `aria-labelledby` on the
+options groups; the label element itself is the analog host target.
+
+DECISION FLAGGED FOR REVIEW: `DecafRadio` label `onClick` allow-empty-selection clearing vs
+relying only on the native `change` event — browsers do not fire `change` when clicking the
+already-selected radio, so the user-click clear in AC41 needs the click guard; `change` remains
+the selection path for unselected options.
+
+DECISION FLAGGED FOR REVIEW: `DecafInputField` `handleClear` writes `inputRef.current.value = ""`
+vs keeping the DOM single-writer through the value/control effect only — with no bound control
+and a fixed `value` prop the effect deps do not change, so the visible field stayed filled after
+clear; AC13 requires the clear button to clear the field.
+
+DECISION FLAGGED FOR REVIEW: `src/assets/core.css` was refreshed by `npm run build:prod` (new
+utility classes from the R10 stories/components); the refreshed file is part of the S6 commit
+(R07/R08/R09 precedent).
+
+### Difficulties
+
+- `useRgxField` does not read a `value` prop or initialize its local value from it; the R10
+  components keep their own local value state for `value`-prop driven modes and use
+  `compareValues` over it (R3 hooks untouched).
+- Label clicks in real browsers needed the `onClick` guard for radio empty-selection clearing;
+  the jest test alone passed on direct input clicks, and the browser check caught the label path.
+- jsdom installs `document` as a non-configurable global, so the pin-modal server proof uses the
+  existing `mountOverlay` mock pattern rather than deleting `document`.
+- The Storybook dev server preview failed with a Vite dep-chunk `env` error in this environment;
+  the built static Storybook served the same stories for the visual check.
+
+### Frontend report (S4 to S6)
+
+Reference Map:
+
+- Target: `src/lib/components/form-elements/{pin,checkbox,radio}/` and the S6 registration/barrel
+  surfaces on branch `DECAF-895_newForReact`.
+- Analog (for-angular `8d9202f1`, read-only):
+  `../for-angular/src/lib/components/form-elements/pin/pin.component.ts:46`,
+  `pin.component.html:1`, `pin/theme.ts:135`, `pin/pin-modal.ts:45`;
+  `checkbox/checkbox.component.ts:48`, `checkbox.component.html:1`, `checkbox/theme.ts:95`;
+  `radio/radio.component.ts:45`, `radio.component.html:1`, `radio.component.scss:1`,
+  `radio/theme.ts:125`; shared disabled constants `../for-angular/src/lib/shared/constants.ts:589,601`.
+- React kit primitives used: `src/lib/components/form-elements/label/DecafLabel.tsx:68`,
+  `src/lib/components/form-elements/error-message/DecafFieldError.tsx:1`,
+  `src/lib/components/icon/DecafIcon.tsx:95`, `src/lib/utils/helpers.ts:1005` (`mergeTheme`),
+  `src/lib/hooks/useRgxField.ts:145`, `src/lib/hooks/useRgxSelectorField.ts:85`,
+  `src/lib/hooks/useRgxBase.ts:74`, `src/lib/services/RgxContext.tsx:161` (`useTranslate`),
+  `src/lib/components/form-elements/form-field-props.ts:232` (`resolveDescribedBy`),
+  `src/lib/shared/theme-testing.ts:65`, `src/lib/components/modal/modal.helpers.ts:134`
+  (`presentModal`), `src/lib/components/modal/DecafModal.tsx:522,703` (`handleEvent`,
+  `rendererGlobals`), `src/lib/components/modal/DecafModalConfirm.tsx:191`.
+- Styles and tokens inherited: `pinTheme`, `checkboxTheme`, `radioTheme` copied byte for byte
+  from the reference `theme.ts` (shared disabled classes and checkbox references expanded inline
+  for type-only modules); `radio.css` ported flattened from `radio.component.scss`;
+  `error-message.css`/`range.css` from S1-S3; dark palette `dcf-palette-dark`; shared
+  `formFieldTheme` state classes.
+- Repository rules applied: `decaf-react-component` skill (folder layout, type-only theme,
+  React 19 function components + `ref` handle, `mergeTheme`, README/story/spec), POLICY
+  C1-C12/I3/S1/S2, `AGENTS.md` commit format with no attribution line.
+- Gaps: none blocking; Storybook dev preview failed in this environment, static Storybook used.
+
+Quality checklist:
+
+- Decoration: `verified` — native controls and ported theme slots only; no decorative additions.
+- States and feedback: `verified` — box/switch/options/readonly, radio modes/empty selection/
+  disabled, pin confirm/mismatch/readonly, error/hint/disabled states checked by specs and in the
+  built Storybook galleries.
+- Accessibility (WCAG 2.2 AA): `verified` — per-box `sr-only` labels, group `aria-labelledby`,
+  `aria-required` on single inputs/radiogroup, `role="switch"`, `role="alert"` errors/mismatch,
+  `aria-describedby` joins, translated icon-button labels; keyboard walk in built Storybook
+  verified Tab, Space, ArrowRight, typing and Backspace paths. Contrast inherited from the
+  reference theme tokens (not re-measured in the browser).
+- Visual verification: `verified` in light and dark at 375 px and 1280 px via built Storybook
+  static on 127.0.0.1:6006; screenshots in the evidence directory above, not committed.
+
+Kit findings worth a ticket: none new in S4-S6; the R3 hook `value`-prop initialization gap noted
+above is worked around inside the R10 components (same R3 observation recorded in S1-S3).
+
 ## Reviewer report
