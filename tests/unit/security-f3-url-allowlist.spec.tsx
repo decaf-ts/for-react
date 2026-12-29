@@ -7,7 +7,7 @@
  * reach `window.open`, an anchor `href`, or an image `src`.
  */
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { RgxEmptyState } from "../../src/lib/components/empty-state/RgxEmptyState";
 import { DecafButton } from "../../src/lib/components/button/DecafButton";
 
