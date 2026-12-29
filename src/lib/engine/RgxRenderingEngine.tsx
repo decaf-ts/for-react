@@ -418,7 +418,8 @@ export class RgxRenderingEngine extends RenderingEngine<
    * root node. Throws `InternalError` for a request that cannot be resolved, before any
    * session is mounted.
    * @param {IRgxRenderRequest} request - The normalized render request.
-   * @return {IRgxRenderResult} The session and its root node.
+   * @return {IRgxRenderResult} The session, its root node and the form store
+   * created or supplied for the render.
    * @throws {InternalError} When the request is invalid or no component can be resolved.
    */
   renderRequest(request: IRgxRenderRequest): IRgxRenderResult {

@@ -124,7 +124,8 @@ export class ValidatorFactory {
    * `Unsupported custom validation`; a throwing validator is logged and its
    * failure message returned under the resolved validator key. A string
    * `validationMessage` applies only to a `subType` type validator or the
-   * field's own type validator.
+   * field's own type validator. A raw value (not a control) keeps the legacy
+   * value-validator path returning the error string or `undefined`.
    * @param {FieldProperties} fieldProps - Field metadata.
    * @param {string} key - Validation key to spawn.
    * @return {RgxValidatorFn} Control validator named `${key}Validator`.

@@ -736,7 +736,7 @@ export class RgxFormService {
    * @summary Marks controls touched and dirty, runs validators, applies the form-array
    * required/disabled rules and skips hidden controls without `includeHidden`.
    * @param {RgxAbstractControl} control - Control to validate.
-   * @param {string} [pk] - Optional primary key name for uniqueness validation.
+   * @param {string} [pk] - Optional primary key name kept for the reference signature; unused by this port.
    * @param {string} [path] - Optional path to the control.
    * @return {boolean} `true` when the control is valid or disabled.
    * @throws {Error} When no control is found or the type is unknown.
