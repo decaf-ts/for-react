@@ -103,6 +103,7 @@ All green at base `8caaf023a83814b52d7956e48b61443644bdc3e4` (see `evidence/base
 
 - planner: not available
 - implementer: not available (harness exposes none)
+- reviewer: not available (harness exposes none)
 
 ## Implementer report - S1 to S3 (partial run)
 
