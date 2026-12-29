@@ -344,7 +344,7 @@ Proof: run full | Tests: passed,
 
 ## Handoff
 
-- **Settled mid-build:** none; the build has not started
+- **Settled mid-build:** none; the build completed at `616fa1c` (S1 to S6)
 - **Dispatched:** none
 - **Boundary:** none closed yet
 - **Abandoned:** none
