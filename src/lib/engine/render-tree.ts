@@ -17,6 +17,14 @@ import {
   resolveEvent,
   resolveHandler,
 } from "./callback-registry.js";
+import {
+  RgxFormArray,
+  RgxFormGroup,
+  type RgxFormParent,
+} from "./form-controls.js";
+import { RgxFormService } from "./RgxFormService.js";
+import { asLength, isFormOperation } from "../utils/helpers.js";
+import type { IFormComponentProperties } from "./interfaces.js";
 import type {
   IRgxNode,
   IRgxNodeEvent,
@@ -83,6 +91,8 @@ export class RgxRenderSession implements IRgxRenderSession {
   model?: Model;
   globals?: KeyValue;
   baseId?: string;
+  formGroup?: RgxFormParent;
+  parentProps?: KeyValue;
   root?: RgxRenderNode;
   private readonly attached = new Set<IRgxNode>();
   private readonly tracked = new Set<RgxRenderNode>();
@@ -610,6 +620,40 @@ export class RenderTree {
         if (!opts.componentOverride) throw error;
         kind = "display";
       }
+    }
+
+    if (opts.isRoot && session.formGroup === undefined && isFormOperation(operation)) {
+      const pages = asLength(
+        props["pages"] as number | unknown[] | undefined
+      );
+      session.formGroup =
+        pages >= 1 || props["multiple"] === true
+          ? new RgxFormArray()
+          : new RgxFormGroup();
+    }
+    if (opts.isRoot) {
+      if (session.formGroup !== undefined) props["formGroup"] = session.formGroup;
+      else delete props["formGroup"];
+    }
+    if (!session.parentProps && props["pages"]) {
+      session.parentProps = { pages: props["pages"] };
+    }
+
+    if (
+      parent &&
+      session.formGroup !== undefined &&
+      !parentReadonly &&
+      !(legacy && operation === OperationKeys.UPDATE)
+    ) {
+      RgxFormService.addControlFromProps(
+        session.formGroup,
+        props as unknown as IFormComponentProperties,
+        {
+          ...((parentProps ?? {}) as Partial<IFormComponentProperties>),
+          ...((session.parentProps ?? {}) as Partial<IFormComponentProperties>),
+        },
+        kind === "display"
+      );
     }
 
     const name =

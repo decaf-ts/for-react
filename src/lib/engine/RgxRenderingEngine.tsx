@@ -24,6 +24,7 @@ import {
 } from "./ComponentRegistry.js";
 import { ControlFieldProps } from "./types.js";
 import { RgxFormService } from "./RgxFormService.js";
+import type { RgxFormParent } from "./form-controls.js";
 import { ReactEngineKeys } from "./constants.js";
 import {
   HIDDEN_ON_KEY,
@@ -506,6 +507,8 @@ export class RgxRenderingEngine extends RenderingEngine<
         globals,
         baseId: request.id,
       });
+      if (request.parentForm !== undefined)
+        session.formGroup = request.parentForm as RgxFormParent;
       const tree = new RenderTree(session);
       const root = tree.build(
         definition as unknown as ReactFieldDefinition,
@@ -522,7 +525,7 @@ export class RgxRenderingEngine extends RenderingEngine<
         }
       );
       session.root = root;
-      return { session, root };
+      return { session, root, formGroup: session.formGroup };
     }
     if (!source.component)
       throw new InternalError(
@@ -552,6 +555,8 @@ export class RgxRenderingEngine extends RenderingEngine<
       globals,
       baseId: request.id,
     });
+    if (request.parentForm !== undefined)
+      session.formGroup = request.parentForm as RgxFormParent;
     const tree = new RenderTree(session);
     const definition = {
       tag,
@@ -570,7 +575,7 @@ export class RgxRenderingEngine extends RenderingEngine<
       propsOverride: props,
     });
     session.root = root;
-    return { session, root };
+    return { session, root, formGroup: session.formGroup };
   }
 
   /**

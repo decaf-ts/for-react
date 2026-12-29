@@ -12,6 +12,7 @@ export * from "./RgxRenderingEngine.js";
 export * from "./RgxNodeView.js";
 export * from "./render-tree.js";
 export * from "./callback-registry.js";
+export * from "./form-controls.js";
 export * from "./RgxFormService.js";
 export * from "./ValidatorFactory.js";
 export * from "./RgxEventHandler.js";

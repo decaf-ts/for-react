@@ -5,6 +5,10 @@ import type { Model } from "@decaf-ts/decorator-validation";
 import type { ComponentType, ReactNode } from "react";
 import type { RgxComponentKind } from "./ComponentRegistry.js";
 import type { CallbackRegistry } from "./callback-registry.js";
+import type {
+  RgxFormControl,
+  RgxFormParent,
+} from "./form-controls.js";
 import type { UIFunctionLike } from "@decaf-ts/ui-decorators";
 import type {
   FieldUpdateMode,
@@ -40,14 +44,20 @@ export interface IComponentProperties extends FieldProperties, IPagedComponentPr
 
 /**
  * @description Component properties specific to form fields.
- * @summary Adds the validation update mode, the owning form identifier and the
- * CRUD operation being performed to {@link IComponentProperties}.
+ * @summary Adds the validation update mode, the owning form identifier, the
+ * CRUD operation, the nested-model marker and the assigned form control/group
+ * to {@link IComponentProperties}.
  * @memberOf module:for-react
  */
 export interface IFormComponentProperties extends IComponentProperties {
   updateMode?: FieldUpdateMode;
+  updateOn?: FieldUpdateMode;
   formId?: string;
   operation?: CrudOperationKeys;
+  isModel?: boolean;
+  formControl?: RgxFormControl;
+  formGroup?: RgxFormParent;
+  pk?: string;
 }
 
 /**
@@ -387,7 +397,7 @@ export interface IRgxNodeEvent {
 /**
  * @description Normalized request accepted by `RgxRenderingEngine.renderRequest`.
  * @summary Names the tree, its source (a decorated model or an explicit component) and
- * the per-request overrides (`operation`, `tag`, `handlers`, `globals`, `sink`).
+ * the per-request overrides (`operation`, `tag`, `handlers`, `globals`, `parentForm`, `sink`).
  * @memberOf module:for-react
  */
 export interface IRgxRenderRequest {
@@ -404,6 +414,7 @@ export interface IRgxRenderRequest {
   tag?: string | ComponentType;
   handlers?: Record<string, HandlerLike>;
   globals?: KeyValue;
+  parentForm?: RgxFormParent | RgxFormControl;
   sink?: (event: IRgxNodeEvent) => void;
 }
 
@@ -417,6 +428,7 @@ export interface IRgxRenderSession {
   attach(node: IRgxNode): () => void;
   destroyed: boolean;
   nodes: readonly IRgxNode[];
+  formGroup?: RgxFormParent;
 }
 
 /**
@@ -473,10 +485,12 @@ export interface IRgxNodeProps {
 export type RgxCallback = UIFunctionLike;
 
 /**
- * @description Result of `renderRequest`: the tree session and its optional root node.
+ * @description Result of `renderRequest`: the tree session, its optional root node and the
+ * form store created or supplied for the render.
  * @memberOf module:for-react
  */
 export interface IRgxRenderResult {
   session: IRgxRenderSession;
   root?: IRgxNode;
+  formGroup?: RgxFormParent;
 }
