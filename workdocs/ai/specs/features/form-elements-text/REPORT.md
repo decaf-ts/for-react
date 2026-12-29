@@ -346,6 +346,9 @@ recorded under Difficulties and worked around inside the R10 components without 
 
 ### Scope
 
+Code index: not used - no Graphify (`graphify-out/`) or CodeGraph (`.codegraph/`) index exists in
+this checkout (`First query: no index - use the paths below` from the prompt code map).
+
 Completed slices S4 (pin and pin modal), S5 (checkbox and radio) and S6 (contract, parity,
 registration, exports, stylesheet refresh, gates and Storybook visual check) of R10
 (`form-elements-text`) on branch `DECAF-895_newForReact`, on top of `9f92cdd`.
