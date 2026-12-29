@@ -114,7 +114,7 @@ change. No Graphify (`graphify-out/` absent) and no CodeGraph (`.codegraph/` abs
 ## Tokens
 
 planner: not available
-implementer: not available
+implementer: not available (harness exposes no token counters)
 
 ## Implementation report - S1 to S3 (partial run)
 
@@ -244,4 +244,165 @@ stories do not exist yet. Stories already created that the owner/reviewer must o
 `DecafCardDescriptionProps`, `DecafCardDescription`; `IAlertTheme`, `ALERT_ASSERTIVE_COLORS`, `alertTheme`,
 `DecafAlertProps`, `DecafAlert`, `getButtonText`, `getButtonIcon`, `getButtonClasses`, `getButtonFill`,
 `getButtonColor`; plus every new spec module header.
+
+## Implementation report - S4 to S6 (completion run)
+
+**Code index:** no index - use the paths below (no `graphify-out/` and no `.codegraph/` exist in this checkout;
+CodeGraph answered not indexed through the prompt's `## Code map`).
+
+**Slice commits (branch `DECAF-895_newForReact`, in place):**
+
+| Slice | Commit | Summary |
+| --- | --- | --- |
+| S4 | `4f46e62` | `DECAF-895: feat(surfaces): add DecafEmptyState` |
+| S5 | `530f106` | `DECAF-895: feat(surfaces): add the image family` |
+| S6 | `9a76386` | `DECAF-895: feat(surfaces): remove the legacy surfaces and register the R07 set` |
+
+### What was built
+
+- **S4** - `src/lib/components/empty-state/` with `DecafEmptyState.tsx`, `theme.ts` (`emptyStateTheme` copied byte for
+  byte from `empty-state/theme.ts`), `README.md` and `DecafEmptyState.stories.tsx`; spec
+  `tests/unit/components/empty-state.spec.tsx`. `DecafEmptyState` composes `DecafCard`, `DecafCardTitle`,
+  `DecafCardSubtitle`, `DecafIcon`, `DecafButton` and `IonSpinner` from `@ionic/react` (POLICY I3), keeps the
+  `role="status"` wrapper mounted with `aria-busy` and the translated `component.loading.loading` label (fallback
+  `Loading`), renders `IonSpinner` only while `refreshing`, projects icon (`mb-4 opacity-75`), title, translated
+  `{0}` subtitle sanitized through `sanitizeHtmlContent` with `escapeHtml(searchValue)`, and the action button inside
+  a `mt-3` wrapper. Action visibility follows `buttonText`/`buttonLink`/`model`+`route`+`isAllowed('create',
+  operations)`; clicks route string `buttonLink` through `safeHref` and `useRgxBase().router`, invoke function links,
+  navigate to `/<route>/create` for `model`+`route`, and always emit `onButton` once.
+- **S5** - `src/lib/components/image/` with `DecafImage.tsx`, `DecafImageGrid.tsx`, `theme.ts` (`imageTheme` and
+  `imageGridTheme` copied byte for byte from `image.theme.ts` / `image-grid.theme.ts`), `README.md`,
+  `DecafImage.stories.tsx`, `DecafImageGrid.stories.tsx`; subfolders `responsive-image/`, `two-column-image-grid/`,
+  `three-column-image-grid/` with their `Decaf<Name>.tsx`, `theme.ts`, `README.md` and `Decaf<Name>.stories.tsx`;
+  specs `tests/unit/components/{image,image-grid,responsive-image,two-column-image-grid,three-column-image-grid}.spec.tsx`.
+  Every `src` passes `safeImageSrc` (rejected values omit the attribute), captions render `figure`/`figcaption`
+  literally, grid cells are keyed by `image.src`, grid columns fall back to 2 for unknown values, and the three fixed
+  variants render the six copied grid assets without registration or a dark reaction.
+- **S6** - deleted `RgxCard.tsx`, `card.component.css`, `RgxContainer.tsx`, `RgxEmptyState.tsx`,
+  `empty-state.component.css`; migrated `RgxLayout` and `RgxSteppedForm` to `DecafCard`
+  (`size={cardBody}`, `boxShadow={cardType === 'shadow' ? 'default' : 'none'}`), `RgxList` and `RgxTable` to
+  `DecafEmptyState` (translation keys, `searchValue`, icon, `showIcon`, `buttonText`, `buttonLink`, `onButton`), and
+  the seven demo pages to `DecafCard`/`DecafEmptyState`; exported the thirteen components from
+  `src/lib/components/index.ts`; registered the eight `ngx-decaf-*` tags in `src/lib/components/register-defaults.ts`;
+  extended `scripts/bundle-styles.mjs` to copy `src/assets/images/grid-image/` to `lib/assets/images/grid-image/`;
+  updated `tests/unit/surface.spec.ts`, `tests/unit/rendering.spec.tsx`, `tests/unit/components.spec.tsx`,
+  `tests/unit/components/theme-contract.spec.tsx`, `tests/unit/security-f2-html-sinks.spec.tsx`,
+  `tests/unit/security-f3-url-allowlist.spec.tsx` and `tests/integration/fa1-empty-state-xss.spec.tsx`; added
+  `tests/unit/components/surfaces-contract.spec.tsx` and `tests/unit/components/surfaces-theme-parity.spec.ts`.
+  `tests/unit/components-behavior.spec.tsx` needed no change (caller update kept it green).
+
+### Proofs run in this run (verbatim results)
+
+| Proof | Command | Result |
+| --- | --- | --- |
+| Run container | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/container.spec.tsx` | `PASS`; `Tests: 12 passed, 12 total`; `Time: 0.541 s` |
+| Run card | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/card.spec.tsx` | `PASS`; `Tests: 36 passed, 36 total`; `Time: 0.755 s` |
+| Run card-title | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/card-title.spec.tsx` | `PASS`; `Tests: 5 passed, 5 total`; `Time: 0.512 s` |
+| Run card-subtitle | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/card-subtitle.spec.tsx` | `PASS`; `Tests: 2 passed, 2 total`; `Time: 0.506 s` |
+| Run card-description | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/card-description.spec.tsx` | `PASS`; `Tests: 12 passed, 12 total`; `Time: 0.548 s` |
+| Run card-meta | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/card-meta.spec.tsx` | `PASS`; `Tests: 2 passed, 2 total`; `Time: 0.501 s` |
+| Run alert | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/alert.spec.tsx` | `PASS`; `Tests: 31 passed, 31 total`; `Time: 0.829 s` |
+| Run empty-state | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/empty-state.spec.tsx` | `PASS`; `Tests: 18 passed, 18 total`; `Time: 0.656 s` |
+| Run image | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/image.spec.tsx` | `PASS`; `Tests: 7 passed, 7 total`; `Time: 0.516 s` |
+| Run image-grid | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/image-grid.spec.tsx` | `PASS`; `Tests: 10 passed, 10 total`; `Time: 0.522 s` |
+| Run responsive-image | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/responsive-image.spec.tsx` | `PASS`; `Tests: 2 passed, 2 total`; `Time: 0.5 s` |
+| Run two-column-image-grid | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/two-column-image-grid.spec.tsx` | `PASS`; `Tests: 2 passed, 2 total`; `Time: 0.503 s` |
+| Run three-column-image-grid | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/three-column-image-grid.spec.tsx` | `PASS`; `Tests: 2 passed, 2 total`; `Time: 0.532 s` |
+| Run contract | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/surfaces-contract.spec.tsx` | `PASS`; `Tests: 8 passed, 8 total`; `Time: 0.797 s` |
+| Run parity | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/surfaces-theme-parity.spec.ts` | `PASS`; `Tests: 1 passed, 1 total`; `Time: 0.58 s` |
+| Run security | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/security-f2-html-sinks.spec.tsx tests/unit/security-f3-url-allowlist.spec.tsx tests/unit/barcode-sink-gate.spec.tsx tests/integration/fa1-empty-state-xss.spec.tsx` | `Test Suites: 4 passed, 4 total`; `Tests: 35 passed, 35 total`; `Time: 1.174 s` |
+| Run svg-probe | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/integration/fa2-svg-sanitizer.spec.tsx` | `PASS`; `Tests: 9 passed, 9 total`; `Time: 0.573 s` |
+| Run legacy | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/surface.spec.ts tests/unit/rendering.spec.tsx tests/unit/components.spec.tsx tests/unit/components-behavior.spec.tsx tests/unit/components/theme-contract.spec.tsx tests/unit/engine/core/exports.spec.ts` | `Test Suites: 6 passed, 6 total`; `Tests: 67 passed, 67 total`; `Time: 2.338 s` |
+| Run circular | `npm run test:circular` | exit 0; `no circular dependency was found in your project.` |
+| Run program | `node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs` | `ok: 34 rows, 357 for-angular sources, 25 contracts` |
+| Lint | `npm run lint` | exit 0, `eslint .` clean (5.160 s) |
+| Type-check | `npx tsc --noEmit -p tsconfig.json` | exit 0, no output (4.499 s) |
+| Demo type-check | `npx tsc --noEmit -p tsconfig.demo.json` | exit 0, no output |
+| Build | `npm run build:prod` | exit 0 (15.002 s); `[bundle-styles] wrote lib/styles.css from 2 compiled stylesheets and 8 component stylesheets`; `[bundle-styles] copied 6 grid images to lib/assets/images/grid-image` |
+| Run lib | `npm run test:lib` | exit 0; `test:lib OK — 13 esm, 12 cjs and 50 declared targets verified` (2.380 s) |
+| Grid asset | `test -f lib/assets/images/grid-image/image-01.svg` | exits 0 (`GRID_ASSET_OK`) |
+| Run full | `npm run test:all` | `Test Suites: 220 passed, 220 total`; `Tests: 3028 passed, 3028 total`; `Time: 60.401 s` |
+| Storybook build | `npm run build-storybook` | exit 0; `Storybook build completed successfully` (7.621 s) |
+
+### Deviations, difficulties and flagged decisions
+
+- No scope or public-API deviation: S4-S6 follow the approved plan `## Decision`, Landing doors 1-5 and the criteria.
+- DECISION FLAGGED FOR REVIEW: `tests/unit/styling/styles-bundle.spec.ts` edited (outside `## Files to change`) vs
+  leaving the suite red — `scripts/bundle-styles.mjs` now requires `src/assets/images/grid-image/` and the spec
+  fixture had no such directory, so two existing tests failed after the S6 script change. The fixture gains the
+  `image-01.svg` file and a test asserting the copy (`copies the fixed grid images into the library assets`);
+  the script still fails on a missing grid-image directory.
+- DECISION FLAGGED FOR REVIEW: `src/assets/core.css` refreshed by `npm run build:prod` for the new R07 utility
+  classes vs leaving the compiled stylesheet untouched — the build script regenerates it, `lib/styles.css` must
+  carry the component utilities, and it is outside the prompt's file list; committed with this report (same pattern
+  as R06 `1b7a844`).
+- Implementation detail (flagged): `DecafEmptyState` attaches its React 19 `ref` to the always-mounted `role="status"`
+  wrapper div rather than the card, because the card is withheld while `refreshing`; the status wrapper is always
+  present so engine nodes resolve a stable host element.
+- No other file outside the `## Files to change` list was created or edited. DIFFICULTY: the first `npm run test:all`
+  exposed the `styles-bundle` fixture failure above (2 of 3027 tests); fixed and the full suite rerun green
+  (220 suites, 3028 tests).
+
+### Frontend report
+
+**Reference Map** (files opened in this run):
+
+- Target: new `src/lib/components/empty-state/{DecafEmptyState.tsx:1,theme.ts:1,README.md:1,DecafEmptyState.stories.tsx:1}`,
+  `src/lib/components/image/{DecafImage.tsx:1,DecafImageGrid.tsx:1,theme.ts:1,README.md:1,DecafImage.stories.tsx:1,DecafImageGrid.stories.tsx:1}`
+  and the three subfolders `{responsive-image,two-column-image-grid,three-column-image-grid}/{Decaf<Name>.tsx:1,theme.ts:1,README.md:1,Decaf<Name>.stories.tsx:1}`.
+- Analog (for-angular at `dade7939`):
+  `../for-angular/src/lib/components/empty-state/{empty-state.component.ts:39,empty-state.component.html:1,empty-state.component.scss:1,empty-state.component.spec.ts:15,theme.ts:25,empty-state.stories.ts:1}`,
+  `../for-angular/src/lib/components/image/{image.component.ts:16,image.component.html:1,image-grid.component.html:1,image.theme.ts:37,image-grid.theme.ts:33,image.component.spec.ts:7,README.md:1,image.stories.ts:1}`
+  and `{responsive-image,two-column-image-grid,three-column-image-grid}/{*.component.ts:1,*.component.html:1,theme.ts:1,*.component.spec.ts:1,README.md:1}`.
+- React kit primitives and composition targets: `src/lib/components/card/DecafCard.tsx:142`,
+  `src/lib/components/card/DecafCardTitle.tsx:50`, `src/lib/components/card/DecafCardSubtitle.tsx:41`,
+  `src/lib/components/button/DecafButton.tsx:156`, `src/lib/components/icon/DecafIcon.tsx:95`,
+  `src/lib/shared/ionic.ts:8` (`@ionic/react` `IonSpinner`), `src/lib/hooks/useRgxBase.ts:74`,
+  `src/lib/services/RgxContext.tsx:161`, `src/lib/pipes/safe-html.tsx:152,168,284`, `src/lib/utils/helpers.ts:877,1005`,
+  `src/lib/shared/theme-testing.ts:65`, `src/lib/engine/ComponentRegistry.ts:42`.
+- Styles/tokens: `emptyStateTheme` (`empty-state/theme.ts:1`), `imageTheme`/`imageGridTheme` (`image/theme.ts:1`) and
+  the three subfolder themes copied byte for byte; `src/assets/theme/breakpoints.scss`; `.storybook/main.ts:10-16`
+  (stories scan and `/assets` static dir); `.storybook/preview.ts:12-31` (colorScheme toolbar toggling
+  `dcf-palette-dark`).
+- Callers and registrations read: `src/lib/components/layout/RgxLayout.tsx:3,200`,
+  `src/lib/components/stepped-form/RgxSteppedForm.tsx:6,166`, `src/lib/components/list/RgxList.tsx:14,311`,
+  `src/lib/components/table/RgxTable.tsx:8,257`, `src/lib/components/index.ts:1`, `src/lib/components/register-defaults.ts:1,42`,
+  `scripts/bundle-styles.mjs:1-140`, `demo/pages/*.tsx`, `tests/unit/surface.spec.ts:25`,
+  `tests/unit/rendering.spec.tsx:84`, `tests/unit/components.spec.tsx:3`, `tests/unit/components/theme-contract.spec.tsx:129`,
+  `tests/unit/security-f2-html-sinks.spec.tsx:14`, `tests/unit/security-f3-url-allowlist.spec.tsx:11`,
+  `tests/integration/fa1-empty-state-xss.spec.tsx:19`.
+- Repository rules and skill: `AGENTS.md`, `workdocs/ai/specs/features/for-react-new-pattern-program/POLICY.md`
+  (C1-C12, I3, S1, W2, W3, W6), `workdocs/ai/skills/decaf-react-component/SKILL.md`, `plan.md`, `checks.md`.
+
+**Deviations from the analog:** the React ports follow the plan's Landing doors (React 19 `ref` prop on the status
+wrapper instead of an Angular host, `RgxRouterService.navigate` instead of Angular router navigation,
+`safeHref`/`safeImageSrc`/`sanitizeHtmlContent` sinks, `IonSpinner` for the empty-state refresh, literal Tailwind
+layout classes replacing `empty-state.component.scss`, fixed image variants kept unregistered with no dark
+reaction). No unplanned deviation.
+
+**Quality checklist:**
+
+- Decoration: `verified` - no tracked caps eyebrow, gradient wash, middle-dot meta or numbered decoration added; every class string is the copied for-angular theme string and the parity spec deep-equals all 19 theme constants.
+- States and feedback: `verified` - empty-state defaults, refreshing spinner (Ionic), mounted status region, translated search subtitle with escaped search value, action visibility and click paths; image fluid vs explicit width, captions, grid columns with fallback, mixed/captioned cells, stable `src` keys, unsafe-source rejection; Storybook opened all 85 surface stories in light and dark at 1280 px plus the 13 default stories in light and dark at 375 px.
+- Accessibility: `verified` in unit specs and browser - `role="status"`, `aria-busy`, translated `aria-label` following language changes, subtitle `role="heading"` level 3, icon `aria-hidden` with `ariaLabel=""`, `alt` forwarded (empty string for fixed grids), literal caption `figcaption`, no horizontal overflow at 375 px in either scheme; axe audit `not checked`.
+- Keyboard/focus: `not checked` in this run (the surface components add no new focusable control beyond the existing `DecafButton`/`DecafCard` paths proven in S2-S3).
+- Visual check: `verified` against the static Storybook build served locally on port 6099: 85 light + 85 dark visits at 1280 px across every non-docs stories entry under `Surfaces/*`, plus 13 light + 13 dark default-story visits at 375 px (196 visits total), no page errors, no empty story roots, every `<img>` loaded (`complete`, `naturalWidth > 0`, 640 px wide), dark palette class matching the scheme (the nine `Dark mode` stories intentionally force `dcf-palette-dark` in both schemes), and no horizontal overflow at 375 px. State samples confirmed visually in the DOM: card branch/size/shadow/image-position/color galleries, companion heading levels, container sizes/padding/positions/fullscreen, alert colors/borders/stacked/buttons/custom icon/close-reopen, empty-state fills/colors/sizes/icon sizes/message-only/loading/search-result, image explicit-width/custom-class/caption, image-grid columns/captions/custom class. The HTTP server was stopped by PID and the browser closed; screenshots not committed (POLICY).
+
+**BEFORE and AFTER screenshots:** BEFORE none (new components; the legacy surfaces had no Storybook story). AFTER
+screenshots not committed (POLICY gates); the check was recorded above instead.
+
+**Kit findings worth a ticket:** none new beyond the plan's flagged `dcf-color-<color>` token note (kept verbatim
+on the empty-state title/subtitle per `## Decision`).
+
+**Documented symbols (JSDoc):** `IEmptyStateTheme`, `emptyStateTheme`, `DecafEmptyStateProps`, `DecafEmptyState`;
+`IImageTheme`, `imageTheme`, `IImageGridTheme`, `imageGridTheme`, `DecafImageProps`, `DecafImage`, `ImageGridEntry`,
+`DecafImageGridProps`, `DecafImageGrid`; `IResponsiveImageTheme`, `responsiveImageTheme`,
+`DecafResponsiveImageProps`, `DecafResponsiveImage`; `ITwoColumnImageGridTheme`, `twoColumnImageGridTheme`,
+`DecafTwoColumnImageGridProps`, `DecafTwoColumnImageGrid`; `IThreeColumnImageGridTheme`,
+`threeColumnImageGridTheme`, `DecafThreeColumnImageGridProps`, `DecafThreeColumnImageGrid`; updated `RgxLayout` and
+`RgxTable` class documentation; `scripts/bundle-styles.mjs` file header; module headers of the new specs
+`empty-state.spec`, `image.spec`, `image-grid.spec`, `responsive-image.spec`, `two-column-image-grid.spec`,
+`three-column-image-grid.spec`, `surfaces-contract.spec`, `surfaces-theme-parity.spec` and the updated security
+spec headers.
+
 
