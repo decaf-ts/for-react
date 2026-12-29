@@ -363,3 +363,19 @@ S4 to S6 implemented, committed and verified. The row's checks and gates are gre
 
 planner: not available
 implementer: not available (harness exposes no token counters)
+
+## Fix round 1 - F1 demo entry imports the deleted icon stylesheet
+
+- Fix commit: `f530a29` DECAF-895: fix(primitives): drop deleted icon stylesheet import from demo entry
+- Change: removed `import "../src/lib/components/icon/icon.component.css";` from `demo/main.tsx:13`, the only
+  remaining reference in `demo/` to a file this row deleted (`icon.component.css`, `RgxIcon`, `RgxSvgDirective` grep
+  clean; every other `../src/*.css` import in `demo/` resolves).
+- DECISION FLAGGED FOR REVIEW: `demo/main.tsx` edited outside the prompt's `## Files to change` list vs leaving the
+  demo build broken — S3 deleted `src/lib/components/icon/icon.component.css` (AC 19) and the demo entry imported it;
+  the icon styling now lives in the `DecafIcon` theme classes.
+- Proofs at head `f530a29`:
+  - `npx vite build`: exit 0 (`✓ built in 19.23s`; the only warnings are existing chunk-size and dynamic-import
+    notices).
+  - `npx tsc --noEmit -p tsconfig.demo.json`: exit 0 (`TypeScript: No errors found`).
+  - `npm run lint`: exit 0.
+  - `npx tsc --noEmit -p tsconfig.json`: exit 0 (`TypeScript: No errors found`).
