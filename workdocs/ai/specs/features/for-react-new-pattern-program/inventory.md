@@ -2,7 +2,7 @@
 
 Snapshot of 2026-12-28: for-angular `dade7939` (`DECAF-26_newForAngular`; the branch moved from
 `b618a724` with menu component-only changes: `src/assets/core.css`, `src/lib/components/{menu,imenu}/README.md`,
-`src/lib/components/menu/menu.component.spec.ts`, `src/lib/components/menu/theme.ts`; no R02 or R03 reference path changed),
+`src/lib/components/menu/menu.component.spec.ts`, `src/lib/components/menu/theme.ts`; no R02, R03 or R04 reference path changed),
 for-react `9b91152` (`master`). Paths are relative to
 `src/` of each repository. Test fixtures of for-angular (five `Fixture*Component`, the `ZXingScannerComponent` stub) are
 left out. `node check-program.mjs` proves that no decorated for-angular class and no for-react source file lacks a row.
