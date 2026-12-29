@@ -207,7 +207,159 @@ active, matching the for-angular null binding.
 
 S1 to S3 implemented, committed and verified. S4 to S6 remain.
 
+## Implementer report - S4 to S6
+
+Code index: no index (`graphify-out/` and `.codegraph/` absent) -> used the prompt's code map paths.
+
+### What was built
+
+- **S4 (`56b628e`)**: `src/lib/components/spinner/{DecafSpinner.tsx,theme.ts,README.md,DecafSpinner.stories.tsx}`,
+  `src/lib/components/loading/{DecafLoading.tsx,theme.ts,README.md,DecafLoading.stories.tsx}`,
+  `src/lib/components/progress/{DecafProgress.tsx,theme.ts,README.md,DecafProgress.stories.tsx}` and
+  `tests/unit/components/{spinner,loading,progress}.spec.tsx`. `DecafLoading` keeps the door 4 props and callback
+  outputs, exposes `DecafLoadingHandle` through a React 19 `ref` prop with `useImperativeHandle` (no `forwardRef`),
+  binds Tailwind transition classes while `animated` is true and unmounts on close. `DecafSpinner` and
+  `DecafProgress` follow the `enableDarkMode` dark palette class contract.
+- **S5 (`f239e31`)**: `src/lib/text/{DecafText.tsx,theme.ts,README.md,DecafText.stories.tsx}`,
+  `src/lib/link/{DecafLink.tsx,theme.ts,README.md,DecafLink.stories.tsx}`,
+  `src/lib/components/utils/logo/{DecafLogo.tsx,theme.ts,README.md,DecafLogo.stories.tsx}` and
+  `tests/unit/components/{text,link,logo}.spec.tsx`. `DecafLogo` resolves every image source from the prop, then
+  `window.ENV.logo` through `BrowserEnvKey` for non-empty strings, then the built-in asset, and every source passes
+  `safeImageSrc`; `DecafLink` composes `DecafButton` in `button` mode and passes `href` through `safeHref`.
+- **S6 (`37ea26d`)**: `workdocs/ai/skills/decaf-react-component/SKILL.md`; `src/lib/components/index.ts` exports the
+  nine `Decaf*` modules; `src/lib/components/register-defaults.ts` registers the nine `ngx-decaf-*` tags;
+  `package.json` React peers changed to `>=19`; `tests/unit/components/theme-contract.spec.tsx` and
+  `tests/unit/components/theme-parity.spec.ts`; `tests/unit/surface.spec.ts` (nine components, `useRgxSvg`, removed
+  `RgxIcon`/`RgxSvgDirective`), `tests/unit/engine/core/exports.spec.ts` (`>=19`), `tests/unit/rendering.spec.tsx`
+  (nine tags) and `tests/unit/security-f3-url-allowlist.spec.tsx` (`DecafLink` href and `DecafLogo` image probes).
+- **Fix commit (`1b7a844`)**: explicit `.js` relative import specifiers on the existing theme and story files
+  (build-scripts resolves extensionless imports only as `.ts` and fails on `.tsx`), and the refreshed
+  `src/assets/core.css` emitted by `npm run build:prod` for the new utility classes.
+
+### Slice commits
+
+- S4: `56b628e` DECAF-895: feat(primitives): add DecafSpinner, DecafLoading and DecafProgress
+- S5: `f239e31` DECAF-895: feat(primitives): add DecafText, DecafLink and DecafLogo
+- S6: `37ea26d` DECAF-895: feat(primitives): add component skill, exports, registration and React 19 peers
+- Fix: `1b7a844` DECAF-895: fix(primitives): add explicit import specifiers and refresh compiled styles
+
+### Proofs run (verbatim results)
+
+- Run shared (`useRgxSvg.spec.tsx`): `PASS` / `Tests: 7 passed, 7 total`.
+- Run svg-probe (`fa2-svg-sanitizer.spec.tsx`): `PASS` / `Tests: 9 passed, 9 total`.
+- Run button (`button.spec.tsx`): `PASS` / `Tests: 28 passed, 28 total`.
+- Run icon (`icon.spec.tsx`): `PASS` / `Tests: 17 passed, 17 total`.
+- Run badge (`badge.spec.tsx`): `PASS` / `Tests: 10 passed, 10 total`.
+- Run spinner (`spinner.spec.tsx`): `PASS` / `Tests: 12 passed, 12 total` (C27-C31 names all pass).
+- Run loading (`loading.spec.tsx`): `PASS` / `Tests: 17 passed, 17 total` (C32-C35 names all pass).
+- Run progress (`progress.spec.tsx`): `PASS` / `Tests: 15 passed, 15 total` (C36-C39 names all pass).
+- Run text (`text.spec.tsx`): `PASS` / `Tests: 5 passed, 5 total` (C40-C41 names all pass).
+- Run link (`link.spec.tsx`): `PASS` / `Tests: 8 passed, 8 total` (C42-C44 names all pass).
+- Run logo (`logo.spec.tsx`): `PASS` / `Tests: 16 passed, 16 total` (C45-C48 names all pass).
+- Run contract (`theme-contract.spec.tsx`): `PASS` / `Tests: 8 passed, 8 total` (C1, C7, C8, C18, C49, C51 names all pass).
+- Run parity (`theme-parity.spec.ts`): `PASS` / `Tests: 1 passed, 1 total` (C52 passes).
+- Run security: `Test Suites: 4 passed, 4 total` / `Tests: 41 passed, 41 total` (1 s).
+- Run legacy: `Test Suites: 4 passed, 4 total` / `Tests: 44 passed, 44 total` (2 s).
+- `npm run lint`: exit 0 (5 s).
+- `npx tsc --noEmit -p tsconfig.json`: exit 0 (4 s).
+- `npm run test:all`: `Test Suites: 205 passed, 205 total` / `Tests: 2883 passed, 2883 total` (61.871 s; 62 s wall).
+- `npm run build:prod`: exit 0 (15 s).
+- `npm run test:lib`: `test:lib OK — 13 esm, 12 cjs and 50 declared targets verified` (2 s).
+- `npm run test:circular`: `Congratulations, no circular dependency was found in your project.` (1 s).
+- `node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs`: `ok: 34 rows, 357 for-angular sources, 25 contracts` (0 s).
+- `npm run build-storybook`: `Storybook build completed successfully` (7 s).
+
+### Deviations and flagged decisions
+
+DECISION FLAGGED FOR REVIEW: `src/assets/core.css` refreshed by `npm run build:prod` for the new component
+utility classes vs leaving the generated stylesheet untouched — the build script regenerates it and the bundled
+`lib/styles.css` must carry the component utilities; it is outside the prompt's file list and committed in `1b7a844`.
+
+DECISION FLAGGED FOR REVIEW: explicit `.js` relative import specifiers added to the S2-S5 `theme.ts` and
+`*.stories.tsx` files in `1b7a844` vs leaving extensionless imports — `npm run build:prod` fails in the
+build-scripts CJS specifier transformer (`Failed to resolve path ./DecafBadge`) because it resolves extensionless
+imports only as `.ts`; the repository convention already uses explicit `.js` specifiers.
+
+DECISION FLAGGED FOR REVIEW: `DecafLink` button mode passes the dark palette class through `DecafButton`'s
+`className` prop so the rendered root carries `dcf-palette-dark` on a dark scheme exactly like the text/none
+branches — the for-angular button mode ignores caller `className`, but AC 48 requires the link root to carry the
+class.
+
+DECISION FLAGGED FOR REVIEW: `DecafLoading` transition and translucent Tailwind classes live as local constants in
+the component vs adding slots to `loadingTheme` — C52 theme parity deep-equals the 3-slot for-angular
+`loadingTheme`, so transition/translucent classes stay in the component while `theme.ts` stays byte-identical to
+the reference.
+
+### Documented symbols
+
+`DecafSpinner`, `DecafSpinnerProps`, `ISpinnerTheme`, `SpinnerName`, `SpinnerSize`, `spinnerLoadingKey`,
+`spinnerTheme`, `DecafLoading`, `DecafLoadingHandle`, `DecafLoadingProps`, `ILoadingTheme`, `LoadingSpinnerName`,
+`loadingTheme`, `DecafProgress`, `DecafProgressProps`, `IProgressTheme`, `IProgressPaletteEntry`,
+`ProgressLabelPosition`, `ProgressSize`, `progressTheme`, `progressSizes`, `DecafText`, `DecafTextProps`,
+`ITextTheme`, `TextColor`, `TextSize`, `TextTransform`, `textTheme`, `DecafLink`, `DecafLinkProps`, `ILinkTheme`,
+`LinkColor`, `LinkMode`, `linkTheme`, `DecafLogo`, `DecafLogoProps`, `ILogoTheme`, `LogoDimension`, `logoTheme`,
+`resolveRel` (link), `parsePaletteRule`, `matchesPaletteRule`, `createDeferred`, `environmentPath`,
+`readEnvironmentLogo`, `resolveDimension`, and the new barrel/registration exports and repository skill.
+
+### Frontend report (S4 to S6)
+
+- **Reference Map** (every path opened in this run):
+  - Target: `src/lib/components/spinner/DecafSpinner.tsx:1`, `src/lib/components/loading/DecafLoading.tsx:1`,
+    `src/lib/components/progress/DecafProgress.tsx:1`, `src/lib/text/DecafText.tsx:1`,
+    `src/lib/link/DecafLink.tsx:1`, `src/lib/components/utils/logo/DecafLogo.tsx:1`.
+  - Analog: `../for-angular/src/lib/components/spinner/{theme.ts:1,spinner.component.ts:1,spinner.component.html:1,spinner.component.scss:1,spinner.component.spec.ts:1}`;
+    `../for-angular/src/lib/components/loading/{theme.ts:1,loading.component.ts:1,loading.component.html:1,loading.component.scss:1,loading.component.spec.ts:1}`;
+    `../for-angular/src/lib/components/progress/{theme.ts:1,progress.component.ts:1,progress.component.html:1,progress.component.scss:1,progress.component.spec.ts:1}`;
+    `../for-angular/src/lib/text/{theme.ts:1,text.component.ts:1,text.component.html:1,text.component.spec.ts:1}`;
+    `../for-angular/src/lib/link/{theme.ts:1,link.component.ts:1,link.component.html:1,link.component.spec.ts:1}`;
+    `../for-angular/src/lib/components/utils/logo/{theme.ts:1,logo.component.ts:1,logo.component.html:1,logo.component.scss:1,logo.component.spec.ts:1}`;
+    React pattern: `src/lib/components/button/DecafButton.tsx:1`, `src/lib/components/icon/DecafIcon.tsx:1`,
+    `src/lib/components/badge/DecafBadge.tsx:1`, `tests/unit/components/button.spec.tsx:1`.
+  - Kit primitives and helpers used: `useTranslate` `src/lib/services/RgxContext.tsx:161`, `useRgxServices`
+    `src/lib/services/RgxContext.tsx:98`, `useRgxBase` `src/lib/hooks/useRgxBase.ts:74`, `mergeTheme`
+    `src/lib/utils/helpers.ts:1005`, `ThemeOverride` `src/lib/utils/helpers.ts:35`, `expectThemeOverrideRendered`
+    `src/lib/shared/theme-testing.ts:65`, `safeHref` `src/lib/pipes/safe-html.tsx:152`, `safeImageSrc`
+    `src/lib/pipes/safe-html.tsx:168`, `ReactEngineKeys.DARK_PALETTE_CLASS` `src/lib/engine/constants.ts:26`,
+    `BrowserEnvKey` pattern `src/lib/services/RgxMenuService.ts:202`, shared unions
+    `src/lib/shared/types.ts:1`, `DecafSpinner` composed by `DecafLoading`, `DecafButton` composed by `DecafLink`.
+  - Styles and tokens inherited: `.storybook/main.ts:10-16` (stories glob and `/assets` static dir),
+    `.storybook/preview.ts:12-31` (dark toolbar toggling `dcf-palette-dark`), the copied for-angular class maps
+    and `src/assets/core.css` regenerated by the build.
+  - Repository rules applied: `AGENTS.md`, `POLICY.md`, the for-angular reference skills
+    `decaf-angular-component`, `decaf-angular-testing`, `decaf-angular-storybook`, `decaf-code-smells`, and the
+    new `workdocs/ai/skills/decaf-react-component/SKILL.md`.
+  - Gaps: no React component in the new pattern existed before S2; the for-angular `loading.component.scss`
+    animations became Tailwind transition classes and `loading.component.html`'s `animate.enter/leave` bindings
+    became conditional utilities on unmount.
+- **Deviations from the analog**: React renders the native controls directly (no host delegation); Angular
+  `animate.enter`/`animate.leave` processed by `@angular/animations` is replaced by Tailwind transition classes
+  bound while `animated` is true and immediate unmount on close (door 4); `DecafLoading` exposes its imperative API
+  through the React 19 `ref` prop (`useImperativeHandle`) instead of a component class; `DecafLink` passes the dark
+  palette class to `DecafButton` in button mode; `DecafLogo` reads `window.ENV.logo` through `BrowserEnvKey`
+  instead of the Angular `DECAF_ENVIRONMENT` token, and every source passes `safeImageSrc` with the built-in asset
+  fallback; `DecafText`/`DecafProgress`/`DecafSpinner` toggle `dcf-palette-dark` on their root element rather than a
+  host element.
+- **Quality checklist**: decoration `verified` (theme class strings copied byte for byte from the analog and
+  proven by `theme-parity.spec.ts`; no added decoration); states `verified` (spinner designs/sizes/paused, loading
+  open/closed/backdrop/translucent/animated/keyboard, progress determinate/indeterminate/gradient/palette/sizes,
+  text colors/sizes/transforms, link modes/disabled, logo collapsed/expanded/dimensions); accessibility `verified`
+  in specs (status roles, `aria-live`, `aria-busy`, progressbar min/max/now/valuetext, `aria-labelledby` message
+  id, traps excluded from the focusable-hidden set, sr-only translated announcements, keyboard Enter/Space
+  backdrop dismissal, Enter-blocked disabled link, visibility-based single accessible logo image, alt fallbacks);
+  axe audit `not checked`; visual check `verified` via the static Storybook build served locally: 162 visits
+  covering all 72 non-docs primitive stories in light and dark at 1280 px plus the nine default stories in light
+  and dark at 375 px, with no page errors and the dark palette class matching the scheme (the nine Dark mode
+  stories intentionally force dark in both schemes). The `storybook dev` server on port 6006 crashed in its preview
+  runtime (`TypeError: Cannot read properties of undefined (reading 'env')`), so the check ran against the
+  `storybook-static` build; servers stopped by PID; screenshots not committed.
+- **BEFORE**: none (new components). **AFTER**: no screenshots committed (POLICY).
+- **Kit findings worth a ticket**: none.
+
+### Status
+
+S4 to S6 implemented, committed and verified. The row's checks and gates are green.
+
 ## Tokens
 
 planner: not available
-implementer: not available
+implementer: not available (harness exposes no token counters)
