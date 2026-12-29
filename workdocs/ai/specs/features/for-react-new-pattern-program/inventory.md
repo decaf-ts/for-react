@@ -8,7 +8,9 @@ moved to `8d9202f1` with changes only in `src/app` and `src/diagrams` (out of th
 changed; during R11 planning on 2026-12-29 the branch moved to `720db8f6` with changes only in `src/app`,
 `src/diagrams` and the generated `src/assets/core.css`, no R11 reference path changed either; during R12 planning
 on 2026-12-29 the branch moved to `14b1b470` with changes only in `src/diagrams`, `src/terminal` and
-`src/lib/components/tab/tab.component.html`, no R12 reference path changed),
+`src/lib/components/tab/tab.component.html`, no R12 reference path changed; during R13 planning on 2026-12-29 the
+branch moved to `a78bb4da` with changes only in `src/app/pages/graph`, `src/assets`, `src/diagrams` and
+`src/terminal`, no R13 reference path changed),
 for-react `9b91152` (`master`). Paths are relative to
 `src/` of each repository. Test fixtures of for-angular (five `Fixture*Component`, the `ZXingScannerComponent` stub) are
 left out. `node check-program.mjs` proves that no decorated for-angular class and no for-react source file lacks a row.
