@@ -14,14 +14,11 @@ import "./visibility.css";
 import "./grid.css";
 import "./flex.css";
 
-function definitions() {
-  registerDefaultComponents();
-  return [
-    { tag: "ngx-decaf-card", props: { row: 1, col: 1, title: "First card" } },
-    { tag: "ngx-decaf-card", props: { row: 1, col: 2, title: "Second card" } },
-    { tag: "ngx-decaf-card", props: { row: 2, col: 1, title: "Third card" } },
-  ];
-}
+const DEFINITIONS = [
+  { tag: "ngx-decaf-card", props: { row: 1, col: 1, title: "First card" } },
+  { tag: "ngx-decaf-card", props: { row: 1, col: 2, title: "Second card" } },
+  { tag: "ngx-decaf-card", props: { row: 2, col: 1, title: "Third card" } },
+];
 
 const meta = {
   title: "Layout/Layout",
@@ -37,7 +34,11 @@ const meta = {
     wrapItems: false,
     className: "",
     theme: undefined,
-    childrenDefinitions: definitions(),
+    childrenDefinitions: DEFINITIONS,
+  },
+  render: (args) => {
+    registerDefaultComponents();
+    return <DecafLayout {...args} />;
   },
   argTypes: {
     rows: { control: "number" },
@@ -72,7 +73,7 @@ export const TitledRows: Story = {
     cols: 2,
     borders: true,
     match: true,
-    childrenDefinitions: definitions(),
+    childrenDefinitions: DEFINITIONS,
   },
 };
 
