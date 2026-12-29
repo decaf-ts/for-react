@@ -114,3 +114,134 @@ change. No Graphify (`graphify-out/` absent) and no CodeGraph (`.codegraph/` abs
 ## Tokens
 
 planner: not available
+implementer: not available
+
+## Implementation report - S1 to S3 (partial run)
+
+**Code index:** no index - use the paths below (no `graphify-out/` and no `.codegraph/` exist in this checkout;
+CodeGraph answered not indexed through the prompt's `## Code map`).
+
+**Scope of this run:** S1, S2 and S3 only. S4 (empty state), S5 (image family) and S6 (removals, callers,
+registration, security, contract/parity and gates) remain for the next run.
+
+**Slice commits (branch `DECAF-895_newForReact`, in place):**
+
+| Slice | Commit | Summary |
+| --- | --- | --- |
+| S1 | `70cd73a` | `DECAF-895: feat(surfaces): add shared surface types, grid assets and DecafContainer` |
+| S2 | `8e60c83` | `DECAF-895: feat(surfaces): add DecafCard and its four companions` |
+| S3 | `3ec1b0e` | `DECAF-895: feat(surfaces): add DecafAlert` |
+
+### What was built
+
+- **S1** - `src/lib/shared/types.ts` extended with `ElementBoxShadow`, `FlexPosition`, `ToastLayout`,
+  `ToastColor`, `IToastButton`, `IToastEventDetail` (Landing door 1). Six grid assets copied byte for byte from
+  `../for-angular/src/assets/images/grid-image/` at `dade7939` (sha256 verified identical). New
+  `src/lib/components/container/{DecafContainer.tsx,theme.ts,container.css,README.md,DecafContainer.stories.tsx}`
+  and `tests/unit/components/container.spec.tsx`. `container.css` ports `container.component.scss` with literal
+  `640px`/`992px` media queries and no `:root` palette; the story imports it.
+- **S2** - `src/lib/components/card/` with `DecafCard.tsx`, `DecafCardTitle.tsx`, `DecafCardSubtitle.tsx`,
+  `DecafCardDescription.tsx`, `DecafCardMeta.tsx`, `theme.ts` (all five theme constants copied byte for byte from
+  `card/theme.ts`), `README.md` and one `Decaf<Name>.stories.tsx` per component; specs
+  `tests/unit/components/{card,card-title,card-subtitle,card-description,card-meta}.spec.tsx`. `DecafCard` mirrors
+  the for-angular getters (`elementClass`, `contentClasses`, `titleClasses`, `descriptionClasses`,
+  `dividerClasses`, `hasBorder`, `showDivider`), routes `href` through `safeHref`, `image` through `safeImageSrc`,
+  internal routes through `useRgxBase().router.navigate(href, undefined, { state: { navigationDirection } })`,
+  hardens `target="_blank"` rel with `noopener noreferrer`, accepts the React 19 `ref` prop on the root, and
+  `DecafCardDescription` sanitizes every content item with `sanitizeHtmlContent`. The card spec includes the
+  engine-materialized `ngx-decaf-card` node cases through `useRenderTree`/`RgxNodeView`.
+- **S3** - `src/lib/components/alert/` with `DecafAlert.tsx`, `theme.ts` (byte-for-byte copy including
+  `ALERT_ASSERTIVE_COLORS`), `alert.css` (ported keyframes with a `prefers-reduced-motion: reduce` guard),
+  `README.md` and `DecafAlert.stories.tsx` (imports `alert.css`); `tests/unit/components/alert.spec.tsx`.
+  `DecafAlert` composes `DecafButton` and `DecafIcon`, implements the local shown/leaving/hidden state with
+  `animationend` and the 200 ms fallback, translates header/message, assigns role `alert` for `danger`/`warning`,
+  and includes the engine-materialized alert cases.
+
+### Deviations from the analog and flagged decisions
+
+- No new scope/API decision: every behavior follows the approved plan `## Decision` and Landing doors 1-4.
+- Implementation detail (flagged): `DecafCardTitle` types `ariaLevel` as `string` like the for-angular input and
+  coerces it to a number for React's `aria-level` attribute (invalid values omit the attribute), so the rendered
+  attribute for numeric strings is identical (`aria-level="1"`/`"2"`).
+- Implementation detail (flagged): `visible={false}` hides the alert immediately (AC 29), while the close
+  action and action buttons run the leave sequence when `animated` is true (door 4, AC 35). `onClose` and
+  `onVisibleChange(false)` emit immediately on the close action.
+- No file outside the `## Files to change` list was created or edited in S1-S3.
+
+### Proofs run in this run (verbatim results)
+
+| Proof | Command | Result |
+| --- | --- | --- |
+| Run container | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/container.spec.tsx` | `PASS tests/unit/components/container.spec.tsx`; `Test Suites: 1 passed, 1 total`; `Tests: 12 passed, 12 total` |
+| Run card | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/card.spec.tsx` | `PASS tests/unit/components/card.spec.tsx`; `Test Suites: 1 passed, 1 total`; `Tests: 36 passed, 36 total` |
+| Run card-title | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/card-title.spec.tsx` | `PASS`; 5 passed |
+| Run card-subtitle | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/card-subtitle.spec.tsx` | `PASS`; 2 passed |
+| Run card-description | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/card-description.spec.tsx` | `PASS`; 12 passed |
+| Run card-meta | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/card-meta.spec.tsx` | `PASS`; 2 passed |
+| Run alert | `NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/alert.spec.tsx` | `PASS`; `Tests: 31 passed, 31 total` |
+| Combined S1-S3 specs | the seven spec files above in one Jest run | `Test Suites: 7 passed, 7 total`; `Tests: 100 passed, 100 total`; `Time: 1.366 s, estimated 2 s` |
+| Type-check | `npx tsc --noEmit -p tsconfig.json` | exit 0, no output (4.2 s) |
+| Lint | `npm run lint` | exit 0, `eslint .` clean (4.6 s) |
+
+Not run in this run (belong to S6 per `checks.md`; C1/C2/C7 contract/parity proofs need the S6 contract and
+parity specs): `run contract`, `run parity`, `run security`, `run svg-probe`, `run legacy`, `run circular`,
+`run program`, `run full`, `run lib`, `build:prod`/`test:lib`, `build-storybook` and
+`test -f lib/assets/images/grid-image/image-01.svg`.
+
+### Frontend report
+
+**Reference Map** (files opened in this run):
+
+- Target: `src/lib/shared/types.ts:1-85` (extended at `:85`); new `src/lib/components/container/DecafContainer.tsx:1`,
+  `src/lib/components/container/theme.ts:1`, `src/lib/components/container/container.css:1`,
+  `src/lib/components/card/DecafCard.tsx:1`, `src/lib/components/card/DecafCardTitle.tsx:1`,
+  `src/lib/components/card/DecafCardSubtitle.tsx:1`, `src/lib/components/card/DecafCardDescription.tsx:1`,
+  `src/lib/components/card/DecafCardMeta.tsx:1`, `src/lib/components/card/theme.ts:1`,
+  `src/lib/components/alert/DecafAlert.tsx:1`, `src/lib/components/alert/theme.ts:1`,
+  `src/lib/components/alert/alert.css:1`.
+- Analog (for-angular at `dade7939`): `src/lib/components/container/{container.component.ts:53,container.component.html:1,container.component.scss:1,theme.ts:9,README.md:1,container.stories.ts:1}`,
+  `src/lib/components/card/{card.component.ts:259,card.component.html:1,theme.ts:34,card.component.spec.ts:19,card-base-directive.contract.spec.ts:70,README.md:1,card.stories.ts:1}`,
+  `src/lib/components/alert/{alert.component.ts:55,alert.component.html:1,alert.component.scss:1,theme.ts:36,alert.component.spec.ts:11,alert-base-directive.contract.spec.ts:70,README.md:1,alert.stories.ts:1}`,
+  `src/lib/shared/types.ts:103,145,152,159,186,385`.
+- React kit primitives: `src/lib/components/button/{DecafButton.tsx:156,theme.ts:112,README.md:1,DecafButton.stories.tsx:1}`,
+  `src/lib/components/icon/DecafIcon.tsx:95`, `src/lib/shared/theme-testing.ts:65`, `src/lib/utils/helpers.ts:35,877,1005`.
+- Inherited sinks and services: `src/lib/pipes/safe-html.tsx:152,168,284`, `src/lib/services/RgxContext.tsx:161`,
+  `src/lib/services/RgxTranslateService.ts:94`, `src/lib/services/RgxRouterService.ts:165`,
+  `src/lib/hooks/useRgxBase.ts:74`, `src/lib/engine/constants.ts:26,100,227`, `src/lib/engine/RgxNodeView.tsx:36-41`,
+  `src/lib/engine/render-tree.ts:219-340`, `src/lib/engine/ComponentRegistry.ts:42`.
+- Styles/tokens: `container/container.css` ports `container.component.scss:1-141` with `src/assets/theme/breakpoints.scss`
+  (`640px`/`992px`); `alert/alert.css` ports `alert.component.scss:1-43`; Tailwind classes live in each `theme.ts`.
+- Repository rules and skill: `AGENTS.md`, `workdocs/ai/specs/features/for-react-new-pattern-program/POLICY.md` (C1-C12,
+  I3, S1, W2, W3, W6), `workdocs/ai/skills/decaf-react-component/SKILL.md`, `plan.md`, `checks.md`.
+
+**Deviations from the analog:** the React ports follow the plan's Landing doors (React 19 `ref` prop instead of
+Angular host refs, `RgxRouterService.navigate` instead of `Router.navigateByUrl`, `safeHref`/`safeImageSrc`/`sanitizeHtmlContent`
+sinks, component-owned `container.css`/`alert.css`, local alert visibility/animation state). No unplanned deviation.
+
+**Quality checklist:**
+
+- Decoration: `verified` - no tracked caps eyebrow, gradient wash, middle-dot meta or numbered decoration added; classes are the copied for-angular theme strings.
+- States and feedback: `verified` in unit specs - alert hidden/shown/leaving/closed states, disabled cards, image/URL rejection, translated and verbatim text; empty/refreshing states come with S4.
+- Accessibility: `verified` in unit specs - heading roles and aria levels, `aria-disabled`/`tabindex` on disabled anchors, icon badge `aria-hidden`, translated `sr-only` close name, `role="alert"`/`"status"` on alert, missing `window` not read (SSR check belongs to the S6 contract spec); contrast and focus ring classes carried from the copied theme.
+- Keyboard/focus and visual check: `not checked` in this run.
+
+**BEFORE and AFTER screenshots:** `not visually verified` - this run stops at S3; Storybook (`build-storybook` and
+opening the stories in light and dark at 375 px and 1280 px) is part of the S6 gate per POLICY gates, and the S4-S5
+stories do not exist yet. Stories already created that the owner/reviewer must open: `Surfaces/Container`,
+`Surfaces/Card`, `Surfaces/Card/Title`, `Surfaces/Card/Subtitle`, `Surfaces/Card/Description`,
+`Surfaces/Card/Meta`, `Surfaces/Alert` (all in light and dark; the remaining six story files come with S4-S5).
+
+**Kit findings worth a ticket:** none new in this run beyond the plan's flagged `dcf-color-<color>` token note.
+
+**Documented symbols (JSDoc):** `ElementBoxShadow`, `FlexPosition`, `ToastLayout`, `ToastColor`,
+`IToastButton`, `IToastEventDetail`; `ContainerVerticalPaddingClass`, `ContainerSizes`,
+`ContainerVerticalPaddingClasses`, `ContainerSizeClasses`, `IContainerTheme`, `containerTheme`,
+`DecafContainerProps`, `DecafContainer`; `CardRouterDirection`, `CardSize`, `CARD_COLOR_CLASSES`,
+`CARD_BORDER_SHADES`, `ICardTheme`, `cardTheme`, `ICardMetaTheme`, `cardMetaTheme`, `ICardSubtitleTheme`,
+`cardSubtitleTheme`, `ICardTitleTheme`, `cardTitleTheme`, `ICardDescriptionTheme`, `cardDescriptionTheme`,
+`DecafCardProps`, `DecafCard`, `resolveRel`, `isInternalHref`, `DecafCardMetaProps`, `DecafCardMeta`,
+`DecafCardSubtitleProps`, `DecafCardSubtitle`, `DecafCardTitleProps`, `DecafCardTitle`,
+`DecafCardDescriptionProps`, `DecafCardDescription`; `IAlertTheme`, `ALERT_ASSERTIVE_COLORS`, `alertTheme`,
+`DecafAlertProps`, `DecafAlert`, `getButtonText`, `getButtonIcon`, `getButtonClasses`, `getButtonFill`,
+`getButtonColor`; plus every new spec module header.
+
