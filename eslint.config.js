@@ -11,6 +11,7 @@ export default [
       "bin",
       "dist",
       "dist-demo",
+      "storybook-static",
       "docs",
       "gulpfile.js",
       "workdocs",
