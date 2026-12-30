@@ -1,8 +1,8 @@
 import React, { useCallback, useMemo, useState } from "react";
 import {
-  Backlog,
-  SprintBoard,
-  SprintSelector,
+  DecafSprintSelector,
+  DecafScrumBacklog,
+  DecafScrumSprintBoard,
   type BacklogReorderEvent,
   type BacklogReorderRejectedEvent,
   type ScrumConfig,
@@ -361,7 +361,7 @@ export function ScrumPage() {
         aria-label={translate("scrum.sprint_selection")}
         data-testid="scrum-sprint-selector"
       >
-        <SprintSelector
+        <DecafSprintSelector
           sprints={sprints}
           selectedSprintId={selectedSprintId}
           label={translate("scrum.sprint_label")}
@@ -378,12 +378,12 @@ export function ScrumPage() {
         data-testid="scrum-backlog"
       >
         <h3 className="scrum-page__heading">{translate("scrum.backlog")}</h3>
-        <Backlog
+        <DecafScrumBacklog
           items={tasks}
           config={config}
           sprints={sprints}
           selectedId={selectedId}
-          readOnly={readOnly}
+          readonly={readOnly}
           loading={loading}
           error={error}
           filter={filter}
@@ -415,12 +415,12 @@ export function ScrumPage() {
           <h3 className="scrum-page__heading">
             {translate("scrum.sprint_board")}
           </h3>
-          <SprintBoard
+          <DecafScrumSprintBoard
             items={tasks}
             config={config}
             sprintId={selectedSprintId}
             selectedId={selectedId}
-            readOnly={readOnly}
+            readonly={readOnly}
             loading={loading}
             error={error}
             filter={filter}

@@ -7,12 +7,12 @@
  *
  * - `exports["./scrum"]` declares `import.types`/`import.default`,
  *   `require.types`/`require.default` and `default`;
- * - `exports["./scrum/styles.css"]` maps to the bundled stylesheet;
+ * - the removed `exports["./scrum/styles.css"]` subpath is absent;
  * - plain-node ESM resolves `@decaf-ts/for-react/scrum` to the ESM bundle and
- *   exposes exactly the 8 public runtime exports;
+ *   exposes exactly the 9 public runtime exports;
  * - plain-node CJS loads the same subpath (no
  *   `ERR_PACKAGE_PATH_NOT_EXPORTED`) through `lib/cjs/scrum/index.cjs` and
- *   exposes the same 8 exports.
+ *   exposes the same 9 exports.
  *
  * Each probe runs in a fresh process so the module cache cannot leak between
  * assertions. The built-artifact suite skips with an explicit message when
@@ -26,7 +26,6 @@ const ROOT = path.resolve(__dirname, "../..");
 
 const CJS_SCRUM = path.join(ROOT, "lib/cjs/scrum/index.cjs");
 const ESM_SCRUM = path.join(ROOT, "lib/esm/scrum/index.js");
-const SCRUM_CSS = path.join(ROOT, "lib/scrum/styles.css");
 
 const HAS_LIB = [CJS_SCRUM, ESM_SCRUM].every((file) => fs.existsSync(file));
 const SKIP_REASON = HAS_LIB
@@ -36,14 +35,15 @@ const SKIP_REASON = HAS_LIB
 const SCRUM_SUBPATH = "@decaf-ts/for-react/scrum";
 
 const PUBLIC_EXPORTS = [
-  "Backlog",
-  "BacklogComponent",
+  "DecafSprintSelector",
   "SCRUM_BACKLOG_COLUMN_ID",
-  "SprintBoard",
-  "SprintBoardComponent",
-  "SprintSelector",
-  "SprintSelectorComponent",
+  "DecafScrumBacklog",
+  "DecafScrumSprintBoard",
+  "registerScrumComponents",
+  "scrumBacklogTheme",
+  "scrumSprintBoardTheme",
   "scrumSprintIdOf",
+  "sprintSelectorTheme",
 ].sort();
 
 interface ProbeResult {
@@ -96,41 +96,31 @@ describe("scrum packaging", () => {
     expect(conditions.default).toBe("./lib/esm/scrum/index.js");
   });
 
-  it("maps ./scrum/styles.css to the bundled stylesheet", () => {
-    expect(packageJson.exports?.["./scrum/styles.css"]).toBe(
-      "./lib/scrum/styles.css"
-    );
+  it("does not export the removed ./scrum/styles.css subpath", () => {
+    expect(packageJson.exports?.["./scrum/styles.css"]).toBeUndefined();
   });
 
   (HAS_LIB ? describe : describe.skip)("built artifacts", () => {
     if (SKIP_REASON) it.skip(SKIP_REASON, () => undefined);
 
-    it("ships the bundled stylesheet next to the entrypoints", () => {
-      expect(fs.existsSync(SCRUM_CSS)).toBe(true);
-      const css = fs.readFileSync(SCRUM_CSS, "utf8");
-      expect(css).toContain(".dcf-scrum-sprint-board-host");
-      expect(css).toContain(".dcf-scrum-backlog__select");
-      expect(css).toContain(".dcf-sprint-selector__select");
-    });
-
-    it("resolves ./scrum through plain-node ESM and exposes the 8 exports", () => {
+    it("resolves ./scrum through plain-node ESM and exposes the 9 exports", () => {
       const result = probe(ESM_SCRUM_PROBE, ["--input-type=module"]);
 
       expect(result.resolved).toMatch(
         /[\\/]lib[\\/]esm[\\/]scrum[\\/]index\.js$/
       );
       expect(result.keys).toEqual(PUBLIC_EXPORTS);
-      expect(result.keys).toHaveLength(8);
+      expect(result.keys).toHaveLength(9);
     });
 
-    it("loads ./scrum through plain-node CJS and exposes the 8 exports", () => {
+    it("loads ./scrum through plain-node CJS and exposes the 9 exports", () => {
       const result = probe(CJS_SCRUM_PROBE);
 
       expect(result.resolved).toMatch(
         /[\\/]lib[\\/]cjs[\\/]scrum[\\/]index\.cjs$/
       );
       expect(result.keys).toEqual(PUBLIC_EXPORTS);
-      expect(result.keys).toHaveLength(8);
+      expect(result.keys).toHaveLength(9);
     });
   });
 });

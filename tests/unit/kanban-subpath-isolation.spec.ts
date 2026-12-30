@@ -8,7 +8,7 @@
  * - importing the package root (CJS `require` and ESM dynamic `import`) never
  *   evaluates `@dnd-kit/*`;
  * - the `./kanban` subpath loads `@dnd-kit/core`/`sortable` and exposes
- *   exactly the 14 documented runtime exports.
+ *   exactly the 8 documented runtime exports.
  *
  * Each probe runs in a fresh process so the module cache cannot leak between
  * assertions and the result is independent of Jest's own module graph. The
@@ -36,20 +36,14 @@ const DEP_CACHE = /[\\/]node_modules[\\/]@dnd-kit[\\/]/;
 const DEP_SPECIFIER = /^@dnd-kit(\/|$)/;
 
 const KANBAN_EXPORTS = [
-  "KanbanBoard",
-  "KanbanBoardComponent",
-  "KanbanCard",
-  "KanbanColumn",
-  "RgxKanban",
-  "applyFilter",
-  "applyPreview",
-  "clamp",
-  "groupByStatus",
-  "kanbanCardDndId",
-  "kanbanColumnDroppableId",
-  "kanbanColumnIdFromDroppableId",
+  "DecafKanbanBoard",
+  "DecafKanbanCard",
+  "DecafKanbanColumn",
+  "kanbanBoardTheme",
+  "kanbanCardTheme",
+  "kanbanColumnTheme",
   "kanbanConfigFromFields",
-  "resolveMoveIndices",
+  "registerKanbanComponents",
 ].sort();
 
 function probe(script: string, flags: string[] = []): Record<string, unknown> {
@@ -118,18 +112,18 @@ function expectDndKit(loaded: unknown): void {
     expect(result.count as number).toBeGreaterThan(100);
   });
 
-  it("loads @dnd-kit from ./kanban and exports the 14-key surface (CJS)", () => {
+  it("loads @dnd-kit from ./kanban and exports the 8-key surface (CJS)", () => {
     const result = probe(CJS_PROBE("./lib/cjs/kanban/index.cjs"));
-    expect(result.count).toBe(14);
+    expect(result.count).toBe(8);
     expect(result.keys).toEqual(KANBAN_EXPORTS);
     expectDndKit(result.loaded);
   });
 
-  it("loads @dnd-kit from ./kanban and exports the 14-key surface (ESM)", () => {
+  it("loads @dnd-kit from ./kanban and exports the 8-key surface (ESM)", () => {
     const result = probe(ESM_PROBE("./lib/esm/kanban/index.js"), [
       "--input-type=module",
     ]);
-    expect(result.count).toBe(14);
+    expect(result.count).toBe(8);
     expect(result.keys).toEqual(KANBAN_EXPORTS);
     expectDndKit(result.loaded);
   });
@@ -138,10 +132,17 @@ function expectDndKit(loaded: unknown): void {
     const root = probe(CJS_PROBE("./lib/cjs/index.cjs"));
     const keys = root.keys as string[];
     for (const key of [
+      "DecafKanbanBoard",
+      "DecafKanbanCard",
+      "DecafKanbanColumn",
+      "kanbanBoardTheme",
+      "kanbanCardTheme",
+      "kanbanColumnTheme",
+      "kanbanConfigFromFields",
+      "registerKanbanComponents",
       "KanbanBoard",
       "KanbanBoardComponent",
       "RgxKanban",
-      "kanbanConfigFromFields",
     ]) {
       expect(keys).not.toContain(key);
     }

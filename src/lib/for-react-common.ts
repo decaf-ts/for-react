@@ -46,18 +46,6 @@ const LoggingRuntime = (DecafLogging as unknown as { Logging?: { for(value: stri
 const log: Logger = LoggingRuntime ? LoggingRuntime.for("for-react") : (console as unknown as Logger);
 
 /**
- * @description Collects components for dynamic registration.
- * @summary Returns the supplied constructors unchanged so callers can declare
- * their dynamic component set.
- * @param {...T} components - Component constructors to register.
- * @returns {T[]} The same components that were provided.
- * @memberOf module:for-react
- */
-export function provideDynamicComponents<T extends Constructor<unknown>>(...components: T[]): T[] {
-  return components;
-}
-
-/**
  * @description Creates a scoped logger from the shared decaf logging runtime.
  * @summary Falls back to the console when the logging runtime is unavailable.
  * @param {string | FunctionLike | unknown} instance - Scope used to derive the logger.

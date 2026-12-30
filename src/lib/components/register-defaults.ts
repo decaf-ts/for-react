@@ -1,4 +1,7 @@
-import { RgxComponentRegistry } from "../engine/ComponentRegistry.js";
+import type { ComponentType } from "react";
+import { RgxRenderingEngine } from "../engine/RgxRenderingEngine.js";
+import type { RgxComponentKind } from "../engine/ComponentRegistry.js";
+import { DecafAddProperties } from "./add-properties/DecafAddProperties.js";
 import { DecafAlert } from "./alert/DecafAlert.js";
 import { DecafBadge } from "./badge/DecafBadge.js";
 import { DecafButton } from "./button/DecafButton.js";
@@ -7,15 +10,15 @@ import { DecafCardDescription } from "./card/DecafCardDescription.js";
 import { DecafCardMeta } from "./card/DecafCardMeta.js";
 import { DecafCardSubtitle } from "./card/DecafCardSubtitle.js";
 import { DecafCardTitle } from "./card/DecafCardTitle.js";
-import { RgxComponentRenderer } from "./component-renderer/RgxComponentRenderer.js";
 import { DecafContainer } from "./container/DecafContainer.js";
-import { RgxCrudField } from "./crud-field/RgxCrudField.js";
-import { RgxCrudForm } from "./crud-form/RgxCrudForm.js";
+import { DecafCrudField } from "./crud-field/DecafCrudField.js";
+import { DecafCrudForm } from "./crud-form/DecafCrudForm.js";
+import { DecafCrudWizard } from "./crud-wizard/DecafCrudWizard.js";
 import { RgxDashboard } from "./dashboard/RgxDashboard.js";
 import { DecafEmptyState } from "./empty-state/DecafEmptyState.js";
-import { RgxFieldset } from "./fieldset/RgxFieldset.js";
-import { RgxFileUpload } from "./file-upload/RgxFileUpload.js";
-import { RgxFilter } from "./filter/RgxFilter.js";
+import { DecafFieldset } from "./fieldset/DecafFieldset.js";
+import { DecafFileUpload } from "./file-upload/DecafFileUpload.js";
+import { DecafFilter } from "./filter/DecafFilter.js";
 import { DecafLabel } from "./form-elements/label/DecafLabel.js";
 import { DecafFieldError } from "./form-elements/error-message/DecafFieldError.js";
 import { DecafInputField } from "./form-elements/input-field/DecafInputField.js";
@@ -40,93 +43,119 @@ import { DecafGrid } from "./layout/grid/DecafGrid.js";
 import { DecafFlex } from "./layout/flex/DecafFlex.js";
 import { DecafCol } from "./layout/col/DecafCol.js";
 import { DecafTab } from "./tab/DecafTab.js";
-import { RgxList } from "./list/RgxList.js";
-import { RgxListItem } from "./list-item/RgxListItem.js";
+import { DecafList } from "./list/DecafList.js";
+import { DecafListItem } from "./list-item/DecafListItem.js";
 import { DecafModal } from "./modal/DecafModal.js";
 import { DecafModalConfirm } from "./modal/DecafModalConfirm.js";
 import { DecafOffcanvas } from "./offcanvas/DecafOffcanvas.js";
 import { DecafToast } from "./toast/DecafToast.js";
 import { RgxModelBuilder } from "./model-builder/RgxModelBuilder.js";
-import { RgxModelRenderer } from "./model-renderer/RgxModelRenderer.js";
 import { DecafProgress } from "./progress/DecafProgress.js";
 import { DecafRenderer } from "./renderer/DecafRenderer.js";
-import { RgxPagination } from "./pagination/RgxPagination.js";
-import { RgxSearchbar } from "./searchbar/RgxSearchbar.js";
+import { DecafPagination } from "./pagination/DecafPagination.js";
+import { DecafSearchbar } from "./searchbar/DecafSearchbar.js";
+import { DecafSection } from "./section/DecafSection.js";
 import { DecafSpinner } from "./spinner/DecafSpinner.js";
-import { RgxSteppedForm } from "./stepped-form/RgxSteppedForm.js";
-import { RgxTable } from "./table/RgxTable.js";
+import { DecafTable } from "./table/DecafTable.js";
+import { DecafEditableTable } from "./editable-table/DecafEditableTable.js";
 import { DecafText } from "../text/DecafText.js";
 import { DecafLogo } from "./utils/logo/DecafLogo.js";
+import { DecafPage } from "./page/DecafPage.js";
+import { DecafHeader } from "./structure/header/DecafHeader.js";
+import { DecafShell } from "./structure/shell/DecafShell.js";
+import { DecafMenu } from "./menu/DecafMenu.js";
+import { DecafMenuList } from "./menu/DecafMenuList.js";
+import { DecafIMenu } from "./imenu/DecafIMenu.js";
+import { DecafLangToggleButton } from "./utils/lang-toggle/DecafLangToggleButton.js";
+import { DecafThemeToggleButton } from "./utils/theme-toggle/DecafThemeToggleButton.js";
+import { DecafNotFound } from "./utils/not-found/DecafNotFound.js";
 
-let registered = false;
 
 /**
- * @description Registers the library's built-in components with the registry.
- * @summary Maps every default component to its `ngx-decaf-*` tag so rendered
- * configurations can resolve them by name. The work runs at most once per
- * process; subsequent calls are no-ops.
+ * @description Registers the library's built-in components with the rendering engine.
+ * @summary Registers the 68 entries of the typed default component table through the strict
+ * `RgxRenderingEngine.registerComponent(tag, component, { kind })` API with explicit kinds
+ * (16 `field` and 52 `display`: `ngx-decaf-image*`, `ngx-decaf-dropdown*`, `ngx-decaf-tooltip`
+ * and `ngx-decaf-visible-when` stay unregistered). Registering the same component again is a
+ * no-op, so repeated calls and calls after `RgxComponentRegistry.clear()` restore every entry.
+ * A different component already registered under a default tag is refused by the strict
+ * registry. The table is built per call so component references resolve when registration runs.
  * @returns {void}
+ * @throws {InternalError} When a different component is already registered under a default tag.
  * @memberOf module:for-react
  */
 export function registerDefaultComponents(): void {
-  if (registered) return;
-  RgxComponentRegistry.register("ngx-decaf-alert", DecafAlert);
-  RgxComponentRegistry.register("ngx-decaf-badge", DecafBadge);
-  RgxComponentRegistry.register("ngx-decaf-button", DecafButton);
-  RgxComponentRegistry.register("ngx-decaf-card", DecafCard);
-  RgxComponentRegistry.register("ngx-decaf-card-title", DecafCardTitle);
-  RgxComponentRegistry.register("ngx-decaf-card-subtitle", DecafCardSubtitle);
-  RgxComponentRegistry.register("ngx-decaf-card-description", DecafCardDescription);
-  RgxComponentRegistry.register("ngx-decaf-card-meta", DecafCardMeta);
-  RgxComponentRegistry.register("ngx-decaf-component-renderer", RgxComponentRenderer);
-  RgxComponentRegistry.register("ngx-decaf-container", DecafContainer);
-  RgxComponentRegistry.register("ngx-decaf-crud-field", RgxCrudField);
-  RgxComponentRegistry.register("ngx-decaf-crud-form", RgxCrudForm);
-  RgxComponentRegistry.register("ngx-decaf-dashboard", RgxDashboard);
-  RgxComponentRegistry.register("ngx-decaf-empty-state", DecafEmptyState);
-  RgxComponentRegistry.register("ngx-decaf-fieldset", RgxFieldset);
-  RgxComponentRegistry.register("ngx-decaf-file-upload", RgxFileUpload);
-  RgxComponentRegistry.register("ngx-decaf-filter", RgxFilter);
-  RgxComponentRegistry.register("ngx-decaf-label", DecafLabel);
-  RgxComponentRegistry.register("ngx-decaf-field-error", DecafFieldError);
-  RgxComponentRegistry.register("ngx-decaf-input", DecafInputField);
-  RgxComponentRegistry.register("ngx-decaf-password-field", DecafPasswordField);
-  RgxComponentRegistry.register("ngx-decaf-text-area", DecafTextArea);
-  RgxComponentRegistry.register("ngx-decaf-pin", DecafPin);
-  RgxComponentRegistry.register("ngx-decaf-checkbox", DecafCheckbox);
-  RgxComponentRegistry.register("ngx-decaf-radio", DecafRadio);
-  RgxComponentRegistry.register("ngx-decaf-range", DecafRange);
-  RgxComponentRegistry.register("ngx-decaf-select", DecafSelect);
-  RgxComponentRegistry.register("ngx-decaf-multi-select", DecafMultiSelect);
-  RgxComponentRegistry.register("ngx-decaf-multi-input", DecafMultiInput);
-  RgxComponentRegistry.register("ngx-decaf-date-picker", DecafDatePicker);
-  RgxComponentRegistry.register("ngx-decaf-time-picker", DecafTimePicker);
-  RgxComponentRegistry.register("ngx-decaf-file-input", DecafFileInput);
-  RgxComponentRegistry.register("ngx-decaf-folder-input", DecafFolderInput);
-  RgxComponentRegistry.register("ngx-decaf-icon", DecafIcon);
-  RgxComponentRegistry.register("ngx-decaf-link", DecafLink);
-  RgxComponentRegistry.register("ngx-decaf-loading", DecafLoading);
-  RgxComponentRegistry.register("ngx-decaf-logo", DecafLogo);
-  RgxComponentRegistry.register("ngx-decaf-layout", DecafLayout);
-  RgxComponentRegistry.register("ngx-decaf-grid", DecafGrid);
-  RgxComponentRegistry.register("ngx-decaf-flex", DecafFlex);
-  RgxComponentRegistry.register("ngx-decaf-col", DecafCol);
-  RgxComponentRegistry.register("ngx-decaf-list", RgxList);
-  RgxComponentRegistry.register("ngx-decaf-list-item", RgxListItem);
-  RgxComponentRegistry.register("ngx-decaf-modal", DecafModal);
-  RgxComponentRegistry.register("ngx-decaf-modal-confirm", DecafModalConfirm);
-  RgxComponentRegistry.register("ngx-decaf-offcanvas", DecafOffcanvas);
-  RgxComponentRegistry.register("ngx-decaf-toast", DecafToast);
-  RgxComponentRegistry.register("ngx-decaf-model-builder", RgxModelBuilder);
-  RgxComponentRegistry.register("ngx-decaf-model-renderer", RgxModelRenderer);
-  RgxComponentRegistry.register("ngx-decaf-progress", DecafProgress);
-  RgxComponentRegistry.register("ngx-decaf-renderer", DecafRenderer);
-  RgxComponentRegistry.register("ngx-decaf-pagination", RgxPagination);
-  RgxComponentRegistry.register("ngx-decaf-searchbar", RgxSearchbar);
-  RgxComponentRegistry.register("ngx-decaf-spinner", DecafSpinner);
-  RgxComponentRegistry.register("ngx-decaf-stepped-form", RgxSteppedForm);
-  RgxComponentRegistry.register("ngx-decaf-table", RgxTable);
-  RgxComponentRegistry.register("ngx-decaf-tab", DecafTab);
-  RgxComponentRegistry.register("ngx-decaf-text", DecafText);
-  registered = true;
+  const DEFAULT_COMPONENTS: ReadonlyArray<[string, ComponentType<any>, RgxComponentKind]> = [
+    ["ngx-decaf-add-properties", DecafAddProperties, "display"],
+    ["ngx-decaf-alert", DecafAlert, "display"],
+    ["ngx-decaf-badge", DecafBadge, "display"],
+    ["ngx-decaf-button", DecafButton, "display"],
+    ["ngx-decaf-card", DecafCard, "display"],
+    ["ngx-decaf-card-title", DecafCardTitle, "display"],
+    ["ngx-decaf-card-subtitle", DecafCardSubtitle, "display"],
+    ["ngx-decaf-card-description", DecafCardDescription, "display"],
+    ["ngx-decaf-card-meta", DecafCardMeta, "display"],
+    ["ngx-decaf-container", DecafContainer, "display"],
+    ["ngx-decaf-crud-field", DecafCrudField, "field"],
+    ["ngx-decaf-crud-form", DecafCrudForm, "display"],
+    ["ngx-decaf-crud-wizard", DecafCrudWizard, "display"],
+    ["ngx-decaf-dashboard", RgxDashboard, "display"],
+    ["ngx-decaf-empty-state", DecafEmptyState, "display"],
+    ["ngx-decaf-fieldset", DecafFieldset, "display"],
+    ["ngx-decaf-file-upload", DecafFileUpload, "field"],
+    ["ngx-decaf-filter", DecafFilter, "display"],
+    ["ngx-decaf-label", DecafLabel, "display"],
+    ["ngx-decaf-field-error", DecafFieldError, "display"],
+    ["ngx-decaf-input", DecafInputField, "field"],
+    ["ngx-decaf-password-field", DecafPasswordField, "field"],
+    ["ngx-decaf-text-area", DecafTextArea, "field"],
+    ["ngx-decaf-pin", DecafPin, "field"],
+    ["ngx-decaf-checkbox", DecafCheckbox, "field"],
+    ["ngx-decaf-radio", DecafRadio, "field"],
+    ["ngx-decaf-range", DecafRange, "field"],
+    ["ngx-decaf-select", DecafSelect, "field"],
+    ["ngx-decaf-multi-select", DecafMultiSelect, "field"],
+    ["ngx-decaf-multi-input", DecafMultiInput, "field"],
+    ["ngx-decaf-date-picker", DecafDatePicker, "field"],
+    ["ngx-decaf-time-picker", DecafTimePicker, "field"],
+    ["ngx-decaf-file-input", DecafFileInput, "field"],
+    ["ngx-decaf-folder-input", DecafFolderInput, "field"],
+    ["ngx-decaf-icon", DecafIcon, "display"],
+    ["ngx-decaf-link", DecafLink, "display"],
+    ["ngx-decaf-loading", DecafLoading, "display"],
+    ["ngx-decaf-logo", DecafLogo, "display"],
+    ["ngx-decaf-layout", DecafLayout, "display"],
+    ["ngx-decaf-grid", DecafGrid, "display"],
+    ["ngx-decaf-flex", DecafFlex, "display"],
+    ["ngx-decaf-col", DecafCol, "display"],
+    ["ngx-decaf-list", DecafList, "display"],
+    ["ngx-decaf-list-item", DecafListItem, "display"],
+    ["ngx-decaf-modal", DecafModal, "display"],
+    ["ngx-decaf-modal-confirm", DecafModalConfirm, "display"],
+    ["ngx-decaf-offcanvas", DecafOffcanvas, "display"],
+    ["ngx-decaf-toast", DecafToast, "display"],
+    ["ngx-decaf-model-builder", RgxModelBuilder, "display"],
+    ["ngx-decaf-progress", DecafProgress, "display"],
+    ["ngx-decaf-renderer", DecafRenderer, "display"],
+    ["ngx-decaf-pagination", DecafPagination, "display"],
+    ["ngx-decaf-searchbar", DecafSearchbar, "display"],
+    ["ngx-decaf-section", DecafSection, "display"],
+    ["ngx-decaf-spinner", DecafSpinner, "display"],
+    ["ngx-decaf-table", DecafTable, "display"],
+    ["ngx-decaf-editable-table", DecafEditableTable, "display"],
+    ["ngx-decaf-tab", DecafTab, "display"],
+    ["ngx-decaf-text", DecafText, "display"],
+    ["ngx-decaf-page", DecafPage, "display"],
+    ["ngx-decaf-header", DecafHeader, "display"],
+    ["ngx-decaf-shell", DecafShell, "display"],
+    ["ngx-decaf-menu", DecafMenu, "display"],
+    ["ngx-decaf-menu-list", DecafMenuList, "display"],
+    ["ngx-decaf-imenu", DecafIMenu, "display"],
+    ["ngx-decaf-lang-toggle-button", DecafLangToggleButton, "display"],
+    ["ngx-decaf-theme-toggle-button", DecafThemeToggleButton, "display"],
+    ["ngx-decaf-not-found", DecafNotFound, "display"],
+  ];
+  for (const [tag, component, kind] of DEFAULT_COMPONENTS) {
+    RgxRenderingEngine.registerComponent(tag, component, { kind });
+  }
 }

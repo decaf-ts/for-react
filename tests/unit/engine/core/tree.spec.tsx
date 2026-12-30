@@ -349,13 +349,21 @@ describe("render tree rules", () => {
     expect(mounted?.root?.findComponent("a")).toBeDefined();
   });
 
-  it("does not leak the hiddenOn prop on the legacy render path", () => {
+  it("does not leak the hiddenOn prop on the request render path", () => {
     RgxRenderingEngine.registerComponent(LEGACY_CAPTURE_TAG, LegacyCaptureField, {
       kind: "field",
     });
     legacyProps.length = 0;
-    const engine = getRgxRenderingEngine();
-    render(<>{engine.render(new LegacyHiddenOnModel())}</>);
+    render(
+      <TreeHost
+        request={{
+          id: "legacy-hidden-on",
+          source: { kind: "model", model: new LegacyHiddenOnModel() },
+          operation: OperationKeys.UPDATE,
+        }}
+        onTree={() => undefined}
+      />
+    );
     expect(legacyProps.length).toBeGreaterThan(0);
     expect("hiddenOn" in legacyProps[0]).toBe(false);
   });

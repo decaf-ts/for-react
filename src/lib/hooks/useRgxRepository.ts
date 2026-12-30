@@ -194,7 +194,8 @@ function createInitialState<M extends Model>(
  * @description React hook replacing the reference repository directive.
  * @summary The hook owns its state with React state/refs, exposes plain option and result fields
  * and keeps its methods as stable closures over the latest refs. Repository observation is
- * idempotent per hook and cleaned up on unmount.
+ * idempotent per hook and cleaned up on unmount. Changes to the `model`, `modelName` or `modelId`
+ * options re-resolve the repository context and refresh the exposed state after mount.
  * @template M - Model type handled by the hook.
  * @param {IRgxRepositoryOptions<M>} [options={}] - Repository options and callbacks.
  * @return {IRgxRepository<M>} The repository hook surface.
@@ -209,6 +210,15 @@ export function useRgxRepository<M extends Model = Model>(
   );
   const optionsRef = useRef(options);
   optionsRef.current = options;
+  const previousSourceRef = useRef<{
+    model: IRgxRepositoryOptions<M>["model"];
+    modelName?: string;
+    modelId?: PrimaryKeyType;
+  }>({
+    model: options.model,
+    modelName: options.modelName,
+    modelId: options.modelId,
+  });
   const apiRef = useRef<IRgxRepository<M>>(undefined as never);
   const observerRef = useRef<Observer | undefined>(undefined);
   const unsubscribeRef = useRef<(() => void) | undefined>(undefined);
@@ -608,6 +618,48 @@ export function useRgxRepository<M extends Model = Model>(
       if (resolveRepository()) rerender();
     }
   }, [resolveRepository, rerender]);
+
+  useEffect(() => {
+    const previous = previousSourceRef.current;
+    const opts = optionsRef.current;
+    const previousModel = previous.model;
+    const currentModel = opts.model;
+    const modelChanged =
+      currentModel !== previousModel &&
+      !(
+        currentModel instanceof Model &&
+        previousModel instanceof Model &&
+        currentModel.constructor === previousModel.constructor
+      );
+    const changed =
+      modelChanged ||
+      opts.modelName !== previous.modelName ||
+      opts.modelId !== previous.modelId;
+    previousSourceRef.current = {
+      model: opts.model,
+      modelName: opts.modelName,
+      modelId: opts.modelId,
+    };
+    if (!changed) return;
+    const state = stateRef.current;
+    if (modelChanged) {
+      state.model = opts.model;
+    }
+    if (opts.modelName !== previous.modelName) {
+      state.modelName = opts.modelName;
+    }
+    if (opts.modelId !== previous.modelId) {
+      state.modelId = opts.modelId ?? "";
+    }
+    resolveRepository();
+    rerender();
+  }, [
+    options.model,
+    options.modelName,
+    options.modelId,
+    resolveRepository,
+    rerender,
+  ]);
 
   useEffect(() => {
     return () => {

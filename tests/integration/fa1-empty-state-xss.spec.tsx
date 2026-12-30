@@ -7,8 +7,8 @@
  * `dangerouslySetInnerHTML`.
  *
  * These probes assert the POST-FIX behaviour required by SAA-1811:
- *   - `RgxList` subtitle interpolation  (`RgxList.tsx` search branch)
- *   - `RgxTable` subtitle interpolation (`RgxTable.tsx` search branch)
+ *   - `DecafList` subtitle interpolation  (`DecafList.tsx` search branch)
+ *   - `DecafTable` subtitle interpolation (`DecafTable.tsx` search branch)
  *   - `DecafEmptyState` subtitle interpolation (`DecafEmptyState.tsx` search path)
  *
  * The assertion is behavioural: no executable node/attribute may exist in the
@@ -17,8 +17,8 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { DecafEmptyState } from "../../src/lib/components/empty-state/DecafEmptyState";
-import { RgxList } from "../../src/lib/components/list/RgxList";
-import { RgxTable } from "../../src/lib/components/table/RgxTable";
+import { DecafList } from "../../src/lib/components/list/DecafList";
+import { DecafTable } from "../../src/lib/components/table/DecafTable";
 import { I18nLoader } from "../../src/lib/i18n/Loader";
 
 const PAYLOAD = `<img src=x onerror=alert(document.domain)>`;
@@ -27,12 +27,16 @@ const BREAKOUT_PAYLOAD = `"><img src=x onerror=alert(document.domain)>`;
 
 type WindowWithFlag = Window & { __fa1Executed?: boolean };
 
-function expectInertEmptyState(container: HTMLElement, payload: string): void {
+function expectInertEmptyState(
+  container: HTMLElement,
+  payload: string,
+  selector = "p[role='heading']"
+): void {
   expect(container.querySelector("script")).toBeNull();
   expect(container.querySelector("[onerror]")).toBeNull();
   expect(container.querySelector("[onload]")).toBeNull();
 
-  const subtitle = container.querySelector("p[role='heading']");
+  const subtitle = container.querySelector(selector);
   expect(subtitle).toBeTruthy();
   const sink = subtitle as HTMLElement;
   expect(sink.querySelector("img")).toBeNull();
@@ -52,12 +56,13 @@ function expectInertEmptyState(container: HTMLElement, payload: string): void {
   expect((window as WindowWithFlag).__fa1Executed).toBeFalsy();
 }
 
-function typeSearch(value: string): void {
+async function typeSearch(value: string): Promise<void> {
   fireEvent.change(screen.getByPlaceholderText("Search"), {
     target: { value },
   });
-  act(() => {
+  await act(async () => {
     jest.advanceTimersByTime(600);
+    await Promise.resolve();
   });
 }
 
@@ -70,22 +75,24 @@ describe("[SAA-1803 F1] FA-1 empty-state search subtitle XSS regression (for-rea
     jest.useRealTimers();
   });
 
-  it("RgxList renders the search value in the empty-state subtitle as inert text", () => {
+  it("DecafList renders the search value in the empty-state subtitle as inert text", async () => {
     jest.useFakeTimers();
     const { container } = render(
-      <RgxList data={[]} enableFilter={false} />
+      <DecafList customSource data={[]} searchbarPlaceholder="Search" />
     );
 
-    typeSearch(PAYLOAD);
+    await typeSearch(PAYLOAD);
 
-    expectInertEmptyState(container, PAYLOAD);
+    expectInertEmptyState(container, PAYLOAD, ".dcf-list-empty-subtitle");
   });
 
-  it("RgxTable renders the search value in the empty-state subtitle as inert text", () => {
+  it("DecafTable renders the search value in the empty-state subtitle as inert text", async () => {
     jest.useFakeTimers();
-    const { container } = render(<RgxTable data={[]} />);
+    const { container } = render(
+      <DecafTable customSource data={[]} searchbarPlaceholder="Search" />
+    );
 
-    typeSearch(PAYLOAD);
+    await typeSearch(PAYLOAD);
 
     expectInertEmptyState(container, PAYLOAD);
   });

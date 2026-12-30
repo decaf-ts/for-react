@@ -639,8 +639,11 @@ export class RenderTree {
       session.parentProps = { pages: props["pages"] };
     }
 
+    const hasPath =
+      typeof props["path"] === "string" && props["path"].length > 0;
     if (
       parent &&
+      hasPath &&
       session.formGroup !== undefined &&
       !parentReadonly &&
       !(legacy && operation === OperationKeys.UPDATE)

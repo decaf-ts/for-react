@@ -6,6 +6,7 @@ import { OperationKeys } from '@decaf-ts/db-decorators';
 import { Model, model, type ModelArg } from '@decaf-ts/decorator-validation';
 import { uilistmodel, uimodel } from '@decaf-ts/ui-decorators';
 import { RgxRenderingEngine } from '../../../../src/lib/engine/RgxRenderingEngine';
+import { toReactRoutes } from '../../../../src/lib/engine/routes';
 
 @model()
 @uimodel('app-support-form')
@@ -28,6 +29,14 @@ class SupportFormListModel extends Model {
 @uilistmodel('app-support-row')
 class SupportListOnlyModel extends Model {
   constructor(args: ModelArg<SupportListOnlyModel> = {}) {
+    super(args);
+  }
+}
+
+@model()
+@uimodel('app-support-form', { operation: OperationKeys.READ })
+class SupportFixedOperationModel extends Model {
+  constructor(args: ModelArg<SupportFixedOperationModel> = {}) {
     super(args);
   }
 }
@@ -61,4 +70,21 @@ describe('model support contract', () => {
     expect(RgxRenderingEngine.resolveModelComponent(SupportBareModel)).toBeUndefined();
   });
 
+  it('expands list-only models to CRUD routes and keeps fixed-operation and form-only models single through toReactRoutes', () => {
+    const pageComponent = () => null;
+    const routes = toReactRoutes(
+      [
+        { path: 'list-only', model: SupportListOnlyModel },
+        { path: 'fixed-operation', model: SupportFixedOperationModel },
+        { path: 'form-only', model: SupportFormModel },
+      ],
+      { pageComponent }
+    );
+    const childPaths = routes[0].children?.map((route) =>
+      route.index ? '' : route.path
+    );
+    expect(childPaths).toEqual(['', ':operation', ':operation/:modelId']);
+    expect(routes[1].children).toBeUndefined();
+    expect(routes[2].children).toBeUndefined();
+  });
 });

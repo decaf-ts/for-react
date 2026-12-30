@@ -3,8 +3,9 @@ import { uielement, uimodel } from "@decaf-ts/ui-decorators";
 import { getRgxRenderingEngine } from "../../src/lib/engine/RgxRenderingEngine";
 import { RgxComponentRegistry } from "../../src/lib/engine/ComponentRegistry";
 import { RgxFormService } from "../../src/lib/engine/RgxFormService";
+import { RgxFormGroup } from "../../src/lib/engine/form-controls";
 import { registerDefaultComponents } from "../../src/lib/components/register-defaults";
-import { RgxModelRenderer } from "../../src/lib/components/model-renderer/RgxModelRenderer";
+import { DecafRenderer } from "../../src/lib/components/renderer/DecafRenderer";
 import { fireEvent, render, screen } from "@testing-library/react";
 
 @uimodel("ngx-decaf-crud-form")
@@ -47,10 +48,7 @@ describe("dynamic model rendering", () => {
   });
 
   it("renders a model through the engine and the component registry", async () => {
-    const engine = getRgxRenderingEngine();
-    const node = engine.render(new TestUser(), {});
-    render(<div data-testid="host">{node}</div>);
-    expect(screen.getByTestId("host")).toBeInTheDocument();
+    render(<DecafRenderer model={new TestUser()} />);
 
     const nameInput = screen.getByLabelText(/Name/) as HTMLInputElement;
     const emailInput = screen.getByLabelText(/Email/) as HTMLInputElement;
@@ -68,11 +66,13 @@ describe("dynamic model rendering", () => {
     fireEvent.change(emailInput, { target: { value: "jane@example.com" } });
     expect(emailInput).toHaveValue("jane@example.com");
 
-    expect(screen.getByRole("button", { name: /Submit/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /create|submit/i })
+    ).toBeInTheDocument();
   });
 
-  it("renders a model instance through RgxModelRenderer", () => {
-    render(<RgxModelRenderer model={new TestUser()} />);
+  it("renders a model instance through DecafRenderer", () => {
+    render(<DecafRenderer model={new TestUser()} />);
     expect(screen.getByText("Name")).toBeInTheDocument();
     expect(screen.getByText("Email")).toBeInTheDocument();
   });
@@ -87,10 +87,11 @@ describe("dynamic model rendering", () => {
       "ngx-decaf-card-subtitle",
       "ngx-decaf-card-description",
       "ngx-decaf-card-meta",
-      "ngx-decaf-component-renderer",
+      "ngx-decaf-add-properties",
       "ngx-decaf-container",
       "ngx-decaf-crud-field",
       "ngx-decaf-crud-form",
+      "ngx-decaf-crud-wizard",
       "ngx-decaf-dashboard",
       "ngx-decaf-empty-state",
       "ngx-decaf-fieldset",
@@ -128,15 +129,24 @@ describe("dynamic model rendering", () => {
       "ngx-decaf-offcanvas",
       "ngx-decaf-toast",
       "ngx-decaf-model-builder",
-      "ngx-decaf-model-renderer",
       "ngx-decaf-pagination",
       "ngx-decaf-progress",
       "ngx-decaf-searchbar",
+      "ngx-decaf-section",
       "ngx-decaf-spinner",
-      "ngx-decaf-stepped-form",
       "ngx-decaf-tab",
       "ngx-decaf-table",
+      "ngx-decaf-editable-table",
       "ngx-decaf-text",
+      "ngx-decaf-page",
+      "ngx-decaf-header",
+      "ngx-decaf-shell",
+      "ngx-decaf-menu",
+      "ngx-decaf-menu-list",
+      "ngx-decaf-imenu",
+      "ngx-decaf-lang-toggle-button",
+      "ngx-decaf-theme-toggle-button",
+      "ngx-decaf-not-found",
     ];
     expected.forEach((tag) => {
       expect(RgxComponentRegistry.get(tag)).toBeDefined();
@@ -144,9 +154,13 @@ describe("dynamic model rendering", () => {
   });
 
   it("keeps form state in the shared form service", () => {
-    const form = RgxFormService.get("metadata-form");
-    form.addFormControl({ name: "name", type: "text", value: "John" });
-    form.setValue("name", "Jane");
-    expect(form.getParsedData().name).toBe("Jane");
+    const form = new RgxFormGroup();
+    RgxFormService.addControlFromProps(form, {
+      name: "name",
+      type: "text",
+      value: "John",
+    });
+    form.get("name")!.setValue("Jane");
+    expect(RgxFormService.getFormData(form).name).toBe("Jane");
   });
 });

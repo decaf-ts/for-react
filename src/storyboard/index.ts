@@ -1,13 +1,13 @@
 /**
  * @namespace storyboard
  * @description Named `./storyboard` subpath export of `@decaf-ts/for-react`.
- * @summary Guided storyboard tutorial surface: the {@link StoryboardTutorial}
- * React host component, the module-singleton
- * {@link StoryboardTutorialStore} with its `useSyncExternalStore` hooks, the
- * framework-agnostic {@link StoryboardTutorialEngine}, the completion resolver
- * and detector, and the pluggable fade/highlight focus and bubble message
- * strategies. Importing this subpath adds no runtime dependency of its own.
- * The public surface is re-exported from `public-api.ts`.
+ * @summary Guided storyboard tutorial entry re-exporting the public surface from
+ * `public-api.ts` with no side effects: importing this subpath never registers a tag or mutates
+ * host state. Hosts call `registerStoryboardComponents()` explicitly when the rendering engine
+ * must resolve the `ngx-decaf-storyboard-tutorial` selector. The surface exposes the
+ * {@link DecafStoryboardTutorial} host component, the {@link StoryboardTutorialService}
+ * singleton, factory and hooks, the framework-agnostic {@link StoryboardTutorialEngine}, and the
+ * pluggable focus/message strategies with their serialization helpers.
  * @memberOf module:for-react
  */
 export * from "./public-api.js";

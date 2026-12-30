@@ -175,7 +175,6 @@ export interface ControlFieldProps extends RgxCrudFieldProps {
   path?: string;
   childOf?: string;
   defaultValue?: unknown;
-  childrenDefinitions?: FieldDefinition<any>[];
   validateFn?: ControlValidator;
 }
 

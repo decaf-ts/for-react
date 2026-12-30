@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { OperationKeys } from "@decaf-ts/db-decorators";
-import { RgxModelRenderer } from "../../src/lib";
+import { DecafRenderer } from "../../src/lib";
 import { CardTitle } from "../components/CardTitle";
 import { SteppedForm } from "../forms/SteppedForm";
 import "../models/CategoryModel";
@@ -13,7 +13,7 @@ export function StepsFormPage() {
       <h2 id="steps-form-title" className="app-visually-hidden">
         Stepped form
       </h2>
-      <RgxModelRenderer
+      <DecafRenderer
         model={model}
         globals={{ operation: OperationKeys.CREATE }}
       />

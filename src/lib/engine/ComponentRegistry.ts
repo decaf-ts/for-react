@@ -33,30 +33,15 @@ export interface IRgxRegisterComponentOptions {
 }
 
 /**
- * @description Simple registry that maps component tags to React components.
+ * @description Strict registry that maps component tags to React components and their kind.
  * @summary `RgxComponentRegistry` enables the rendering engine to look up components
- * at runtime by tag name. Components should be registered during application boot.
- * The strict engine API (`RgxRenderingEngine.registerComponent`) and the legacy
- * `register` share this map; `register` keeps replacing silently until R16.
+ * at runtime by tag name. Registration goes through `RgxRenderingEngine.registerComponent`,
+ * which delegates to {@link RgxComponentRegistry.registerStrict}: a different component under a
+ * used tag is refused unless `override` is set, registering the same component twice is a
+ * no-op, and `kind` defaults to `display`.
  */
 export class RgxComponentRegistry {
   private static registry = new Map<string, IRgxComponentEntry>();
-
-  /**
-   * @description Registers a component implementation for the provided tag.
-   * @summary Legacy registration: silently replaces an existing entry and keeps its kind.
-   * @param tag Component tag as defined in the decorator metadata.
-   * @param component React component implementation.
-   */
-  static register<T extends React.ComponentType<any>>(tag: string, component: T): T {
-    const existing = this.registry.get(tag);
-    this.registry.set(tag, {
-      tag,
-      component,
-      kind: existing?.kind ?? "display",
-    });
-    return component;
-  }
 
   /**
    * @description Strict registration used by `RgxRenderingEngine.registerComponent`.
@@ -87,7 +72,7 @@ export class RgxComponentRegistry {
 
   /**
    * @description Fetches the component implementation for a tag.
-   * @param tag Component tag that was provided to {@link register}.
+   * @param tag Component tag that was provided to {@link registerStrict}.
    */
   static get(tag: string): React.ComponentType<any> | undefined {
     return this.registry.get(tag)?.component;

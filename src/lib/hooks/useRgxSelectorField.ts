@@ -86,7 +86,11 @@ export function useRgxSelectorField(
   options: IRgxSelectorFieldOptions = {}
 ): IRgxSelectorField {
   const { optionMapper, options: selectOptions, compareWith } = options;
-  const field = useRgxField(options);
+  // The selector inherits the same additive session fallback as the field hook.
+  const field = useRgxField({
+    ...options,
+    formGroup: options.formGroup ?? options.node?.session?.formGroup,
+  });
   const { translate } = useRgxServices();
   const subscribeTranslate = useCallback(
     (listener: () => void) => translate.subscribe(listener),

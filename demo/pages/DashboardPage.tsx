@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { OperationKeys } from "@decaf-ts/db-decorators";
-import { RgxModelRenderer } from "../../src/lib";
+import { DecafRenderer } from "../../src/lib";
 import { CardTitle } from "../components/CardTitle";
 import { DashboardLayout } from "../layouts/Dashboard";
 import "../models/EmployeeModel";
@@ -18,7 +18,7 @@ export function DashboardPage() {
         Dashboard
       </h2>
       <div className="app-dashboard-layout">
-        <RgxModelRenderer
+        <DecafRenderer
           model={model}
           globals={{ operation: OperationKeys.CREATE }}
         />

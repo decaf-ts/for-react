@@ -1,11 +1,10 @@
 import React, { useMemo, useState } from "react";
 import "dhtmlx-gantt/codebase/dhtmlxgantt.css";
-import "../../src/gantt/components/gantt/gantt.css";
+import "../../src/gantt/gantt.vendor.css";
 import {
-  Gantt,
+  DecafGantt,
   type GanttBarTemplateContext,
   type GanttConfig,
-  type GanttLocaleName,
   type GanttTaskDateChangeEvent,
   type GanttTaskSelectionEvent,
   type GanttViewScale,
@@ -68,13 +67,13 @@ const INITIAL_TASKS: DemoTask[] = [
   },
 ];
 
-const LOCALES: readonly { value: GanttLocaleName; label: string }[] = [
+const LOCALES: readonly { value: string; label: string }[] = [
   { value: "en", label: "English" },
   { value: "de", label: "Deutsch" },
-  { value: "jp", label: "日本語" },
+  { value: "ja", label: "日本語" },
   { value: "ru", label: "Русский" },
-  { value: "cn", label: "简体中文" },
-  { value: "zh_tw", label: "繁體中文" },
+  { value: "zh", label: "简体中文" },
+  { value: "zh-Hant", label: "繁體中文" },
 ];
 
 export function GanttPage() {
@@ -84,7 +83,7 @@ export function GanttPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [viewType, setViewType] = useState<GanttViewScale>("week");
-  const [locale, setLocale] = useState<GanttLocaleName>("en");
+  const [locale, setLocale] = useState<string>("en");
   const [lastEvent, setLastEvent] = useState("No Gantt event yet.");
 
   const config = useMemo<GanttConfig<DemoTask>>(
@@ -104,8 +103,11 @@ export function GanttPage() {
   );
 
   const onSelected = (event: GanttTaskSelectionEvent<DemoTask>) => {
-    setSelectedId(event.taskId);
     setLastEvent(`taskSelected: ${event.taskId}`);
+  };
+
+  const onSelectedIdChange = (id: string | null) => {
+    setSelectedId(id);
   };
 
   const onEditRequested = (event: GanttTaskSelectionEvent<DemoTask>) => {
@@ -141,10 +143,12 @@ export function GanttPage() {
     setLastEvent("Gantt demo reset.");
   };
 
-  const renderBar = (context: GanttBarTemplateContext<DemoTask>) =>
-    `${context.title} · ${context.progressPercent}%${
-      context.milestone ? " · milestone" : ""
-    }`;
+  const renderBar = (context: GanttBarTemplateContext<DemoTask>) => (
+    <span>
+      {context.title} · {context.progressPercent}%
+      {context.milestone ? " · milestone" : ""}
+    </span>
+  );
 
   return (
     <section className="app-page gantt-page" aria-labelledby="gantt-title">
@@ -198,7 +202,7 @@ export function GanttPage() {
           <select
             data-testid="gantt-locale"
             value={locale}
-            onChange={(event) => setLocale(event.target.value as GanttLocaleName)}
+            onChange={(event) => setLocale(event.target.value)}
           >
             {LOCALES.map((entry) => (
               <option key={entry.value} value={entry.value}>
@@ -213,7 +217,7 @@ export function GanttPage() {
       </div>
 
       <div data-testid="gantt-timeline">
-        <Gantt<DemoTask>
+        <DecafGantt<DemoTask>
           items={tasks}
           config={config}
           selectedId={selectedId}
@@ -228,6 +232,7 @@ export function GanttPage() {
             setViewType(next);
             setLastEvent(`viewTypeChange: ${next}`);
           }}
+          onSelectedIdChange={onSelectedIdChange}
           onTaskSelected={onSelected}
           onTaskEditRequested={onEditRequested}
           onTaskDateChanged={onDateChanged}

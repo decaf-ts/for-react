@@ -6,7 +6,7 @@
  * exports use. Importing the `./charts` subpath runs this once.
  */
 
-import { RgxComponentRegistry } from "../lib/engine/ComponentRegistry.js";
+import { RgxRenderingEngine } from "../lib/engine/RgxRenderingEngine.js";
 import {
   BarChart,
   BaseChart,
@@ -26,10 +26,20 @@ let registered = false;
  */
 export function registerChartComponents(): void {
   if (registered) return;
-  RgxComponentRegistry.register("ngx-decaf-chart", BaseChart);
-  RgxComponentRegistry.register("ngx-decaf-line-chart", LineChart);
-  RgxComponentRegistry.register("ngx-decaf-bar-chart", BarChart);
-  RgxComponentRegistry.register("ngx-decaf-pie-chart", PieChart);
-  RgxComponentRegistry.register("ngx-decaf-scatter-chart", ScatterChart);
+  RgxRenderingEngine.registerComponent("ngx-decaf-chart", BaseChart, {
+    kind: "display",
+  });
+  RgxRenderingEngine.registerComponent("ngx-decaf-line-chart", LineChart, {
+    kind: "display",
+  });
+  RgxRenderingEngine.registerComponent("ngx-decaf-bar-chart", BarChart, {
+    kind: "display",
+  });
+  RgxRenderingEngine.registerComponent("ngx-decaf-pie-chart", PieChart, {
+    kind: "display",
+  });
+  RgxRenderingEngine.registerComponent("ngx-decaf-scatter-chart", ScatterChart, {
+    kind: "display",
+  });
   registered = true;
 }

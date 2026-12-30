@@ -117,14 +117,24 @@ describe("component registry", () => {
     expect(RgxRenderingEngine.components()).toEqual(first);
   });
 
-  it("keeps the legacy register behaviour on the same map", () => {
+  it("removes the legacy silent register API", () => {
+    expect(
+      (RgxComponentRegistry as unknown as Record<string, unknown>)["register"]
+    ).toBeUndefined();
     RgxRenderingEngine.registerComponent("ngx-decaf-core-legacy", DisplayComp);
     expect(() =>
-      RgxComponentRegistry.register("ngx-decaf-core-legacy", ReplacementComp)
-    ).not.toThrow();
+      RgxRenderingEngine.registerComponent(
+        "ngx-decaf-core-legacy",
+        ReplacementComp
+      )
+    ).toThrow(
+      new InternalError(
+        "Component already registered under ngx-decaf-core-legacy"
+      )
+    );
     expect(
       RgxRenderingEngine.components("ngx-decaf-core-legacy").component
-    ).toBe(ReplacementComp);
+    ).toBe(DisplayComp);
   });
 
   it("rejects a request that cannot be resolved", () => {

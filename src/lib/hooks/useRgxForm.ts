@@ -111,7 +111,9 @@ export function useRgxForm(options: IRgxFormOptions = {}): IRgxForm {
   } = options;
   const { router } = useRgxServices();
   const isFormOperation = checkFormOperation(operation);
-  const effectiveFormGroup = isFormOperation ? formGroup : undefined;
+  // Additive session fallback: the engine stores the root form group on the session.
+  const resolvedFormGroup = formGroup ?? node?.session?.formGroup;
+  const effectiveFormGroup = isFormOperation ? resolvedFormGroup : undefined;
 
   const getFormArrayIndex = (index: number): RgxFormParent | undefined => {
     if (multiple && !(effectiveFormGroup instanceof RgxFormArray))
@@ -186,7 +188,7 @@ export function useRgxForm(options: IRgxFormOptions = {}): IRgxForm {
     const isValid = RgxFormService.validateFields(form);
     if (!isValid) {
       const errors = getFormErrors(form as RgxFormGroup);
-      getLogger("RgxFormDirective").warn(
+      getLogger("useRgxForm").warn(
         `Form is invalid. Please correct the errors and try again. ${JSON.stringify(errors)}`
       );
       RgxFormService.enableAllGroupControls(form);

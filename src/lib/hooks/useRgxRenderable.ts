@@ -31,6 +31,8 @@ import type {
   IRgxRenderSession,
 } from "../engine/interfaces.js";
 import { RgxRenderNode, RgxRenderSession } from "../engine/render-tree.js";
+import { RgxComponentRegistry } from "../engine/ComponentRegistry.js";
+import { resolveModelComponent } from "../engine/model-resolution.js";
 import {
   getRgxRenderingEngine,
   RgxRenderingEngine,
@@ -364,9 +366,14 @@ export function useRgxRenderable(
     definitionNode = definitionCacheRef.current.node;
   }
 
+  const tagIsRegistered = (
+    candidate: string | ComponentType | undefined
+  ): boolean =>
+    typeof candidate !== "string" || !!RgxComponentRegistry.get(candidate);
+
   let request: IRgxRenderRequest | undefined;
   if (definition) {
-    if (!parentSession) {
+    if (!parentSession && tagIsRegistered(definition.tag)) {
       request = {
         id: options.id ?? "rgx-renderable-definition",
         source: {
@@ -383,7 +390,16 @@ export function useRgxRenderable(
       };
     }
   } else if (modelSource) {
-    if (!waiting && effectiveModel !== undefined) {
+    if (
+      !waiting &&
+      effectiveModel !== undefined &&
+      tagIsRegistered(
+        resolveModelComponent(effectiveModel as Model, {
+          explicitTag: tag,
+          operation,
+        })
+      )
+    ) {
       request = {
         id: options.id ?? "rgx-renderable",
         source: { kind: "model", model: effectiveModel },
@@ -395,7 +411,7 @@ export function useRgxRenderable(
         sink,
       };
     }
-  } else if (useComponentSource && tag) {
+  } else if (useComponentSource && tag && tagIsRegistered(tag)) {
     request = {
       id: options.id ?? "rgx-renderable",
       source: {

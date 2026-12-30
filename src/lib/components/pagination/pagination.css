@@ -1,0 +1,81 @@
+.dcf-paginator-container {
+  margin-bottom: 1rem;
+}
+
+.dcf-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  padding: 0.5rem 0;
+  list-style: none;
+}
+
+.dcf-pagination.dcf-bookmark-pagination {
+  justify-content: flex-end;
+  margin: 1.5rem 0;
+}
+
+.dcf-pagination > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--dcf-control-height);
+  height: var(--dcf-control-height);
+  font-size: calc(var(--dcf-control-height) * 7 / 18);
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  color: var(--dcf-color-gray-7);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    color 0.15s ease-in-out,
+    background-color 0.15s ease-in-out;
+}
+
+.dcf-pagination > *:hover:not(.dcf-active):not(.dcf-disabled) {
+  background: var(--dcf-color-gray-2);
+}
+
+.dcf-pagination > *.dcf-disabled {
+  pointer-events: none;
+  touch-action: none;
+  cursor: text;
+  opacity: 0.5;
+}
+
+/* active page: hover's fill in primary at 20% alpha */
+.dcf-pagination > *.dcf-active {
+  pointer-events: none;
+  touch-action: none;
+  background: rgba(var(--dcf-color-primary-rgb), 0.2);
+}
+
+.dcf-pagination .page-item {
+  font-weight: inherit;
+  text-decoration: inherit;
+}
+
+.dcf-palette-dark .dcf-pagination > * {
+  color: var(--dcf-color-gray-3);
+}
+
+.dcf-palette-dark .dcf-pagination > *:hover:not(.dcf-active):not(.dcf-disabled) {
+  background: rgba(var(--dcf-color-contrast-white-rgb), 0.05);
+}
+
+.dcf-pagination-resume {
+  margin: 1rem 0;
+  text-align: center;
+}
+
+.dcf-nav {
+  column-gap: 0.25em;
+}
+
+.dcf-nav .ti {
+  position: relative;
+  top: 1px;
+}

@@ -1,0 +1,28 @@
+/**
+ * Structural styles for DecafHeader.
+ *
+ * Colors come from Tailwind utilities in the template (with explicit `dark:` variants), so this
+ * sheet only owns layout the utilities cannot express cleanly on the host/shell pair.
+ */
+header.dcf-header {
+  width: 100%;
+  min-height: var(--dcf-shell-header-height, 4rem);
+  box-sizing: border-box;
+}
+
+/* Buttons rendered inside the header keep the clear-fill icon-button footprint. */
+header.dcf-header .dcf-header-menu-toggle,
+header.dcf-header .dcf-header-back-button {
+  flex: none;
+}
+
+/* The searchbar hides below the xl breakpoint via the template's hidden/xl:block utilities. */
+header.dcf-header .dcf-header-search {
+  min-width: 0;
+}
+
+/* Below the menu breakpoint the imenu is an overlay drawer reached from this header button;
+   at/above it the split pane is visible and the imenu keeps its own pin control. */
+.split-pane-visible .dcf-header-menu-toggle {
+  display: none;
+}

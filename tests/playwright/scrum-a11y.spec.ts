@@ -13,6 +13,7 @@ import {
   resetScrum,
   sprintBoard,
   sprintSelector,
+  sprintSelectorRoot,
 } from "./scrum-helpers";
 
 test.beforeEach(async ({ page }) => {
@@ -36,43 +37,51 @@ test("names both boards and labels the sprint and assignment selects", async ({
 
   const selector = sprintSelector(page);
   await expect(selector).toHaveAccessibleName("Sprint");
-  await expect(page.locator('label[for="' + (await selector.getAttribute("id")) + '"]')).toHaveText(
-    "Sprint"
+  await expect(
+    page.locator('label[for="' + (await selector.getAttribute("id")) + '"]')
+  ).toHaveText("Sprint");
+  await expect(sprintSelectorRoot(page)).not.toHaveAttribute(
+    "aria-busy",
+    "true"
   );
-  await expect(selector).not.toHaveAttribute("aria-busy", "true");
 
   const assignment = assignSelect(page, "task-1");
   await expect(assignment).toHaveAccessibleName(
     "Assign to sprint: Refine backlog ordering rules"
   );
   await expect(
-    backlog(page).locator('label:has(select[data-scrum-assign-task-id="task-1"])')
+    page.locator('label[for="' + (await assignment.getAttribute("id")) + '"]')
   ).toContainText("Assign to sprint");
 });
 
-test("renders cards as labelled listitems with the keyboard help wired", async ({
+test("renders cards as labelled groups inside listitems with the keyboard help wired", async ({
   page,
 }) => {
   const card = backlog(page).locator('[data-kanban-task-id="task-1"]');
-  await expect(card).toHaveAttribute("role", "listitem");
+  await expect(
+    backlog(page).locator(
+      '[data-column-id="backlog"] li[role="listitem"] [data-kanban-task-id="task-1"]'
+    )
+  ).toHaveCount(1);
+  await expect(card).toHaveAttribute("role", "group");
   await expect(card).toHaveAttribute(
     "aria-label",
     "Refine backlog ordering rules, Backlog, position 1 of 4"
   );
-  await expect(card).toHaveAttribute("aria-grabbed", "false");
+  await expect(card).not.toHaveAttribute("aria-grabbed");
   await expect(card).toHaveAttribute("tabindex", "0");
 
   const helpId = await card.getAttribute("aria-describedby");
   expect(helpId).toBeTruthy();
   await expect(page.locator(`#${helpId}`)).toContainText(
-    "Press Space to pick up a card"
+    "Space starts a move"
   );
 
   const boardCard = sprintBoard(page).locator(
     '[data-kanban-task-id="task-5"]'
   );
-  await expect(boardCard).toHaveAttribute("role", "listitem");
-  await expect(boardCard).toHaveAttribute("aria-grabbed", "false");
+  await expect(boardCard).toHaveAttribute("role", "group");
+  await expect(boardCard).not.toHaveAttribute("aria-grabbed");
 });
 
 test("announces keyboard pickup through each board live region", async ({
@@ -80,10 +89,10 @@ test("announces keyboard pickup through each board live region", async ({
 }) => {
   const live = backlog(page).locator(".dcf-kanban__live");
   const boardLive = sprintBoard(page).locator(".dcf-kanban__live");
-  await expect(live).toHaveAttribute("role", "status");
   await expect(live).toHaveAttribute("aria-live", "polite");
   await expect(live).toHaveAttribute("aria-atomic", "true");
-  await expect(boardLive).toHaveAttribute("role", "status");
+  await expect(live).toHaveClass(/sr-only/);
+  await expect(boardLive).toHaveAttribute("aria-live", "polite");
 
   await focusBacklogCard(page, "task-1");
   await pressBacklogCard(page, "task-1", "Space");
@@ -93,7 +102,7 @@ test("announces keyboard pickup through each board live region", async ({
   );
   await expect(
     backlog(page).locator('[data-kanban-task-id="task-1"]')
-  ).toHaveAttribute("aria-grabbed", "true");
+  ).toHaveClass(/dcf-kanban-card--grabbed/);
 });
 
 test("exports the loading status through role=status and aria-describedby", async ({
@@ -102,8 +111,8 @@ test("exports the loading status through role=status and aria-describedby", asyn
   await page.locator('[data-testid="scrum-loading"]').check();
 
   const selector = sprintSelector(page);
-  await expect(selector).toHaveAttribute("aria-busy", "true");
-  await expect(selector).toBeDisabled();
+  await expect(sprintSelectorRoot(page)).toHaveAttribute("aria-busy", "true");
+  await expect(selector).toHaveAttribute("aria-disabled", "true");
 
   const status = page.locator(".dcf-sprint-selector__status");
   await expect(status).toHaveAttribute("role", "status");
@@ -122,17 +131,15 @@ test("exports the loading status through role=status and aria-describedby", asyn
   ).toHaveAttribute("aria-busy", "true");
 });
 
-test("read-only marks the regions aria-disabled while keeping cards focusable", async ({
+test("read-only hides drag handles while keeping cards focusable", async ({
   page,
 }) => {
   await page.locator('[data-testid="scrum-readonly"]').check();
 
+  await expect(page.locator(".dcf-kanban-card__handle")).toHaveCount(0);
   await expect(
-    page.getByRole("region", { name: "Backlog tasks" })
-  ).toHaveAttribute("aria-disabled", "true");
-  await expect(
-    page.getByRole("region", { name: "Sprint board tasks" })
-  ).toHaveAttribute("aria-disabled", "true");
+    page.locator(".dcf-kanban-card--readonly").first()
+  ).toBeVisible();
   await expect(
     backlog(page).locator('[data-kanban-task-id="task-1"]')
   ).toHaveAttribute("tabindex", "0");

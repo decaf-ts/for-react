@@ -1,12 +1,12 @@
 /**
  * @file Demo page for the `@decaf-ts/for-react/calendar` subpath.
- * @description Exercises {@link Calendar} with host-owned month and selection
+ * @description Exercises {@link DecafCalendar} with host-owned month and selection
  * state, host-owned event markers and page-level i18n, showing that the
  * component itself is prop-driven.
  */
 import React, { useCallback, useMemo, useState } from "react";
 import {
-  Calendar,
+  DecafCalendar,
   toDateKey,
   type CalendarEvent,
   type CalendarMonthChangeEvent,
@@ -24,7 +24,7 @@ const COLORS = ["#2563eb", "#0f766e", "#b45309", "#7c3aed"];
 /**
  * @description Interactive demo of the controlled calendar component.
  * @summary Resolves the application language and label strings at the page
- * level, passes them to {@link Calendar} as plain props, applies the emitted
+ * level, passes them to {@link DecafCalendar} as plain props, applies the emitted
  * selection and month requests to its own state, and lists the events of the
  * selected day.
  * @returns {React.ReactElement} The calendar demo page.
@@ -115,11 +115,11 @@ export function CalendarPage() {
           className="calendar-page__panel"
           aria-label={translate("calendar.demo_label")}
         >
-          <Calendar
+          <DecafCalendar
             year={year}
             month={month}
             selectedDate={selectedDate}
-            events={events}
+            calendarEvents={events}
             today={todayKey}
             locale={currentLanguage}
             label={translate("calendar.label")}
@@ -127,7 +127,7 @@ export function CalendarPage() {
             nextMonthLabel={translate("calendar.next_month")}
             todayLabel={translate("calendar.today")}
             onDateSelected={handleSelection}
-            onMonthChange={handleMonthChange}
+            onMonthNavigate={handleMonthChange}
           />
         </section>
 

@@ -1,29 +1,34 @@
 /**
+ * @module calendar/public-api
  * @description Public surface of the `@decaf-ts/for-react/calendar` subpath.
- * @summary Re-exports the controlled {@link Calendar} component and its
- * `CalendarComponent`/`RgxCalendar` aliases, the public prop and event types,
- * the pure month-grid and label helpers, and the locale resolution helpers
- * documented under the `calendar` namespace.
+ * @summary Exports the sixteen runtime names - {@link DecafCalendar},
+ * {@link registerCalendarComponents}, {@link calendarTheme} and the thirteen date helpers -
+ * plus the calendar prop, theme and payload types.
  */
-export { Calendar, CalendarComponent, RgxCalendar } from "./Calendar.js";
+export { DecafCalendar } from "./components/calendar/DecafCalendar.js";
+export type { DecafCalendarProps } from "./components/calendar/DecafCalendar.js";
+export { registerCalendarComponents } from "./register-calendar.js";
+export { calendarTheme } from "./components/calendar/theme.js";
 export type {
   CalendarDay,
   CalendarEvent,
   CalendarMonthChangeEvent,
   CalendarMonthDirection,
   CalendarMonthGridOptions,
-  CalendarProps,
+  CalendarRangeSelectionEvent,
+  CalendarSelectedRange,
   CalendarSelectionEvent,
+  CalendarSelectionMode,
   CalendarWeek,
   CalendarWeekday,
   CalendarWeekdayLabel,
-} from "./calendar.types.js";
+  ICalendarTheme,
+} from "./components/calendar/theme.js";
 export {
-  MAX_EVENT_MARKERS,
   addDaysToDateKey,
   buildMonthGrid,
-  dayAriaLabel,
-  eventMarkers,
+  compareDateKeys,
+  dateKeyInRange,
   formatDayLabel,
   formatMonthTitle,
   groupEventsByDate,
@@ -34,7 +39,3 @@ export {
   weekdayIndexOf,
   weekdayLabels,
 } from "./calendar.utils.js";
-export {
-  normalizeCalendarLocaleTag,
-  resolveDateFnsLocale,
-} from "./calendar.locales.js";

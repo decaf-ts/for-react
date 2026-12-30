@@ -1,14 +1,13 @@
 /**
  * @file Demo page for the `@decaf-ts/for-react/barcode` subpath.
- * @description Exercises {@link Barcode}, {@link renderBarcodeSvg} and
- * {@link BarcodeTypes} with a live payload, symbology picker and scale control.
+ * @description Exercises {@link DecafBarcode} and {@link BarcodeTypes} with a
+ * live payload, symbology picker and scale control.
  */
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import {
-  Barcode,
+  DecafBarcode,
   BarcodeTypes,
   type BarcodeType,
-  renderBarcodeSvg,
 } from "../../src/barcode";
 import { useTranslate } from "../../src/lib";
 import { CardTitle } from "../components/CardTitle";
@@ -16,15 +15,10 @@ import { CardTitle } from "../components/CardTitle";
 const DEFAULT_PAYLOAD = "DECAF-1234-5678";
 const SYMBOLOGIES: BarcodeType[] = Object.values(BarcodeTypes);
 
-interface RenderedBarcode {
-  markup: string | null;
-  error: boolean;
-}
-
 /**
- * @description Interactive demo of the barcode helpers and component.
+ * @description Interactive demo of the barcode component.
  * @summary Lets a visitor edit the payload, switch symbology and scale, and see
- * either the rendered barcode or the encoded/validation error state.
+ * the validated barcode, empty state or encoded/validation error state.
  * @returns {React.ReactElement} The barcode demo page.
  */
 export function BarcodePage() {
@@ -34,22 +28,6 @@ export function BarcodePage() {
     BarcodeTypes.datamatrix
   );
   const [scale, setScale] = useState(4);
-
-  const rendered = useMemo<RenderedBarcode>(() => {
-    const value = payload.trim();
-    if (!value) return { markup: null, error: false };
-    try {
-      return {
-        markup: renderBarcodeSvg(value, {
-          bcid: symbology,
-          options: { scale } as never,
-        }),
-        error: false,
-      };
-    } catch {
-      return { markup: null, error: true };
-    }
-  }, [payload, symbology, scale]);
 
   const onPayloadChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
     setPayload(event.target.value);
@@ -132,32 +110,16 @@ export function BarcodePage() {
         </section>
 
         <section className="barcode-page__preview" aria-live="polite">
-          {rendered.markup ? (
-            <>
-              <Barcode
-                text={payload.trim()}
-                bcid={symbology}
-                options={{ scale } as never}
-                className="barcode-page__canvas"
-                ariaLabel={translate("barcode.preview_aria")}
-              />
-              <p className="barcode-page__meta" data-testid="barcode-chars">
-                {translate("barcode.char_count", { count: payload.length })}
-              </p>
-            </>
-          ) : rendered.error ? (
-            <p
-              className="barcode-page__error"
-              data-testid="barcode-error"
-              role="alert"
-            >
-              {translate("barcode.error")}
-            </p>
-          ) : (
-            <p className="barcode-page__empty" data-testid="barcode-empty">
-              {translate("barcode.empty")}
-            </p>
-          )}
+          <DecafBarcode
+            value={payload.trim()}
+            type={symbology}
+            options={{ scale }}
+            className="barcode-page__canvas"
+            label={translate("barcode.preview_aria")}
+          />
+          <p className="barcode-page__meta" data-testid="barcode-chars">
+            {translate("barcode.char_count", { count: payload.length })}
+          </p>
         </section>
       </div>
     </section>

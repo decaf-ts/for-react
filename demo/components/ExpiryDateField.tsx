@@ -1,10 +1,8 @@
-import React, { useEffect, useState } from "react";
-import type { RgxFormService } from "../../src/lib";
+import React, { useState } from "react";
 import { useTranslate } from "../../src/lib";
 
 export interface ExpiryDateFieldProps {
   name?: string;
-  formProvider: RgxFormService;
   locale?: string;
 }
 
@@ -48,16 +46,11 @@ export function revertGs1ToDateValue(
 
 export function ExpiryDateField({
   name = "expiryDate",
-  formProvider,
   locale = "expiry",
 }: ExpiryDateFieldProps) {
   const translate = useTranslate();
   const [enableDaySelection, setEnableDaySelection] = useState(true);
   const [value, setValue] = useState("");
-
-  useEffect(() => {
-    formProvider.setValue(name, value);
-  }, [formProvider, name, value]);
 
   const gs1Value = value ? parseCalendarInputValue(value, enableDaySelection) : "";
 

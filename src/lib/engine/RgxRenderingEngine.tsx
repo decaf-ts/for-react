@@ -1,4 +1,3 @@
-import React from "react";
 import type { ComponentType } from "react";
 import { Metadata, type Constructor } from "@decaf-ts/decoration";
 import { InternalError, OperationKeys } from "@decaf-ts/db-decorators";
@@ -7,7 +6,6 @@ import type {
   DecafComponent,
   DecafSpinnerOptions,
   DecafToastOptions,
-  FieldDefinition,
   FieldProperties,
   IDecafModal,
   IDecafRouter,
@@ -22,8 +20,6 @@ import {
   type IRgxComponentEntry,
   type IRgxRegisterComponentOptions,
 } from "./ComponentRegistry.js";
-import { ControlFieldProps } from "./types.js";
-import { RgxFormService } from "./RgxFormService.js";
 import type { RgxFormParent } from "./form-controls.js";
 import { ReactEngineKeys } from "./constants.js";
 import {
@@ -57,22 +53,15 @@ import {
 import { getRgxToast } from "../utils/RgxToast.js";
 import { getRgxSpinner } from "../utils/RgxSpinner.js";
 
-function generateRendererId() {
-  return Math.random().toString(36).replace(".", "");
-}
-
 /**
  * @description React implementation of the decaf rendering engine.
- * @summary Translates decaf field definitions into React elements by resolving
- * components from {@link RgxComponentRegistry} and wiring each field to an
- * {@link RgxFormService} instance. Nested field definitions are rendered
- * recursively, inheriting the parent renderer identifier.
+ * @summary Normalizes render requests into sessions and pure render trees,
+ * resolving components from {@link RgxComponentRegistry} and wiring each field
+ * to the session-owned form store.
  * @memberOf module:for-react
  */
-export class RgxRenderingEngine extends RenderingEngine<
-  FieldProperties,
-  React.ReactNode
-> {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export class RgxRenderingEngine extends (RenderingEngine as any) {
   /**
    * @description Props key holding the `@hideOn` operations stamped by `toFieldDefinition`.
    * @summary Engine-internal: read only by the legacy readonly rule; never an authored prop.
@@ -297,7 +286,7 @@ export class RgxRenderingEngine extends RenderingEngine<
    * @return {ResolvedFieldDefinition<FieldProperties>} The resolved definition.
    * @protected
    */
-  protected override toFieldDefinition<M extends Model>(
+  protected toFieldDefinition<M extends Model>(
     model: M,
     globalProps?: Record<string, unknown>,
     generateId?: boolean
@@ -591,7 +580,7 @@ export class RgxRenderingEngine extends RenderingEngine<
     this.initialized = true;
   }
 
-  override router(): IDecafRouter {
+  router(): IDecafRouter {
     return defaultRouterService as unknown as IDecafRouter;
   }
 
@@ -602,7 +591,7 @@ export class RgxRenderingEngine extends RenderingEngine<
    * @param {DecafToastOptions} options - Toast configuration applied on first creation.
    * @return {Promise<IDecafToast>} The `RgxToast` singleton.
    */
-  override async getToast(options: DecafToastOptions): Promise<IDecafToast> {
+  async getToast(options: DecafToastOptions): Promise<IDecafToast> {
     return getRgxToast(options);
   }
 
@@ -613,7 +602,7 @@ export class RgxRenderingEngine extends RenderingEngine<
    * @param {DecafSpinnerOptions} options - Loading overlay configuration applied on first creation.
    * @return {Promise<IDecafSpinner>} The `RgxSpinner` singleton.
    */
-  override async getSpinner(
+  async getSpinner(
     options: DecafSpinnerOptions
   ): Promise<IDecafSpinner> {
     return getRgxSpinner(options);
@@ -629,7 +618,7 @@ export class RgxRenderingEngine extends RenderingEngine<
    * @return {Promise<IDecafModal>} The presented modal adapter.
    * @throws {InternalError} When no `document` is available to mount the modal.
    */
-  override async getModal<C extends DecafComponent<Model>>(
+  async getModal<C extends DecafComponent<Model>>(
     component: Partial<C>
   ): Promise<IDecafModal> {
     if (typeof document === "undefined") {
@@ -641,9 +630,12 @@ export class RgxRenderingEngine extends RenderingEngine<
     const globals = { ...((inputs["globals"] as KeyValue | undefined) ?? {}) };
     if (!globals["operation"]) globals["operation"] = OperationKeys.CREATE;
     inputs["globals"] = globals;
-    const { presentModal } = await import(
-      "../components/modal/modal.helpers.js"
-    );
+    const modalHelpersModule = "../components/modal/modal.helpers.js";
+    const modalHelpersSpecifier =
+      typeof __filename !== "undefined" && __filename.endsWith(".cjs")
+        ? modalHelpersModule.replace(/\.js$/, ".cjs")
+        : modalHelpersModule;
+    const { presentModal } = await import(modalHelpersSpecifier);
     const modal = await presentModal(inputs as never);
     if (!modal) {
       throw new InternalError(
@@ -651,158 +643,6 @@ export class RgxRenderingEngine extends RenderingEngine<
       );
     }
     return modal;
-  }
-
-  private renderChildren(
-    children: FieldDefinition<ControlFieldProps>[] | undefined,
-    parentRendererId: string,
-    inheritedHidden: boolean = false
-  ) {
-    if (!children?.length) return null;
-    return children.map((child) => {
-      const childRendererId =
-        child.rendererId ??
-        RgxFormService.mountFormIdPath(parentRendererId, child.props.childOf);
-      return this.renderFieldDefinition(
-        {
-          ...child,
-          rendererId: childRendererId,
-        },
-        inheritedHidden
-      );
-    });
-  }
-
-  /**
-   * @description Renders a single field definition.
-   * @summary Delegates to {@link RgxRenderingEngine#renderFieldDefinition} so
-   * callers can use the generic engine API to produce React output.
-   * @param {FieldDefinition<ControlFieldProps>} def - Field definition to render.
-   * @param {boolean} [inheritedHidden=false] - Whether an ancestor was hidden by a boolean `hidden` flag; passed through to {@link RgxRenderingEngine#renderFieldDefinition}.
-   * @returns {React.ReactNode} The rendered React node, or `null` when the tag
-   * is unregistered.
-   */
-  fromFieldDefinition(
-    def: FieldDefinition<ControlFieldProps>,
-    inheritedHidden: boolean = false
-  ): React.ReactNode {
-    return this.renderFieldDefinition(def, inheritedHidden);
-  }
-
-  /**
-   * @description Renders a field definition and registers it with its form service.
-   * @summary Resolves the target component, attaches a form provider and
-   * control metadata, and recursively renders any child definitions. Returns
-   * `null` when no component is registered for the definition's tag.
-   * @param {FieldDefinition<ControlFieldProps>} def - Field definition to render.
-   * @param {boolean} [inheritedHidden=false] - Whether an ancestor was hidden by
-   * a boolean `hidden` flag; descendants inherit it for form participation.
-   * @returns {React.ReactNode} The rendered React element or `null`.
-   */
-  renderFieldDefinition(
-    def: FieldDefinition<ControlFieldProps>,
-    inheritedHidden: boolean = false
-  ): React.ReactNode {
-    if ((def as { renderSatisfied?: boolean }).renderSatisfied === false)
-      return null;
-    const rendererId = def.rendererId || generateRendererId();
-    const form = RgxFormService.get(rendererId);
-    const propsFromDef = { ...(def.props || {}) } as KeyValue;
-    const definitionChildren =
-      (propsFromDef[
-        ReactEngineKeys.CHILDREN_DEFINITIONS
-      ] as FieldDefinition<ControlFieldProps>[]) ||
-      (propsFromDef[
-        ReactEngineKeys.CHILDREN
-      ] as FieldDefinition<ControlFieldProps>[]) ||
-      (def.children as FieldDefinition<ControlFieldProps>[]) ||
-      [];
-    delete propsFromDef[ReactEngineKeys.CHILDREN];
-    delete propsFromDef[RgxRenderingEngine.HIDDEN_ON_KEY];
-    let componentProps: ControlFieldProps = {
-      ...(propsFromDef as ControlFieldProps),
-      formProvider: form,
-      childrenDefinitions: definitionChildren,
-    };
-
-    // Contract v2: the engine resolved visibility once into
-    // `props.visibility.hidden` and never emits the authored `hidden` input or
-    // a per-render gate union. Read that single boolean here.
-    const defProps = (def.props || {}) as Partial<
-      import("@decaf-ts/ui-decorators").FieldProperties
-    >;
-    const includeHidden = defProps.includeHidden === true;
-    const ownHidden = defProps.visibility?.hidden === true;
-    // A hidden ancestor (or this node) keeps the subtree visually hidden; the
-    // `includeHidden` opt-in only restores form participation, it does not
-    // reveal the field.
-    const visualHidden = inheritedHidden || ownHidden;
-    // Option B: hidden-but-rendered definitions stay in the tree but do not
-    // register a form control unless the explicit `includeHidden` opt-in is set.
-    const definitionHidden = !includeHidden && visualHidden;
-    if (definitionHidden) {
-      form.registerHiddenControl(defProps.path || defProps.name);
-    } else {
-      form.clearHiddenControl(defProps.path || defProps.name);
-    }
-
-    if (
-      !definitionHidden &&
-      (componentProps.path || componentProps.name)
-    ) {
-      componentProps = form.addFormControl(componentProps);
-    }
-
-    const Component = RgxComponentRegistry.get(def.tag);
-    if (!Component) {
-      console.warn(`Component ${def.tag} not found on registry`);
-      return null;
-    }
-
-    const children = this.renderChildren(
-      def.children as FieldDefinition<ControlFieldProps>[],
-      rendererId,
-      definitionHidden
-    );
-    const key = [
-      rendererId,
-      componentProps.path || componentProps.name || def.tag,
-    ].join(".");
-
-    const rendered = (
-      <Component key={key} {...componentProps}>
-        {children}
-      </Component>
-    );
-
-    if (visualHidden)
-      return (
-        <div key={`${key}.hidden`} hidden>
-          {rendered}
-        </div>
-      );
-
-    return rendered;
-  }
-
-  /**
-   * @description Converts a model into a field definition and renders it.
-   * @summary Builds the definition through the inherited `toFieldDefinition`
-   * helper, merging optional global props, then renders the resulting tree.
-   * @param {Model} model - Model instance to render.
-   * @param {Record<string, unknown>} [globalProps] - Optional props applied to
-   * the generated definition.
-   * @returns {React.ReactNode} The rendered React node for the model.
-   */
-  render<M extends Model>(
-    model: M,
-    globalProps: Record<string, unknown> = {}
-  ): React.ReactNode {
-    const def = this.toFieldDefinition(
-      model,
-      globalProps
-    ) as unknown as FieldDefinition<ControlFieldProps>;
-    return this.renderFieldDefinition(def);
   }
 }
 

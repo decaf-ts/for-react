@@ -1,51 +1,31 @@
-export {
-  CronSelector,
-  CronSelectorComponent,
-  RgxCronSelector,
-} from "./CronSelector.js";
-export type {
-  CronSelectorFormControlLike,
-  CronSelectorHandle,
-  CronSelectorProps,
-} from "./CronSelector.js";
-
-export {
-  CronBuilder,
-  CronBuilderComponent,
-  RgxCronBuilder,
-} from "./CronBuilder.js";
-export type { CronBuilderHandle, CronBuilderProps } from "./CronBuilder.js";
-
-export {
-  CronSelectorField,
-  CronSelectorFieldComponent,
-  RgxCronSelectorField,
-  registerCronComponents,
-} from "./CronSelectorField.js";
-export type { CronSelectorFieldProps } from "./CronSelectorField.js";
-
+/**
+ * @description Public surface of the `@decaf-ts/for-react/cron` subpath.
+ * @summary Re-exports the visual cron builder, its form-field adapter, both theme maps and the
+ * explicit registration helper. `cronstrue` stays an optional peer behind the internal lazy
+ * loader, so importing this entry does not load it or register any component.
+ * @memberOf module:for-react.cron
+ */
 export {
   CRON_FIELD_KEYS,
   DEFAULT_CRON,
   DEFAULT_FIELD_VALUES,
-  DEFAULT_SCHEDULE,
-  HOUR_INTERVALS,
-  WEEKDAY_OPTIONS,
-  buildCronFromFields,
-  createTimedCron,
-  describeCronValue,
-  extractTime,
-  fieldsFromCron,
-  isModeHidden,
+  cronBuilderTheme,
   parseIntervalValue,
-  resolveCronLocale,
-  scheduleToCron,
-  splitTime,
-  visibleModes,
-} from "./cron-utils.js";
+} from "./components/cron-builder/theme.js";
 export type {
   CronFieldKey,
-  CronSchedule,
-  ScheduleMode,
-  WeekdayOption,
-} from "./cron-utils.js";
+  ICronBuilderTheme,
+} from "./components/cron-builder/theme.js";
+export { DecafCronBuilder } from "./components/cron-builder/DecafCronBuilder.js";
+export type { DecafCronBuilderProps } from "./components/cron-builder/DecafCronBuilder.js";
+export {
+  cronSelectorFieldTheme,
+} from "./components/cron-selector-field/theme.js";
+export type {
+  ICronSelectorFieldTheme,
+} from "./components/cron-selector-field/theme.js";
+export { DecafCronSelectorField } from "./components/cron-selector-field/DecafCronSelectorField.js";
+export type {
+  DecafCronSelectorFieldProps,
+} from "./components/cron-selector-field/DecafCronSelectorField.js";
+export { registerCronComponents } from "./register-cron.js";

@@ -19,7 +19,7 @@ import type { Model } from "@decaf-ts/decorator-validation";
 import { useTranslate } from "../../services/RgxContext.js";
 import { useRgxBase } from "../../hooks/useRgxBase.js";
 import { resolveModelComponent } from "../../engine/model-resolution.js";
-import { RgxComponentRenderer } from "../component-renderer/RgxComponentRenderer.js";
+import { DecafRenderer } from "../renderer/DecafRenderer.js";
 import { DecafButton } from "../button/DecafButton.js";
 import { DecafIcon } from "../icon/DecafIcon.js";
 import { mergeTheme, type ThemeOverride } from "../../utils/helpers.js";
@@ -663,13 +663,13 @@ export function DecafOffcanvas(
           {children}
           {model ? (
             resolvedModelTag ? (
-              <RgxComponentRenderer
+              <DecafRenderer
                 tag={resolvedModelTag as string}
                 globals={rendererGlobals}
               />
             ) : null
           ) : tag ? (
-            <RgxComponentRenderer tag={tag} globals={rendererGlobals} />
+            <DecafRenderer tag={tag} globals={rendererGlobals} />
           ) : null}
           {isEmpty ? (
             <p className={resolvedTheme.empty}>

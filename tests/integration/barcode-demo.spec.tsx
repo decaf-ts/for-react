@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { BarcodePage } from "../../demo/pages/BarcodePage";
 import { I18nLoader } from "../../src/lib/i18n/Loader";
 
@@ -18,11 +18,23 @@ const BARCODE_TRANSLATIONS = {
   empty: "Enter a payload to render a barcode.",
 };
 
+const COMPONENT_BARCODE_TRANSLATIONS = {
+  label: "Barcode",
+  error: "Unable to render this barcode.",
+  empty: "Enter a value to render a barcode.",
+};
+
 beforeAll(() => {
+  const current = I18nLoader.cache["en"] || {};
   I18nLoader.cache["en"] = {
-    ...(I18nLoader.cache["en"] || {}),
+    ...current,
+    component: {
+      ...(current.component || {}),
+      barcode: COMPONENT_BARCODE_TRANSLATIONS,
+      loading: { loading: "Loading..." },
+    },
     barcode: BARCODE_TRANSLATIONS,
-    menu: { ...(I18nLoader.cache["en"]?.menu || {}), barcode: "Barcode" },
+    menu: { ...(current.menu || {}), barcode: "Barcode" },
   };
 });
 
@@ -31,64 +43,81 @@ function preview(): HTMLElement | null {
 }
 
 function previewMarkup(): string {
-  const host = preview();
-  return host ? host.innerHTML : "";
+  const svg = preview()?.querySelector("svg");
+  return svg ? svg.outerHTML : "";
+}
+
+function previewLabel(): string | null {
+  return preview()
+    ?.querySelector('[role="img"]')
+    ?.getAttribute("aria-label") ?? null;
+}
+
+async function waitForSvg(): Promise<void> {
+  await waitFor(() =>
+    expect(previewMarkup()).toMatch(/^<svg[\s\S]*<\/svg>$/)
+  );
 }
 
 describe("Barcode demo page — end to end", () => {
-  it("renders the default DataMatrix payload as validated SVG", () => {
+  it("renders the default DataMatrix payload as validated SVG", async () => {
     render(<BarcodePage />);
 
     expect(preview()).not.toBeNull();
-    expect(previewMarkup()).toMatch(/^<svg[\s\S]*<\/svg>$/);
-    expect(preview()?.getAttribute("aria-label")).toBe(
-      "Rendered barcode preview"
-    );
     expect(screen.getByTestId("barcode-chars").textContent).toContain(
       "15 characters"
     );
+    await waitForSvg();
+    expect(previewLabel()).toBe("Rendered barcode preview");
+    expect(preview()?.querySelectorAll("svg")).toHaveLength(1);
   });
 
-  it("re-renders the SVG when the payload changes", () => {
+  it("re-renders the SVG when the payload changes", async () => {
     render(<BarcodePage />);
+    await waitForSvg();
     const initial = previewMarkup();
 
     fireEvent.change(screen.getByTestId("barcode-payload"), {
       target: { value: "NEW-PAYLOAD-0001" },
     });
 
+    await waitFor(() => expect(previewMarkup()).not.toBe(initial));
     expect(previewMarkup()).toContain("<svg");
-    expect(previewMarkup()).not.toBe(initial);
     expect(screen.getByTestId("barcode-chars").textContent).toContain(
       "16 characters"
     );
   });
 
-  it("re-renders the SVG when the symbology changes", () => {
+  it("re-renders the SVG when the symbology changes", async () => {
     render(<BarcodePage />);
+    await waitForSvg();
     const dataMatrix = previewMarkup();
 
     fireEvent.change(screen.getByTestId("barcode-symbology"), {
       target: { value: "qrcode" },
     });
 
+    await waitFor(() => expect(previewMarkup()).not.toBe(dataMatrix));
     expect(previewMarkup()).toContain("<svg");
-    expect(previewMarkup()).not.toBe(dataMatrix);
   });
 
-  it("clears the preview for an empty payload", () => {
+  it("shows the empty state for an empty payload", async () => {
     render(<BarcodePage />);
+    await waitForSvg();
 
     fireEvent.change(screen.getByTestId("barcode-payload"), {
       target: { value: "   " },
     });
 
-    expect(preview()).toBeNull();
-    expect(screen.getByTestId("barcode-empty")).toBeInTheDocument();
+    expect(
+      await screen.findByText(COMPONENT_BARCODE_TRANSLATIONS.empty)
+    ).toBeInTheDocument();
+    await waitFor(() => expect(previewMarkup()).toBe(""));
   });
 
-  it("shows the error state when the payload cannot be encoded", () => {
+  it("shows the error state when the payload cannot be encoded", async () => {
     render(<BarcodePage />);
+    await waitForSvg();
 
     fireEvent.change(screen.getByTestId("barcode-symbology"), {
       target: { value: "gs1datamatrix" },
@@ -97,18 +126,21 @@ describe("Barcode demo page — end to end", () => {
       target: { value: "NOT-A-GS1-PAYLOAD" },
     });
 
-    expect(preview()).toBeNull();
-    expect(screen.getByTestId("barcode-error")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      COMPONENT_BARCODE_TRANSLATIONS.error
+    );
+    expect(previewMarkup()).toBe("");
   });
 
-  it("reflects the requested scale and restores the defaults on reset", () => {
+  it("reflects the requested scale and restores the defaults on reset", async () => {
     render(<BarcodePage />);
+    await waitForSvg();
     const initial = previewMarkup();
 
     fireEvent.change(screen.getByTestId("barcode-scale"), {
       target: { value: "8" },
     });
-    expect(previewMarkup()).not.toBe(initial);
+    await waitFor(() => expect(previewMarkup()).not.toBe(initial));
 
     fireEvent.change(screen.getByTestId("barcode-payload"), {
       target: { value: "CHANGED" },
@@ -127,6 +159,6 @@ describe("Barcode demo page — end to end", () => {
     expect(
       (screen.getByTestId("barcode-scale") as HTMLInputElement).value
     ).toBe("4");
-    expect(previewMarkup()).toContain("<svg");
+    await waitForSvg();
   });
 });

@@ -174,6 +174,11 @@ export function useRgxField(
   void updateOn;
   void validationMessage;
 
+  // Additive session fallback: engine-built children receive their group through the render
+  // session; explicit props still win when supplied.
+  const sessionFormGroup = node?.session?.formGroup;
+  const resolvedFormGroupInput = formGroup ?? sessionFormGroup;
+
   const reactId = useId();
   const resolvedUid = uid ?? reactId.replace(/[^a-zA-Z0-9_-]/g, "");
   const inputId = forId || (name ? `${name}-${resolvedUid}` : `${resolvedUid}-control`);
@@ -185,19 +190,19 @@ export function useRgxField(
 
   const resolvedArrayItem = arrayItem ?? multiple;
   let activeFormGroup: RgxFormGroup | undefined;
-  if (!formGroup) {
+  if (!resolvedFormGroupInput) {
     activeFormGroup = formControl?.parent as RgxFormGroup | undefined;
-  } else if (resolvedArrayItem && formGroup instanceof RgxFormArray) {
-    activeFormGroup = formGroup.at(activeFormGroupIndex) as
+  } else if (resolvedArrayItem && resolvedFormGroupInput instanceof RgxFormArray) {
+    activeFormGroup = resolvedFormGroupInput.at(activeFormGroupIndex) as
       | RgxFormGroup
       | undefined;
   } else {
-    activeFormGroup = formGroup as RgxFormGroup;
+    activeFormGroup = resolvedFormGroupInput as RgxFormGroup;
   }
   const resolvedFormGroup: RgxFormGroup | null = resolvedArrayItem
     ? (activeFormGroup ?? null)
     : ((formControl?.parent as RgxFormGroup | undefined) ??
-      (formGroup instanceof RgxFormGroup ? formGroup : null));
+      (resolvedFormGroupInput instanceof RgxFormGroup ? resolvedFormGroupInput : null));
 
   const lookupPath = path || name || "";
   const groupControl =
@@ -205,7 +210,7 @@ export function useRgxField(
       ? ((activeFormGroup.get(lookupPath) as RgxFormControl | null) ?? undefined)
       : undefined;
   const control: RgxFormControl | undefined =
-    resolvedArrayItem && formGroup instanceof RgxFormArray
+    resolvedArrayItem && resolvedFormGroupInput instanceof RgxFormArray
       ? groupControl
       : (formControl ?? groupControl);
 

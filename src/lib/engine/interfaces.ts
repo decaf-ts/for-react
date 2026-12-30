@@ -461,6 +461,7 @@ export interface IRgxRenderSession {
   destroyed: boolean;
   nodes: readonly IRgxNode[];
   formGroup?: RgxFormParent;
+  globals?: KeyValue;
 }
 
 /**

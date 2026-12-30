@@ -1,5 +1,5 @@
 import React from "react";
-import { DashPaletteEntry, RgxComponentRegistry } from "../../../src/lib";
+import { DashPaletteEntry, RgxRenderingEngine } from "../../../src/lib";
 
 /**
  * @description Palette tag for the demo stat card component.
@@ -147,8 +147,14 @@ let registered = false;
  */
 export function registerDemoDashboardComponents(): void {
   if (registered) return;
-  RgxComponentRegistry.register(DEMO_STATS_TAG, DemoStats);
-  RgxComponentRegistry.register(DEMO_LIST_TAG, DemoList);
-  RgxComponentRegistry.register(DEMO_NOTE_TAG, DemoNote);
+  RgxRenderingEngine.registerComponent(DEMO_STATS_TAG, DemoStats, {
+    kind: "display",
+  });
+  RgxRenderingEngine.registerComponent(DEMO_LIST_TAG, DemoList, {
+    kind: "display",
+  });
+  RgxRenderingEngine.registerComponent(DEMO_NOTE_TAG, DemoNote, {
+    kind: "display",
+  });
   registered = true;
 }

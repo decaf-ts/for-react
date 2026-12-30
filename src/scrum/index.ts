@@ -1,19 +1,12 @@
 /**
  * @namespace scrum
  * @description Named `./scrum` subpath export of `@decaf-ts/for-react`.
- * @summary Backlog and sprint views for task-management screens, composed from
- * the controlled Kanban board rather than a second drag/drop engine. The host
- * owns the task collection, the sprint list, the selected sprint, the
- * task-to-sprint and task-to-column mappings, selection, and everything that
- * happens after a reorder, move or assignment. {@link SprintBoard} renders one
- * sprint's status columns from a {@link ScrumConfig}; {@link Backlog} renders the
- * tasks without a sprint in one column and adds an inline sprint-assignment
- * control; {@link SprintSelector} is a controlled sprint picker. Every component
- * is emit-only and reports typed move, reorder, selection, edit, assignment,
- * rejection and retry events without mutating host data. Importing this subpath
- * loads the shared `/kanban` implementation and its styles; it adds no new
- * runtime dependency of its own. The public surface is re-exported from
- * `public-api.ts`.
+ * @summary Controlled, emit-only Scrum entry re-exporting the public surface from `public-api.ts`
+ * with no side effects: importing this subpath never registers a tag or mutates host state. Hosts
+ * call `registerScrumComponents()` explicitly when the rendering engine must resolve the
+ * `ngx-decaf-sprint-selector`, `ngx-decaf-scrum-sprint-board` and `ngx-decaf-scrum-backlog`
+ * selectors. The sprint board and backlog compose the `/kanban` board and load `@dnd-kit/core`
+ * plus `@dnd-kit/sortable`; hosts on the root entrypoint never evaluate them.
  * @memberOf module:for-react
  */
 export * from "./public-api.js";

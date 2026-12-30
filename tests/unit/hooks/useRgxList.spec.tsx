@@ -23,7 +23,7 @@ import type { IRgxNode } from "../../../src/lib/engine/interfaces";
 import { provideDecafDbAdapter } from "../../../src/lib/engine/providers";
 import { SessionRamAdapter } from "../../../src/lib/engine/SessionRamAdapter";
 import type { DecafRepository, KeyValue } from "../../../src/lib/engine/types";
-import { useRgxList } from "../../../src/lib/hooks/useRgxList";
+import { useRgxList, type IRgxList } from "../../../src/lib/hooks/useRgxList";
 import type { IFilterQuery } from "../../../src/lib/engine/interfaces";
 import { CrudOperationRoles } from "../../../src/lib/utils/constants";
 
@@ -984,5 +984,89 @@ describe("useRgxList", () => {
       })
     );
     expect(result.current.parseSearchValue()).toBe("name Equal item-3");
+  });
+
+  const tableTransform = jest.fn(
+    async (records: KeyValue[], api: IRgxList<ListHookFixtureModel>) => {
+      void api;
+      return records.map((record) => ({
+        _data: record,
+        "0": { prop: "name", value: record["name"], index: 0 },
+        uid: { prop: "id", value: record["id"] },
+      }));
+    }
+  );
+
+  it("routes parseResult through transformResults and keeps the empty and default paths", async () => {
+    tableTransform.mockClear();
+    const records = [
+      { id: 1, name: "a" },
+      { id: 2, name: "b" },
+    ];
+    const { result } = renderHook(() =>
+      useRgxList({
+        transformResults: tableTransform,
+        modelName: "ListHookFixtureModel",
+      })
+    );
+    const parsed = await result.current.parseResult(records);
+    expect(parsed).toEqual(
+      records.map((record) => ({
+        _data: record,
+        "0": { prop: "name", value: record.name, index: 0 },
+        uid: { prop: "id", value: record.id },
+      }))
+    );
+    expect(tableTransform).toHaveBeenCalledTimes(1);
+    expect(tableTransform.mock.calls[0][1]).toBe(result.current);
+    expect(await result.current.parseResult([])).toEqual([]);
+    expect(tableTransform).toHaveBeenCalledTimes(1);
+
+    const { result: fallback } = renderHook(() =>
+      useRgxList({ mapper: { title: "name" } })
+    );
+    const [mapped] = await fallback.current.parseResult([records[0]]);
+    expect(mapped["title"]).toBe("a");
+  });
+
+  it("uses transformResults for fetched rows, created rows and updated rows", async () => {
+    tableTransform.mockClear();
+    const { result } = renderHook(() =>
+      useRgxList({
+        transformResults: tableTransform,
+        modelName: "ListHookFixtureModel",
+      })
+    );
+    const mapSpy = jest.spyOn(result.current, "mapResults");
+    jest.spyOn(result.current, "page").mockResolvedValue({
+      records: [
+        { id: 1, name: "item-1" },
+        { id: 2, name: "item-2" },
+      ],
+      total: 2,
+    } as never);
+    await act(async () => result.current.refresh(true));
+    expect(result.current.items.map((item) => item["0"]["value"])).toEqual([
+      "item-1",
+      "item-2",
+    ]);
+    expect(tableTransform).toHaveBeenCalledTimes(1);
+
+    const created = new ListHookFixtureModel({ id: 9, name: "item-9" });
+    await act(async () => result.current.handleCreate(created, 9));
+    expect(result.current.items[0]).toEqual({
+      _data: created,
+      "0": { prop: "name", value: "item-9", index: 0 },
+      uid: { prop: "id", value: 9 },
+    });
+
+    const updated = new ListHookFixtureModel({ id: 2, name: "item-2-updated" });
+    await act(async () => result.current.handleUpdate(updated, 2));
+    const row = result.current.items.find(
+      (item) => item["uid"]["value"] === 2
+    );
+    expect(row?.["0"]["value"]).toBe("item-2-updated");
+    expect(tableTransform).toHaveBeenCalledTimes(3);
+    expect(mapSpy).not.toHaveBeenCalled();
   });
 });

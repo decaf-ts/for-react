@@ -1,31 +1,16 @@
 /**
- * @module for-react/calendar-utils.spec
- * @summary SAA-1988 — unit contract for the React `/calendar` helpers
- * (SAA-1986 / DECAF-895).
- * @description Ports the Angular `calendar.utils.spec.ts` contract onto the
- * React helpers and adds the date-fns locale mapping:
- *
- * - local date-key formatting/parsing with no UTC drift (including leap days
- *   and impossible dates);
- * - `normalizeYearMonth` rolling/truncation/non-finite rules;
- * - `addDaysToDateKey`, `weekdayIndexOf` and the fixed 42-cell
- *   `buildMonthGrid` (Monday- and Sunday-first, outside-month cells,
- *   today/selected/event projection);
- * - `groupEventsByDate` host-order preservation and invalid-date rejection;
- * - `resolveDateFnsLocale`/`normalizeCalendarLocaleTag` mapping;
- * - localized month/day/weekday labels, the accessible event label and the
- *   three-marker overflow cap.
+ * @module tests/unit/calendar-utils.spec
+ * @description Unit contract for the R24 calendar helpers: local date-key
+ * formatting/parsing without UTC drift, year/month rolling, week/grid geometry,
+ * range and disabled projection, event grouping and `Intl` label formatting.
  */
-import { enGB } from "date-fns/locale/en-GB";
-import { pt } from "date-fns/locale/pt";
-import { ptBR } from "date-fns/locale/pt-BR";
-import type { CalendarEvent } from "../../src/calendar/calendar.types";
+import * as calendarUtils from "../../src/calendar/calendar.utils";
+import type { CalendarEvent } from "../../src/calendar/components/calendar/theme";
 import {
-  MAX_EVENT_MARKERS,
   addDaysToDateKey,
   buildMonthGrid,
-  dayAriaLabel,
-  eventMarkers,
+  compareDateKeys,
+  dateKeyInRange,
   formatDayLabel,
   formatMonthTitle,
   groupEventsByDate,
@@ -36,16 +21,33 @@ import {
   weekdayIndexOf,
   weekdayLabels,
 } from "../../src/calendar/calendar.utils";
-import {
-  normalizeCalendarLocaleTag,
-  resolveDateFnsLocale,
-} from "../../src/calendar/calendar.locales";
 
 function event(id: string, date: string, title = `event ${id}`): CalendarEvent {
   return { id, date, title };
 }
 
 describe("calendar.utils", () => {
+  it("exports only the reference helper names", () => {
+    expect(Object.keys(calendarUtils).sort()).toEqual(
+      [
+        "addDaysToDateKey",
+        "buildMonthGrid",
+        "compareDateKeys",
+        "dateKeyInRange",
+        "formatDayLabel",
+        "formatMonthTitle",
+        "groupEventsByDate",
+        "normalizeDateKey",
+        "normalizeYearMonth",
+        "parseDateKey",
+        "toDateKey",
+        "weekdayIndexOf",
+        "weekdayLabels",
+      ].sort()
+    );
+    expect(Object.keys(calendarUtils)).toHaveLength(13);
+  });
+
   describe("toDateKey", () => {
     it("zero-pads the local calendar date", () => {
       expect(toDateKey(new Date(2024, 0, 5))).toBe("2024-01-05");
@@ -70,10 +72,12 @@ describe("calendar.utils", () => {
     });
 
     it("trims surrounding whitespace", () => {
-      expect(toDateKey(parseDateKey(" 2024-01-05 ") as Date)).toBe("2024-01-05");
+      expect(toDateKey(parseDateKey(" 2024-01-05 ") as Date)).toBe(
+        "2024-01-05"
+      );
     });
 
-    it("rejects empty, malformed and impossible dates", () => {
+    it("rejects empty malformed and impossible dates", () => {
       for (const value of [
         null,
         undefined,
@@ -144,6 +148,24 @@ describe("calendar.utils", () => {
     });
   });
 
+  it("compares date keys and tests inclusive date ranges in either order", () => {
+    expect(compareDateKeys("2024-03-01", "2024-03-02")).toBeLessThan(0);
+    expect(compareDateKeys("2024-03-02", "2024-03-02")).toBe(0);
+    expect(compareDateKeys("2024-03-03", "2024-03-02")).toBeGreaterThan(0);
+    expect(dateKeyInRange("2024-03-15", "2024-03-12", "2024-03-15")).toBe(
+      true
+    );
+    expect(dateKeyInRange("2024-03-15", "2024-03-15", "2024-03-12")).toBe(
+      true
+    );
+    expect(dateKeyInRange("2024-03-11", "2024-03-12", "2024-03-15")).toBe(
+      false
+    );
+    expect(dateKeyInRange("2024-03-16", "2024-03-12", "2024-03-15")).toBe(
+      false
+    );
+  });
+
   describe("weekdayIndexOf", () => {
     it("positions days according to the first column", () => {
       expect(weekdayIndexOf("2024-01-01", 1)).toBe(0);
@@ -204,7 +226,7 @@ describe("calendar.utils", () => {
       expect(weeks[0].days[0].date).toBe("2024-02-25");
     });
 
-    it("projects today, selection and grouped events onto the cells", () => {
+    it("projects today selection and grouped events onto the cells", () => {
       const cells = buildMonthGrid(march2024).flatMap((week) => week.days);
       const today = cells.find((day) => day.date === "2024-03-15");
       const selected = cells.find((day) => day.date === "2024-03-20");
@@ -212,10 +234,47 @@ describe("calendar.utils", () => {
 
       expect(today?.isToday).toBe(true);
       expect(selected?.isSelected).toBe(true);
+      expect(selected?.isRangeStart).toBe(false);
+      expect(selected?.isRangeEnd).toBe(false);
+      expect(selected?.isInRange).toBe(false);
+      expect(selected?.isDisabled).toBe(false);
       expect(dual?.events.map((item) => item.id)).toEqual(["a", "b"]);
-      expect(
-        cells.some((day) => day.events.some((item) => item.id === "invalid"))
-      ).toBe(false);
+      expect(cells.some((day) => day.events.some((item) => item.id === "invalid"))).toBe(
+        false
+      );
+    });
+
+    it("marks inclusive range endpoints interior and applies date bounds plus disabled callback", () => {
+      const cells = buildMonthGrid({
+        ...march2024,
+        selectedRange: { start: "2024-03-12", end: "2024-03-15" },
+        minDate: "2024-03-10",
+        maxDate: "2024-03-20",
+        isDateDisabled: (date) => date === "2024-03-14",
+      }).flatMap((week) => week.days);
+
+      expect(cells.find((day) => day.date === "2024-03-12")).toMatchObject({
+        isSelected: true,
+        isRangeStart: true,
+        isRangeEnd: false,
+        isInRange: true,
+      });
+      expect(cells.find((day) => day.date === "2024-03-14")).toMatchObject({
+        isInRange: true,
+        isDisabled: true,
+      });
+      expect(cells.find((day) => day.date === "2024-03-15")).toMatchObject({
+        isSelected: true,
+        isRangeStart: false,
+        isRangeEnd: true,
+        isInRange: true,
+      });
+      expect(cells.find((day) => day.date === "2024-03-09")?.isDisabled).toBe(
+        true
+      );
+      expect(cells.find((day) => day.date === "2024-03-21")?.isDisabled).toBe(
+        true
+      );
     });
   });
 
@@ -241,93 +300,33 @@ describe("calendar.utils", () => {
   });
 
   describe("localized labels", () => {
-    it("formats the month heading in the requested locale", () => {
+    it("formats the month heading and falls back for an invalid locale", () => {
       expect(formatMonthTitle(2024, 3, "en-GB")).toBe("March 2024");
-      expect(formatMonthTitle(2024, 3, "pt")).toBe("março 2024");
-      expect(formatMonthTitle(2024, 3, "zz")).toBe("March 2024");
+      expect(formatMonthTitle(2024, 3, "!!")).toBe("2024-03");
     });
 
-    it("formats a full accessible day label and falls back to the raw key", () => {
-      expect(formatDayLabel("2024-03-05", "en-GB")).toContain("5 March 2024");
+    it("formats a full accessible day label and falls back for the raw key", () => {
+      expect(formatDayLabel("2024-03-05", "en-GB")).toContain(
+        "5 March 2024"
+      );
       expect(formatDayLabel("not-a-date", "en-GB")).toBe("not-a-date");
+      expect(formatDayLabel("2024-03-05", "!!")).toBe("2024-03-05");
     });
 
     it("returns seven short/long weekday pairs in grid order", () => {
-      const mondayFirst = weekdayLabels(1, enGB);
+      const mondayFirst = weekdayLabels(1, "en-GB");
 
       expect(mondayFirst).toHaveLength(7);
       expect(mondayFirst[0]).toEqual({ short: "Mon", long: "Monday" });
       expect(mondayFirst[6]).toEqual({ short: "Sun", long: "Sunday" });
-      expect(weekdayLabels(0, enGB)[0]).toEqual({
+      expect(weekdayLabels(0, "en-GB")[0]).toEqual({
         short: "Sun",
         long: "Sunday",
       });
-    });
-
-    it("includes event titles in the accessible day label", () => {
-      const label = dayAriaLabel(
-        "2024-03-10",
-        [
-          { id: "one", date: "2024-03-10", title: "Design review" },
-          { id: "two", date: "2024-03-10", title: "Retro" },
-        ],
-        enGB
-      );
-
-      expect(label).toContain("10 March 2024");
-      expect(label).toContain("Design review");
-      expect(label).toContain("Retro");
-    });
-
-    it("keeps only the date when no event has a title", () => {
-      const label = dayAriaLabel(
-        "2024-03-10",
-        [{ id: "blank", date: "2024-03-10", title: "" }],
-        enGB
-      );
-
-      expect(label).toBe(formatDayLabel("2024-03-10", enGB));
-    });
-
-    it("caps the visible event markers at three and reports the overflow", () => {
-      const events = Array.from({ length: 5 }, (_, index) =>
-        event(String(index), "2024-03-10", `Event ${index}`)
-      );
-
-      expect(eventMarkers([])).toEqual({ visible: [], overflow: 0 });
-
-      const three = eventMarkers(events.slice(0, 3));
-      expect(three.visible).toHaveLength(MAX_EVENT_MARKERS);
-      expect(three.overflow).toBe(0);
-
-      const five = eventMarkers(events);
-      expect(five.visible.map((item) => item.id)).toEqual(["0", "1", "2"]);
-      expect(five.overflow).toBe(2);
-    });
-  });
-
-  describe("locale resolution", () => {
-    it("maps known date-fns locale tags to their locale objects", () => {
-      expect(resolveDateFnsLocale("en-GB")).toBe(enGB);
-      expect(resolveDateFnsLocale("pt-BR")).toBe(ptBR);
-      expect(resolveDateFnsLocale("pt")).toBe(pt);
-    });
-
-    it("falls back to en-GB for an unknown tag", () => {
-      expect(resolveDateFnsLocale("xx-YY")).toBe(enGB);
-      expect(resolveDateFnsLocale("zz")).toBe(enGB);
-    });
-
-    it("normalizes underscores, casing and surrounding whitespace", () => {
-      expect(normalizeCalendarLocaleTag("pt_BR")).toBe("pt-br");
-      expect(normalizeCalendarLocaleTag(" EN_gb ")).toBe("en-gb");
-      expect(normalizeCalendarLocaleTag("")).toBe("en");
-      expect(normalizeCalendarLocaleTag("pt-PT")).toBe("pt-pt");
-    });
-
-    it("resolves an underscore-composed tag through the normalized base", () => {
-      expect(resolveDateFnsLocale("pt_BR")).toBe(ptBR);
-      expect(resolveDateFnsLocale("EN_gb")).toBe(enGB);
+      expect(weekdayLabels(1, "!!")[0]).toEqual({
+        short: "Mon",
+        long: "Monday",
+      });
     });
   });
 });

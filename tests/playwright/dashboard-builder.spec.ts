@@ -104,7 +104,10 @@ test.describe("dashboard builder", () => {
   test("renders the whole builder in Portuguese from the real assets", async ({
     page,
   }) => {
-    await page.selectOption("#language-select", "pt");
+    await page
+      .getByRole("button", { name: /Change language|Alterar idioma/ })
+      .click();
+    await page.getByRole("menuitem", { name: "Português" }).click();
 
     const toolbar = page.getByRole("toolbar");
     await expect(toolbar.getByRole("button", { name: "Criar" })).toBeVisible();

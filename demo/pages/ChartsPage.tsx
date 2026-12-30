@@ -6,6 +6,7 @@
  * only receive plain props).
  */
 import React, { useCallback, useMemo, useState } from "react";
+import "../../src/charts/charts.css";
 import { OperationKeys } from "@decaf-ts/db-decorators";
 import {
   BarChart,

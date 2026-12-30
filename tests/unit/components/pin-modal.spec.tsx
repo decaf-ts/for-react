@@ -67,6 +67,7 @@ describe("presentModalPin", () => {
     const modal = await presentModalPin(props);
     expect(modal).toBe(adapter);
     expect(RgxComponentRegistry.get("ngx-decaf-pin")).toBe(DecafPin);
+    expect(RgxComponentRegistry.entry("ngx-decaf-pin").kind).toBe("field");
     expect(spy).toHaveBeenCalledTimes(1);
     const [modalProps, options] = spy.mock.calls[0] as [
       DecafModalProps,

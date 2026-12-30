@@ -1,18 +1,35 @@
 /**
  * @description Public surface of the `@decaf-ts/for-react/kanban` subpath.
- * @summary Re-exports the controlled {@link KanbanBoard} component and its
- * `KanbanBoardComponent`/`RgxKanban` aliases, the composable {@link KanbanColumn}
- * and {@link KanbanCard} primitives, the public prop, context, event and helper
- * types, the field-map config factory, and the framework-free board helpers
- * documented under the `kanban` namespace.
+ * @summary Re-exports exactly the eight runtime names — the controlled
+ * {@link DecafKanbanBoard}, {@link DecafKanbanCard} and {@link DecafKanbanColumn} components,
+ * their three theme maps, `kanbanConfigFromFields` and `registerKanbanComponents` — plus the
+ * entry types. Internal move helpers stay private to
+ * `components/kanban-board/kanban-board.utils.ts`, and the old `KanbanBoard`/
+ * `KanbanBoardComponent`/`RgxKanban`/`KanbanCard`/`KanbanColumn` names and aliases are not
+ * exported.
+ * @memberOf module:for-react.kanban
  */
-export { KanbanBoard, KanbanBoardComponent, RgxKanban } from "./KanbanBoard.js";
-export { KanbanCard } from "./KanbanCard.js";
-export type { KanbanCardProps } from "./KanbanCard.js";
-export { KanbanColumn } from "./KanbanColumn.js";
-export type { KanbanColumnProps } from "./KanbanColumn.js";
+export { DecafKanbanBoard } from "./components/kanban-board/DecafKanbanBoard.js";
+export type { DecafKanbanBoardProps } from "./components/kanban-board/DecafKanbanBoard.js";
+export { kanbanBoardTheme } from "./components/kanban-board/theme.js";
+export type { IKanbanBoardTheme } from "./components/kanban-board/theme.js";
+export { DecafKanbanCard } from "./components/kanban-card/DecafKanbanCard.js";
 export type {
-  KanbanBoardProps,
+  DecafKanbanCardProps,
+  KanbanCardActionEvent,
+} from "./components/kanban-card/DecafKanbanCard.js";
+export { kanbanCardTheme } from "./components/kanban-card/theme.js";
+export type {
+  IKanbanCardTheme,
+  KanbanMoveAction,
+} from "./components/kanban-card/theme.js";
+export { DecafKanbanColumn } from "./components/kanban-column/DecafKanbanColumn.js";
+export type { DecafKanbanColumnProps } from "./components/kanban-column/DecafKanbanColumn.js";
+export { kanbanColumnTheme } from "./components/kanban-column/theme.js";
+export type { IKanbanColumnTheme } from "./components/kanban-column/theme.js";
+export { kanbanConfigFromFields } from "./helpers.js";
+export { registerKanbanComponents } from "./register-kanban.js";
+export type {
   KanbanCardKeyboardEvent,
   KanbanCardRenderer,
   KanbanCardTemplateContext,
@@ -24,23 +41,13 @@ export type {
   KanbanEmptyRenderer,
   KanbanEmptyTemplateContext,
   KanbanFieldMap,
-  KanbanFilter,
-  KanbanMoveRejectionReason,
-  KanbanRetryHandler,
   KanbanSelectionEvent,
   TaskMoveEvent,
   TaskMoveRejectedEvent,
   TaskReorderEvent,
-} from "./kanban.types.js";
-export { kanbanConfigFromFields } from "./kanban.types.js";
-export {
-  applyFilter,
-  applyPreview,
-  clamp,
-  groupByStatus,
-  kanbanCardDndId,
-  kanbanColumnDroppableId,
-  kanbanColumnIdFromDroppableId,
-  resolveMoveIndices,
-} from "./kanban.utils.js";
-export type { KanbanPreview, ResolvedMove } from "./kanban.utils.js";
+} from "./interfaces.js";
+export type {
+  KanbanFilter,
+  KanbanMoveRejectionReason,
+  KanbanRetryHandler,
+} from "./types.js";

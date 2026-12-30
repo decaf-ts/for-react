@@ -166,37 +166,19 @@ bundle(
 );
 
 bundle(
-  path.join(root, "src", "calendar"),
-  path.join(root, "lib", "calendar", "styles.css"),
-  "@decaf-ts/for-react/calendar component styles"
-);
-
-bundle(
-  path.join(root, "src", "kanban"),
-  path.join(root, "lib", "kanban", "styles.css"),
-  "@decaf-ts/for-react/kanban component styles"
-);
-
-bundle(
-  path.join(root, "src", "scrum"),
-  path.join(root, "lib", "scrum", "styles.css"),
-  "@decaf-ts/for-react/scrum component styles"
-);
-
-bundle(
-  path.join(root, "src", "storyboard"),
-  path.join(root, "lib", "storyboard", "styles.css"),
-  "@decaf-ts/for-react/storyboard component styles"
-);
-
-bundle(
   path.join(root, "src", "charts"),
   path.join(root, "lib", "charts", "styles.css"),
   "@decaf-ts/for-react/charts component styles"
 );
 
 bundle(
-  path.join(root, "src", "agent"),
-  path.join(root, "lib", "agent", "styles.css"),
-  "@decaf-ts/for-react/agent component styles"
+  path.join(root, "src", "math"),
+  path.join(root, "lib", "math", "styles.css"),
+  "@decaf-ts/for-react/math component styles"
+);
+
+bundle(
+  path.join(root, "src", "terminal"),
+  path.join(root, "lib", "terminal", "styles.css"),
+  "@decaf-ts/for-react/terminal adapter styles"
 );

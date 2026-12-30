@@ -1,0 +1,354 @@
+/*
+ * Vendor stylesheet for the Gantt timeline (`@decaf-ts/for-react/gantt`).
+ * Palette-only: every colour comes from the shared tokens or a color-mix over them, so light
+ * and dark palettes follow the application theme. Only dhtmlx-internal elements that Tailwind
+ * cannot reach are styled here; the `dcf-gantt-*` theme hooks live in the component slots.
+ */
+
+.dcf-gantt {
+  --dcf-gantt-primary: var(--dcf-color-primary, var(--color-primary));
+  --dcf-gantt-danger: var(--dcf-color-danger, var(--color-danger));
+  --dcf-gantt-highlight: var(--dcf-color-primary, var(--color-primary));
+  --dcf-gantt-background: var(--dcf-color-gray-0, var(--color-gray-50));
+  --dcf-gantt-text-main: var(--dcf-text-color, var(--color-gray-900));
+  --dcf-gantt-text-muted: var(--dcf-color-gray-7, var(--color-gray-700));
+  --dcf-gantt-text-light: var(--dcf-color-gray-6, var(--color-gray-600));
+  --dcf-gantt-text-inverse: var(--dcf-color-contrast-white, var(--color-gray-50));
+  --dcf-gantt-gray-100: var(--dcf-color-gray-0, var(--color-gray-50));
+  --dcf-gantt-gray-200: var(--dcf-color-gray-1, var(--color-gray-100));
+  --dcf-gantt-gray-300: var(--dcf-color-gray-2, var(--color-gray-200));
+  --dcf-gantt-gray-400: var(--dcf-color-gray-3, var(--color-gray-300));
+  --dcf-gantt-gray-500: var(--dcf-color-gray-3, var(--color-gray-300));
+  --dcf-gantt-gray-600: var(--dcf-color-gray-4, var(--color-gray-400));
+  --gantt-color-primary: var(--dcf-gantt-primary);
+  --gantt-color-danger: var(--dcf-gantt-danger);
+  --gantt-color-highlight: var(--dcf-gantt-highlight);
+  --gantt-color-background: var(--dcf-gantt-background);
+  --gantt-color-text-main: var(--dcf-gantt-text-main);
+  --gantt-color-text-muted: var(--dcf-gantt-text-muted);
+  --gantt-color-text-light: var(--dcf-gantt-text-light);
+  --gantt-color-text-inverse: var(--dcf-gantt-text-inverse);
+  --gantt-color-gray-100: var(--dcf-gantt-gray-100);
+  --gantt-color-gray-200: var(--dcf-gantt-gray-200);
+  --gantt-color-gray-300: var(--dcf-gantt-gray-300);
+  --gantt-color-gray-400: var(--dcf-gantt-gray-400);
+  --gantt-color-gray-500: var(--dcf-gantt-gray-500);
+  --gantt-color-gray-600: var(--dcf-gantt-gray-600);
+
+  /* Timeline metrics shared with the autoHeight calculation and the style options. */
+  --gantt-header-height: 36px;
+  --gantt-row-height: 32px;
+  --gantt-bar-height: 22px;
+}
+
+.dark .dcf-gantt,
+.dcf-palette-dark .dcf-gantt {
+  --dcf-gantt-background: var(--dcf-color-gray-9, var(--color-gray-900));
+  --dcf-gantt-text-main: var(--dcf-text-color, var(--color-gray-50));
+  --dcf-gantt-text-muted: var(--dcf-color-gray-1, var(--color-gray-100));
+  --dcf-gantt-text-light: var(--dcf-color-gray-2, var(--color-gray-200));
+  --dcf-gantt-text-inverse: var(--dcf-color-contrast-black, var(--color-gray-900));
+  --dcf-gantt-gray-100: var(--dcf-color-gray-9, var(--color-gray-900));
+  --dcf-gantt-gray-200: var(--dcf-color-gray-8, var(--color-gray-800));
+  --dcf-gantt-gray-300: var(--dcf-color-gray-7, var(--color-gray-700));
+  --dcf-gantt-gray-400: var(--dcf-color-gray-6, var(--color-gray-600));
+  --dcf-gantt-gray-500: var(--dcf-color-gray-5, var(--color-gray-500));
+  --dcf-gantt-gray-600: var(--dcf-color-gray-4, var(--color-gray-400));
+}
+
+.dcf-gantt-canvas .gantt {
+  height: 100%;
+}
+
+.dcf-gantt .gantt_container {
+  background: var(--gantt-color-background);
+}
+
+.dcf-gantt .gantt_grid,
+.dcf-gantt .gantt_task,
+.dcf-gantt .gantt_task_scale,
+.dcf-gantt .gantt_grid_scale {
+  background: var(--gantt-color-background);
+  color: var(--gantt-color-text-main);
+}
+
+.dcf-gantt .gantt_grid_head_cell,
+.dcf-gantt .gantt_scale_cell,
+.dcf-gantt .gantt_row,
+.dcf-gantt .gantt_task_row {
+  border-color: var(--gantt-color-gray-300);
+  color: var(--gantt-color-text-main);
+}
+
+.dcf-gantt .gantt_row,
+.dcf-gantt .gantt_row.odd,
+.dcf-gantt .gantt_task_row,
+.dcf-gantt .gantt_task_row.odd {
+  background: var(--gantt-color-background);
+}
+
+.dcf-gantt .gantt_tree_icon,
+.dcf-gantt .gantt_grid_head_cell {
+  color: var(--gantt-color-text-muted);
+}
+
+/* autoHeight: as tall as the visible rows, up to the fixed height of the canvas slot. */
+.dcf-gantt .dcf-gantt-canvas[data-auto-height] {
+  height: min(var(--dcf-gantt-content-height), 32rem);
+  min-height: 0;
+}
+
+@media (max-width: 640px) {
+  .dcf-gantt .dcf-gantt-canvas[data-auto-height] {
+    height: min(var(--dcf-gantt-content-height), 24rem);
+  }
+}
+
+/* Below the sm breakpoint the side table leaves the timeline no room, so the grid pieces are
+   hidden and the timeline spans the canvas. */
+@media (max-width: 640px) {
+  .dcf-gantt .gantt_grid,
+  .dcf-gantt .gantt_grid_scale,
+  .dcf-gantt .gantt_grid_data,
+  .dcf-gantt .gantt_table_scrollbar {
+    display: none;
+  }
+
+  .dcf-gantt .gantt_side_content {
+    left: 0 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .dcf-gantt .gantt_layout_cell.grid_cell,
+  .dcf-gantt .gantt_resizer {
+    display: none;
+  }
+
+  .dcf-gantt .gantt_layout_cell.timeline_cell {
+    width: 100% !important;
+  }
+}
+
+/* Axis markers: a thin today underline under the tick and a now cell line; the marker is
+   hidden by the root class while the tick text stays readable. */
+.dcf-gantt .today-rect {
+  width: 35px !important;
+  height: 3px !important;
+  top: calc(var(--gantt-header-height, 36px) - 3px) !important;
+  border-radius: 999px !important;
+  background: var(--gantt-color-primary) !important;
+  color: transparent !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.dcf-gantt-today-marker-off .today-rect,
+.dcf-gantt-today-marker-off .dcf-gantt-today-cell::before {
+  display: none;
+}
+
+.dcf-gantt .today-line {
+  width: 2px !important;
+  background: var(--gantt-color-primary) !important;
+}
+
+.dcf-gantt .today-line::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 999px;
+  background: var(--gantt-color-primary);
+  box-shadow: 0 0 0 2px var(--gantt-color-background);
+  transform: scaleX(2);
+}
+
+.dcf-gantt .dcf-gantt-today-cell {
+  position: relative;
+}
+
+.dcf-gantt .dcf-gantt-today-cell::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--gantt-color-primary);
+}
+
+.dcf-gantt .gantt-calendar-header text.today {
+  fill: var(--gantt-color-text-main);
+  font-weight: var(--dcf-font-weight-medium);
+}
+
+.dcf-gantt .gantt-calendar-header text.weekend {
+  fill: var(--gantt-color-text-muted);
+}
+
+/* Bar track, progress fill and editable resize frame. */
+.dcf-gantt .gantt_task_line {
+  background: color-mix(in srgb, var(--gantt-color-primary) 16%, var(--gantt-color-background)) !important;
+  border: 1px solid color-mix(in srgb, var(--gantt-color-primary) 60%, var(--gantt-color-background));
+  border-radius: 6px;
+  color: var(--gantt-color-text-main);
+}
+
+.dcf-gantt .gantt_task_line .gantt_task_progress {
+  /* Light palette: primary fill at 30% opacity over the track so the bar text inside clears
+     4.5:1. The vendor writes the fill inline, so !important. No edge ring. */
+  background: color-mix(in srgb, var(--gantt-color-primary) 30%, transparent) !important;
+  border-radius: 6px;
+}
+
+/* Dark palette: opaque primary/contrast-white fill at 80% is the lightest mix whose muted bar
+   text clears 4.5:1. */
+.dcf-palette-dark .dcf-gantt .gantt_task_line .gantt_task_progress,
+.dark .dcf-gantt .gantt_task_line .gantt_task_progress {
+  background: color-mix(in srgb, var(--gantt-color-primary) 80%, var(--dcf-color-contrast-white)) !important;
+}
+
+/* Dark palette: keep the resize frame on the light surface so it stays visible against the dark
+   background; the vendor box-shadow applies in both palettes. */
+.dcf-palette-dark .dcf-gantt .gantt_task_line .gantt_task_drag,
+.dark .dcf-gantt .gantt_task_line .gantt_task_drag,
+.dcf-palette-dark .dcf-gantt .gantt_task_line .gantt_task_progress_drag,
+.dark .dcf-gantt .gantt_task_line .gantt_task_progress_drag {
+  background: var(--dcf-color-gray-0, var(--color-gray-50));
+}
+
+.dcf-gantt .gantt_task_content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 24px;
+  overflow: visible;
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 0 0.25rem;
+  font-weight: var(--dcf-font-weight-medium);
+  color: var(--gantt-color-text-main);
+}
+
+.dcf-gantt .gantt_task_content:focus-visible {
+  outline: 2px solid var(--gantt-color-highlight);
+  outline-offset: 2px;
+}
+
+.dcf-gantt .gantt_task_line.dcf-gantt-bar-selected {
+  outline: 2px solid var(--gantt-color-highlight);
+  outline-offset: 2px;
+}
+
+.dcf-gantt .gantt_task_line.dcf-gantt-bar-milestone {
+  min-width: 0;
+  background: transparent !important;
+  border: 0;
+  box-shadow: none;
+}
+
+.dcf-gantt .gantt_task_line.dcf-gantt-bar-milestone .gantt_task_content {
+  width: 12px;
+  min-width: 0;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+.dcf-gantt .gantt_task_line.dcf-gantt-bar-milestone .gantt_task_progress,
+.dcf-gantt .gantt_task_line.dcf-gantt-bar-milestone .gantt_task_drag {
+  display: none;
+}
+
+.dcf-gantt .gantt_task_line.dcf-gantt-bar-readonly .gantt_task_content {
+  cursor: default;
+}
+
+.dcf-gantt .dcf-gantt-bar-duration {
+  position: absolute;
+  left: 100%;
+  margin-left: 0.375rem;
+  pointer-events: none;
+}
+
+.dcf-gantt .dcf-gantt-bar-duration[data-side='left'] {
+  left: auto;
+  right: 100%;
+  margin-left: 0;
+  margin-right: 0.375rem;
+}
+
+.dcf-gantt .dcf-gantt-bar-milestone-diamond {
+  background: color-mix(in srgb, var(--dcf-color-warning) 75%, var(--dcf-color-contrast-black)) !important;
+}
+
+.dcf-gantt .dcf-gantt-bar-label {
+  position: relative;
+  z-index: 1;
+  color: var(--gantt-color-text-main);
+  text-shadow: none;
+}
+
+.dcf-gantt .dcf-gantt-bar-marker {
+  position: relative;
+  z-index: 1;
+  color: var(--gantt-color-text-main);
+}
+
+/* Group rows: a raised palette surface with the vendor caret kept as the only toggle. */
+.dcf-gantt .gantt_row.dcf-gantt-group-row-host,
+.dcf-gantt .gantt_task_row.dcf-gantt-group-row-host {
+  background: color-mix(in srgb, var(--gantt-color-primary) 6%, var(--gantt-color-background)) !important;
+  color: var(--gantt-color-text-main);
+  border-bottom: 1px solid color-mix(in srgb, var(--gantt-color-primary) 18%, var(--gantt-color-background));
+}
+
+.dcf-gantt [data-gantt-group-caret] {
+  display: block;
+  flex: 0 0 auto;
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 5px solid currentColor;
+  transform: rotate(90deg);
+  transition: transform 150ms ease;
+}
+
+.dcf-gantt [data-gantt-group-caret][data-expanded='false'] {
+  transform: none;
+}
+
+.dcf-gantt .gantt_tree_icon {
+  display: flex;
+  align-content: center;
+  color: var(--dcf-color-primary) !important;
+}
+
+.dcf-gantt .gantt_hor_scroll {
+  background: var(--gantt-color-gray-100);
+}
+
+@keyframes dcf-gantt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (forced-colors: active) {
+  .dcf-gantt .gantt_task_line.dcf-gantt-bar-selected {
+    outline-color: Highlight;
+  }
+
+  .dcf-gantt .gantt_task_line.dcf-gantt-bar-milestone,
+  .dcf-gantt .gantt_task_line.dcf-gantt-bar-milestone .gantt_task_content {
+    background: Canvas;
+  }
+}

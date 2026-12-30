@@ -1190,7 +1190,8 @@
       "close": "Fechar",
       "close_schedule": "Fechar agenda",
       "enable_schedule": "Ativar agenda",
-      "remove_schedule": "Remover plano"
+      "remove_schedule": "Remover plano",
+      "clear_schedule": "Limpar agendamento"
     },
     "model_builder": {
       "title": "Construtor de Modelos",
@@ -3081,5 +3082,42 @@
   },
   "primitives": {
     "noUiProperties": "Sem propriedades de UI"
+  },
+  "camera": {
+    "preview": "Pré-visualização da câmera",
+    "loading": "A iniciar a câmera",
+    "errors": {
+      "permission-denied": "O acesso à câmera foi recusado. Permita a câmera nas definições do navegador e tente novamente.",
+      "no-camera": "Não foi encontrada nenhuma câmera neste dispositivo.",
+      "in-use": "A câmera está a ser usada por outra aplicação.",
+      "not-supported": "Este navegador não consegue abrir a câmera.",
+      "unknown": "Não foi possível iniciar a câmera."
+    }
+  },
+  "scanner": {
+    "preview": "Pré-visualização do leitor de códigos",
+    "loading": "A iniciar a câmera",
+    "actions": {
+      "switchCamera": "Trocar de câmera",
+      "torchOn": "Ligar a lanterna",
+      "torchOff": "Desligar a lanterna",
+      "close": "Fechar o leitor"
+    },
+    "manual": {
+      "open": "Introduzir código",
+      "title": "Introduza o código",
+      "label": "Código",
+      "placeholder": "Escreva o código",
+      "confirm": "Confirmar",
+      "cancel": "Cancelar"
+    },
+    "errors": {
+      "title": "O leitor não consegue ler códigos",
+      "retry": "Tentar novamente",
+      "close": "Fechar",
+      "permission-denied": "O acesso à câmera foi recusado. Permita a câmera nas definições do navegador e tente novamente.",
+      "no-camera": "Não foi encontrada nenhuma câmera neste dispositivo. Pode introduzir o código manualmente.",
+      "unknown": "Não foi possível ler o código. Tente novamente ou introduza o código manualmente."
+    }
   }
 }

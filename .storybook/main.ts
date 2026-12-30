@@ -23,6 +23,11 @@ const config: StorybookConfig = {
   viteFinal: async (viteConfig) =>
     mergeConfig(viteConfig, {
       plugins: [tailwindcss()],
+      build: {
+        rollupOptions: {
+          external: ["@xterm/xterm", "@xterm/addon-fit"],
+        },
+      },
     }),
 };
 

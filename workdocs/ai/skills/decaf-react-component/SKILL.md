@@ -74,10 +74,13 @@ The reference directory names are kept for `src/lib/text/`, `src/lib/link/` and
 
 - Barrel: `src/lib/components/index.ts` exports the component module; `src/lib/hooks/index.ts`
   exports hooks; `src/lib/public-apis.ts` re-exports the barrels and `src/lib/shared/types.ts`.
-- `src/lib/components/register-defaults.ts` registers every `ngx-decaf-*` tag in
-  `RgxComponentRegistry` (`ngx-decaf-button`, `ngx-decaf-icon`, `ngx-decaf-badge`,
+- `src/lib/components/register-defaults.ts` registers every `ngx-decaf-*` tag through one
+  typed table and `RgxRenderingEngine.registerComponent(tag, component, { kind })` with
+  `kind: 'field' | 'display'` (`ngx-decaf-button`, `ngx-decaf-icon`, `ngx-decaf-badge`,
   `ngx-decaf-spinner`, `ngx-decaf-loading`, `ngx-decaf-progress`, `ngx-decaf-text`,
-  `ngx-decaf-link`, `ngx-decaf-logo`).
+  `ngx-decaf-link`, `ngx-decaf-logo`). Re-registering the same component is idempotent.
+- Secondary entries expose `register<Entry>Components()` (for example
+  `registerChartComponents()`, `registerKanbanComponents()`) for the tags they own.
 - `tests/unit/surface.spec.ts` lists the surface; `tests/unit/rendering.spec.tsx` lists the tags.
 
 ## Files per component

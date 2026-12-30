@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { OperationKeys } from "@decaf-ts/db-decorators";
-import { RgxModelRenderer } from "../../src/lib";
+import { DecafRenderer } from "../../src/lib";
 import { CardTitle } from "../components/CardTitle";
 import { FieldSetForm } from "../forms/FieldsetForm";
 import "../models/CategoryModel";
@@ -13,7 +13,7 @@ export function FieldsetPage() {
       <h2 id="fieldset-title" className="app-visually-hidden">
         Fieldset form
       </h2>
-      <RgxModelRenderer
+      <DecafRenderer
         model={model}
         globals={{ operation: OperationKeys.CREATE }}
       />

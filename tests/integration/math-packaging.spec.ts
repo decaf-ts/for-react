@@ -1,12 +1,13 @@
 /**
  * @module for-react/math-packaging.spec
- * @summary SAA-1938 — built-artifact regression for the dual ESM+CJS
- * `./math` export (SAA-1937 / DECAF-895).
+ * @summary R20 math — built-artifact regression for the dual ESM+CJS `./math`
+ * export.
  * @description Mirrors `barcode-packaging.spec.ts` and proves the packaged
  * contract outside Jest's module registry with fresh Node processes:
  *
  * - `exports["./math"]` declares `import.types`/`import.default`,
  *   `require.types`/`require.default` and `default`;
+ * - the `./math/styles.css` entry is declared and bundled from the entry CSS;
  * - plain-node ESM resolves `@decaf-ts/for-react/math` to the ESM bundle and
  *   exposes exactly the three runtime exports;
  * - plain-node CJS loads the same subpath (no
@@ -37,7 +38,7 @@ const CJS_MATH = path.join(ROOT, "lib/cjs/math/index.cjs");
 const ESM_MATH = path.join(ROOT, "lib/esm/math/index.js");
 const CJS_MATH_COMPONENT = path.join(
   ROOT,
-  "lib/cjs/math/components/math-input/MathInput.cjs"
+  "lib/cjs/math/components/math-input/DecafMathInput.cjs"
 );
 
 const HAS_LIB = [
@@ -53,9 +54,9 @@ const SKIP_REASON = HAS_LIB
 
 const MATH_SUBPATH = "@decaf-ts/for-react/math";
 const PUBLIC_EXPORTS = [
-  "MathInput",
-  "MathInputComponent",
-  "RgxMathInput",
+  "DecafMathInput",
+  "mathInputTheme",
+  "registerMathComponents",
 ].sort();
 const MATHLIVE_CACHE = /[\\/]node_modules[\\/]mathlive[\\/]/;
 
@@ -119,7 +120,7 @@ registerHooks({ resolve(specifier, context, nextResolve) { seen.push(specifier);
 const React = (await import('react')).default;
 const { renderToStaticMarkup } = await import('react-dom/server');
 const mod = await import('${MATH_SUBPATH}');
-const html = renderToStaticMarkup(React.createElement(mod.MathInput, { value: 'x', placeholder: 'y', disabled: true }));
+const html = renderToStaticMarkup(React.createElement(mod.DecafMathInput, { value: 'x', placeholder: 'y', disabled: true }));
 const loaded = seen.filter((specifier) => /^mathlive$/.test(specifier));
 process.stdout.write(JSON.stringify({ html, loaded }));
 `;
@@ -132,7 +133,9 @@ describe("math packaging", () => {
   };
 
   const mathExport = packageJson.exports?.["./math"] as
-    string | Record<string, any> | undefined;
+    | string
+    | Record<string, any>
+    | undefined;
 
   it("declares ./math as a dual ESM+CJS export", () => {
     expect(typeof mathExport).toBe("object");
@@ -146,12 +149,31 @@ describe("math packaging", () => {
     expect(conditions.default).toBe("./lib/esm/math/index.js");
   });
 
+  it("declares and bundles the ./math/styles.css entry", () => {
+    expect(packageJson.exports?.["./math/styles.css"]).toBe(
+      "./lib/math/styles.css"
+    );
+    const bundleScript = fs.readFileSync(
+      path.join(ROOT, "scripts/bundle-styles.mjs"),
+      "utf8"
+    );
+    expect(bundleScript).toContain('path.join(root, "src", "math")');
+    expect(bundleScript).toContain('path.join(root, "lib", "math", "styles.css")');
+    for (const sheet of ["math-input.css", "math-keyboard.css"]) {
+      expect(
+        fs.existsSync(
+          path.join(ROOT, "src/math/components/math-input", sheet)
+        )
+      ).toBe(true);
+    }
+  });
+
   (HAS_LIB ? describe : describe.skip)("built artifacts", () => {
     if (SKIP_REASON) it.skip(SKIP_REASON, () => undefined);
 
     it("keeps the mathlive require inside the component body, never at top level", () => {
       const source = fs.readFileSync(CJS_MATH_COMPONENT, "utf8");
-      const componentStart = source.indexOf("function MathInput(");
+      const componentStart = source.indexOf("function DecafMathInput(");
 
       expect(componentStart).toBeGreaterThan(-1);
 
@@ -163,7 +185,7 @@ describe("math packaging", () => {
       }
 
       const code = source.replace(/\/\*[\s\S]*?\*\//g, "");
-      const codeComponentStart = code.indexOf("function MathInput(");
+      const codeComponentStart = code.indexOf("function DecafMathInput(");
       expect(codeComponentStart).toBeGreaterThan(-1);
 
       for (const occurrence of code.matchAll(/mathlive/g)) {
@@ -178,7 +200,7 @@ describe("math packaging", () => {
       );
     });
 
-    it("resolves ./math through plain-node ESM and exposes the three exports", () => {
+    it("resolves ./math through plain-node ESM and exposes the new exports", () => {
       const result = probe(ESM_MATH_PROBE, ["--input-type=module"]);
 
       expect(result.resolved).toMatch(
@@ -212,7 +234,6 @@ describe("math packaging", () => {
       const result = probe(SSR_MATH_PROBE, ["--input-type=module"]);
 
       expect(result.html).toContain("<math-field");
-      expect(result.html).toContain("decaf-math-input__field");
       expect(result.html).toMatch(/<math-field[^>]*><\/math-field>/);
       expect(result.loaded).toEqual([]);
     });

@@ -17,12 +17,12 @@ const ENTRIES = [
   "gantt",
   "diagrams",
   "cron",
-  "calendar",
   "kanban",
   "scrum",
   "storyboard",
   "charts",
-  "agent",
+  "math",
+  "terminal",
 ];
 
 const tempDirs: string[] = [];

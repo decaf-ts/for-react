@@ -1,0 +1,106 @@
+ion-refresher {
+  --color: var(--ion-color-primary);
+}
+
+ion-infinite-scroll {
+  max-height: 50px;
+}
+
+/* The searchbar host must resize the inner shell (sized by --dcf-control-height). */
+.dcf-searchbar.dcf-list-search {
+  display: block;
+  width: 100%;
+}
+
+.dcf-searchbar.dcf-list-search .dcf-searchbar-component,
+.dcf-searchbar.dcf-list-search .dcf-searchbar-shell {
+  max-height: var(--dcf-control-height);
+  margin-top: -1px;
+}
+
+.dcf-list-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.25rem 0 1.5rem;
+}
+
+.dcf-list-actions[hidden] {
+  display: none;
+}
+
+.dcf-list-actions .dcf-list-create {
+  display: inline-flex;
+  align-self: flex-end;
+}
+
+@media (min-width: 768px) {
+  .dcf-list-actions {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .dcf-list-actions .dcf-searchbar.dcf-list-search {
+    flex: 1 1 auto;
+  }
+
+  .dcf-list-actions .dcf-list-create {
+    flex: 0 0 auto;
+  }
+}
+
+ion-list {
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+ion-reorder-group {
+  padding: 0;
+}
+
+.dcf-list-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  padding: 0.5rem 0;
+}
+
+.dcf-list-pager .dcf-list-pager-ellipsis {
+  color: var(--ion-color-medium);
+  padding: 0 0.25rem;
+  user-select: none;
+}
+
+.dcf-list-skeleton-meta {
+  width: 20%;
+}
+
+.dcf-list-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2.5rem 1rem;
+  text-align: center;
+}
+
+.dcf-list-empty .dcf-list-empty-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--ion-color-medium);
+}
+
+.dcf-list-empty .dcf-list-empty-title {
+  font-weight: 600;
+  color: var(--ion-text-color);
+}
+
+.dcf-list-empty .dcf-list-empty-subtitle {
+  color: var(--ion-color-medium);
+  font-size: var(--text-sm);
+  max-width: 32rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

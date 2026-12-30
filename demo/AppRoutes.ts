@@ -1,0 +1,229 @@
+/**
+ * @module demo/AppRoutes
+ * @description Demo application route declarations.
+ * @summary Declares the for-react demo route table on the R15 route engine: a
+ * `@uiroutes()` class whose `@uipage` fields declare the dashboard, every
+ * entry showcase page, the login page with its hidden chrome flags, the
+ * `/home` redirect and the `DecafNotFound` wildcard. Page components load
+ * lazily through `loadComponent`; menu labels and icons drive the shell menu.
+ */
+import type { IDcfUiRouteConfig } from "../src/lib";
+import { DecafNotFound, uipage, uiroutes } from "../src/lib";
+
+/**
+ * @description Route table of the for-react demo application.
+ * @summary One `@uipage` field per demo route, in menu order (dashboard first,
+ * login last): the root dashboard at `''`, the entry pages, the `/home`
+ * redirect to `/` and the `**` wildcard rendering `DecafNotFound`.
+ * @class AppRoutes
+ * @memberOf module:demo/AppRoutes
+ * @example
+ * ```ts
+ * const routes = toReactRoutes(AppRoutes);
+ * ```
+ */
+@uiroutes()
+export class AppRoutes {
+  /** @description Root dashboard route rendered at `/`. */
+  @uipage({
+    path: "",
+    loadComponent: () =>
+      import("./pages/DashboardPage").then((m) => m.DashboardPage),
+    menu: { label: "menu.dashboard", icon: "ti-layout-dashboard" },
+    title: "menu.dashboard",
+  })
+  dashboard!: IDcfUiRouteConfig;
+
+  /** @description CRUD form demo route. */
+  @uipage({
+    path: "crud",
+    loadComponent: () => import("./pages/CrudPage").then((m) => m.CrudPage),
+    menu: { label: "menu.crud", icon: "ti-device-floppy" },
+    title: "menu.crud",
+  })
+  crud!: IDcfUiRouteConfig;
+
+  /** @description Fieldset form demo route. */
+  @uipage({
+    path: "fieldset",
+    loadComponent: () =>
+      import("./pages/FieldsetPage").then((m) => m.FieldsetPage),
+    menu: { label: "menu.fieldset", icon: "ti-layers" },
+    title: "menu.fieldset",
+  })
+  fieldset!: IDcfUiRouteConfig;
+
+  /** @description Stepped form demo route. */
+  @uipage({
+    path: "steps-form",
+    loadComponent: () =>
+      import("./pages/StepsFormPage").then((m) => m.StepsFormPage),
+    menu: { label: "menu.steps_form", icon: "ti-steps" },
+    title: "menu.steps_form",
+  })
+  stepsForm!: IDcfUiRouteConfig;
+
+  /** @description Model page demo route. */
+  @uipage({
+    path: "model",
+    loadComponent: () => import("./pages/ModelPage").then((m) => m.ModelPage),
+    menu: { label: "menu.model", icon: "ti-folder" },
+    title: "menu.model",
+  })
+  model!: IDcfUiRouteConfig;
+
+  /** @description Model list demo route. */
+  @uipage({
+    path: "list-model",
+    loadComponent: () =>
+      import("./pages/ListModelPage").then((m) => m.ListModelPage),
+    menu: { label: "menu.list_model", icon: "ti-list" },
+    title: "menu.list_model",
+  })
+  listModel!: IDcfUiRouteConfig;
+
+  /** @description Model builder demo route. */
+  @uipage({
+    path: "model-builder",
+    loadComponent: () =>
+      import("./pages/ModelBuilderPage").then((m) => m.ModelBuilderPage),
+    menu: { label: "menu.model_builder", icon: "ti-scan-cube" },
+    title: "menu.model_builder",
+  })
+  modelBuilder!: IDcfUiRouteConfig;
+
+  /** @description Dashboard builder demo route. */
+  @uipage({
+    path: "dashboard-builder",
+    loadComponent: () =>
+      import("./pages/DashboardBuilderPage").then((m) => m.DashboardBuilderPage),
+    menu: { label: "dashboard-builder.title", icon: "ti-layout-grid" },
+    title: "dashboard-builder.title",
+  })
+  dashboardBuilder!: IDcfUiRouteConfig;
+
+  /** @description Component showcase route. */
+  @uipage({
+    path: "components",
+    loadComponent: () =>
+      import("./pages/ComponentsPage").then((m) => m.ComponentsPage),
+    menu: { label: "menu.components", icon: "ti-components" },
+    title: "menu.components",
+  })
+  components!: IDcfUiRouteConfig;
+
+  /** @description Code editor demo route. */
+  @uipage({
+    path: "code-editor",
+    loadComponent: () =>
+      import("./pages/CodeEditorPage").then((m) => m.CodeEditorPage),
+    menu: { label: "menu.code_editor", icon: "ti-code" },
+    title: "menu.code_editor",
+  })
+  codeEditor!: IDcfUiRouteConfig;
+
+  /** @description Barcode demo route. */
+  @uipage({
+    path: "barcode",
+    loadComponent: () =>
+      import("./pages/BarcodePage").then((m) => m.BarcodePage),
+    menu: { label: "menu.barcode", icon: "ti-barcode" },
+    title: "menu.barcode",
+  })
+  barcode!: IDcfUiRouteConfig;
+
+  /** @description Math input demo route. */
+  @uipage({
+    path: "math",
+    loadComponent: () => import("./pages/MathPage").then((m) => m.MathPage),
+    menu: { label: "menu.math", icon: "ti-math" },
+    title: "menu.math",
+  })
+  math!: IDcfUiRouteConfig;
+
+  /** @description Cron demo route. */
+  @uipage({
+    path: "cron",
+    loadComponent: () => import("./pages/CronPage").then((m) => m.CronPage),
+    menu: { label: "menu.cron", icon: "ti-clock" },
+    title: "menu.cron",
+  })
+  cron!: IDcfUiRouteConfig;
+
+  /** @description Gantt demo route. */
+  @uipage({
+    path: "gantt",
+    loadComponent: () => import("./pages/GanttPage").then((m) => m.GanttPage),
+    menu: { label: "menu.gantt", icon: "ti-chart-bar" },
+    title: "menu.gantt",
+  })
+  gantt!: IDcfUiRouteConfig;
+
+  /** @description Calendar demo route. */
+  @uipage({
+    path: "calendar",
+    loadComponent: () =>
+      import("./pages/CalendarPage").then((m) => m.CalendarPage),
+    menu: { label: "menu.calendar", icon: "ti-calendar" },
+    title: "menu.calendar",
+  })
+  calendar!: IDcfUiRouteConfig;
+
+  /** @description Kanban demo route. */
+  @uipage({
+    path: "kanban",
+    loadComponent: () =>
+      import("./pages/KanbanPage").then((m) => m.KanbanPage),
+    menu: { label: "menu.kanban", icon: "ti-layout-kanban" },
+    title: "menu.kanban",
+  })
+  kanban!: IDcfUiRouteConfig;
+
+  /** @description Scrum demo route. */
+  @uipage({
+    path: "scrum",
+    loadComponent: () => import("./pages/ScrumPage").then((m) => m.ScrumPage),
+    menu: { label: "menu.scrum", icon: "ti-layout-list" },
+    title: "menu.scrum",
+  })
+  scrum!: IDcfUiRouteConfig;
+
+  /** @description Storyboard tutorial demo route. */
+  @uipage({
+    path: "storyboard",
+    loadComponent: () =>
+      import("./pages/StoryboardPage").then((m) => m.StoryboardPage),
+    menu: { label: "menu.storyboard", icon: "ti-presentation" },
+    title: "menu.storyboard",
+  })
+  storyboard!: IDcfUiRouteConfig;
+
+  /** @description Charts demo route. */
+  @uipage({
+    path: "charts",
+    loadComponent: () => import("./pages/ChartsPage").then((m) => m.ChartsPage),
+    menu: { label: "menu.charts", icon: "ti-chart-line" },
+    title: "menu.charts",
+  })
+  charts!: IDcfUiRouteConfig;
+
+  /** @description Login route hiding the shell menu and header. */
+  @uipage({
+    path: "login",
+    loadComponent: () =>
+      import("./pages/LoginPage").then((m) => m.LoginPage),
+    showMenu: false,
+    showHeader: false,
+    menu: { label: "menu.login", icon: "ti-login" },
+    title: "menu.login",
+  })
+  login!: IDcfUiRouteConfig;
+
+  /** @description Legacy `/home` path redirecting to the dashboard. */
+  @uipage({ path: "home", redirectTo: "/", title: "menu.dashboard" })
+  home!: IDcfUiRouteConfig;
+
+  /** @description Wildcard route rendering the shared not-found page. */
+  @uipage({ path: "**", component: DecafNotFound, title: "menu.not_found" })
+  notFound!: IDcfUiRouteConfig;
+}

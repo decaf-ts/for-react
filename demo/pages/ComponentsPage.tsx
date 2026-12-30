@@ -1,9 +1,5 @@
 import React, { useState } from "react";
-import {
-  DecafCard,
-  DecafEmptyState,
-  RgxFormService,
-} from "../../src/lib";
+import { DecafCard, DecafEmptyState } from "../../src/lib";
 import { CardTitle } from "../components/CardTitle";
 import { ExpiryDateField } from "../components/ExpiryDateField";
 import { ProductItem, ProductItemValue } from "../components/ProductItem";
@@ -33,7 +29,6 @@ const products: ProductItemValue[] = [
 export function ComponentsPage() {
   const [activeTab, setActiveTab] = useState(0);
   const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
-  const expiryForm = RgxFormService.get("expiry-demo");
 
   return (
     <section className="app-page" aria-labelledby="components-title">
@@ -86,7 +81,7 @@ export function ComponentsPage() {
         </>
       ) : (
         <DecafCard boxShadow="default">
-          <ExpiryDateField formProvider={expiryForm} />
+          <ExpiryDateField />
         </DecafCard>
       )}
     </section>

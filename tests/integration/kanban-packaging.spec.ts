@@ -1,21 +1,21 @@
 /**
  * @module for-react/kanban-packaging.spec
- * @summary SAA-2010 — built-artifact regression for the dual ESM+CJS
- * `./kanban` export (SAA-2009 / DECAF-895).
+ * @summary R26 — built-artifact regression for the dual ESM+CJS `./kanban`
+ * export (DECAF-895).
  * @description Mirrors `calendar-packaging.spec.ts` and proves the packaged
  * contract outside Jest's module registry with fresh Node processes:
  *
  * - `exports["./kanban"]` declares `import.types`/`import.default`,
  *   `require.types`/`require.default` and `default`;
- * - `exports["./kanban/styles.css"]` maps to the bundled stylesheet;
+ * - the removed `exports["./kanban/styles.css"]` subpath is not declared;
  * - plain-node ESM resolves `@decaf-ts/for-react/kanban` to the ESM bundle and
- *   exposes exactly the 14 public exports;
+ *   exposes exactly the 8 public runtime exports;
  * - plain-node CJS loads the same subpath (no
  *   `ERR_PACKAGE_PATH_NOT_EXPORTED`) through `lib/cjs/kanban/index.cjs` and
- *   exposes the same 14 exports.
+ *   exposes the same 8 exports.
  *
  * Each probe runs in a fresh process so the module cache cannot leak between
- * assertions. The built-artifact suite skips with an explicit message when
+ * assertions. The built-artifact probes skip with an explicit message when
  * `lib/` has not been built.
  */
 import fs from "node:fs";
@@ -26,7 +26,6 @@ const ROOT = path.resolve(__dirname, "../..");
 
 const CJS_KANBAN = path.join(ROOT, "lib/cjs/kanban/index.cjs");
 const ESM_KANBAN = path.join(ROOT, "lib/esm/kanban/index.js");
-const KANBAN_CSS = path.join(ROOT, "lib/kanban/styles.css");
 
 const HAS_LIB = [CJS_KANBAN, ESM_KANBAN].every((file) =>
   fs.existsSync(file)
@@ -38,20 +37,14 @@ const SKIP_REASON = HAS_LIB
 const KANBAN_SUBPATH = "@decaf-ts/for-react/kanban";
 
 const PUBLIC_EXPORTS = [
-  "KanbanBoard",
-  "KanbanBoardComponent",
-  "KanbanCard",
-  "KanbanColumn",
-  "RgxKanban",
-  "applyFilter",
-  "applyPreview",
-  "clamp",
-  "groupByStatus",
-  "kanbanCardDndId",
-  "kanbanColumnDroppableId",
-  "kanbanColumnIdFromDroppableId",
+  "DecafKanbanBoard",
+  "DecafKanbanCard",
+  "DecafKanbanColumn",
+  "kanbanBoardTheme",
+  "kanbanCardTheme",
+  "kanbanColumnTheme",
   "kanbanConfigFromFields",
-  "resolveMoveIndices",
+  "registerKanbanComponents",
 ].sort();
 
 interface ProbeResult {
@@ -81,6 +74,8 @@ process.stdout.write(JSON.stringify({ resolved, keys: Object.keys(mod).sort() })
 `;
 
 describe("kanban packaging", () => {
+  if (SKIP_REASON) it.skip(SKIP_REASON, () => undefined);
+
   const packageJson = JSON.parse(
     fs.readFileSync(path.join(ROOT, "package.json"), "utf8")
   ) as {
@@ -104,40 +99,34 @@ describe("kanban packaging", () => {
     expect(conditions.default).toBe("./lib/esm/kanban/index.js");
   });
 
-  it("maps ./kanban/styles.css to the bundled stylesheet", () => {
-    expect(packageJson.exports?.["./kanban/styles.css"]).toBe(
-      "./lib/kanban/styles.css"
-    );
+  it("does not export the removed ./kanban/styles.css subpath", () => {
+    expect(packageJson.exports?.["./kanban/styles.css"]).toBeUndefined();
+    expect(packageJson.exports?.["./kanban/styles"]).toBeUndefined();
   });
 
-  (HAS_LIB ? describe : describe.skip)("built artifacts", () => {
-    if (SKIP_REASON) it.skip(SKIP_REASON, () => undefined);
-
-    it("ships the bundled stylesheet next to the entrypoints", () => {
-      expect(fs.existsSync(KANBAN_CSS)).toBe(true);
-      const css = fs.readFileSync(KANBAN_CSS, "utf8");
-      expect(css).toContain(".dcf-kanban");
-      expect(css).toContain(".dcf-kanban-card--dragging");
-    });
-
-    it("resolves ./kanban through plain-node ESM and exposes the 14 exports", () => {
+  (HAS_LIB ? it : it.skip)(
+    "resolves ./kanban through plain-node ESM and exposes the 8 exports",
+    () => {
       const result = probe(ESM_KANBAN_PROBE, ["--input-type=module"]);
 
       expect(result.resolved).toMatch(
         /[\\/]lib[\\/]esm[\\/]kanban[\\/]index\.js$/
       );
       expect(result.keys).toEqual(PUBLIC_EXPORTS);
-      expect(result.keys).toHaveLength(14);
-    });
+      expect(result.keys).toHaveLength(8);
+    }
+  );
 
-    it("loads ./kanban through plain-node CJS and exposes the 14 exports", () => {
+  (HAS_LIB ? it : it.skip)(
+    "loads ./kanban through plain-node CJS and exposes the 8 exports",
+    () => {
       const result = probe(CJS_KANBAN_PROBE);
 
       expect(result.resolved).toMatch(
         /[\\/]lib[\\/]cjs[\\/]kanban[\\/]index\.cjs$/
       );
       expect(result.keys).toEqual(PUBLIC_EXPORTS);
-      expect(result.keys).toHaveLength(14);
-    });
-  });
+      expect(result.keys).toHaveLength(8);
+    }
+  );
 });

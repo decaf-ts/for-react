@@ -4,7 +4,8 @@
  *   node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs [path to for-angular]
  * Fails when a for-angular source has no owning row or is missing from inventory.md, when a for-react
  * source has no owning row, when a contract spec is not closed by exactly one row, or when the
- * roadmap and scopes.json disagree on the rows.
+ * roadmap and scopes.json disagree on the rows. The reference is read from the commit the roadmap
+ * pins, not the moving checkout, so reference drift cannot break the gate.
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -19,6 +20,23 @@ const roadmap = fs.readFileSync(path.join(here, "roadmap.md"), "utf8");
 const errors = [];
 /** Pseudo row that owns what the owner left out of the program. */
 const EXCLUDED = "excluded";
+
+const referenceCommit = /\*\*Reference\.\*\* for-angular `([0-9a-f]{7,40})`/.exec(roadmap)?.[1];
+if (!referenceCommit) {
+  console.error("roadmap.md: no Reference for-angular commit found");
+  process.exit(1);
+}
+
+const referenceFiles = () =>
+  execFileSync("git", ["ls-tree", "-r", "--name-only", referenceCommit, "--", "src"], {
+    cwd: reference,
+    encoding: "utf8",
+  })
+    .split("\n")
+    .filter((f) => /\.tsx?$/.test(f));
+
+const referenceText = (file) =>
+  execFileSync("git", ["show", `${referenceCommit}:${file}`], { cwd: reference, encoding: "utf8" });
 
 const files = (root) =>
   execFileSync("git", ["ls-files", "src"], { cwd: root, encoding: "utf8" })
@@ -44,14 +62,14 @@ const isReference = (f) =>
   !/^src\/(app|stories|tests|environments|theme|assets)\//.test(f) &&
   !/\.d\.ts$|\.(spec|stories|test)\.ts$|\/testing\/|security-probes/.test(f);
 
-const angular = files(reference);
+const angular = referenceFiles();
 const sources = angular.filter(isReference).filter((f) => !owners(f, "reference").includes(EXCLUDED));
 for (const file of sources) {
   const ids = owners(file, "reference");
   if (ids.length !== 1) errors.push(`for-angular ${file}: owned by ${ids.length} rows`);
   if (/(^|\/)(theme|index|public-apis?)\.ts$/.test(file)) continue;
   if (!inventory.includes(`\`${file.replace(/^src\//, "")}\``)) errors.push(`for-angular ${file}: not in inventory.md`);
-  const text = fs.readFileSync(path.join(reference, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const text = referenceText(file).replace(/\/\*[\s\S]*?\*\//g, "");
   for (const [, name] of text.matchAll(/^@(?:Component|Directive|Injectable|Pipe)\([\s\S]*?\bclass\s+(\w+)/gm))
     if (!inventory.includes(`| \`${name}\` |`)) errors.push(`for-angular ${name}: not in inventory.md`);
 }

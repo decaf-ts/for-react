@@ -1,6 +1,7 @@
 import { HTML5InputTypes } from "@decaf-ts/ui-decorators";
 import { ValidatorFactory } from "../../src/lib/engine/ValidatorFactory";
 import { RgxFormService } from "../../src/lib/engine/RgxFormService";
+import { RgxFormControl, RgxFormGroup } from "../../src/lib/engine/form-controls";
 
 describe("form validation", () => {
   it("validates required fields", () => {
@@ -22,17 +23,21 @@ describe("form validation", () => {
   });
 
   it("attaches composed validators to controls created from metadata props", () => {
-    const form = RgxFormService.get("validation-form");
-    const control = form.addFormControl({
+    const form = new RgxFormGroup();
+    RgxFormService.addControlFromProps(form, {
       name: "email",
       type: HTML5InputTypes.EMAIL,
       required: true,
       email: true,
     });
-    expect(control.validateFn).toBeDefined();
-    expect(control.validateFn?.("")).toBeDefined();
-    expect(control.validateFn?.("bad")).toBeDefined();
-    expect(control.validateFn?.("jane@example.com")).toBeUndefined();
+    const control = form.get("email") as RgxFormControl;
+    expect(control.validators.length).toBeGreaterThan(0);
+    control.setValue("");
+    expect(control.valid).toBe(false);
+    control.setValue("bad");
+    expect(control.valid).toBe(false);
+    control.setValue("jane@example.com");
+    expect(control.valid).toBe(true);
   });
 
   it("reports the first failing validator", () => {

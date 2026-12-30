@@ -114,6 +114,26 @@ export const FormLayoutGaps = {
 } as const;
 
 /**
+ * @description Mapping of form gap values to layout grid presets.
+ * @summary Translates the form gap vocabulary into the `DecafLayout`/`DecafGrid` gap
+ * values: `default` is the base gutter with no modifier class, `none` collapses the grid.
+ * @property {string} default - Base grid gutter, mapped to `LayoutGridGaps.none` (no modifier).
+ * @property {string} small - Small gutter.
+ * @property {string} medium - Medium gutter.
+ * @property {string} large - Large gutter.
+ * @property {string} none - Collapsed grid.
+ * @const FORM_LAYOUT_GRID_GAPS
+ * @memberOf module:lib/utils/constants
+ */
+export const FORM_LAYOUT_GRID_GAPS = {
+  default: LayoutGridGaps.none,
+  small: LayoutGridGaps.small,
+  medium: LayoutGridGaps.medium,
+  large: LayoutGridGaps.large,
+  none: LayoutGridGaps.collapse,
+} as const;
+
+/**
  * @description Gap a form component uses when its `gap` input and model props declare none.
  * @const FORM_LAYOUT_GAP
  * @memberOf module:lib/utils/constants

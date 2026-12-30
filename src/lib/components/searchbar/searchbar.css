@@ -1,0 +1,11 @@
+.dcf-searchbar-shell,
+.dcf-searchbar-component {
+  min-height: 100% !important;
+}
+
+/* Kill the WebKit-native clear (✕) of input[type=search]: the component renders its own clear icon. */
+.dcf-searchbar-shell input[type="search"]::-webkit-search-cancel-button,
+.dcf-searchbar-shell input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}

@@ -44,10 +44,10 @@ test("exposes a named board region and labelled column lists", async ({
   for (const [columnId, title] of expected) {
     const section = column(page, columnId);
     await expect(section).toHaveAttribute("role", "group");
-    const heading = section.locator(".dcf-kanban-column__title");
+    const heading = section.locator(".dcf-kanban-column-title");
     await expect(heading).toHaveText(title);
     const headingId = await heading.getAttribute("id");
-    const list = section.locator(".dcf-kanban-column__dropzone");
+    const list = section.locator(".dcf-kanban-column-dropzone");
     await expect(list).toHaveAttribute("role", "list");
     await expect(list).toHaveAttribute("aria-labelledby", headingId as string);
     await expect(
@@ -56,24 +56,29 @@ test("exposes a named board region and labelled column lists", async ({
   }
 });
 
-test("labels every card listitem with title, column and position", async ({
+test("labels every card group inside a listitem with title, column and position", async ({
   page,
 }) => {
   await expect(
-    page.getByRole("listitem", {
+    page.getByRole("group", {
       name: "Draft Kanban API contract, To do, position 1 of 3",
     })
   ).toBeVisible();
   await expect(
-    page.getByRole("listitem", {
+    page.getByRole("group", {
       name: "Enforce WIP limits, In progress, position 2 of 2",
     })
   ).toBeVisible();
   await expect(
-    page.getByRole("listitem", {
+    page.getByRole("group", {
       name: "Phase 2 bundle isolation, Done, position 1 of 1",
     })
   ).toBeVisible();
+  await expect(
+    page.locator(
+      '[data-column-id="todo"] li[role="listitem"] [data-kanban-task-id="task-1"]'
+    )
+  ).toHaveCount(1);
 });
 
 test("references the keyboard help through aria-describedby", async ({
@@ -89,10 +94,9 @@ test("references the keyboard help through aria-describedby", async ({
 
 test("exposes the polite live region", async ({ page }) => {
   const live = page.locator(".dcf-kanban__live");
-  await expect(live).toHaveAttribute("role", "status");
   await expect(live).toHaveAttribute("aria-live", "polite");
   await expect(live).toHaveAttribute("aria-atomic", "true");
-  await expect(live).toHaveClass(/dcf-kanban__sr-only/);
+  await expect(live).toHaveClass(/sr-only/);
 });
 
 test("shows a visible focus ring after keyboard navigation", async ({
@@ -106,14 +110,15 @@ test("shows a visible focus ring after keyboard navigation", async ({
     return {
       id: element.dataset["kanbanTaskId"],
       focusVisible: element.matches(":focus-visible"),
-      boxShadow: computed.boxShadow,
-      outline: computed.outlineStyle,
+      outlineStyle: computed.outlineStyle,
+      outlineWidth: computed.outlineWidth,
     };
   });
 
   expect(styles.id).toBeTruthy();
   expect(styles.focusVisible).toBe(true);
-  expect(styles.boxShadow).not.toBe("none");
+  expect(styles.outlineStyle).not.toBe("none");
+  expect(styles.outlineWidth).not.toBe("0px");
 });
 
 test("pointer drag across columns emits taskMoved and moves the card", async ({

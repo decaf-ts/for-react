@@ -12,7 +12,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { OperationKeys, type CrudOperations } from "@decaf-ts/db-decorators";
 import type { Model } from "@decaf-ts/decorator-validation";
 import type { IBaseCustomEvent, ICrudFormEvent } from "../../lib/engine/interfaces.js";
-import { RgxModelRenderer } from "../../lib/components/model-renderer/RgxModelRenderer.js";
+import { DecafRenderer } from "../../lib/components/renderer/DecafRenderer.js";
 import {
   buildChartConfigModel,
   toPlainChartConfig,
@@ -171,9 +171,13 @@ function createChartComponent(type: ChartType) {
 
     const applyConfig = useCallback(
       (submitted: unknown) => {
+        const value =
+          submitted && typeof submitted === "object" && "data" in submitted
+            ? (submitted as ICrudFormEvent).data
+            : submitted;
         const next = {
           ...resolvedConfig,
-          ...coerceConfig(type, submitted),
+          ...coerceConfig(type, value),
         } as ChartConfig;
         setFormConfig(next);
         onConfigChanged?.(next);
@@ -199,7 +203,7 @@ function createChartComponent(type: ChartType) {
     return (
       <div className={`dcf-chart ${className || ""}`.trim()} style={{ height: heightStyle }}>
         {editing ? (
-          <RgxModelRenderer
+          <DecafRenderer
             className="dcf-chart__form"
             model={configModel}
             globals={formGlobals}

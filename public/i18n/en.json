@@ -24,6 +24,7 @@
     "barcode": "Barcode",
     "math": "Math input",
     "cron": "Cron expression",
+    "gantt": "Gantt",
     "calendar": "Calendar",
     "kanban": "Kanban",
     "scrum": "Scrum",
@@ -577,7 +578,7 @@
   },
   "cron": {
     "title": "Cron expression",
-    "intro": "Build and preview cron schedules with the React CronSelector and CronBuilder ports. The selector authors daily, interval and weekly schedules; the builder edits each cron field with quick presets and multiple-expression accumulation.",
+    "intro": "Build and preview cron schedules with the visual builder and the form-bound selector field. Edit each cron field with quick presets and multiple-expression accumulation, then preview the generated expression.",
     "options_label": "Preview options",
     "describe_label": "Describe schedule",
     "disabled_label": "Disabled",
@@ -587,7 +588,7 @@
     "selector_label": "Cron selector",
     "builder_label": "Cron builder",
     "builder_field_label": "Schedule",
-    "note": "Descriptions come from cronstrue and re-render when the demo language changes. Ionic React is loaded only by the /cron subpath."
+    "note": "Descriptions come from cronstrue and re-render when the demo language changes."
   },
   "charts": {
     "title": "Charts",

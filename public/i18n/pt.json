@@ -24,6 +24,7 @@
     "barcode": "Código de barras",
     "math": "Entrada matemática",
     "cron": "Expressão cron",
+    "gantt": "Gantt",
     "calendar": "Calendário",
     "kanban": "Kanban",
     "scrum": "Scrum",
@@ -577,7 +578,7 @@
   },
   "cron": {
     "title": "Expressão cron",
-    "intro": "Crie e pré-visualize horários cron com os componentes React CronSelector e CronBuilder. O seletor cria horários diários, por intervalo e semanais; o construtor edita cada campo cron com predefinições rápidas e acumulação de várias expressões.",
+    "intro": "Crie e pré-visualize horários cron com o construtor visual e o campo seletor ligado ao formulário. Edite cada campo cron com predefinições rápidas e acumulação de várias expressões e pré-visualize a expressão gerada.",
     "options_label": "Opções de pré-visualização",
     "describe_label": "Descrever horário",
     "disabled_label": "Desativado",
@@ -587,7 +588,7 @@
     "selector_label": "Seletor de cron",
     "builder_label": "Construtor de cron",
     "builder_field_label": "Horário",
-    "note": "As descrições vêm do cronstrue e são recalculadas quando o idioma da demonstração muda. O Ionic React só é carregado pela subpath /cron."
+    "note": "As descrições vêm do cronstrue e são recalculadas quando o idioma da demonstração muda."
   },
   "charts": {
     "title": "Gráficos",

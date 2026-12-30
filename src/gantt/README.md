@@ -1,59 +1,31 @@
 # `@decaf-ts/for-react/gantt`
 
-A typed, Decaf-owned Gantt timeline adapter over
-[`dhtmlx-gantt`](https://github.com/DHTMLX/gantt) **Community edition**. It is
-the React counterpart of `@decaf-ts/for-angular/gantt`, exposed as the
-`./gantt` subpath export so the renderer is not part of the root package
-bundle.
+`DecafGantt` is the controlled Gantt timeline entry of `@decaf-ts/for-react`. It projects typed
+host tasks through a `GanttConfig` onto the dhtmlx-gantt adapter (POLICY P2) and reports every
+date, progress, selection and edit request to the host; task objects are never mutated by the
+component.
 
-## Install
+## Install and import
 
-```bash
-npm install @decaf-ts/for-react
+The entry ships as the `./gantt` subpath. When the application uses the timeline, import the
+component and the vendor stylesheet next to the dhtmlx timeline CSS:
+
+```tsx
+import { useRef } from "react";
+import { DecafGantt, registerGanttComponents, type DecafGanttHandle, type GanttConfig } from "@decaf-ts/for-react/gantt";
+import "dhtmlx-gantt/codebase/dhtmlxgantt.css";
+import "@decaf-ts/for-react/gantt/styles.css"; // or the source gantt.vendor.css in this repository
 ```
 
-`dhtmlx-gantt` is a regular dependency of `@decaf-ts/for-react` and is installed
-with the package. Importing the root entry point does not load or evaluate the
-renderer; only hosts that import `@decaf-ts/for-react/gantt` load it.
-
-### Licensing boundary and the `>= 10` pin
-
-`dhtmlx-gantt` **Community edition is MIT-licensed from v10 onward**. Versions
-9 and below were distributed under the **GPL**, which is why this export pins
-`dhtmlx-gantt@^10.0.0` and refuses to work with the GPL major:
-
-- `package.json` declares `"dhtmlx-gantt": "^10.0.0"` (the lockfile resolves
-  `10.x`).
-- The renderer is an external dependency; its code is not vendored or
-  relicensed here.
-- Do not relax the range to `^9` or `*`. A resolved version below `10.0.0`
-  changes the license of the delivered application.
-
-dhtmlx-gantt PRO features (auto-scheduling, critical path, resource
-management, multi-selection, markers, export/print) are outside the Community
-edition and are not used by this facade. The facade provides its own
-deterministic dependency validation and single-selection model.
+`registerGanttComponents()` explicitly registers `DecafGantt` as `ngx-decaf-gantt` (kind
+`display`) for models that resolve the component by selector; importing the entry has no
+registration side effect. `dhtmlx-gantt` is loaded lazily in a browser effect, never at import
+time and never during server rendering.
 
 ## Usage
 
 ```tsx
-import { useState } from "react";
-import {
-  Gantt,
-  type GanttConfig,
-  type GanttTaskDateChangeEvent,
-} from "@decaf-ts/for-react/gantt";
-
-interface Task {
-  id: string;
-  title: string;
-  start: string;
-  end: string;
-  progress: number;
-  parentId?: string;
-  dependencies?: string[];
-  milestone?: boolean;
-}
+interface Task { id: string; title: string; start: string; end: string; progress: number; }
 
 const config: GanttConfig<Task> = {
   id: (task) => task.id,
@@ -61,205 +33,119 @@ const config: GanttConfig<Task> = {
   start: (task) => task.start,
   end: (task) => task.end,
   progress: (task) => task.progress,
-  parent: (task) => task.parentId,
-  dependencies: (task) => task.dependencies,
-  milestone: (task) => Boolean(task.milestone),
-  editable: () => true,
 };
 
-export function ProjectTimeline({ tasks }: { tasks: Task[] }) {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-
-  const onDateChanged = (event: GanttTaskDateChangeEvent<Task>) => {
-    // Persist the accepted range, then update `tasks`.
-    console.log(event.taskId, event.current.startDate, event.current.endDate);
-  };
-
+function Timeline({ tasks }: { tasks: Task[] }) {
+  const gantt = useRef<DecafGanttHandle>(null);
   return (
-    <Gantt<Task>
+    <DecafGantt<Task>
+      ref={gantt}
       items={tasks}
       config={config}
-      selectedId={selectedId}
-      onTaskSelected={(event) => setSelectedId(event.taskId)}
-      onTaskDateChanged={onDateChanged}
-      onTaskDateChangeRejected={(event) => console.warn(event.reason)}
+      selectedId={null}
+      viewType="week"
+      onTaskDateChanged={(event) => saveDates(event.taskId, event.current)}
+      onTaskProgressChanged={(event) => saveProgress(event.taskId, event.current)}
+      onSelectedIdChange={(id) => select(id)}
+      onViewTypeChange={(scale) => setScale(scale)}
     />
   );
 }
 ```
 
-`ganttConfigFromFields` derives the same config from property names:
+`items`, `selectedId`, `viewType`, `locale`, `refreshing` and `theme` are controlled props.
+Selection and scale clicks emit `onSelectedIdChange`/`onViewTypeChange` and the matching
+`node.emit` event; the host applies them. Until the host supplies updated `items`, the timeline
+renders the original values.
 
-```tsx
-import { ganttConfigFromFields } from "@decaf-ts/for-react/gantt";
+## Public surface
 
-const config = ganttConfigFromFields<Task>({
-  id: "id",
-  title: "title",
-  start: "start",
-  end: "end",
-  progress: "progress",
-  parent: "parentId",
-  dependencies: "dependencies",
-  milestone: "milestone",
-});
-```
+The entry exports exactly fourteen runtime names: `DecafGantt`, `registerGanttComponents`,
+`ganttTheme`, `GANTT_VIEW_SCALES` (day, week, month, quarter, year, hour), `GANTT_DEPENDENCY_TYPES`
+(fs, ff, ss, sf), the nine pure helpers `ganttConfigFromFields`, `normalizeGanttDate`,
+`ganttDateOnly`, `toGanttDateRange`, `addGanttDays`, `startOfGanttDay`, `sameGanttInstant`,
+`ganttDependencyType` and `validateGanttModel`, plus the reference types and
+`DecafGanttProps`/`DecafGanttHandle`. Mapping and locale modules are internal.
 
-### Props
+## Props, callbacks and handle
 
-| Prop | Purpose |
-| --- | --- |
-| `items` | Task collection. |
-| `config` | Accessor mapping from tasks to id, title, dates, progress, parent, dependencies, milestone, colour, editability and tooltip. |
-| `selectedId` | Controlled selection (single selection). |
-| `readOnly`, `disabled`, `loading`, `error` | Host-controlled states. |
-| `viewType` | `day \| week \| month \| quarter \| year`; controlled or uncontrolled. |
-| `start`, `end` | Optional explicit timeline range. |
-| `showToolbar`, `draggable`, `selectable`, `showTodayLine` | Renderer behaviour. |
-| `locale` | `en`, `de`, `jp`, `ru`, `cn` (zh-Hans), `zh_tw` (zh-Hant), or a custom locale object. |
-| `label`, `emptyLabel`, `loadingLabel`, `retryLabel`, `taskColumnLabel`, `progressColumnLabel`, `toolbarLabel`, `keyboardHelp` | User-facing labels. |
-| `viewTypeLabels` | Per-scale label overrides. |
-| `columns` | Custom side-table columns (`readonly GanttGridColumn<T>[]`) with optional per-task templates; defaults to task and progress columns. |
-| `instanceId`, `sideWidth` | Accessible id prefix and table width. |
-| `renderBar` | Returns the bar text (a string; dhtmlx bars are string templates). |
-| `renderTaskDetail` | React node for the task-detail panel, projected with `{ task, taskId, title }`. |
-| `renderEmpty` | React node for the empty state. |
-| `className`, `style` | Host styling. |
+The component accepts the reference props and defaults: `config`, `items`, `selectedId`,
+`readOnly` with the `readonly` alias, `disabled`, `loading`, `error`, `viewType`, `start`, `end`,
+`showToolbar`, `draggable`, `selectable`, `showTodayLine`, `showTodayMarker`, `sideWidth`,
+`label`, `emptyLabel`, `loadingLabel`, `retryLabel`, `taskColumnLabel`, `progressColumnLabel`,
+`toolbarLabel`, `keyboardHelp`, `showHelp`, `autoHeight`, `theme`, `node`, `instanceId`,
+`viewTypeLabels`, `className`, `uid`, `locale`, `refreshing`, `enableDarkMode`, the render props
+`renderBar`, `renderTaskDetail`, `renderEmpty`, the eight upstream callbacks `onTaskSelected`,
+`onTaskEditRequested`, `onTaskDateChanged`, `onTaskDateChangeRejected`,
+`onTaskProgressChanged`, `onTaskProgressChangeRejected`, `onModelIssuesChange`,
+`onRetryRequested`, and the controlled writes `onSelectedIdChange` and `onViewTypeChange`.
 
-### Callbacks
+The `ref` handle exposes `applyDateChange(taskId, start, end, mode?)`, `setProgress(taskId,
+progress)` and `requestTaskEdit(taskId)`. Each callback also emits its original node event name
+(`taskSelectedEvent`, `taskEditRequestedEvent`, `taskDateChangedEvent`,
+`taskDateChangeRejectedEvent`, `taskProgressChangedEvent`, `taskProgressChangeRejectedEvent`,
+`modelIssuesChangeEvent`, `retryRequestedEvent`, `selectedIdChange`, `viewTypeChange`).
 
-- `onTaskSelected` / `onTaskEditRequested` — `{ task, taskId }`.
-- `onTaskDateChanged` — `{ task, taskId, previous, current, reason, mode }`,
-  where `reason` is `drag | keyboard | control` and `mode` is `move | resize`.
-- `onTaskDateChangeRejected` — deterministic reasons: `disabled`, `readonly`,
-  `invalid-date`, `milestone`, `dependency-violation`, `unknown-task` or
-  `unchanged`.
-- `onTaskProgressChanged` / `onTaskProgressChangeRejected`.
-- `onModelIssuesChange`, `onViewTypeChange`, `onRetryRequested`.
+## Validation and controlled edits
 
-The component is controlled: it never mutates consumer task objects. After an
-accepted drag it re-derives the timeline from `items`, so persist the event and
-update `items` to keep the new position; otherwise the bar snaps back.
+Every edit routes through one validation path. Date changes reject in this order: `unknown-task`,
+`readonly`/`disabled`, non-editable task (`disabled`), milestone resize (`milestone`), missing or
+inverted dates (`invalid-date`), identical range (`unchanged`), predecessor/successor dependency
+violations (`dependency-violation` with `dependencyId`), otherwise emit the accepted event with
+`previous`, `current`, `reason` (`control`, `keyboard`, `drag`) and `mode` (`move`, `resize`).
+Progress changes reject with `unknown-task`, `disabled`, `readonly`, `invalid-progress` (outside
+0..1) and `unchanged` (tolerance 0.0001). No accepted callback fires on a refusal, and `items` is
+never mutated. `validateGanttModel` reports eleven issue codes in stable order and
+`onModelIssuesChange` publishes them.
 
-### Imperative handle
+## Groups, scales, markers and detail
 
-A `ref` exposes:
+`GanttConfig.group(task)` switches the timeline to flat grouped rows in first-appearance order
+with a caret, title and count; tasks without a group join the translated ungrouped fallback. No
+group accessor keeps the parent tree unchanged. The toolbar exposes six scales including `hour`
+(time-of-day axis). `autoHeight` sizes the canvas from the 36 px header, 32 px visible rows
+(collapsed branches excluded), the horizontal scrollbar and 2 px border, capped at 32rem (24rem
+at or below 640 px). `showTodayMarker` toggles the today underline while keeping the tick text.
 
-```ts
-{
-  applyDateChange(taskId, start, end, mode?): boolean;
-  setProgress(taskId, progress): boolean;
-  requestTaskEdit(taskId): void;
-  focusTask(taskId): void;
-  getGantt(): GanttStatic | null;
-}
-```
+The detail panel is a non-modal offcanvas holding the library-owned decorated
+`GanttTaskDetailModel` rendered through `DecafRenderer`/`DecafCrudForm` with translated start,
+end and progress fields; milestones drop the end field and read-only/disabled boards render
+values as text. Rejected detail commits render the translated rejection message in that field's
+own error slot. `renderTaskDetail` projects after the built-in fields, `renderBar` returns a
+React node rendered through a portal into the vendor bar host, and `renderEmpty` replaces the
+default empty state. There is no HTML string sink.
 
-`applyDateChange` and `setProgress` run the same accept/reject pipeline as
-keyboard and drag changes and report acceptance through the callbacks.
+## Styling and accessibility
 
-## Dates, dependencies and safety
+`ganttTheme` owns 35 Tailwind slots and is merged one level with `theme`; an absent or
+`undefined` override restores the default slot. `gantt.vendor.css` styles dhtmlx-internal DOM
+with palette variables and `color-mix` only (no literal colors), maps dark palette tokens under
+`.dcf-palette-dark`, keeps the 30% light / 80% dark progress fills, the dark resize frame,
+forced-colors rules, the today/now markers, the group caret and the 32rem/24rem autoHeight caps.
+The root region is named from `label`, described by the keyboard help (`showHelp` false moves it
+to the `srOnly` slot) and exposes one polite live region with microtask announcements. Bars are
+buttons with translated names, pressed/disabled state and `aria-keyshortcuts`; the toolbar is a
+named roving-tabindex toolbar with `aria-pressed` scale controls. Keyboard: Enter/Space select,
+E or double click edit, Escape close detail, Alt+Arrow move, Alt+Shift+Arrow resize, `[`/`]`
+progress ±10%, toolbar ArrowLeft/ArrowRight move focus.
 
-- **Date-only strings** (`YYYY-MM-DD`) are local calendar dates, not UTC
-  instants, so `2026-10-05` renders as 5 October in every timezone.
-- **Instants** can be `Date` objects or numbers. Numbers with fewer than 13
-  digits are Unix **seconds**; 13 or more digits are milliseconds.
-- Event ranges expose both `Date` values and stable `YYYY-MM-DD` strings
-  (`startDate`, `endDate`).
-- **Dependencies** accept `"task-id"` (finish-to-start by default) or
-  `{ id: "task-id", type: "fs" | "ff" | "ss" | "sf" }`. All four types map to
-  the renderer link codes; dependency semantics and violations stay Decaf's.
-- Invalid dates, duplicate ids, unknown parents/dependencies, parent cycles,
-  dependency cycles and invalid progress are reported through
-  `onModelIssuesChange` and an inline warning list. Invalid tasks remain in the
-  table without a bar.
-- Date and progress edits are rejected deterministically when they are
-  disabled, read-only, invalid, milestone-resized, or would violate a
-  dependency. Rejected drags snap back.
+## Locale and registration
 
-## Parity notes
+An empty `locale` follows the application language and updates on language change; an explicit
+locale wins. The locale adapter maps en/de/ja/ru/zh/zh-Hant/pt onto bundled dhtmlx keys plus a
+local Portuguese table without extra dependencies. Each component instance owns its vendor
+locale state and never marks the vendor locale as the page language. Call `registerGanttComponents()`
+during boot to expose `ngx-decaf-gantt`.
 
-- **Link types** — `fs` maps onto dhtmlx link code `0`, `ss` onto `1`, `ff`
-  onto `2` and `sf` onto `3`. dhtmlx auto-scheduling is disabled; acceptance
-  and rejection remain deterministic and Decaf-owned.
-- **Keyboard and accessibility** — dhtmlx keyboard navigation and WAI-ARIA
-  attributes provide row/cell navigation. The facade keeps the polite
-  `aria-live` announcer, the visible keyboard help text, and the bar-level
-  `Enter`/`Space`, `E`, `Alt+Arrow`, `Alt+Shift+Arrow`, `[`/`]` shortcuts.
-- **Locales** — the six required locales are the renderer's bundled locale
-  objects. Custom locale objects can be passed to `locale`.
-- **Scales** — `day`, `week`, `month`, `quarter` and `year` are rendered through
-  dhtmlx scale configurations.
-- **Task kinds** — `project`, `task` and `milestone` are mapped explicitly;
-  parent/child grouping and tree expansion come from the renderer.
-- **Per-task editability** — `config.editable` maps to the renderer's
-  `editable`/`readonly` task properties.
-- **Single selection** — the facade is single-select; renderer multi-select is
-  not enabled.
-- **Today line** — dhtmlx markers are a PRO feature. In the Community edition
-  `showTodayLine` highlights today's timeline column instead.
+## Gotchas
 
-## Styles and theme
-
-Load the renderer stylesheet and the adapter stylesheet once in the host
-application (for example in the app entry point):
-
-```ts
-import "dhtmlx-gantt/codebase/dhtmlxgantt.css";
-import "@decaf-ts/for-react/gantt/styles.css";
-```
-
-The subpath does not import CSS itself, so importing it in a server renderer or
-a CSS-restricted framework cannot fail on a stylesheet import. The adapter
-styles are scoped under `.dcf-gantt`.
-
-Theme through Decaf tokens; the adapter translates them onto dhtmlx's
-`--dhx-gantt-*` variables:
-
-```css
-.dcf-gantt {
-  --dcf-color-primary: #0057b8;
-  --dcf-color-text: #17202a;
-  --dcf-color-text-secondary: #566573;
-  --dcf-color-gray-1: #f8f9fa;
-  --dcf-color-gray-4: #dee2e6;
-}
-```
-
-Or override the renderer variables directly:
-
-```css
-.dcf-gantt {
-  --dhx-gantt-base-colors-primary: #0057b8;
-  --dhx-gantt-base-module: 8px;
-}
-```
-
-## Accessibility and SSR
-
-- Bars are keyboard reachable. `Enter`/`Space` selects, `E` requests edit,
-  `Alt+Arrow` moves by one day, `Alt+Shift+Arrow` resizes, and `[` / `]` changes
-  progress by 10%.
-- A polite live region announces selections, accepted edits and rejections.
-- Visible focus rings, forced-colors support and `prefers-reduced-motion`
-  handling are included.
-- The renderer is only instantiated in the browser. Server rendering emits a
-  sized placeholder inside the canvas, and import-time code never touches
-  `window` or `document`.
-- The date layer is CSP-safe and the facade uses no `eval`. dhtmlx positions
-  bars with inline `style` attributes, so a strict `style-src` policy must
-  allow the renderer's inline styles (or nonce them at the bundler level).
-
-## Testing boundary
-
-`for-react` has no Playwright lane. The Angular `tests/gantt` unit and
-functional coverage is ported to the package's Jest setup (`tests/unit` and
-`tests/integration`, following the `code-editor` precedent); browser-level
-interaction assertions from the Angular Playwright suite are mapped onto
-jsdom integration coverage rather than a separate browser runner.
-
-## License
-
-`dhtmlx-gantt` Community is MIT-licensed (v10+). It is an external dependency
-and is not vendored or relicensed by `@decaf-ts/for-react`. See the renderer
-package for its complete license and notices.
+- `items`, `selectedId`, `viewType`, `locale` and `refreshing` are controlled; update the props
+  from the callbacks or the timeline keeps the previous values.
+- The component never mutates host tasks; persist accepted events and pass the updated `items`.
+- `dhtmlx-gantt` is loaded lazily and only in the browser; SSR renders the placeholder or empty
+  state without vendor DOM.
+- The detail form commits immediately on field change and consumes the implicit submit as a
+  no-op; open it through `requestTaskEdit`, the `E` shortcut, double click or the toolbar Edit
+  button.
+- Old `Gantt`/`GanttComponent`/`RgxGantt` aliases, old grid-column props and the old BEM sheet are
+  removed; migrate to `DecafGantt` and the vendor stylesheet.

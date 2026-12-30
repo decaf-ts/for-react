@@ -10,11 +10,14 @@
  *   (the SAA-1923 ESM-only choice, forced by `@bwip-js/browser@4.11.4`
  *   publishing only `types` + `import`);
  * - importing `@decaf-ts/for-react/barcode` resolves and exposes exactly the
- *   seven public exports;
+ *   seven public exports (`BarcodeTypes`, `DEFAULT_BARCODE_OPTIONS`, `DecafBarcode`,
+ *   `createBarcodeContainer`, `registerBarcodeComponents`, `renderBarcodeSvg`,
+ *   `validateBarcodeSvg`);
  * - the package root never evaluates `@bwip-js/browser`, under both the CJS
  *   (`require.cache`) and ESM (`registerHooks` resolved specifiers) probes;
- * - the `./barcode` entrypoint does evaluate the encoder (positive control
- *   that the probe can actually detect evaluation).
+ * - importing `./barcode` alone never resolves `@bwip-js/browser`; the encoder is
+ *   loaded only on the first `renderBarcodeSvg` call (positive control that the
+ *   probe can actually detect the lazy import).
  *
  * Each probe runs in a fresh process so the module cache cannot leak between
  * assertions. The built-artifact suite skips with an explicit message when
@@ -42,11 +45,11 @@ const BWIP_SPECIFIER = /^@bwip-js\/browser$/;
 const BARCODE_SUBPATH = "@decaf-ts/for-react/barcode";
 
 const PUBLIC_EXPORTS = [
-  "Barcode",
-  "BarcodeComponent",
   "BarcodeTypes",
   "DEFAULT_BARCODE_OPTIONS",
+  "DecafBarcode",
   "createBarcodeContainer",
+  "registerBarcodeComponents",
   "renderBarcodeSvg",
   "validateBarcodeSvg",
 ].sort();
@@ -56,6 +59,9 @@ interface ProbeResult {
   keys?: string[];
   loaded?: unknown[];
   resolved?: string;
+  before?: string[];
+  after?: string[];
+  rejected?: boolean;
 }
 
 function probe(script: string, flags: string[] = []): ProbeResult {
@@ -90,6 +96,22 @@ const resolved = import.meta.resolve('${BARCODE_SUBPATH}');
 const mod = await import('${BARCODE_SUBPATH}');
 const loaded = seen.filter((specifier) => ${BWIP_SPECIFIER.toString()}.test(specifier));
 process.stdout.write(JSON.stringify({ count: Object.keys(mod).length, keys: Object.keys(mod), loaded, resolved }));
+`;
+
+const ESM_LAZY_BWIP_PROBE = `
+import { registerHooks } from 'node:module';
+const seen = [];
+registerHooks({ resolve(specifier, context, nextResolve) { seen.push(specifier); return nextResolve(specifier, context); } });
+const mod = await import('./lib/esm/barcode/index.js');
+const before = seen.filter((specifier) => ${BWIP_SPECIFIER.toString()}.test(specifier));
+let rejected = false;
+try {
+  await mod.renderBarcodeSvg('LAZY-PROBE');
+} catch {
+  rejected = true;
+}
+const after = seen.filter((specifier) => ${BWIP_SPECIFIER.toString()}.test(specifier));
+process.stdout.write(JSON.stringify({ before, after, rejected }));
 `;
 
 describe("barcode packaging", () => {
@@ -135,14 +157,19 @@ describe("barcode packaging", () => {
       expect(result.count).toBe(PUBLIC_EXPORTS.length);
     });
 
-    it("evaluates @bwip-js/browser only on the ./barcode entrypoint", () => {
+    it("loads @bwip-js/browser lazily on the first renderBarcodeSvg call only", () => {
       const isolated = probe(ESM_ROOT_PROBE, ["--input-type=module"]);
       expect(isolated.loaded).toEqual([]);
 
       const barcode = probe(ESM_BARCODE_PROBE, ["--input-type=module"]);
-      expect(barcode.loaded as string[]).toEqual(
+      expect(barcode.loaded).toEqual([]);
+
+      const lazy = probe(ESM_LAZY_BWIP_PROBE, ["--input-type=module"]);
+      expect(lazy.before).toEqual([]);
+      expect(lazy.after).toEqual(
         expect.arrayContaining([expect.stringMatching(BWIP_SPECIFIER)])
       );
+      expect(lazy.rejected).toBe(true);
     });
   });
 });

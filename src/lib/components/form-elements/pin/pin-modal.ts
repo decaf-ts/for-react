@@ -7,6 +7,7 @@
 import type { IDecafModal } from "@decaf-ts/ui-decorators";
 import { ActionRoles } from "../../../engine/constants.js";
 import { RgxComponentRegistry } from "../../../engine/ComponentRegistry.js";
+import { RgxRenderingEngine } from "../../../engine/RgxRenderingEngine.js";
 import { presentModal } from "../../modal/modal.helpers.js";
 import type { DecafModalProps } from "../../modal/DecafModal.js";
 import { DecafPin } from "./DecafPin.js";
@@ -38,7 +39,8 @@ function parseDismissData(detail: unknown): string | undefined {
  * @description Presents the pin component inside the shared modal.
  * @summary Opens `ngx-decaf-pin` in `DecafModal` with transparent header styling and the
  * `dcf-modal-pin` class; the simplified props are forwarded through `globals` with the confirm
- * role. The pin tag is registered when the host has not registered defaults. With
+ * role. The pin tag is registered as a `field` component through the strict engine API when the
+ * host has not registered defaults. With
  * `awaitDismiss` false (default) the helper resolves with the presented `IDecafModal` adapter;
  * with `awaitDismiss` true it awaits the dismissal and resolves the confirmed code (the child
  * `codeCompleteEvent` carries `data`), or `undefined` when the modal is cancelled. Resolves
@@ -66,7 +68,9 @@ export async function presentModalPin(
   awaitDismiss: boolean = false
 ): Promise<IDecafModal | string | undefined> {
   if (!RgxComponentRegistry.get("ngx-decaf-pin")) {
-    RgxComponentRegistry.register("ngx-decaf-pin", DecafPin);
+    RgxRenderingEngine.registerComponent("ngx-decaf-pin", DecafPin, {
+      kind: "field",
+    });
   }
   if (typeof document === "undefined") return undefined;
   let resolveDismiss: ((value: string | undefined) => void) | undefined;

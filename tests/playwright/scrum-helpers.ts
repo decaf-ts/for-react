@@ -11,9 +11,7 @@ export async function openScrum(page: Page): Promise<void> {
   await expect(page.locator('[data-testid="scrum-backlog"]')).toBeVisible({
     timeout: 30_000,
   });
-  await expect(
-    page.locator('[data-testid="scrum-sprint-selector"] select')
-  ).toBeVisible();
+  await expect(sprintSelector(page)).toBeVisible();
   await expect(backlogCardIds(page)).toHaveCount(4);
   await expect(boardCardIds(page)).toHaveCount(4);
 }
@@ -22,8 +20,16 @@ export function lastEvent(page: Page): Locator {
   return page.locator('[data-testid="scrum-last-event"]');
 }
 
+export function sprintSelectorRoot(page: Page): Locator {
+  return page
+    .locator('[data-testid="scrum-sprint-selector"]')
+    .locator(".dcf-sprint-selector");
+}
+
 export function sprintSelector(page: Page): Locator {
-  return page.locator('[data-testid="scrum-sprint-selector"] select');
+  return page
+    .locator('[data-testid="scrum-sprint-selector"]')
+    .locator('[role="combobox"]');
 }
 
 export function backlog(page: Page): Locator {
@@ -32,6 +38,10 @@ export function backlog(page: Page): Locator {
 
 export function sprintBoard(page: Page): Locator {
   return page.locator('[data-testid="scrum-sprint-board"]');
+}
+
+export function sprintBoardRoot(page: Page): Locator {
+  return sprintBoard(page).locator(".dcf-scrum-sprint-board");
 }
 
 export function backlogCardIds(page: Page): Locator {
@@ -57,7 +67,25 @@ export async function boardCardSequence(page: Page): Promise<string[]> {
 }
 
 export function assignSelect(page: Page, taskId: string): Locator {
-  return page.locator(`select[data-scrum-assign-task-id="${taskId}"]`);
+  return page
+    .locator(`[data-scrum-backlog-task-id="${taskId}"]`)
+    .locator('[role="combobox"]');
+}
+
+export async function chooseOption(
+  page: Page,
+  control: Locator,
+  optionName: string | RegExp
+): Promise<void> {
+  await control.click();
+  await page.getByRole("option", { name: optionName }).click();
+}
+
+export async function clearSprintSelector(page: Page): Promise<void> {
+  await page
+    .locator('[data-testid="scrum-sprint-selector"]')
+    .getByRole("button", { name: "Clear field" })
+    .click();
 }
 
 export function boardColumn(page: Page, columnId: string): Locator {

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
-  StoryboardTutorial,
-  storyboardTutorialStore,
+  DecafStoryboardTutorial,
+  storyboardTutorialService,
   useStoryboardTutorial,
   type StoryboardTutorialLabels,
   type StoryboardTutorialScenario,
@@ -433,39 +433,39 @@ export function StoryboardPage() {
   statusRef.current = status;
 
   useEffect(() => {
-    storyboardTutorialStore.clearPersisted();
+    storyboardTutorialService.clearPersisted();
     setLastEvent(translate("storyboard.event_none"));
   }, [translate]);
 
   useEffect(
     () => () => {
-      if (statusRef.current === "running") storyboardTutorialStore.abort();
+      if (statusRef.current === "running") storyboardTutorialService.abort();
     },
     []
   );
 
   const start = (): void => {
-    storyboardTutorialStore.start(scenario);
+    storyboardTutorialService.start(scenario);
   };
 
   const next = (): void => {
-    void storyboardTutorialStore.next();
+    void storyboardTutorialService.next();
   };
 
   const previous = (): void => {
-    storyboardTutorialStore.previous();
+    storyboardTutorialService.previous();
   };
 
   const abort = (): void => {
-    storyboardTutorialStore.abort();
+    storyboardTutorialService.abort();
   };
 
   const end = (): void => {
-    storyboardTutorialStore.end();
+    storyboardTutorialService.end();
   };
 
   const onScenarioChange = (key: string): void => {
-    if (statusRef.current === "running") storyboardTutorialStore.abort();
+    if (statusRef.current === "running") storyboardTutorialService.abort();
     setScenarioKey(key);
   };
 
@@ -644,7 +644,7 @@ export function StoryboardPage() {
         </aside>
       </div>
 
-      <StoryboardTutorial
+      <DecafStoryboardTutorial
         scenario={scenario}
         persist={false}
         onStarted={onStarted}

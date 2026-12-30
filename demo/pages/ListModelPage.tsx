@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { DecafCard, RgxList } from "../../src/lib";
+import { DecafCard, DecafList } from "../../src/lib";
 import { CardTitle } from "../components/CardTitle";
 import { AIModel, AIVendorModel } from "../models/AIVendorModel";
 
@@ -33,6 +33,10 @@ export function ListModelPage() {
     []
   );
   const active = type === "infinite" ? 0 : 1;
+  const model = useMemo(
+    () => (type === "infinite" ? new AIVendorModel() : new AIModel()),
+    [type]
+  );
 
   return (
     <section className="app-page" aria-labelledby="list-model-title">
@@ -49,14 +53,15 @@ export function ListModelPage() {
         Model lists
       </h2>
       <DecafCard boxShadow="default">
-        <RgxList
+        <DecafList
           type={type}
-          model={type === "infinite" ? AIVendorModel : AIModel}
+          model={model}
           data={type === "infinite" ? vendorData : modelData}
+          customSource
           mapper={{ title: "name", description: "models" }}
-          pageSize={4}
+          limit={4}
           showRefresher={false}
-          enableFilter={false}
+          showSearchbar={false}
         />
       </DecafCard>
     </section>

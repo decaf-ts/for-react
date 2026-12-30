@@ -1,21 +1,24 @@
 /**
  * @module for-react/calendar-packaging.spec
- * @summary SAA-1988 — built-artifact regression for the dual ESM+CJS
- * `./calendar` export (SAA-1986 / DECAF-895).
- * @description Mirrors `cron-packaging.spec.ts` and proves the packaged
- * contract outside Jest's module registry with fresh Node processes:
+ * @summary Built-artifact regression for the dual ESM+CJS `./calendar` export (DECAF-895 / R24).
+ * @description Mirrors `barcode-packaging.spec.ts` and proves the packaged contract
+ * outside Jest's module registry with fresh Node processes:
  *
  * - `exports["./calendar"]` declares `import.types`/`import.default`,
  *   `require.types`/`require.default` and `default`;
- * - plain-node ESM resolves `@decaf-ts/for-react/calendar` to the ESM bundle
- *   and exposes exactly the 19 public exports;
+ * - plain-node ESM resolves `@decaf-ts/for-react/calendar` to the ESM bundle and
+ *   exposes exactly the sixteen runtime exports;
  * - plain-node CJS loads the same subpath (no
  *   `ERR_PACKAGE_PATH_NOT_EXPORTED`) through `lib/cjs/calendar/index.cjs` and
- *   exposes the same 19 exports.
+ *   exposes the same sixteen exports;
+ * - importing the calendar entry never resolves `react-day-picker`, `date-fns` or
+ *   `@date-fns/tz` in either format;
+ * - requiring/importing the package root never loads the calendar module and never
+ *   exposes the calendar surface.
  *
  * Each probe runs in a fresh process so the module cache cannot leak between
- * assertions. The built-artifact suite skips with an explicit message when
- * `lib/` has not been built.
+ * assertions. The built-artifact suite skips with an explicit message when `lib/`
+ * has not been built.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -23,43 +26,57 @@ import { execFileSync } from "node:child_process";
 
 const ROOT = path.resolve(__dirname, "../..");
 
+const CJS_ROOT = path.join(ROOT, "lib/cjs/index.cjs");
+const ESM_ROOT = path.join(ROOT, "lib/esm/index.js");
 const CJS_CALENDAR = path.join(ROOT, "lib/cjs/calendar/index.cjs");
 const ESM_CALENDAR = path.join(ROOT, "lib/esm/calendar/index.js");
 
-const HAS_LIB = [CJS_CALENDAR, ESM_CALENDAR].every((file) =>
+const HAS_LIB = [CJS_ROOT, ESM_ROOT, CJS_CALENDAR, ESM_CALENDAR].every((file) =>
   fs.existsSync(file)
 );
 const SKIP_REASON = HAS_LIB
   ? undefined
-  : "lib/calendar is not built; run `npm run build:prod` before this probe";
+  : "lib/ is not built; run `npm run build:prod` before this probe";
 
 const CALENDAR_SUBPATH = "@decaf-ts/for-react/calendar";
 
+const VENDOR_SPECIFIER = /^(react-day-picker|date-fns|@date-fns\/tz)(\/|$)/;
+const VENDOR_CACHE =
+  /[\\/]node_modules[\\/](react-day-picker|date-fns|@date-fns[\\/]tz)[\\/]/;
+const CJS_CALENDAR_CACHE = /[\\/]lib[\\/]cjs[\\/]calendar[\\/]/;
+const ESM_CALENDAR_SPECIFIER = /[\\/]lib[\\/]esm[\\/]calendar[\\/]index\.js$/;
+
 const PUBLIC_EXPORTS = [
-  "Calendar",
-  "CalendarComponent",
-  "MAX_EVENT_MARKERS",
-  "RgxCalendar",
+  "DecafCalendar",
   "addDaysToDateKey",
   "buildMonthGrid",
-  "dayAriaLabel",
-  "eventMarkers",
+  "calendarTheme",
+  "compareDateKeys",
+  "dateKeyInRange",
   "formatDayLabel",
   "formatMonthTitle",
   "groupEventsByDate",
-  "normalizeCalendarLocaleTag",
   "normalizeDateKey",
   "normalizeYearMonth",
   "parseDateKey",
-  "resolveDateFnsLocale",
+  "registerCalendarComponents",
   "toDateKey",
   "weekdayIndexOf",
   "weekdayLabels",
 ].sort();
 
+const CALENDAR_SURFACE = [
+  "DecafCalendar",
+  "calendarTheme",
+  "registerCalendarComponents",
+];
+
 interface ProbeResult {
   resolved?: string;
   keys?: string[];
+  count?: number;
+  loaded?: string[];
+  seen?: string[];
 }
 
 function probe(script: string, flags: string[] = []): ProbeResult {
@@ -72,15 +89,35 @@ function probe(script: string, flags: string[] = []): ProbeResult {
 }
 
 const ESM_CALENDAR_PROBE = `
+import { registerHooks } from 'node:module';
+const seen = [];
+registerHooks({ resolve(specifier, context, nextResolve) { seen.push(specifier); return nextResolve(specifier, context); } });
 const resolved = import.meta.resolve('${CALENDAR_SUBPATH}');
 const mod = await import('${CALENDAR_SUBPATH}');
-process.stdout.write(JSON.stringify({ resolved, keys: Object.keys(mod).sort() }));
+const loaded = seen.filter((specifier) => ${VENDOR_SPECIFIER.toString()}.test(specifier));
+process.stdout.write(JSON.stringify({ resolved, keys: Object.keys(mod).sort(), loaded }));
 `;
 
 const CJS_CALENDAR_PROBE = `
 const resolved = require.resolve('${CALENDAR_SUBPATH}');
 const mod = require('${CALENDAR_SUBPATH}');
-process.stdout.write(JSON.stringify({ resolved, keys: Object.keys(mod).sort() }));
+const loaded = Object.keys(require.cache).filter((key) => ${VENDOR_CACHE.toString()}.test(key));
+process.stdout.write(JSON.stringify({ resolved, keys: Object.keys(mod).sort(), loaded }));
+`;
+
+const CJS_ROOT_PROBE = `
+const mod = require('./lib/cjs/index.cjs');
+const loaded = Object.keys(require.cache).filter((key) => ${CJS_CALENDAR_CACHE.toString()}.test(key));
+process.stdout.write(JSON.stringify({ count: Object.keys(mod).length, keys: Object.keys(mod), loaded }));
+`;
+
+const ESM_ROOT_PROBE = `
+import { registerHooks } from 'node:module';
+const seen = [];
+registerHooks({ resolve(specifier, context, nextResolve) { seen.push(specifier); return nextResolve(specifier, context); } });
+const mod = await import('./lib/esm/index.js');
+const loaded = seen.filter((specifier) => ${ESM_CALENDAR_SPECIFIER.toString()}.test(specifier));
+process.stdout.write(JSON.stringify({ count: Object.keys(mod).length, keys: Object.keys(mod), loaded }));
 `;
 
 describe("calendar packaging", () => {
@@ -110,24 +147,54 @@ describe("calendar packaging", () => {
   (HAS_LIB ? describe : describe.skip)("built artifacts", () => {
     if (SKIP_REASON) it.skip(SKIP_REASON, () => undefined);
 
-    it("resolves ./calendar through plain-node ESM and exposes the 19 exports", () => {
+    it("resolves ./calendar through plain-node ESM and exposes the sixteen exports", () => {
       const result = probe(ESM_CALENDAR_PROBE, ["--input-type=module"]);
 
       expect(result.resolved).toMatch(
         /[\\/]lib[\\/]esm[\\/]calendar[\\/]index\.js$/
       );
       expect(result.keys).toEqual(PUBLIC_EXPORTS);
-      expect(result.keys).toHaveLength(19);
+      expect(result.keys).toHaveLength(16);
     });
 
-    it("loads ./calendar through plain-node CJS and exposes the 19 exports", () => {
+    it("loads ./calendar through plain-node CJS and exposes the sixteen exports", () => {
       const result = probe(CJS_CALENDAR_PROBE);
 
       expect(result.resolved).toMatch(
         /[\\/]lib[\\/]cjs[\\/]calendar[\\/]index\.cjs$/
       );
       expect(result.keys).toEqual(PUBLIC_EXPORTS);
-      expect(result.keys).toHaveLength(19);
+      expect(result.keys).toHaveLength(16);
+    });
+
+    it("loads no react-day-picker or date-fns from the calendar entry", () => {
+      const esm = probe(ESM_CALENDAR_PROBE, ["--input-type=module"]);
+      expect(esm.keys).toHaveLength(16);
+      expect(esm.loaded).toEqual([]);
+
+      const cjs = probe(CJS_CALENDAR_PROBE);
+      expect(cjs.keys).toHaveLength(16);
+      expect(cjs.loaded).toEqual([]);
+    });
+
+    it("keeps the calendar surface out of the CJS package root", () => {
+      const result = probe(CJS_ROOT_PROBE);
+
+      expect(result.count as number).toBeGreaterThan(100);
+      for (const name of CALENDAR_SURFACE) {
+        expect(result.keys).not.toContain(name);
+      }
+      expect(result.loaded).toEqual([]);
+    });
+
+    it("keeps the calendar surface out of the ESM package root", () => {
+      const result = probe(ESM_ROOT_PROBE, ["--input-type=module"]);
+
+      expect(result.count as number).toBeGreaterThan(100);
+      for (const name of CALENDAR_SURFACE) {
+        expect(result.keys).not.toContain(name);
+      }
+      expect(result.loaded).toEqual([]);
     });
   });
 });

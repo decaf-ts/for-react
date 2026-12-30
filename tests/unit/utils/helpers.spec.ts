@@ -238,14 +238,8 @@ describe("window helper migration", () => {
       path.join(root, "src/lib/for-react-common.ts"),
       "utf8"
     );
-    const agent = fs.readFileSync(
-      path.join(root, "src/agent/react/useAgentChat.ts"),
-      "utf8"
-    );
     expect(common).toContain("./utils/helpers.js");
     expect(common).not.toContain("utils/window");
-    expect(agent).toContain("utils/helpers.js");
-    expect(agent).not.toContain("utils/window");
 
     expect(helpers.getWindow()).toBe(window);
     expect(helpers.getLocaleFromClassName("a.b.c" as unknown as string)).toBe(

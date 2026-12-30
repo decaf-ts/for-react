@@ -10,7 +10,7 @@ import {
 import { CategoryModel } from "../models/CategoryModel";
 
 @uisteppedmodel(
-  "ngx-decaf-stepped-form",
+  "ngx-decaf-crud-wizard",
   [
     {
       title: "stepped-form.step1.title",

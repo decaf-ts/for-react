@@ -13,6 +13,7 @@ import type { ActionRole } from "../../shared/types.js";
 import type { KeyValue } from "../../engine/types.js";
 import { mountOverlay, type OverlayHost } from "../../utils/overlay-host.js";
 import { RgxComponentRegistry } from "../../engine/ComponentRegistry.js";
+import { RgxRenderingEngine } from "../../engine/RgxRenderingEngine.js";
 import {
   DecafModal,
   type DecafModalHandle,
@@ -22,18 +23,20 @@ import { DecafModalConfirm } from "./DecafModalConfirm.js";
 
 /**
  * @description Registers the confirm component tag when the host has not registered defaults.
- * @summary Lets `presentModalConfirm`/`presentModalAlert` and `engine.getModal({ tag:
- * "ngx-decaf-modal-confirm" })` render the confirm body without requiring the host to call
- * `registerDefaultComponents` first.
+ * @summary Registers `ngx-decaf-modal-confirm` as a display component through
+ * `RgxRenderingEngine.registerComponent` so `presentModalConfirm`/`presentModalAlert` and
+ * `engine.getModal({ tag: "ngx-decaf-modal-confirm" })` render the confirm body without
+ * requiring the host to call `registerDefaultComponents` first.
  * @return {void}
  * @function ensureConfirmTagRegistered
  * @memberOf module:for-react
  */
 function ensureConfirmTagRegistered(): void {
   if (!RgxComponentRegistry.get("ngx-decaf-modal-confirm")) {
-    RgxComponentRegistry.register(
+    RgxRenderingEngine.registerComponent(
       "ngx-decaf-modal-confirm",
-      DecafModalConfirm
+      DecafModalConfirm,
+      { kind: "display" }
     );
   }
 }

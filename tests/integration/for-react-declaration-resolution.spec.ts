@@ -14,7 +14,8 @@
  *   `.js.d.mts` / `.js.d.cts` suffix;
  * - consumer `tsc` probe: a temp package symlinks this repo as
  *   `node_modules/@decaf-ts/for-react` and typechecks imports from the root,
- *   `./kanban` and `./calendar` with `moduleResolution: node16` and `bundler`.
+ *   `./kanban`, `./calendar`, `./camera`, `./scanner` and `./terminal` with
+ *   `moduleResolution: node16` and `bundler`.
  *
  * The probe is self-contained: only pre-existing entries are unconditional.
  * `./charts` is a feature-gated subpath owned by another ticket, so its probe
@@ -36,6 +37,9 @@ const ENTRY_DECLARATIONS = [
   "lib/types/index.d.cts",
   "lib/types/kanban/index.d.mts",
   "lib/types/calendar/index.d.mts",
+  "lib/types/camera/index.d.mts",
+  "lib/types/terminal/index.d.mts",
+  "lib/types/scanner/index.d.mts",
 ].map((relative) => path.join(ROOT, relative));
 
 const TYPES_ROOT = path.join(ROOT, "lib/types");
@@ -52,10 +56,20 @@ const SKIP_REASON = HAS_LIB
 
 const CORE_IMPORTS = [
   'import { RgxRenderingEngine } from "@decaf-ts/for-react";',
-  'import { RgxKanban } from "@decaf-ts/for-react/kanban";',
-  'import { RgxCalendar } from "@decaf-ts/for-react/calendar";',
+  'import { DecafKanbanBoard } from "@decaf-ts/for-react/kanban";',
+  'import { DecafCalendar } from "@decaf-ts/for-react/calendar";',
+  'import { DecafCamera } from "@decaf-ts/for-react/camera";',
+  'import { DecafTerminalSurface } from "@decaf-ts/for-react/terminal";',
+  'import { DecafScanner } from "@decaf-ts/for-react/scanner";',
 ];
-const CORE_SYMBOLS = ["RgxRenderingEngine", "RgxKanban", "RgxCalendar"];
+const CORE_SYMBOLS = [
+  "RgxRenderingEngine",
+  "DecafKanbanBoard",
+  "DecafCalendar",
+  "DecafCamera",
+  "DecafTerminalSurface",
+  "DecafScanner",
+];
 
 const CHARTS_IMPORTS = [
   'import { LineChart } from "@decaf-ts/for-react/charts";',

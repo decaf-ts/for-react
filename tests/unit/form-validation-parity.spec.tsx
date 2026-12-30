@@ -2,11 +2,12 @@ import { email, model, Model, required } from "@decaf-ts/decorator-validation";
 import { uielement, uimodel } from "@decaf-ts/ui-decorators";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { getRgxRenderingEngine } from "../../src/lib/engine/RgxRenderingEngine";
-import { RgxFormService } from "../../src/lib/engine/RgxFormService";
+import { RgxFormControl, RgxFormGroup } from "../../src/lib/engine/form-controls";
 import { registerDefaultComponents } from "../../src/lib/components/register-defaults";
-import { RgxCrudField } from "../../src/lib/components/crud-field/RgxCrudField";
-import { RgxCrudForm } from "../../src/lib/components/crud-form/RgxCrudForm";
-import { RgxModelRenderer } from "../../src/lib/components/model-renderer/RgxModelRenderer";
+import { DecafRenderer } from "../../src/lib/components/renderer/DecafRenderer";
+import { DecafCrudField } from "../../src/lib/components/crud-field/DecafCrudField";
+import { DecafCrudForm } from "../../src/lib/components/crud-form/DecafCrudForm";
+import { I18nLoader } from "../../src/lib/i18n/Loader";
 
 @uimodel("ngx-decaf-crud-form")
 @model()
@@ -33,6 +34,13 @@ class ValidationParityModel extends Model {
 
 describe("metadata-driven form validation parity", () => {
   beforeAll(async () => {
+    I18nLoader.cache["en"] = {
+      ...(I18nLoader.cache["en"] ?? {}),
+      errors: {
+        ...(I18nLoader.cache["en"]?.["errors"] ?? {}),
+        email: "This field must be a valid email address.",
+      },
+    };
     registerDefaultComponents();
     await getRgxRenderingEngine().initialize();
   });
@@ -40,7 +48,7 @@ describe("metadata-driven form validation parity", () => {
   it("blocks invalid submits and annotates fields, then allows a valid submit", async () => {
     const onSubmit = jest.fn();
     render(
-      <RgxModelRenderer
+      <DecafRenderer
         model={new ValidationParityModel()}
         globals={{ onSubmit }}
       />
@@ -48,7 +56,7 @@ describe("metadata-driven form validation parity", () => {
 
     const nameInput = screen.getByLabelText(/Name/) as HTMLInputElement;
     const emailInput = screen.getByLabelText(/Email/) as HTMLInputElement;
-    const submit = screen.getByRole("button", { name: /Submit/ });
+    const submit = screen.getByRole("button", { name: /create|submit/i });
 
     fireEvent.click(submit);
 
@@ -81,7 +89,7 @@ describe("metadata-driven form validation parity", () => {
     await waitFor(() => {
       expect(onSubmit).toHaveBeenCalledTimes(1);
     });
-    expect(onSubmit).toHaveBeenCalledWith({
+    expect(onSubmit.mock.calls[0][0].data).toEqual({
       name: "Jane",
       email: "jane@example.com",
     });
@@ -89,19 +97,23 @@ describe("metadata-driven form validation parity", () => {
   });
 
   it("blocks empty submits through directly rendered demo-style CRUD fields", () => {
-    const form = RgxFormService.get(`demo-parity-${Date.now()}`);
+    const control = new RgxFormControl("", {
+      validators: [(candidate) =>
+        candidate.value ? null : { required: true }],
+    });
+    const formGroup = new RgxFormGroup({ email: control });
     const onSubmit = jest.fn();
     const { container } = render(
-      <RgxCrudForm formProvider={form} onSubmit={onSubmit}>
-        <RgxCrudField
+      <DecafCrudForm formGroup={formGroup} onSubmit={onSubmit}>
+        <DecafCrudField
           name="email"
           path="email"
           type="email"
           label="Email"
           required
-          formProvider={form}
+          formGroup={formGroup}
         />
-      </RgxCrudForm>
+      </DecafCrudForm>
     );
 
     fireEvent.submit(container.querySelector("form") as HTMLFormElement);
@@ -114,6 +126,10 @@ describe("metadata-driven form validation parity", () => {
     fireEvent.change(input, { target: { value: "jane@example.com" } });
     fireEvent.submit(container.querySelector("form") as HTMLFormElement);
 
-    expect(onSubmit).toHaveBeenCalledWith({ email: "jane@example.com" });
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: { email: "jane@example.com" },
+      })
+    );
   });
 });

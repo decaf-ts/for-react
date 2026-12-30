@@ -20,7 +20,7 @@ import { useTranslate } from "../../services/RgxContext.js";
 import { useRgxBase } from "../../hooks/useRgxBase.js";
 import { ActionRoles, ReactEngineKeys } from "../../engine/constants.js";
 import { resolveModelComponent } from "../../engine/model-resolution.js";
-import { RgxComponentRenderer } from "../component-renderer/RgxComponentRenderer.js";
+import { DecafRenderer } from "../renderer/DecafRenderer.js";
 import { DecafButton } from "../button/DecafButton.js";
 import { DecafIcon } from "../icon/DecafIcon.js";
 import { DecafSpinner } from "../spinner/DecafSpinner.js";
@@ -713,16 +713,11 @@ export function DecafModal(props: DecafModalProps): React.ReactElement {
       | undefined;
     if (resolvedTag) {
       mainContent = (
-        <RgxComponentRenderer
-          tag={resolvedTag}
-          globals={rendererGlobals}
-        />
+        <DecafRenderer tag={resolvedTag} globals={rendererGlobals} />
       );
     }
   } else if (tag && (preparedGlobals || globals)) {
-    mainContent = (
-      <RgxComponentRenderer tag={tag} globals={rendererGlobals} />
-    );
+    mainContent = <DecafRenderer tag={tag} globals={rendererGlobals} />;
   }
 
   const renderInlineBlock = (): React.ReactNode => {

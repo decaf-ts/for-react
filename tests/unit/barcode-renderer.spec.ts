@@ -1,11 +1,40 @@
+/**
+ * @module tests/unit/barcode-renderer.spec
+ * @description Proves the barcode renderer contracts: module layout and reference defaults,
+ * public surface, read-only allowlists, asynchronous argument/option validation before the lazy
+ * encoder import, white background and quiet-zone enforcement, DOM-parser validation and
+ * fail-closed behaviour, payload and parser-differential fuzzing (SAA-1490/SAA-1501) and the
+ * validated container helper.
+ */
 import { ValidationError } from '@decaf-ts/db-decorators';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
-  BarcodeType,
-  BarcodeTypes,
   createBarcodeContainer,
   renderBarcodeSvg,
   validateBarcodeSvg,
-} from '../../src/barcode';
+} from '../../src/barcode/barcode-renderer/barcode-renderer';
+import {
+  ALLOWED_BARCODE_SVG_ATTRIBUTES,
+  ALLOWED_BARCODE_SVG_ELEMENTS,
+  BARCODE_DIMENSION_PATTERN,
+  BARCODE_NUMERIC_RANGES,
+  BARCODE_PADDING_OPTIONS,
+  BOOLEAN_BARCODE_OPTIONS,
+  COLOR_BARCODE_OPTIONS,
+  DEFAULT_BARCODE_NUMERIC_RANGE,
+  DEFAULT_BARCODE_OPTIONS,
+  ENUM_BARCODE_OPTIONS,
+  FONT_BARCODE_OPTIONS,
+  MAX_BARCODE_TEXT_LENGTH,
+  MIN_BARCODE_PADDING,
+  NUMERIC_BARCODE_OPTIONS,
+  TEXT_BARCODE_OPTIONS,
+  BarcodeTypes,
+} from '../../src/barcode/barcode-renderer/constants';
+import type { BarcodeType } from '../../src/barcode/barcode-renderer/types';
+import * as publicApi from '../../src/barcode/public-api';
+import * as entry from '../../src/barcode/index';
 
 const GS1_PAYLOAD = '(01)09501101530003(17)261231';
 const PLAIN_PAYLOAD = 'https://example.test/barcode?batch=42';
@@ -42,10 +71,9 @@ const SVG_TAG_PATTERN = /<\/?([a-zA-Z][\w:.-]*)/g;
 const SVG_ATTRIBUTE_PATTERN = /\s([a-zA-Z_:][\w:.-]*)\s*=/g;
 
 /**
- * Bypasses reported by the SAA-1501 security gate against the regex-based
- * validator. They target the HTML parser's view of the markup rather than the
- * textual token stream, so only a parsed-DOM oracle can prove they never reach
- * the sink.
+ * Bypasses reported by the SAA-1501 security gate against the regex-based validator. They
+ * target the HTML parser's view of the markup rather than the textual token stream, so only a
+ * parsed-DOM oracle can prove they never reach the sink.
  */
 const PARSER_DIFFERENTIAL_POCS = [
   '<svg><path d="M0 0"onmouseover="alert(document.domain)"/></svg>',
@@ -126,14 +154,12 @@ const MALICIOUS_OPTION_VALUES = [
  * Parser-oracle assertion for barcode output.
  *
  * Parses the markup with the same HTML sink semantics the application uses
- * (`DOMParser` -> `text/html`) and inspects the resulting DOM rather than the
- * source string. This is the assertion that closes the SAA-1501 parser
- * differential: an attribute that is only adjacent to a quoted value, or whose
- * scheme is entity-encoded in the source, still has to survive this walk.
- *
- * `xmlns` is the single tolerated namespaced attribute because the HTML parser
- * places it in the XMLNS namespace; every other namespaced attribute (for
- * example `xlink:href`) fails, and every attribute still has to be allowlisted.
+ * (`DOMParser` -> `text/html`) and inspects the resulting DOM rather than the source string.
+ * This is the assertion that closes the SAA-1501 parser differential: an attribute that is only
+ * adjacent to a quoted value, or whose scheme is entity-encoded in the source, still has to
+ * survive this walk. `xmlns` is the single tolerated namespaced attribute because the HTML parser
+ * places it in the XMLNS namespace; every other namespaced attribute (for example `xlink:href`)
+ * fails, and every attribute still has to be allowlisted.
  */
 function expectSafeParsedSvg(svg: string): void {
   expect(typeof svg).toBe('string');
@@ -185,9 +211,7 @@ function expectSafeParsedSvg(svg: string): void {
   }
 }
 
-/**
- * Asserts the shared output contract from SAA-1459 F1 / SAA-1490.
- */
+/** Asserts the shared output contract from SAA-1459 F1 / SAA-1490. */
 function expectSafeSvg(svg: string): void {
   expect(typeof svg).toBe('string');
   expect(svg).toMatch(/^<svg[\s\S]*<\/svg>$/);
@@ -204,8 +228,9 @@ function expectSafeSvg(svg: string): void {
     expect(ALLOWED_SVG_ELEMENTS.has(element)).toBe(true);
   }
 
-  const attributes = Array.from(svg.matchAll(SVG_ATTRIBUTE_PATTERN), (match) =>
-    match[1].toLowerCase()
+  const attributes = Array.from(
+    svg.matchAll(SVG_ATTRIBUTE_PATTERN),
+    (match) => match[1].toLowerCase()
   );
   for (const attribute of attributes) {
     expect(attribute.startsWith('on')).toBe(false);
@@ -216,13 +241,24 @@ function expectSafeSvg(svg: string): void {
   expectSafeParsedSvg(svg);
 }
 
-function renderOrThrow(
+interface EncoderModule {
+  toSVG(options: Record<string, unknown>): string;
+}
+
+function currentEncoder(): EncoderModule {
+  // Resolve through the live module registry so a resetModules() elsewhere in this suite
+  // cannot leave a spy attached to an outdated instance.
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  return require('@bwip-js/browser').default as EncoderModule;
+}
+
+async function renderOrThrow(
   text: unknown,
   options?: unknown
-): { markup?: string; error?: unknown } {
+): Promise<{ markup?: string; error?: unknown }> {
   try {
     return {
-      markup: renderBarcodeSvg(text as string, options as never),
+      markup: await renderBarcodeSvg(text as string, options as never),
     };
   } catch (error) {
     return { error };
@@ -230,241 +266,291 @@ function renderOrThrow(
 }
 
 describe('barcode-renderer', () => {
-  describe('renderBarcodeSvg payload fuzzing', () => {
-    it.each(MALICIOUS_PAYLOADS)(
-      'never emits unsafe markup for datamatrix payload %j',
-      (payload) => {
-        const { markup, error } = renderOrThrow(payload, {
-          bcid: BarcodeTypes.datamatrix,
-        });
-
-        if (error) {
-          expect(error).toBeInstanceOf(ValidationError);
-          expect(markup).toBeUndefined();
-          return;
-        }
-
-        expectSafeSvg(markup as string);
-      }
-    );
-
-    it.each(MALICIOUS_PAYLOADS)(
-      'never emits unsafe markup for qrcode payload %j',
-      (payload) => {
-        const { markup, error } = renderOrThrow(payload, {
-          bcid: BarcodeTypes.qrcode,
-        });
-
-        if (error) {
-          expect(error).toBeInstanceOf(ValidationError);
-          expect(markup).toBeUndefined();
-          return;
-        }
-
-        expectSafeSvg(markup as string);
-      }
-    );
-
-    it.each(MALICIOUS_PAYLOADS)(
-      'rejects or safely encodes gs1datamatrix payload %j',
-      (payload) => {
-        const { markup, error } = renderOrThrow(payload, {
-          bcid: BarcodeTypes.gs1datamatrix,
-        });
-
-        // GS1 DataMatrix is strict about its application-identifier grammar, so
-        // arbitrary payloads are rejected by the encoder itself rather than by
-        // the option/text validators. Either way no markup may be returned.
-        if (error) {
-          expect(markup).toBeUndefined();
-          return;
-        }
-
-        expectSafeSvg(markup as string);
-      }
-    );
-
-    it('renders a valid GS1 payload without echoing the payload as markup', () => {
-      const markup = renderBarcodeSvg(GS1_PAYLOAD, {
-        bcid: BarcodeTypes.gs1datamatrix,
-      });
-
-      expectSafeSvg(markup);
-      expect(markup).not.toContain(GS1_PAYLOAD);
-    });
-
-    it('validates the real output for every supported symbology', () => {
-      for (const bcid of SYMBOLOGIES) {
-        const text = bcid === BarcodeTypes.gs1datamatrix ? GS1_PAYLOAD : PLAIN_PAYLOAD;
-        const markup = renderBarcodeSvg(text, { bcid });
-
-        expectSafeSvg(markup);
-        expect(() => validateBarcodeSvg(markup)).not.toThrow();
-      }
-    });
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
-  describe('validateBarcodeSvg parser-differential PoCs (SAA-1501)', () => {
-    it.each(PARSER_DIFFERENTIAL_POCS)('rejects %j', (svg) => {
-      expect(() => validateBarcodeSvg(svg)).toThrow(ValidationError);
-    });
+  it('ships the constants types interfaces and helper modules with the reference defaults', () => {
+    const folder = path.resolve(__dirname, '../../src/barcode/barcode-renderer');
+    for (const file of [
+      'constants.ts',
+      'types.ts',
+      'interfaces.ts',
+      'barcode-renderer.ts',
+      'README.md',
+    ]) {
+      expect(fs.existsSync(path.join(folder, file))).toBe(true);
+    }
+    const typesSource = fs.readFileSync(path.join(folder, 'types.ts'), 'utf8');
+    const interfacesSource = fs.readFileSync(
+      path.join(folder, 'interfaces.ts'),
+      'utf8'
+    );
+    expect(typesSource).toMatch(/export type BarcodeType = keyof typeof BarcodeTypes/);
+    expect(interfacesSource).toMatch(/export interface BarcodeRenderOptions/);
+    expect(interfacesSource).toMatch(/bcid\?: BarcodeType/);
+    expect(interfacesSource).toMatch(/options\?: BarcodeOverrides/);
 
-    it('accepts a minimal safe svg through the parsed-DOM oracle', () => {
-      const svg = '<svg><path d="M0 0"/></svg>';
-
-      expect(validateBarcodeSvg(svg)).toBe(svg);
-      expectSafeParsedSvg(svg);
+    expect(BarcodeTypes).toEqual({
+      gs1datamatrix: 'gs1datamatrix',
+      datamatrix: 'datamatrix',
+      qrcode: 'qrcode',
     });
+    expect(DEFAULT_BARCODE_OPTIONS).toEqual({
+      text: '',
+      includeBarcodeText: true,
+      scale: 4,
+      textxalign: 'center',
+      textyalign: 'center',
+      backgroundcolor: 'ffffff',
+      paddingwidth: 4,
+      paddingheight: 4,
+    });
+    expect(MIN_BARCODE_PADDING).toBe(1);
+    expect(MAX_BARCODE_TEXT_LENGTH).toBe(4096);
+    expect(DEFAULT_BARCODE_NUMERIC_RANGE).toEqual([-10000, 10000]);
+    expect(BARCODE_PADDING_OPTIONS.size).toBe(7);
+    expect(ALLOWED_BARCODE_SVG_ELEMENTS.size).toBe(5);
+    expect(ALLOWED_BARCODE_SVG_ATTRIBUTES.size).toBe(16);
+    expect(NUMERIC_BARCODE_OPTIONS.size).toBe(34);
+    expect(BOOLEAN_BARCODE_OPTIONS.size).toBe(11);
+    expect(COLOR_BARCODE_OPTIONS.size).toBe(4);
+    expect(FONT_BARCODE_OPTIONS.size).toBe(2);
+    expect(TEXT_BARCODE_OPTIONS.size).toBe(1);
+    expect(Object.keys(ENUM_BARCODE_OPTIONS)).toEqual(['textxalign', 'textyalign', 'rotate']);
+    expect(ENUM_BARCODE_OPTIONS.textxalign).toHaveLength(6);
+    expect(ENUM_BARCODE_OPTIONS.textyalign).toHaveLength(3);
+    expect(ENUM_BARCODE_OPTIONS.rotate).toHaveLength(4);
+    expect(Object.keys(BARCODE_NUMERIC_RANGES)).toHaveLength(19);
+    expect(BARCODE_NUMERIC_RANGES.scale).toEqual([0.01, 100]);
+    expect(BARCODE_NUMERIC_RANGES.width).toEqual([1, 10000]);
+    expect(BARCODE_NUMERIC_RANGES.padding).toEqual([0, 1000]);
+    expect(BARCODE_DIMENSION_PATTERN.test('99999px')).toBe(true);
+    expect(BARCODE_DIMENSION_PATTERN.test('280')).toBe(true);
+    expect(BARCODE_DIMENSION_PATTERN.test('100000')).toBe(false);
   });
 
-  describe('renderBarcodeSvg parser-differential fuzzing (SAA-1501)', () => {
-    for (const bcid of SYMBOLOGIES) {
-      it.each(PARSER_DIFFERENTIAL_PAYLOADS)(
-        `renders or rejects ${bcid} payload %j with only safe parsed DOM output`,
-        (payload) => {
-          const { markup, error } = renderOrThrow(payload, { bcid });
+  it('exports only the documented names', () => {
+    const expected = [
+      'BarcodeTypes',
+      'DEFAULT_BARCODE_OPTIONS',
+      'DecafBarcode',
+      'createBarcodeContainer',
+      'registerBarcodeComponents',
+      'renderBarcodeSvg',
+      'validateBarcodeSvg',
+    ].sort();
+    expect(Object.keys(publicApi).sort()).toEqual(expected);
+    expect(Object.keys(entry).sort()).toEqual(expected);
+    expect(Object.keys(publicApi)).not.toContain('Barcode');
+    expect(Object.keys(publicApi)).not.toContain('BarcodeComponent');
+    expect(Object.keys(publicApi)).not.toContain('BarcodeType');
+    expect(Object.keys(publicApi)).not.toContain('BarcodeRenderOptions');
+  });
 
-          if (error) {
-            expect(markup).toBeUndefined();
-            return;
-          }
+  it('keeps the SVG allowlists read-only', () => {
+    const allowlists = [
+      ALLOWED_BARCODE_SVG_ELEMENTS,
+      ALLOWED_BARCODE_SVG_ATTRIBUTES,
+      NUMERIC_BARCODE_OPTIONS,
+      BOOLEAN_BARCODE_OPTIONS,
+      COLOR_BARCODE_OPTIONS,
+      FONT_BARCODE_OPTIONS,
+      TEXT_BARCODE_OPTIONS,
+      BARCODE_PADDING_OPTIONS,
+    ];
 
-          expectSafeParsedSvg(markup as string);
-        }
+    for (const allowlist of allowlists) {
+      expect(Object.isFrozen(allowlist)).toBe(true);
+      expect(() => (allowlist as Set<string>).add('script')).toThrow(TypeError);
+      expect(() => (allowlist as Set<string>).delete('svg')).toThrow(TypeError);
+      expect(() => (allowlist as Set<string>).clear()).toThrow(TypeError);
+      expect(() =>
+        allowlist.forEach((_value, _valueAgain, collection) =>
+          (collection as Set<string>).add('script')
+        )
+      ).toThrow(TypeError);
+    }
+    expect(ALLOWED_BARCODE_SVG_ELEMENTS.has('svg')).toBe(true);
+    expect(ALLOWED_BARCODE_SVG_ELEMENTS.has('script')).toBe(false);
+    expect(() => validateBarcodeSvg('<svg><script>alert(1)</script></svg>')).toThrow(
+      ValidationError
+    );
+  });
+
+  it('rejects invalid arguments and options before importing the encoder', async () => {
+    const encoder = jest.spyOn(currentEncoder(), 'toSVG');
+    const invalidArguments: Array<[unknown, unknown]> = [
+      [42, { bcid: BarcodeTypes.qrcode }],
+      [null, undefined],
+      [undefined, undefined],
+      [{}, undefined],
+      [[], undefined],
+      [true, undefined],
+      ['A'.repeat(4097), { bcid: BarcodeTypes.datamatrix }],
+      [PLAIN_PAYLOAD, { bcid: 'code128' }],
+      [PLAIN_PAYLOAD, { bcid: 'toString' }],
+      [PLAIN_PAYLOAD, { bcid: 'constructor' }],
+      [PLAIN_PAYLOAD, { bcid: '__proto__' }],
+      [PLAIN_PAYLOAD, { bcid: '' }],
+      [PLAIN_PAYLOAD, { options: { foo: 'bar' } }],
+      [PLAIN_PAYLOAD, { options: { scale: 'not-a-number' } }],
+      [PLAIN_PAYLOAD, { options: { scale: 1e9 } }],
+      [PLAIN_PAYLOAD, { options: { rotate: 'X' } }],
+      [PLAIN_PAYLOAD, { options: { includetext: 'true' } }],
+      [PLAIN_PAYLOAD, { options: { height: {} } }],
+    ];
+    for (const [text, options] of invalidArguments) {
+      const { markup, error } = await renderOrThrow(text, options);
+      expect(error).toBeInstanceOf(ValidationError);
+      expect(markup).toBeUndefined();
+    }
+    expect(encoder).not.toHaveBeenCalled();
+    encoder.mockRestore();
+
+    jest.resetModules();
+    const imported: string[] = [];
+    jest.doMock('@bwip-js/browser', () => {
+      imported.push('@bwip-js/browser');
+      return {
+        __esModule: true,
+        default: { toSVG: () => '<svg><path d="M0 0"/></svg>' },
+      };
+    });
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const fresh = require('../../src/barcode/barcode-renderer/barcode-renderer') as typeof import('../../src/barcode/barcode-renderer/barcode-renderer');
+      await expect(
+        fresh.renderBarcodeSvg(PLAIN_PAYLOAD, { options: { foo: 'bar' } as never })
+      ).rejects.toThrow(/Invalid barcode option/);
+      await expect(fresh.renderBarcodeSvg('A'.repeat(4097))).rejects.toThrow(
+        /at most 4096 characters/
       );
-
-      it.each(PARSER_DIFFERENTIAL_OPTIONS)(
-        `renders or rejects ${bcid} option %j with only safe parsed DOM output`,
-        (options) => {
-          const text = bcid === BarcodeTypes.gs1datamatrix ? GS1_PAYLOAD : PLAIN_PAYLOAD;
-          const { markup, error } = renderOrThrow(text, {
-            bcid,
-            options: options as never,
-          });
-
-          if (error) {
-            expect(markup).toBeUndefined();
-            return;
-          }
-
-          expectSafeParsedSvg(markup as string);
-        }
-      );
+      expect(imported).toEqual([]);
+      await expect(fresh.renderBarcodeSvg(PLAIN_PAYLOAD)).resolves.toContain('<svg');
+      expect(imported).toEqual(['@bwip-js/browser']);
+    } finally {
+      jest.dontMock('@bwip-js/browser');
+      jest.resetModules();
     }
   });
 
-  describe('bounded options and payload length (F-3)', () => {
-    it.each([
-      ['a numeric 1e9', 1e9],
-      ['the numeric string 1e9', '1000000000'],
-      ['the exponential string 1e9', '1e9'],
-    ])('rejects scale supplied as %s', (_name, scale) => {
-      const { markup, error } = renderOrThrow(PLAIN_PAYLOAD, {
-        options: { scale } as never,
+  it('rejects out-of-range scale options and payloads over 4096 characters', async () => {
+    for (const scale of [1e9, '1000000000', '1e9']) {
+      const { markup, error } = await renderOrThrow(PLAIN_PAYLOAD, {
+        options: { scale },
       });
-
       expect(error).toBeInstanceOf(ValidationError);
       expect(markup).toBeUndefined();
+    }
+
+    const overLimit = await renderOrThrow('A'.repeat(4097), {
+      bcid: BarcodeTypes.datamatrix,
     });
+    expect(overLimit.error).toBeInstanceOf(ValidationError);
+    expect(overLimit.markup).toBeUndefined();
 
-    it('rejects a payload longer than 4096 characters', () => {
-      const { markup, error } = renderOrThrow('A'.repeat(4097), {
-        bcid: BarcodeTypes.datamatrix,
+    const markup = await renderBarcodeSvg(PLAIN_PAYLOAD, {
+      bcid: BarcodeTypes.datamatrix,
+      options: { scale: 4 },
+    });
+    expectSafeSvg(markup);
+    expect(markup).toContain('<path');
+  });
+
+  it('rejects dangerous option values and never leaks a malicious option marker', async () => {
+    for (const badOptions of MALICIOUS_OPTION_VALUES) {
+      const { markup, error } = await renderOrThrow(PLAIN_PAYLOAD, {
+        options: badOptions,
       });
+      expect(markup).toBeUndefined();
+      expect(error).toBeInstanceOf(ValidationError);
+    }
 
+    const marker = 'XSS_MARKER_9f3c2b';
+    const maliciousOptions = [
+      { alttext: `${marker}<script>` },
+      { backgroundcolor: `${marker}" onload="alert(1)` },
+      { textfont: `${marker};background:url(javascript:alert(1))` },
+      { foo: marker },
+    ];
+    for (const options of maliciousOptions) {
+      const { markup, error } = await renderOrThrow(PLAIN_PAYLOAD, { options });
       expect(error).toBeInstanceOf(ValidationError);
       expect(markup).toBeUndefined();
-    });
+      if (markup !== undefined) {
+        expect(markup).not.toContain(marker);
+        expect(markup).not.toMatch(/<script|onload\s*=|javascript:/i);
+      }
+    }
+  });
 
-    it('still renders with an in-range scale', () => {
-      const markup = renderBarcodeSvg(PLAIN_PAYLOAD, {
-        bcid: BarcodeTypes.datamatrix,
-        options: { scale: 4 } as never,
+  it('rejects unsupported symbologies prototype keys and non-string text and defaults to datamatrix', async () => {
+    for (const bcid of ['code128', 'ean13', '<script>', 'DATAMATRIX', '']) {
+      const { markup, error } = await renderOrThrow(PLAIN_PAYLOAD, { bcid });
+      expect(error).toBeInstanceOf(ValidationError);
+      expect(markup).toBeUndefined();
+    }
+    for (const bcid of ['toString', 'constructor', '__proto__']) {
+      await expect(
+        renderBarcodeSvg(PLAIN_PAYLOAD, { bcid: bcid as never })
+      ).rejects.toThrow(ValidationError);
+    }
+    for (const text of [42, null, undefined, {}, [], true]) {
+      const { markup, error } = await renderOrThrow(text, {
+        bcid: BarcodeTypes.qrcode,
       });
+      expect(error).toBeInstanceOf(ValidationError);
+      expect(markup).toBeUndefined();
+    }
 
-      expectSafeSvg(markup);
-      expect(markup).toContain('<path');
-    });
+    const markup = await renderBarcodeSvg(PLAIN_PAYLOAD);
+    expectSafeSvg(markup);
+    expect(markup).toContain('<path');
   });
 
-  describe('renderBarcodeSvg option fuzzing', () => {
-    it.each(MALICIOUS_OPTION_VALUES)(
-      'rejects dangerous option value %j with a ValidationError',
-      (badOptions) => {
-        const { markup, error } = renderOrThrow(PLAIN_PAYLOAD, {
-          options: badOptions,
-        });
+  it('accepts a 4096 character payload and rejects 4097 and coercing numeric scale bounds', async () => {
+    const encoder = jest
+      .spyOn(currentEncoder(), 'toSVG')
+      .mockReturnValue('<svg><path d="M0 0"/></svg>');
+    try {
+      expect(
+        await renderBarcodeSvg('A'.repeat(4096), { bcid: BarcodeTypes.qrcode })
+      ).toBe('<svg><path d="M0 0"/></svg>');
+      await expect(renderBarcodeSvg('A'.repeat(4097))).rejects.toThrow(
+        ValidationError
+      );
+      expect(encoder).toHaveBeenCalledTimes(1);
 
-        expect(error).toBeInstanceOf(ValidationError);
-        expect(markup).toBeUndefined();
-      }
-    );
-
-    it('throws ValidationError and returns no markup for every dangerous option', () => {
-      for (const badOptions of MALICIOUS_OPTION_VALUES) {
-        const { markup, error } = renderOrThrow(PLAIN_PAYLOAD, {
-          options: badOptions,
-        });
-
-        expect(markup).toBeUndefined();
-        expect(error).toBeInstanceOf(ValidationError);
-      }
-    });
-
-    it('never leaks a malicious option marker verbatim into returned markup', () => {
-      const marker = 'XSS_MARKER_9f3c2b';
-      const maliciousOptions = [
-        { alttext: `${marker}<script>` },
-        { backgroundcolor: `${marker}" onload="alert(1)` },
-        { textfont: `${marker};background:url(javascript:alert(1))` },
-        { foo: marker },
-      ];
-
-      for (const options of maliciousOptions) {
-        const { markup, error } = renderOrThrow(PLAIN_PAYLOAD, { options });
-
-        expect(error).toBeInstanceOf(ValidationError);
-        expect(markup).toBeUndefined();
-        if (markup !== undefined) {
-          expect(markup).not.toContain(marker);
-          expect(markup).not.toMatch(/<script|onload\s*=|javascript:/i);
-        }
-      }
-    });
+      encoder.mockClear();
+      await renderBarcodeSvg(PLAIN_PAYLOAD, { options: { scale: '0.01' } });
+      await renderBarcodeSvg(PLAIN_PAYLOAD, { options: { scale: 100 } });
+      expect(encoder).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({ scale: 0.01 })
+      );
+      expect(encoder).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({ scale: 100 })
+      );
+      await expect(
+        renderBarcodeSvg(PLAIN_PAYLOAD, { options: { scale: 0.009 } })
+      ).rejects.toThrow(ValidationError);
+      await expect(
+        renderBarcodeSvg(PLAIN_PAYLOAD, { options: { scale: 100.01 } })
+      ).rejects.toThrow(ValidationError);
+    } finally {
+      encoder.mockRestore();
+    }
   });
 
-  describe('renderBarcodeSvg argument validation', () => {
-    it.each(['code128', 'ean13', '<script>', 'DATAMATRIX', ''])(
-      'rejects unsupported bcid %j',
-      (bcid) => {
-        const { markup, error } = renderOrThrow(PLAIN_PAYLOAD, { bcid });
-
-        expect(error).toBeInstanceOf(ValidationError);
-        expect(markup).toBeUndefined();
-      }
-    );
-
-    it('defaults to datamatrix when bcid is omitted', () => {
-      const markup = renderBarcodeSvg(PLAIN_PAYLOAD);
-
-      expectSafeSvg(markup);
-      expect(markup).toContain('<path');
-    });
-
-    it.each([[42], [null], [undefined], [{}], [[]], [true]])(
-      'rejects non-string text %j',
-      (text) => {
-        const { markup, error } = renderOrThrow(text, {
-          bcid: BarcodeTypes.qrcode,
-        });
-
-        expect(error).toBeInstanceOf(ValidationError);
-        expect(markup).toBeUndefined();
-      }
-    );
+  it('rejects a wrong-case symbology', async () => {
+    await expect(
+      renderBarcodeSvg(PLAIN_PAYLOAD, { bcid: 'DATAMATRIX' as never })
+    ).rejects.toThrow(ValidationError);
   });
 
-  describe('renderBarcodeSvg valid overrides', () => {
+  it('renders valid overrides for every symbology and keeps a white background and non-zero quiet zone', async () => {
     const overrides: Array<Record<string, unknown>> = [
       { scale: 4 },
       { backgroundcolor: '#003366' },
@@ -474,37 +560,79 @@ describe('barcode-renderer', () => {
     ];
 
     for (const bcid of SYMBOLOGIES) {
-      it.each(overrides)(`renders ${bcid} with %j`, (options) => {
-        const text = bcid === BarcodeTypes.gs1datamatrix ? GS1_PAYLOAD : PLAIN_PAYLOAD;
-        const markup = renderBarcodeSvg(text, { bcid, options: options as never });
-
+      const text = bcid === BarcodeTypes.gs1datamatrix ? GS1_PAYLOAD : PLAIN_PAYLOAD;
+      for (const options of overrides) {
+        const markup = await renderBarcodeSvg(text, {
+          bcid,
+          options: options as never,
+        });
         expectSafeSvg(markup);
         expect(markup.length).toBeGreaterThan(0);
-      });
-    }
+      }
 
-    it('applies the background colour override to the rendered markup', () => {
-      const markup = renderBarcodeSvg(PLAIN_PAYLOAD, {
-        bcid: BarcodeTypes.datamatrix,
-        options: { backgroundcolor: '#003366' },
+      const markup = await renderBarcodeSvg(text, {
+        bcid,
+        options: {
+          backgroundcolor: '#003366',
+          padding: 0,
+          paddingwidth: 0,
+          paddingheight: 0,
+          paddingtop: 0,
+          paddingleft: 0,
+          paddingright: 0,
+          paddingbottom: 0,
+        },
       });
+      const svg = new DOMParser().parseFromString(markup, 'text/html').body
+        .firstElementChild as SVGSVGElement;
+      const background = svg.querySelector('rect');
+      const [, , width, height] = (svg.getAttribute('viewBox') ?? '')
+        .split(/\s+/)
+        .map(Number);
+      const pathValues = Array.from(svg.querySelectorAll('path'), (element) =>
+        Array.from(
+          element.getAttribute('d')?.matchAll(/-?\d+(?:\.\d+)?/g) ?? [],
+          ([value]) => Number(value)
+        )
+      ).flat();
 
-      expect(markup).toContain('#003366');
+      expect(background?.getAttribute('fill')).toBe('#ffffff');
+      expect(pathValues.length).toBeGreaterThan(0);
+      expect(Math.min(...pathValues)).toBeGreaterThanOrEqual(1);
+      expect(Math.max(...pathValues)).toBeLessThanOrEqual(
+        Math.max(width, height) - 1
+      );
       expectSafeSvg(markup);
-    });
+    }
   });
 
-  describe('validateBarcodeSvg', () => {
-    it('accepts real renderBarcodeSvg output', () => {
-      const markup = renderBarcodeSvg(PLAIN_PAYLOAD, {
-        bcid: BarcodeTypes.qrcode,
-      });
+  it('rejects parser-differential PoCs and accepts a minimal safe svg through the parsed DOM oracle', () => {
+    for (const svg of PARSER_DIFFERENTIAL_POCS) {
+      expect(() => validateBarcodeSvg(svg)).toThrow(ValidationError);
+    }
 
-      expect(validateBarcodeSvg(markup)).toBe(markup);
-      expect(validateBarcodeSvg(`  ${markup}\n`)).toBe(markup);
-    });
+    const svg = '<svg><path d="M0 0"/></svg>';
+    expect(validateBarcodeSvg(svg)).toBe(svg);
+    expectSafeParsedSvg(svg);
+  });
 
-    it.each([
+  it('rejects comments processing instructions CDATA text non-SVG namespaces wrong xmlns and multiple roots', () => {
+    const rejected = [
+      '<svg><!-- unsafe --></svg>',
+      '<svg><?unsafe instruction?></svg>',
+      '<svg><![CDATA[unsafe]]></svg>',
+      '<svg>unsafe</svg>',
+      '<svg><math><mi>x</mi></math></svg>',
+      '<svg xmlns="http://example.test/evil"></svg>',
+      '<svg></svg><svg></svg>',
+    ];
+    for (const svg of rejected) {
+      expect(() => validateBarcodeSvg(svg)).toThrow(ValidationError);
+    }
+  });
+
+  it('rejects disallowed markup shapes and attributes', () => {
+    const rejected: Array<[string, string]> = [
       ['a non-svg root', '<div>hello</div>'],
       ['an empty string', ''],
       ['a non-string value', 123 as unknown as string],
@@ -513,120 +641,244 @@ describe('barcode-renderer', () => {
       ['an event-handler attribute', '<svg onload="alert(1)"></svg>'],
       ['a javascript URI', '<svg><path d="javascript:alert(1)" /></svg>'],
       ['a vbscript URI', '<svg><path d="vbscript:msgbox(1)" /></svg>'],
-      ['a data URI', '<svg><path d="data:text/html,<script>alert(1)</script>" /></svg>'],
+      [
+        'a data URI',
+        '<svg><path d="data:text/html,<script>alert(1)</script>" /></svg>',
+      ],
       ['a foreignObject element', '<svg><foreignObject></foreignObject></svg>'],
       ['an anchor element', '<svg><a href="https://example.test">x</a></svg>'],
       ['an href attribute', '<svg><path href="https://example.test" /></svg>'],
-      ['an xlink:href attribute', '<svg><path xlink:href="https://example.test" /></svg>'],
-      ['a style attribute', '<svg style="background:url(javascript:alert(1))"></svg>'],
+      [
+        'an xlink:href attribute',
+        '<svg><path xlink:href="https://example.test" /></svg>',
+      ],
+      [
+        'a style attribute',
+        '<svg style="background:url(javascript:alert(1))"></svg>',
+      ],
       ['an unlisted element', '<svg><image /></svg>'],
       ['an unlisted attribute', '<svg><path data-x="1" /></svg>'],
-    ])('rejects %s', (_name, svg) => {
+    ];
+    for (const [, svg] of rejected) {
       expect(() => validateBarcodeSvg(svg)).toThrow(ValidationError);
-    });
+    }
   });
 
-  describe('createBarcodeContainer', () => {
-    let consoleErrorSpy: jest.SpyInstance;
+  it('fails closed when DOMParser is unavailable', () => {
+    const original = globalThis.DOMParser;
+    try {
+      Object.defineProperty(globalThis, 'DOMParser', {
+        configurable: true,
+        writable: true,
+        value: undefined,
+      });
+      expect(() => validateBarcodeSvg('<svg></svg>')).toThrow(ValidationError);
+    } finally {
+      Object.defineProperty(globalThis, 'DOMParser', {
+        configurable: true,
+        writable: true,
+        value: original,
+      });
+    }
+  });
 
-    beforeEach(() => {
-      consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+  it('never emits unsafe markup for malicious payloads and valid gs1 output', async () => {
+    for (const bcid of [BarcodeTypes.datamatrix, BarcodeTypes.qrcode]) {
+      for (const payload of MALICIOUS_PAYLOADS) {
+        const { markup, error } = await renderOrThrow(payload, { bcid });
+        if (error) {
+          expect(error).toBeInstanceOf(ValidationError);
+          expect(markup).toBeUndefined();
+          continue;
+        }
+        expectSafeSvg(markup as string);
+      }
+    }
+    for (const payload of MALICIOUS_PAYLOADS) {
+      const { markup, error } = await renderOrThrow(payload, {
+        bcid: BarcodeTypes.gs1datamatrix,
+      });
+      if (error) {
+        expect(markup).toBeUndefined();
+        continue;
+      }
+      expectSafeSvg(markup as string);
+    }
+
+    const gs1 = await renderBarcodeSvg(GS1_PAYLOAD, {
+      bcid: BarcodeTypes.gs1datamatrix,
     });
+    expectSafeSvg(gs1);
+    expect(gs1).not.toContain(GS1_PAYLOAD);
 
-    afterEach(() => {
-      consoleErrorSpy.mockRestore();
-    });
+    for (const bcid of SYMBOLOGIES) {
+      const text = bcid === BarcodeTypes.gs1datamatrix ? GS1_PAYLOAD : PLAIN_PAYLOAD;
+      const markup = await renderBarcodeSvg(text, { bcid });
+      expectSafeSvg(markup);
+      expect(() => validateBarcodeSvg(markup)).not.toThrow();
+    }
+  });
 
-    it('returns an element whose innerHTML is validated SVG', () => {
-      const container = createBarcodeContainer(PLAIN_PAYLOAD, {
+  it('renders or rejects parser-differential payloads and options with only safe parsed DOM output', async () => {
+    for (const bcid of SYMBOLOGIES) {
+      for (const payload of PARSER_DIFFERENTIAL_PAYLOADS) {
+        const { markup, error } = await renderOrThrow(payload, { bcid });
+        if (error) {
+          expect(markup).toBeUndefined();
+          continue;
+        }
+        expectSafeParsedSvg(markup as string);
+      }
+      for (const options of PARSER_DIFFERENTIAL_OPTIONS) {
+        const text =
+          bcid === BarcodeTypes.gs1datamatrix ? GS1_PAYLOAD : PLAIN_PAYLOAD;
+        const { markup, error } = await renderOrThrow(text, {
+          bcid,
+          options,
+        });
+        if (error) {
+          expect(markup).toBeUndefined();
+          continue;
+        }
+        expectSafeParsedSvg(markup as string);
+      }
+    }
+  });
+
+  it('returns a validated svg container validates all symbologies and never exposes PoCs', async () => {
+    const consoleErrorSpy = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    try {
+      const container = await createBarcodeContainer(PLAIN_PAYLOAD, {
         bcid: BarcodeTypes.datamatrix,
         width: '280px',
         height: '120',
       });
-
       expect(container).toBeInstanceOf(HTMLElement);
       expect(container?.innerHTML).toMatch(/^<svg[\s\S]*<\/svg>$/);
-      expect(() => validateBarcodeSvg(container?.innerHTML ?? '')).not.toThrow();
+      expect(() =>
+        validateBarcodeSvg(container?.innerHTML ?? '')
+      ).not.toThrow();
       expectSafeSvg(container?.innerHTML ?? '');
       expect(container?.getAttribute('style')).toBe(
         'width: 280px; height: 120;'
       );
-    });
 
-    it('returns an element for a valid GS1 payload', () => {
-      const container = createBarcodeContainer(GS1_PAYLOAD, {
+      const gs1 = await createBarcodeContainer(GS1_PAYLOAD, {
         bcid: BarcodeTypes.gs1datamatrix,
       });
+      expect(gs1).toBeInstanceOf(HTMLElement);
+      expect(() => validateBarcodeSvg(gs1?.innerHTML ?? '')).not.toThrow();
 
-      expect(container).toBeInstanceOf(HTMLElement);
-      expect(() => validateBarcodeSvg(container?.innerHTML ?? '')).not.toThrow();
-    });
-
-    it.each(SYMBOLOGIES)(
-      'inherits the DOM-based validation for %s output',
-      (bcid) => {
-        const text = bcid === BarcodeTypes.gs1datamatrix ? GS1_PAYLOAD : PLAIN_PAYLOAD;
-        const container = createBarcodeContainer(text, { bcid });
-
-        expect(container).toBeInstanceOf(HTMLElement);
-        expect(() => validateBarcodeSvg(container?.innerHTML ?? '')).not.toThrow();
-        expectSafeParsedSvg(container?.innerHTML ?? '');
+      for (const bcid of SYMBOLOGIES) {
+        const text =
+          bcid === BarcodeTypes.gs1datamatrix ? GS1_PAYLOAD : PLAIN_PAYLOAD;
+        const element = await createBarcodeContainer(text, { bcid });
+        expect(element).toBeInstanceOf(HTMLElement);
+        expect(() => validateBarcodeSvg(element?.innerHTML ?? '')).not.toThrow();
+        expectSafeParsedSvg(element?.innerHTML ?? '');
       }
-    );
 
-    it.each(PARSER_DIFFERENTIAL_POCS)(
-      'never exposes the SAA-1501 PoC %j through the container',
-      (payload) => {
-        const container = createBarcodeContainer(payload, {
+      for (const payload of PARSER_DIFFERENTIAL_POCS) {
+        const element = await createBarcodeContainer(payload, {
           bcid: BarcodeTypes.datamatrix,
         });
-
-        if (container === undefined) {
+        if (element === undefined) {
           expect(consoleErrorSpy).toHaveBeenCalled();
-          return;
+          continue;
         }
-
-        expectSafeParsedSvg(container.innerHTML);
-        expect(container.innerHTML).not.toMatch(SVG_SCHEME_URI_PATTERN);
+        expectSafeParsedSvg(element.innerHTML);
+        expect(element.innerHTML).not.toMatch(SVG_SCHEME_URI_PATTERN);
       }
-    );
+    } finally {
+      consoleErrorSpy.mockRestore();
+    }
+  });
 
-    it.each(MALICIOUS_OPTION_VALUES)(
-      'returns undefined when options are rejected (%j)',
-      (badOptions) => {
-        const container = createBarcodeContainer(PLAIN_PAYLOAD, {
+  it('returns undefined and logs when options are rejected or encoding fails', async () => {
+    const consoleErrorSpy = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    try {
+      for (const badOptions of MALICIOUS_OPTION_VALUES) {
+        const container = await createBarcodeContainer(PLAIN_PAYLOAD, {
           options: badOptions as never,
         });
-
         expect(container).toBeUndefined();
         expect(consoleErrorSpy).toHaveBeenCalled();
       }
-    );
 
-    it.each([
+      consoleErrorSpy.mockClear();
+      const encoder = jest.spyOn(currentEncoder(), 'toSVG').mockImplementation(() => {
+        throw new Error('encoding failed');
+      });
+      try {
+        expect(await createBarcodeContainer(PLAIN_PAYLOAD)).toBeUndefined();
+        expect(consoleErrorSpy).toHaveBeenCalledWith(
+          'Invalid barcode data supplied:',
+          expect.any(Error)
+        );
+      } finally {
+        encoder.mockRestore();
+      }
+    } finally {
+      consoleErrorSpy.mockRestore();
+    }
+  });
+
+  it('throws ValidationError for invalid width and height before encoding', async () => {
+    const invalidDimensions = [
       '280px; background: url(javascript:alert(1))',
       'auto',
       '12rem',
       '123456',
       '<script>',
       '280 px',
-    ])('still throws ValidationError for invalid width %j', (width) => {
-      expect(() =>
-        createBarcodeContainer(PLAIN_PAYLOAD, { width })
-      ).toThrow(ValidationError);
-    });
+    ];
+    const encoder = jest.spyOn(currentEncoder(), 'toSVG');
+    try {
+      for (const width of invalidDimensions) {
+        await expect(
+          createBarcodeContainer(PLAIN_PAYLOAD, { width })
+        ).rejects.toThrow(ValidationError);
+      }
+      for (const height of invalidDimensions) {
+        await expect(
+          createBarcodeContainer(PLAIN_PAYLOAD, { height })
+        ).rejects.toThrow(ValidationError);
+      }
+      await expect(
+        createBarcodeContainer(PLAIN_PAYLOAD, { width: '100000' })
+      ).rejects.toThrow(ValidationError);
+      await expect(
+        createBarcodeContainer(PLAIN_PAYLOAD, { height: 'auto' })
+      ).rejects.toThrow(ValidationError);
+      expect(encoder).not.toHaveBeenCalled();
+    } finally {
+      encoder.mockRestore();
+    }
+  });
 
-    it.each([
-      '280px; background: url(javascript:alert(1))',
-      'auto',
-      '12rem',
-      '123456',
-      '<script>',
-      '280 px',
-    ])('still throws ValidationError for invalid height %j', (height) => {
-      expect(() =>
-        createBarcodeContainer(PLAIN_PAYLOAD, { height })
-      ).toThrow(ValidationError);
-    });
+  it('accepts the five digit dimension edge and rejects out of pattern values before encoding', async () => {
+    const encoder = jest
+      .spyOn(currentEncoder(), 'toSVG')
+      .mockReturnValue('<svg><path d="M0 0"/></svg>');
+    try {
+      expect(
+        await createBarcodeContainer(PLAIN_PAYLOAD, { width: '99999px' })
+      ).toBeInstanceOf(HTMLElement);
+      expect(encoder).toHaveBeenCalledTimes(1);
+
+      encoder.mockClear();
+      for (const width of ['100000', '', '10\n']) {
+        await expect(
+          createBarcodeContainer(PLAIN_PAYLOAD, { width })
+        ).rejects.toThrow(ValidationError);
+      }
+      expect(encoder).not.toHaveBeenCalled();
+    } finally {
+      encoder.mockRestore();
+    }
   });
 });

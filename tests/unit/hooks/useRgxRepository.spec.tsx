@@ -434,4 +434,17 @@ describe("useRgxRepository", () => {
     expect(observeSpy).toHaveBeenCalled();
     observeSpy.mockRestore();
   });
+
+  it("re-resolves the repository when the model option changes after mount", () => {
+    const { result, rerender } = renderHook(
+      ({ model }: { model?: string }) => useRgxRepository({ model }),
+      { initialProps: { model: undefined as string | undefined } }
+    );
+    expect(result.current.repository).toBeUndefined();
+    rerender({ model: "RepositoryHookSecondRecord" });
+    expect(result.current.repository).toBeDefined();
+    expect(result.current.repository.class).toBe(RepositoryHookSecondRecord);
+    rerender({ model: undefined });
+    expect(result.current.repository).toBeUndefined();
+  });
 });

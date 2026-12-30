@@ -25,7 +25,7 @@ import {
 } from "../../../src/lib/components/modal/DecafModal";
 import { modalTheme } from "../../../src/lib/components/modal/theme";
 import * as modelResolution from "../../../src/lib/engine/model-resolution";
-import { RgxComponentRegistry } from "../../../src/lib/engine/ComponentRegistry";
+import { RgxRenderingEngine } from "../../../src/lib/engine/RgxRenderingEngine";
 import type { KeyValue } from "../../../src/lib/engine/types";
 
 const ROOT = path.join(__dirname, "../../..");
@@ -155,8 +155,16 @@ function renderModal(
 
 describe("DecafModal", () => {
   beforeAll(() => {
-    RgxComponentRegistry.register("ngx-decaf-modal-model", ModalModelProbe);
-    RgxComponentRegistry.register("ngx-decaf-modal-tag", ModalTagProbe);
+    RgxRenderingEngine.registerComponent(
+      "ngx-decaf-modal-model",
+      ModalModelProbe,
+      { kind: "display" }
+    );
+    RgxRenderingEngine.registerComponent(
+      "ngx-decaf-modal-tag",
+      ModalTagProbe,
+      { kind: "display" }
+    );
   });
 
   beforeEach(() => {
@@ -737,7 +745,7 @@ describe("DecafModal", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("renders the model hop through RgxComponentRenderer and prefers it over tag", async () => {
+  it("renders the model hop through DecafRenderer and prefers it over tag", async () => {
     const resolveSpy = jest
       .spyOn(modelResolution, "resolveModelComponent")
       .mockReturnValue("ngx-decaf-modal-model");

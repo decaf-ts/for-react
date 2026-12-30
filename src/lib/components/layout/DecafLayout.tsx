@@ -1,30 +1,24 @@
 /**
  * @module lib/components/layout
  * @description Responsive row orchestrator for layout children.
- * @summary Exposes {@link DecafLayout}, which groups engine node children or legacy
- * `childrenDefinitions` by their configured row, resolves the grid/flex width of each cell and
- * renders the rows through {@link DecafGrid} or a plain row block and the cells through
- * {@link DecafCol}.
+ * @summary Exposes {@link DecafLayout}, which groups engine node children by their
+ * configured row, resolves the grid/flex width of each cell and renders the rows
+ * through {@link DecafGrid} or a plain row block and the cells through {@link DecafCol}.
  */
 import React from "react";
 import { UIKeys } from "@decaf-ts/ui-decorators";
 import type { UIMediaBreakPointsType } from "@decaf-ts/ui-decorators";
-import type { FieldDefinition } from "@decaf-ts/ui-decorators";
 import { useTranslate } from "../../services/RgxContext.js";
 import { useRgxBase } from "../../hooks/useRgxBase.js";
 import { ReactEngineKeys } from "../../engine/constants.js";
-import { getRgxRenderingEngine } from "../../engine/RgxRenderingEngine.js";
 import type { IRgxNode } from "../../engine/interfaces.js";
-import type { ControlFieldProps, KeyValue } from "../../engine/types.js";
+import type { KeyValue } from "../../engine/types.js";
 import { RgxNodeView } from "../../engine/RgxNodeView.js";
 import {
   isDefinitionVisibilityHidden,
   mergeTheme,
-  resolveDefinitionVisibility,
-  type IDefinitionVisibility,
   type ThemeOverride,
 } from "../../utils/helpers.js";
-import { DecafCard } from "../card/DecafCard.js";
 import { DecafCol } from "./col/DecafCol.js";
 import { DecafGrid } from "./grid/DecafGrid.js";
 import type { LayoutGridGap } from "../../shared/types.js";
@@ -70,20 +64,10 @@ export interface DecafLayoutProps {
   locale?: string;
   /** @description Optional generated unique id. */
   uid?: string;
-  /** @description Active CRUD operation forwarded to legacy definitions. */
+  /** @description Active CRUD operation forwarded to the base hook. */
   operation?: string;
-  /** @description Renders hidden definitions visually hidden instead of omitting them. */
+  /** @description Renders hidden node children visually hidden instead of omitting them. */
   includeHidden?: boolean;
-  /** @description Parent form forwarded to legacy definitions. */
-  parentForm?: unknown;
-  /** @description Legacy child definitions rendered through the engine. */
-  childrenDefinitions?: KeyValue[];
-  /** @description Legacy form provider accepted for compatibility until R13. */
-  formProvider?: unknown;
-  /** @description Card body padding used when wrapping a `ngx-decaf-crud-form`; default `default`. */
-  cardBody?: "default" | "small" | "blank";
-  /** @description Card shadow mode for a wrapped crud form; `shadow` maps to `default`; default `clear`. */
-  cardType?: "clear" | "shadow";
   /** @description React 19 ref attached to the root section. */
   ref?: React.Ref<HTMLElement>;
   /** @description Raw projected content; never distributed into rows. */
@@ -92,13 +76,13 @@ export interface DecafLayoutProps {
   node?: IRgxNode;
   /** @description Hidden flag passed by {@link RgxNodeView} for a hidden engine node. */
   hidden?: boolean;
+  /** @description Whether the layout renders as a child inside a modal dialog; accepted for the base-directive contract. */
+  isModalChild?: boolean;
 }
 
 interface ILayoutEntry {
   key: string;
   props: KeyValue;
-  visibility?: IDefinitionVisibility;
-  definition?: KeyValue;
   node?: IRgxNode;
 }
 
@@ -106,7 +90,6 @@ interface ILayoutCell {
   key: string;
   width: string;
   hidden: boolean;
-  definition?: KeyValue;
   node?: IRgxNode;
 }
 
@@ -201,10 +184,7 @@ function buildLayoutRows(
           width: options.flexMode
             ? resolveFlexWidth(col, denominator, rowIndex, maxColsLength)
             : resolveGridWidth(col, denominator),
-          hidden: entry.visibility
-            ? Boolean(entry.visibility.shouldRenderHidden)
-            : isDefinitionVisibilityHidden(entry.props),
-          definition: entry.definition,
+          hidden: isDefinitionVisibilityHidden(entry.props),
           node: entry.node,
         })),
       };
@@ -213,14 +193,13 @@ function buildLayoutRows(
 }
 
 /**
- * @description Responsive row orchestrator for engine nodes and legacy definitions.
- * @summary Resolves rows from `node.children` (each cell rendered through {@link RgxNodeView})
- * or, when no node is present, from `childrenDefinitions` filtered with
- * {@link resolveDefinitionVisibility} and rendered through the engine. Row titles translate
- * through `useTranslate` and follow language changes; `rows`/`cols`/`flexMode`/`maxColsLength`
- * follow the upstream grid/flex width contract. The root is a `section` carrying the dark
- * palette class when the active scheme is dark and `enableDarkMode` is true.
- * @param {DecafLayoutProps} props - Layout rows, widths, legacy compatibility, theme and content props.
+ * @description Responsive row orchestrator for engine nodes.
+ * @summary Resolves rows from `node.children` (each cell rendered through {@link RgxNodeView}).
+ * Row titles translate through `useTranslate` and follow language changes;
+ * `rows`/`cols`/`flexMode`/`maxColsLength` follow the upstream grid/flex width contract. The
+ * root is a `section` carrying the dark palette class when the active scheme is dark and
+ * `enableDarkMode` is true.
+ * @param {DecafLayoutProps} props - Layout rows, widths, theme and content props.
  * @returns {React.ReactElement} The rendered layout section.
  * @memberOf module:for-react
  * @example
@@ -246,12 +225,6 @@ export function DecafLayout({
   enableDarkMode = true,
   locale,
   operation,
-  includeHidden = false,
-  parentForm,
-  childrenDefinitions,
-  formProvider,
-  cardBody = "default",
-  cardType = "clear",
   ref,
   children,
   node,
@@ -261,53 +234,12 @@ export function DecafLayout({
   const { isDarkMode } = useRgxBase({ enableDarkMode, locale, operation });
   const resolvedTheme = mergeTheme<ILayoutTheme>(layoutTheme, theme);
 
-  let entries: ILayoutEntry[];
+  let entries: ILayoutEntry[] = [];
   if (node) {
     entries = node.children.map((child, index) => ({
       key: child.id ?? `node-${index}`,
       props: (child.props as KeyValue) ?? {},
       node: child,
-    }));
-  } else {
-    const definitions = childrenDefinitions ?? [];
-    const visible = definitions
-      .map((child, index) => ({
-        index,
-        child,
-        visibility: resolveDefinitionVisibility(child, {
-          inheritedHidden: false,
-          inheritedIncludeHidden: includeHidden,
-          operation,
-        }),
-      }))
-      .filter(({ visibility }) => !visibility.shouldSkip)
-      .map(({ index, child, visibility }) => {
-        if (!visibility.shouldRenderHidden && !visibility.includeHidden) {
-          return { index, child, visibility };
-        }
-        const props = (child["props"] ?? {}) as KeyValue;
-        const needsHidden =
-          visibility.shouldRenderHidden && !isDefinitionVisibilityHidden(props);
-        const needsInclude = visibility.includeHidden && props["includeHidden"] !== true;
-        if (!needsHidden && !needsInclude) return { index, child, visibility };
-        return {
-          index,
-          visibility,
-          child: {
-            ...child,
-            props: {
-              ...props,
-              ...(visibility.shouldRenderHidden ? { visibility: { hidden: true } } : {}),
-              ...(visibility.includeHidden ? { includeHidden: true } : {}),
-            },
-          },
-        };
-      });
-    entries = visible.map(({ index, child, visibility }) => ({
-      key: `definition-${index}`,
-      props: (child["props"] as KeyValue) ?? {},
-      visibility,
-      definition: child,
     }));
   }
 
@@ -320,35 +252,8 @@ export function DecafLayout({
     .join(" ");
   const resolvedBreakpoint = breakpoint || "medium";
 
-  const renderCellContent = (cell: ILayoutCell): React.ReactNode => {
-    if (cell.node) {
-      return <RgxNodeView node={cell.node} />;
-    }
-    const definition = (cell.definition ?? {}) as KeyValue;
-    const props = {
-      ...((definition["props"] as KeyValue) ?? {}),
-      ...(operation !== undefined ? { operation } : {}),
-      ...(formProvider !== undefined ? { formProvider } : {}),
-      ...(parentForm !== undefined && (definition["props"] as KeyValue | undefined)?.["parentForm"] === undefined
-        ? { parentForm }
-        : {}),
-    };
-    const forwarded = { ...definition, props };
-    const rendered = getRgxRenderingEngine().renderFieldDefinition(
-      forwarded as unknown as FieldDefinition<ControlFieldProps>
-    );
-    if (definition["tag"] === "ngx-decaf-crud-form") {
-      return (
-        <DecafCard
-          size={cardBody}
-          boxShadow={cardType === "shadow" ? "default" : "none"}
-        >
-          {rendered}
-        </DecafCard>
-      );
-    }
-    return rendered;
-  };
+  const renderCellContent = (cell: ILayoutCell): React.ReactNode =>
+    cell.node ? <RgxNodeView node={cell.node} /> : null;
 
   const rowContent = (row: IBuiltRow): React.ReactElement => (
     <>
@@ -407,7 +312,7 @@ export function DecafLayout({
           </div>
         )
       )}
-      {!node && !(childrenDefinitions && childrenDefinitions.length) ? children : null}
+      {!node ? children : null}
     </section>
   );
 }

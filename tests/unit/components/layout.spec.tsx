@@ -31,9 +31,9 @@ import {
   layoutTheme,
   type ILayoutTheme,
 } from "../../../src/lib/components/layout/theme";
-import { RgxCrudForm } from "../../../src/lib/components/crud-form/RgxCrudForm";
 import { RgxRenderingEngine } from "../../../src/lib/engine/RgxRenderingEngine";
 import { RgxNodeView } from "../../../src/lib/engine/RgxNodeView";
+import { RgxRenderNode, RgxRenderSession } from "../../../src/lib/engine/render-tree";
 import { useRenderTree } from "../../../src/lib/hooks/useRenderTree";
 import type { IRgxRenderResult } from "../../../src/lib/engine/interfaces";
 
@@ -72,24 +72,80 @@ function memoryDriver(entries: Map<string, string>) {
   };
 }
 
+type LayoutTestProps = Omit<DecafLayoutProps, "node"> & {
+  childrenDefinitions?: Array<{
+    tag?: string;
+    renderSatisfied?: boolean;
+    props?: Record<string, unknown>;
+  }>;
+};
+
+function nodesFromDefinitions(
+  definitions: LayoutTestProps["childrenDefinitions"] = [],
+  includeHidden = false
+) {
+  const session = new RgxRenderSession(undefined, { globals: {} });
+  const node = new RgxRenderNode({
+    id: "layout-test",
+    tag: "ngx-decaf-layout",
+    kind: "display",
+    session,
+    props: {},
+    componentType: DecafLayout as unknown as React.ComponentType,
+  });
+  definitions.forEach((definition, index) => {
+    if (definition.renderSatisfied === false) return;
+    const props = (definition.props ?? {}) as Record<string, unknown>;
+    const visibility = props["visibility"] as { hidden?: boolean } | undefined;
+    if (visibility?.hidden === true && !includeHidden) return;
+    node.children.push(
+      new RgxRenderNode({
+        id: `layout-test-${index}`,
+        tag: definition.tag ?? "ngx-decaf-probe",
+        kind: "display",
+        session,
+        props: { ...props },
+        componentType: LayoutProbe as unknown as React.ComponentType,
+      })
+    );
+  });
+  return node;
+}
+
 function renderLayout(
-  props: DecafLayoutProps = {},
+  props: LayoutTestProps = {},
   services: {
     translate?: RgxTranslateService;
     media?: RgxMediaService;
   } = {}
 ) {
   const translate = services.translate ?? new RgxTranslateService("en", "en");
-  const wrap = (next: DecafLayoutProps) => (
+  const { childrenDefinitions, ...rest } = props;
+  const withNode = (next: LayoutTestProps = {}): DecafLayoutProps => {
+    const { childrenDefinitions: nextDefinitions, ...nextRest } = next;
+    const definitions = nextDefinitions ?? childrenDefinitions;
+    return {
+      ...nextRest,
+      includeHidden:
+        (nextRest.includeHidden ?? rest.includeHidden) === true,
+      node: definitions
+        ? nodesFromDefinitions(
+            definitions,
+            (nextRest.includeHidden ?? rest.includeHidden) === true
+          )
+        : undefined,
+    };
+  };
+  const wrap = (next: LayoutTestProps) => (
     <RgxServicesProvider
       translateService={translate}
       mediaService={services.media}
     >
-      <DecafLayout {...next} />
+      <DecafLayout {...withNode(next)} />
     </RgxServicesProvider>
   );
   const result = render(wrap(props));
-  const rerender = (next: DecafLayoutProps = {}) => result.rerender(wrap(next));
+  const rerender = (next: LayoutTestProps = {}) => result.rerender(wrap(next));
   return { ...result, rerender, translate };
 }
 
@@ -208,10 +264,6 @@ describe("DecafLayout", () => {
       override: true,
     });
     RgxRenderingEngine.registerComponent("ngx-decaf-probe", LayoutProbe, {
-      kind: "display",
-      override: true,
-    });
-    RgxRenderingEngine.registerComponent("ngx-decaf-crud-form", RgxCrudForm, {
       kind: "display",
       override: true,
     });
@@ -579,10 +631,7 @@ describe("DecafLayout", () => {
 
     const direct = render(
       <RgxServicesProvider>
-        <DecafLayout
-          node={latest!.root}
-          childrenDefinitions={[definition("ignored", { row: 1, col: 1 })]}
-        />
+        <DecafLayout node={latest!.root} />
       </RgxServicesProvider>
     );
     expect(direct.container.textContent).not.toContain("ignored");
@@ -740,35 +789,6 @@ describe("DecafLayout", () => {
     expect(children).toEqual(original);
   });
 
-  it("wraps crud form columns in a card and forwards cardBody and cardType", () => {
-    const shadow = renderLayout({
-      rows: 1,
-      cardBody: "small",
-      cardType: "shadow",
-      operation: "read",
-      childrenDefinitions: [
-        { tag: "ngx-decaf-crud-form", props: { row: 1, col: 1 } },
-      ],
-    });
-    const shadowCard = shadow.container.querySelector(".dcf-card") as HTMLElement;
-    expect(shadowCard).toBeTruthy();
-    expect(shadowCard.className).toContain("shadow-theme-sm");
-    expect(shadow.container.querySelector(".p-3")).toBeTruthy();
-    expect(shadow.container.querySelector("section.dcf-form-grid.read")).toBeTruthy();
-
-    const clear = renderLayout({
-      rows: 1,
-      cardBody: "default",
-      cardType: "clear",
-      childrenDefinitions: [
-        { tag: "ngx-decaf-crud-form", props: { row: 1, col: 1 } },
-      ],
-    });
-    const clearCard = clear.container.querySelector(".dcf-card") as HTMLElement;
-    expect(clearCard.className).toContain("shadow-none");
-    expect(clear.container.querySelector(".p-6")).toBeTruthy();
-  });
-
   it("wraps cell content in a dcf-list-item element when wrapItems is true", () => {
     const { container } = renderLayout({
       rows: 1,
@@ -799,7 +819,7 @@ describe("DecafLayout", () => {
           rows={["Title"]}
           grid={false}
           flexMode
-          childrenDefinitions={[child(1)]}
+          node={nodesFromDefinitions([child(1)])}
         />
       </RgxServicesProvider>
     );
@@ -811,7 +831,7 @@ describe("DecafLayout", () => {
             grid={false}
             flexMode
             theme={theme}
-            childrenDefinitions={[child(1)]}
+            node={nodesFromDefinitions([child(1)])}
           />
         </RgxServicesProvider>
       );

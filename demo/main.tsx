@@ -1,44 +1,36 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
-import "../node_modules/@decaf-ts/styles/dist/main.min.css";
 import "@ionic/react/css/core.css";
 import "@ionic/react/css/normalize.css";
 import "@ionic/react/css/typography.css";
-import "../src/lib/components/crud-field/crud-field.component.css";
-import "../src/lib/components/crud-form/crud-form.component.css";
-import "../src/lib/components/dashboard/dashboard.component.css";
-import "../src/lib/components/pagination/pagination.component.css";
-import "../src/lib/components/searchbar/searchbar.component.css";
-import "../src/cron/CronSelector.css";
-import "../src/cron/CronBuilder.css";
-import "../src/cron/CronSelectorField.css";
-import "../src/calendar/calendar.css";
-import "../src/kanban/kanban.css";
-import "../src/scrum/scrum.css";
-import "../src/storyboard/storyboard.css";
-import "../src/charts/charts.css";
-import "../src/agent/agent.css";
+import "../src/assets/theme/overrides/ionic.css";
+import "./tailwind.css";
+import "./styles.css";
 import {
+  I18nLoader,
   registerDefaultComponents,
   RgxI18nProvider,
+  setupDecafIonic,
   useI18nLoaded,
 } from "../src/lib";
-import { setupIonicReact } from "@ionic/react";
 import { App } from "./App";
-import "./styles.css";
 
-setupIonicReact();
+setupDecafIonic();
 registerDefaultComponents();
 
 const rootElement = document.getElementById("root");
 if (!rootElement) throw new Error("Root element #root not found");
+const container: HTMLElement = rootElement;
+
+const i18nLoader = new I18nLoader([
+  { prefix: "/i18n/", suffix: ".json" },
+]);
 
 function TranslationGate() {
   const loaded = useI18nLoaded();
   if (!loaded) {
     return (
-      <p className="app-loading" role="status" aria-live="polite">
+      <p className="app-status" role="status" aria-live="polite">
         Loading…
       </p>
     );
@@ -46,16 +38,28 @@ function TranslationGate() {
   return <App />;
 }
 
-ReactDOM.createRoot(rootElement).render(
-  <React.StrictMode>
-    <RgxI18nProvider
-      lang="en"
-      fallbackLang="en"
-      resources={[{ prefix: "/i18n/", suffix: ".json" }]}
-    >
-      <BrowserRouter>
+/**
+ * @description Preloads the secondary demo catalog and mounts the application.
+ * @summary The shell language toggle switches the translate service without
+ * re-fetching a catalog, so the Portuguese catalog is cached before the app
+ * mounts; the provider then loads the active language through the same loader.
+ * @return {Promise<void>} Resolves once the application has been mounted.
+ * @function bootstrap
+ * @memberOf module:demo/main
+ */
+async function bootstrap(): Promise<void> {
+  await i18nLoader.getTranslation("pt");
+  ReactDOM.createRoot(container).render(
+    <React.StrictMode>
+      <RgxI18nProvider
+        lang="en"
+        fallbackLang="en"
+        loader={i18nLoader}
+      >
         <TranslationGate />
-      </BrowserRouter>
-    </RgxI18nProvider>
-  </React.StrictMode>
-);
+      </RgxI18nProvider>
+    </React.StrictMode>
+  );
+}
+
+void bootstrap();

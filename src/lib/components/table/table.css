@@ -1,0 +1,29 @@
+.dcf-table-container {
+  overflow-x: auto;
+}
+
+.dcf-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dcf-table th,
+.dcf-table td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--dcf-color-step-200);
+}
+
+.dcf-col-actions {
+  white-space: nowrap;
+}
+
+.dcf-select-filter-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dcf-table-pagination {
+  margin-top: 1rem;
+}

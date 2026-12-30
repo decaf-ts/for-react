@@ -172,7 +172,9 @@ export async function setLanguage(
   page: Page,
   lang: "en" | "pt"
 ): Promise<void> {
-  await page.locator("#language-select").selectOption(lang);
+  const label = lang === "pt" ? "Português" : "English";
+  await page.getByRole("button", { name: /Change language|Alterar idioma/ }).click();
+  await page.getByRole("menuitem", { name: label }).click();
 }
 
 /**

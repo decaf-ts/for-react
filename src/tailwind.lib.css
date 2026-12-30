@@ -16,6 +16,22 @@
 @custom-variant dark (&:where(.dcf-palette-dark, .dcf-palette-dark *));
 
 @source "./lib/**/*.{ts,tsx}";
+@source "./calendar/**/*.{ts,tsx}";
+@source "./kanban/**/*.{ts,tsx}";
+@source "./scrum/**/*.{ts,tsx}";
+/*! @decaf-ts/for-react scrum marker classes (utilities are compiled from ./scrum): dcf-sprint-selector, dcf-scrum-sprint-board, dcf-scrum-backlog */
+@source "./code-editor/**/*.{ts,tsx}";
+/*! @decaf-ts/for-react storyboard marker classes (utilities are compiled from ./storyboard): dcf-storyboard-tutorial */
+@source "./storyboard/**/*.{ts,tsx}";
+/*! @decaf-ts/for-react kanban marker classes (utilities are compiled from ./kanban): dcf-kanban-board, dcf-kanban, dcf-kanban-card, dcf-kanban-column, dcf-kanban-drag-preview */
+@source "./gantt/**/*.{ts,tsx}";
+@source "./camera/**/*.{ts,tsx}";
+@source "./terminal/**/*.{ts,tsx}";
+@source "./scanner/**/*.{ts,tsx}";
+/*! @decaf-ts/for-react scanner marker classes (utilities are compiled from ./scanner): dcf-scanner, dcf-scanner-toolbar, dcf-scanner-frame, dcf-scanner-preview, dcf-scanner-mask, dcf-scanner-mask-area, dcf-scanner-status, dcf-scanner-dialog */
+@source "./cron/**/*.{ts,tsx}";
+/*! @decaf-ts/for-react cron marker classes (utilities are compiled from ./cron): dcf-cron-selector-field, dcf-cron-selector-clear, dcf-cron-selector-toggle */
+/*! @decaf-ts/for-react camera marker classes (utilities are compiled from ./camera): dcf-camera, dcf-camera-frame, dcf-camera-preview, dcf-camera-status, dcf-camera-error */
 @source not "../**/*.stories.*";
 @source not "../tests";
 @source not "../demo";

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import {
-  CodeEditor,
+  DecafCodeEditor,
   type CodeEditorMode,
 } from "../../src/code-editor";
 import { useTranslate } from "../../src/lib";
@@ -128,7 +128,7 @@ export function CodeEditorPage() {
           </div>
 
           <div data-testid="code-editor-host">
-            <CodeEditor
+            <DecafCodeEditor
               mode={mode}
               code={code}
               placeholder={translate(placeholderKey)}

@@ -41,43 +41,74 @@ const STORYBOARD_EXPORTS = [
   "DEFAULT_TUTORIAL_FOCUS",
   "DEFAULT_TUTORIAL_INPUT_LENGTH",
   "DEFAULT_TUTORIAL_MESSAGE",
+  "DecafStoryboardTutorial",
   "FadeFocusStrategy",
+  "GuideCalloutMessageStrategy",
   "HighlightFocusStrategy",
-  "StoryboardTutorial",
+  "MAX_TUTORIAL_DURATION_MS",
+  "MAX_TUTORIAL_JSON_DEPTH",
+  "MAX_TUTORIAL_JSON_NODES",
+  "MAX_TUTORIAL_MOUSE_BUTTON",
+  "MAX_TUTORIAL_PAYLOAD_CHARS",
+  "MAX_TUTORIAL_SELECTOR_LENGTH",
+  "MAX_TUTORIAL_WHITELIST_ENTRIES",
+  "SpotlightFocusStrategy",
   "StoryboardTutorialActionDetector",
-  "StoryboardTutorialComponent",
   "StoryboardTutorialEngine",
-  "StoryboardTutorialStore",
+  "StoryboardTutorialService",
   "TUTORIAL_ACTIVE_CLASS",
+  "TUTORIAL_BLUR_LAYER_ATTRIBUTE",
+  "TUTORIAL_BLUR_PANEL_ATTRIBUTE",
   "TUTORIAL_BUBBLE_CLASS",
+  "TUTORIAL_CALLOUT_BADGE_CLASS",
+  "TUTORIAL_CALLOUT_HEAD_CLASS",
+  "TUTORIAL_CALLOUT_HINT_CLASS",
   "TUTORIAL_FADE_CLASS",
   "TUTORIAL_FADE_TARGET_CLASS",
   "TUTORIAL_HIGHLIGHT_CLASS",
   "TUTORIAL_HIGHLIGHT_TARGET_CLASS",
+  "TUTORIAL_SPOTLIGHT_ARROW_CLASS",
+  "TUTORIAL_SPOTLIGHT_BADGE_CLASS",
+  "TUTORIAL_SPOTLIGHT_CLASS",
+  "TUTORIAL_SPOTLIGHT_HINT_CLASS",
+  "TUTORIAL_SPOTLIGHT_LAYER_CLASS",
+  "TUTORIAL_SPOTLIGHT_OUTLINE_CLASS",
+  "TUTORIAL_SPOTLIGHT_TARGET_CLASS",
   "TUTORIAL_STORAGE_KEY",
   "TUTORIAL_WHITELIST_ATTRIBUTE",
-  "createStoryboardTutorialStore",
+  "TutorialBlurExclusion",
+  "createStoryboardTutorialService",
   "defaultStoryboardTutorialClock",
+  "deserializeStoryboardTutorial",
+  "registerStoryboardComponents",
+  "resolveTutorialAction",
   "resolveTutorialCompletion",
-  "storyboardTutorialStore",
+  "serializeStoryboardTutorial",
+  "storyboardTutorialLabelsKey",
+  "storyboardTutorialService",
+  "storyboardTutorialTheme",
+  "tutorialActionHint",
   "useStoryboardTutorial",
   "useStoryboardTutorialActive",
   "useStoryboardTutorialRunning",
   "useStoryboardTutorialState",
   "useStoryboardTutorialStatus",
+  "validateStoryboardTutorial",
 ].sort();
 
 const ROOT_STORYBOARD_NAMES = [
   "BubbleMessageStrategy",
+  "DecafStoryboardTutorial",
   "FadeFocusStrategy",
+  "GuideCalloutMessageStrategy",
   "HighlightFocusStrategy",
-  "StoryboardTutorial",
+  "SpotlightFocusStrategy",
   "StoryboardTutorialActionDetector",
-  "StoryboardTutorialComponent",
   "StoryboardTutorialEngine",
-  "StoryboardTutorialStore",
+  "StoryboardTutorialService",
+  "registerStoryboardComponents",
   "resolveTutorialCompletion",
-  "storyboardTutorialStore",
+  "storyboardTutorialService",
 ];
 
 function probe(script: string, flags: string[] = []): Record<string, unknown> {
@@ -159,7 +190,7 @@ process.stdout.write(JSON.stringify({ count: Object.keys(mod).length, storyboard
     const result = probe(CJS_PROBE("./lib/cjs/storyboard/index.cjs"));
 
     expect(result.storyboard).not.toEqual([]);
-    expect(result.count).toBe(30);
+    expect(result.count).toBe(59);
     expect(result.keys).toEqual(STORYBOARD_EXPORTS);
   });
 
@@ -169,7 +200,7 @@ process.stdout.write(JSON.stringify({ count: Object.keys(mod).length, storyboard
     ]);
 
     expect(result.storyboard).not.toEqual([]);
-    expect(result.count).toBe(30);
+    expect(result.count).toBe(59);
     expect(result.keys).toEqual(STORYBOARD_EXPORTS);
   });
 });

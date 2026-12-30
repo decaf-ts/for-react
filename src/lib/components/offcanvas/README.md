@@ -26,8 +26,8 @@ lifecycle callbacks `onWillOpen`, `onOpen`, `onWillClose`, `onClose` and `onIsOp
 | `fullscreen`       | `boolean`                      | `false`          | Open panel covers the whole viewport height through the Popover API top layer.        |
 | `title`            | `string`                       | `''`             | Dialog title, translated, rendered as TEXT (never HTML) and used as the accessible name. |
 | `translatable`     | `boolean`                      | `true`           | Whether the title is translated.                                                      |
-| `tag`              | `string \| undefined`          | —                | Component rendered in the body through `RgxComponentRenderer`.                        |
-| `model`            | `Model \| undefined`           | —                | Decorated model rendered in the body through `RgxComponentRenderer`.                  |
+| `tag`              | `string \| undefined`          | —                | Component rendered in the body through `DecafRenderer`.                        |
+| `model`            | `Model \| undefined`           | —                | Decorated model rendered in the body through `DecafRenderer`.                  |
 | `globals`          | `KeyValue \| undefined`        | —                | Renderer globals for `tag` or `model`.                                                |
 | `className`        | `string`                       | `''`             | Extra classes appended to the root.                                                   |
 | `header`           | `ReactNode`                    | —                | Header slot content rendered after the title.                                         |

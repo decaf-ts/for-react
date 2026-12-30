@@ -8,7 +8,7 @@
  * - importing the package root (CJS `require` and ESM dynamic `import`) never
  *   evaluates the `scrum` modules or `@dnd-kit/*`;
  * - the `./scrum` subpath loads `@dnd-kit/core`/`sortable` transitively
- *   through the kanban layer and exposes exactly the 8 documented runtime
+ *   through the kanban layer and exposes exactly the 9 documented runtime
  *   exports;
  * - the scrum surface is absent from the package root export.
  *
@@ -39,15 +39,22 @@ const DND_SPECIFIER = /^@dnd-kit(\/|$)/;
 const SCRUM_MODULE = /[\\/]lib[\\/](?:esm|cjs)[\\/]scrum[\\/]/;
 
 const SCRUM_EXPORTS = [
-  "Backlog",
-  "BacklogComponent",
+  "DecafSprintSelector",
   "SCRUM_BACKLOG_COLUMN_ID",
-  "SprintBoard",
-  "SprintBoardComponent",
-  "SprintSelector",
-  "SprintSelectorComponent",
+  "DecafScrumBacklog",
+  "DecafScrumSprintBoard",
+  "registerScrumComponents",
+  "scrumBacklogTheme",
+  "scrumSprintBoardTheme",
   "scrumSprintIdOf",
+  "sprintSelectorTheme",
 ].sort();
+
+const LEGACY_SURFACE_NAMES = ["Backlog", "SprintBoard", "SprintSelector"].flatMap(
+  (base) => [base, `${base}Component`]
+);
+
+const SCRUM_SURFACE_NAMES = [...SCRUM_EXPORTS, ...LEGACY_SURFACE_NAMES];
 
 function probe(script: string, flags: string[] = []): Record<string, unknown> {
   const stdout = execFileSync(process.execPath, [...flags, "-e", script], {
@@ -126,19 +133,19 @@ function expectDndKit(loaded: unknown): void {
     expect(result.count as number).toBeGreaterThan(100);
   });
 
-  it("loads @dnd-kit through ./scrum and exports the 8-key surface (CJS)", () => {
+  it("loads @dnd-kit through ./scrum and exports the 9-key surface (CJS)", () => {
     const result = probe(CJS_PROBE("./lib/cjs/scrum/index.cjs"));
-    expect(result.count).toBe(8);
+    expect(result.count).toBe(9);
     expect(result.keys).toEqual(SCRUM_EXPORTS);
     expect(result.scrum).not.toEqual([]);
     expectDndKit(result.dnd);
   });
 
-  it("loads @dnd-kit through ./scrum and exports the 8-key surface (ESM)", () => {
+  it("loads @dnd-kit through ./scrum and exports the 9-key surface (ESM)", () => {
     const result = probe(ESM_PROBE("./lib/esm/scrum/index.js"), [
       "--input-type=module",
     ]);
-    expect(result.count).toBe(8);
+    expect(result.count).toBe(9);
     expect(result.keys).toEqual(SCRUM_EXPORTS);
     expect(result.scrum).not.toEqual([]);
     expectDndKit(result.dnd);
@@ -147,12 +154,7 @@ function expectDndKit(loaded: unknown): void {
   it("keeps the scrum surface out of the package root export", () => {
     const root = probe(CJS_PROBE("./lib/cjs/index.cjs"));
     const keys = root.keys as string[];
-    for (const key of [
-      "Backlog",
-      "SprintBoard",
-      "SprintSelector",
-      "scrumSprintIdOf",
-    ]) {
+    for (const key of SCRUM_SURFACE_NAMES) {
       expect(keys).not.toContain(key);
     }
   });

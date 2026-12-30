@@ -1,146 +1,86 @@
 # `@decaf-ts/for-react/cron`
 
-Cron-expression authoring surfaces: the standalone `<CronSelector>` component,
-the five-field `<CronBuilder>`, and the `<CronSelectorField>` CRUD adapter
-built on the for-react form-provider contract.
+Cron-expression authoring surfaces: the `DecafCronBuilder` component (`ngx-decaf-cron-builder`) and
+the `DecafCronSelectorField` form-field adapter (`ngx-decaf-cron-selector-field`) built on the root
+form-field contract. Component docs: `components/cron-builder/README.md` and
+`components/cron-selector-field/README.md`.
 
-The entry point owns the only feature-specific runtime dependency,
-`cronstrue` (imported as `cronstrue/i18n.js` for locale-aware descriptions). It is
-an optional peer, so a core-only installation never installs it. `@ionic/react`
-is a required peer of the package, matching the Angular `@ionic/angular`
-surface.
+The entry point owns the only feature-specific runtime dependency, `cronstrue` (loaded lazily as
+`cronstrue/i18n` for locale-aware descriptions). Cron builder consumers load it only when a
+description is needed, so it stays out of the app's initial bundle and is never evaluated when
+importing this entry. It is an optional peer, so a core-only installation never installs it.
 
 ## Install
 
 ```bash
-npm install @decaf-ts/for-react cronstrue@^3 @ionic/react@>=9.1 <10
+npm install @decaf-ts/for-react cronstrue@^3.43.0
 ```
 
-`cronstrue` is an **optional peer dependency** of `@decaf-ts/for-react`. Install
-it only in applications that import `/cron`.
-The entry point also uses the required root peers: `react`, `react-dom`,
-`@ionic/react` (`>=9.1 <10`), `@ionic/react-router` (`>=9.1 <10`),
-`react-router` (`>=7.15 <8`), `react-router-dom` (`>=7.15 <8`),
-`@decaf-ts/db-decorators`, and the shared for-react i18n services.
+`cronstrue` is an **optional peer dependency** of `@decaf-ts/for-react`. Install it only in
+applications that import `/cron`.
 
 ### Compatibility
 
 | Package | Tested range |
 | --- | --- |
-| `react` / `react-dom` | `>=18.0.0` |
-| `@ionic/react` | `>=9.1 <10` (required peer) |
-| `cronstrue` | `^3` (optional peer) |
-| `@decaf-ts/for-react` | `0.0.x` |
+| `react` / `react-dom` | `>=19` |
+| `cronstrue` | `^3.43.0` (optional peer) |
 
-`cronstrue` and Ionic are MIT-licensed. See the package `NOTICE`.
+`cronstrue` is MIT-licensed; it is an external optional peer and is not vendored.
 
 ## Usage
 
 ```tsx
-import { useState } from "react";
-import { CronSelector } from "@decaf-ts/for-react/cron";
+import React, { useState } from "react";
+import {
+  DecafCronBuilder,
+  DecafCronSelectorField,
+  registerCronComponents,
+} from "@decaf-ts/for-react/cron";
+
+registerCronComponents();
 
 export function ScheduleEditor() {
   const [cron, setCron] = useState("0 9 * * *");
-
   return (
     <>
-      <CronSelector
-        value={cron}
-        describeCron={true}
-        onChange={setCron}
-        onValueChange={setCron}
-      />
-      <output>{cron}</output>
+      <DecafCronBuilder value={cron} onChange={setCron} describeCron />
+      <DecafCronSelectorField name="schedule" label="Schedule" required />
     </>
   );
 }
 ```
 
-### CronSelector API
+### API
 
-| Member | Type | Default | Purpose |
-| --- | --- | --- | --- |
-| `value` | `string` | `'0 9 * * *'` | Controlled cron expression. |
-| `defaultValue` | `string` | — | Initial expression when `value` is omitted. |
-| `onChange` / `onValueChange` | `(value: string) => void` | — | Reports the published expression after every schedule edit. |
-| `describeCron` | `boolean` | `true` | Render a human-readable `cronstrue` description. |
-| `hideDaily` / `hideInterval` / `hideWeekly` | `boolean` | `false` | Hide schedule modes. |
-| `disabled` | `boolean` | `false` | Disable the selector; the last published expression is kept. |
-| `formControl` | `{ setValue(value, options?) }` | — | Optional external form-control sync equivalent to the Angular `FormControl` binding. |
+The standalone builder lives at `components/cron-builder/` and its form-field adapter at
+`components/cron-selector-field/`.
 
-The selector keeps `{ mode, time, times, everyHours, weekdays }` with defaults
-`daily / '09:00' / ['09:00'] / 8 / [1..5]`. Hourly schedules serialize to
-`0 */N * * *`; weekly schedules join the selected weekday numbers (or `*`);
-daily and weekly times sort by hour then minute and collapse to one expression
-when every slot shares the same minute. Invalid times raise `InternalError`.
-Daily and weekly time slots use a real `IonDatetime` behind `IonDatetimeButton`,
-so the time picker is editable (the Angular source only rendered the button).
+| Member | Type | Purpose |
+| --- | --- | --- |
+| `DecafCronBuilder` | component | Visual cron expression editor with presets, raw fields, accumulation and lazy descriptions. |
+| `DecafCronSelectorField` | component | CRUD form-field adapter wrapping the builder with toggle/clear and validation. |
+| `cronBuilderTheme`, `cronSelectorFieldTheme` | theme maps | Type-only Tailwind class maps (28 and 6 slots) matching the for-angular reference. |
+| `registerCronComponents` | `() => void` | Idempotently registers both tags as `field` components; importing the entry has no registration side effect. |
+| `CRON_FIELD_KEYS`, `DEFAULT_CRON`, `DEFAULT_FIELD_VALUES`, `parseIntervalValue` | constants/helper | Raw field keys, the `0 9 * * *` default, default field values and interval parsing. |
 
-### CronBuilder API
+`DecafCronBuilder` accepts `value`, `describeCron`, `multiple`, `hideDaily`, `hideInterval`,
+`hideWeekly`, `hideFields`, `compact`, `disabled`, `isReadOnlyOperation`, `label`, `fields`,
+`formControl`, `theme`, `onChange`, `onValueChange` and the common contract props.
+`DecafCronSelectorField` accepts `allowEmpty`, `collapsable`, the forwarded builder flags,
+`describeCron` (default `false`), `multiple` (default `true`) and the base form-field props.
 
-| Member | Type | Default | Purpose |
-| --- | --- | --- | --- |
-| `value` | `string` | `'0 9 * * *'` | Controlled built expression. |
-| `cron` | `string` | `'0 9 * * *'` | Seed expression when `value` is omitted. |
-| `onChange` / `onValueChange` / `changeEvent` | `(value: string) => void` | — | Reports the built expression after every change. |
-| `fields` | `('minute' \| 'hour' \| 'day' \| 'month' \| 'weekday')[]` | all five | Fields exposed by the builder. |
-| `multiple` | `boolean` | `false` | Accumulate several `;`-separated expressions. |
-| `describeCron` | `boolean` | `true` | Render the localized description. |
-| `label` | `string` | `''` | i18n label rendered above the builder. |
-| `isReadOnlyOperation` | `boolean` | `false` | Render the value read-only. |
-| `disabled` | `boolean` | `false` | Disable editing; the last built expression is kept. |
-| `hideDaily` / `hideInterval` / `hideWeekly` | `boolean` | `false` | Hide the matching quick presets. |
+## Gotchas
 
-The builder supports per-field "every N" interval toggles (`*/N` parsing with a
-`0` fallback for `*`), presets (every N minutes/hours, daily at hour,
-weekdays, monthly), copy-to-clipboard, and `multiple` accumulation joining
-expressions with `;`.
+- `cronstrue/i18n` is loaded only on demand by the internal loader in the builder folder; never add
+  a static import to the entry or to `public-api.ts`.
+- Importing `@decaf-ts/for-react/cron` performs no registration; call `registerCronComponents()`
+  during application boot.
+- The legacy `CronSelector`, `CronBuilder`, `CronSelectorField` names, their `*Component`/`Rgx*`
+  aliases and the schedule helpers were removed.
 
-### CronSelectorField (CRUD adapter)
+## Testing
 
-`<CronSelectorField>` accepts the for-react `ControlFieldProps` contract
-(`name`, `path`, `label`, `required`, `readonly`, `disabled`, `operation`,
-`formProvider`) plus:
-
-| Member | Type | Default | Purpose |
-| --- | --- | --- | --- |
-| `allowEmpty` | `boolean` | `false` | Adds a checkbox that clears the value when unchecked. |
-| `describeCron` | `boolean` | `false` | Forwarded to the builder. |
-| `multiple` | `boolean` | `true` | Forwarded to the builder. |
-| `hideDaily` / `hideInterval` / `hideWeekly` | `boolean` | `false` | Forwarded to the builder. |
-
-Empty values fall back to `defaultCron` (`'0 9 * * *'`). Required, non-empty
-fields force the selector open, and read-only operations suppress value writes.
-
-Register the cron tags with the rendering engine when a model-driven CRUD form
-should resolve them:
-
-```ts
-import { registerCronComponents } from "@decaf-ts/for-react/cron";
-
-registerCronComponents();
+```bash
+NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/cron-builder.spec.tsx tests/unit/components/cron-builder-lazy.spec.ts tests/unit/components/cron-selector-field.spec.tsx tests/unit/components/cron-theme-parity.spec.ts
 ```
-
-That registers `ngx-decaf-cron-selector`, `ngx-decaf-cron-builder`,
-`ngx-decaf-cron-selector-field`, and `app-cron-selector-field`.
-
-## Styles
-
-The adapter ships a bundled stylesheet:
-
-```ts
-import "@ionic/react/css/core.css";
-import "@decaf-ts/for-react/cron/styles.css";
-```
-
-## i18n
-
-The `component.cron_selector`, `component.cron_builder`, `cron_selector`, and
-`date` dictionaries ship with the package's English and Portuguese resources.
-Descriptions re-render when the active language changes; `pt*` maps to
-`pt_BR`, `en*` maps to `en`, and other locales replace `-` with `_`.
-
-## License
-
-`cronstrue` and Ionic are external optional peers and are not vendored.

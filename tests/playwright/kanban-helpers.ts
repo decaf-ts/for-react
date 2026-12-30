@@ -23,7 +23,7 @@ export function column(page: Page, columnId: string): Locator {
 }
 
 export function dropzone(page: Page, columnId: string): Locator {
-  return column(page, columnId).locator(".dcf-kanban-column__dropzone");
+  return column(page, columnId).locator(".dcf-kanban-column-dropzone");
 }
 
 export function cardIds(page: Page, columnId: string): Locator {

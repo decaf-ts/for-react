@@ -1190,7 +1190,8 @@
       "close": "Close",
       "close_schedule": "Close schedule",
       "enable_schedule": "Enable schedule",
-      "remove_schedule": "Remove schedule"
+      "remove_schedule": "Remove schedule",
+      "clear_schedule": "Clear schedule"
     },
     "model_builder": {
       "title": "Model Builder",
@@ -3081,5 +3082,42 @@
   },
   "primitives": {
     "noUiProperties": "No UI properties"
+  },
+  "camera": {
+    "preview": "Camera preview",
+    "loading": "Starting the camera",
+    "errors": {
+      "permission-denied": "Camera access was refused. Allow the camera in the browser settings and try again.",
+      "no-camera": "No camera was found on this device.",
+      "in-use": "The camera is being used by another application.",
+      "not-supported": "This browser cannot open the camera.",
+      "unknown": "The camera could not be started."
+    }
+  },
+  "scanner": {
+    "preview": "Code scanner preview",
+    "loading": "Starting the camera",
+    "actions": {
+      "switchCamera": "Switch camera",
+      "torchOn": "Turn the torch on",
+      "torchOff": "Turn the torch off",
+      "close": "Close the scanner"
+    },
+    "manual": {
+      "open": "Enter code",
+      "title": "Enter the code",
+      "label": "Code",
+      "placeholder": "Type the code",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
+    },
+    "errors": {
+      "title": "The scanner cannot read codes",
+      "retry": "Try again",
+      "close": "Close",
+      "permission-denied": "Camera access was refused. Allow the camera in the browser settings and try again.",
+      "no-camera": "No camera was found on this device. You can still enter the code by hand.",
+      "unknown": "The code could not be read. Try again or enter the code by hand."
+    }
   }
 }

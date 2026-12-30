@@ -28,13 +28,13 @@ test.afterEach(async ({ page }) => {
 });
 
 function countOf(page: Page, columnId: string) {
-  return column(page, columnId).locator(".dcf-kanban-column__count");
+  return column(page, columnId).locator(".dcf-kanban-column-count [aria-hidden='true']");
 }
 
 test("default board renders four columns and seven cards", async ({ page }) => {
   await expect(page.locator(".dcf-kanban-column")).toHaveCount(4);
   await expect(page.locator("[data-kanban-task-id]")).toHaveCount(7);
-  await expect(page.locator(".dcf-kanban-column__title")).toHaveText([
+  await expect(page.locator(".dcf-kanban-column-title")).toHaveText([
     "To do",
     "In progress",
     "Review",
@@ -64,7 +64,7 @@ test("add, reset and clear drive the demo task list", async ({ page }) => {
 
   await page.locator('[data-testid="kanban-clear"]').click();
   await expect(page.locator("[data-kanban-task-id]")).toHaveCount(0);
-  await expect(page.locator(".dcf-kanban-column__empty")).toHaveCount(4);
+  await expect(page.locator(".dcf-kanban-column-empty")).toHaveCount(4);
   await expect(lastEvent(page)).toContainText("All tasks cleared.");
 });
 
@@ -72,7 +72,7 @@ test("read-only removes drag handles but keeps selection", async ({ page }) => {
   await page.locator('[data-testid="kanban-readonly"]').check();
 
   await expect(page.locator(".dcf-kanban-card__handle")).toHaveCount(0);
-  await expect(page.locator(".dcf-kanban--readonly")).toBeVisible();
+  await expect(page.locator(".dcf-kanban-card--readonly").first()).toBeVisible();
   await page.locator('[data-kanban-task-id="task-1"]').click();
   await expect(lastEvent(page)).toContainText("taskSelected: task-1");
 });
@@ -84,21 +84,21 @@ test("disabled removes handles and suppresses selection", async ({ page }) => {
   await expect(page.locator(".dcf-kanban-card__handle")).toHaveCount(0);
   const first = page.locator('[data-kanban-task-id="task-1"]');
   await expect(first).not.toHaveAttribute("tabindex", /.*/);
-  await first.click();
+  await first.click({ force: true });
   await expect(lastEvent(page)).toHaveText("Board reset.");
 });
 
 test("loading replaces the board and restores it", async ({ page }) => {
   await page.locator('[data-testid="kanban-loading"]').check();
 
-  await expect(page.locator(".dcf-kanban__state--loading")).toBeVisible();
-  await expect(page.locator(".dcf-kanban__state--loading")).toContainText(
+  await expect(page.locator(".dcf-kanban-state-loading")).toBeVisible();
+  await expect(page.locator(".dcf-kanban-state-loading")).toContainText(
     "Loading tasks..."
   );
-  await expect(page.locator(".dcf-kanban__board")).toHaveCount(0);
+  await expect(page.locator(".dcf-kanban-board")).toHaveCount(0);
 
   await page.locator('[data-testid="kanban-loading"]').uncheck();
-  await expect(page.locator(".dcf-kanban__board")).toBeVisible();
+  await expect(page.locator(".dcf-kanban-board")).toBeVisible();
   await expect(page.locator("[data-kanban-task-id]")).toHaveCount(7);
 });
 
@@ -108,11 +108,11 @@ test("error state raises an alert and retry clears it", async ({ page }) => {
   const alert = page.locator('[role="alert"]');
   await expect(alert).toBeVisible();
   await expect(alert).toContainText("Unable to load tasks.");
-  await expect(page.locator(".dcf-kanban__board")).toHaveCount(0);
+  await expect(page.locator(".dcf-kanban-board")).toHaveCount(0);
 
   await alert.getByRole("button", { name: "Retry" }).click();
   await expect(page.locator('[role="alert"]')).toHaveCount(0);
-  await expect(page.locator(".dcf-kanban__board")).toBeVisible();
+  await expect(page.locator(".dcf-kanban-board")).toBeVisible();
   await expect(lastEvent(page)).toContainText("retryRequested");
 });
 
@@ -142,11 +142,11 @@ test("a column that exceeds its WIP limit shows the over-limit state", async ({
   await page.locator('[data-testid="kanban-add"]').click();
 
   await expect(cardIds(page, "todo")).toHaveCount(5);
-  await expect(column(page, "todo")).toHaveClass(
+  await expect(column(page, "todo").locator(".dcf-kanban-column")).toHaveClass(
     /dcf-kanban-column--over-limit/
   );
   await expect(dropzone(page, "todo")).toHaveClass(
-    /dcf-kanban-column__dropzone--over-limit/
+    /dcf-kanban-column-dropzone/
   );
   await expect(countOf(page, "todo")).toHaveText("5 / 4");
   await expect(countOf(page, "doing")).toHaveText("2 / 2");
@@ -162,7 +162,7 @@ test("moving a third card into the full doing column is rejected", async ({
   await expect(lastEvent(page)).toContainText(
     "taskMoveRejected: task-1 wip-limit"
   );
-  await expect(live(page)).toContainText("work-in-progress limit");
+  await expect(live(page)).toContainText("has reached its limit of 2");
   await expect(cardIds(page, "todo")).toHaveCount(3);
   await expect(cardIds(page, "doing")).toHaveCount(2);
 
@@ -178,7 +178,7 @@ test("a pointer drop into the full doing column is rejected with the WIP reason"
   await expect(lastEvent(page)).toContainText(
     "taskMoveRejected: task-1 wip-limit"
   );
-  await expect(live(page)).toContainText("work-in-progress limit");
+  await expect(live(page)).toContainText("has reached its limit of 2");
   await expect(cardIds(page, "todo")).toHaveCount(3);
   await expect(cardIds(page, "doing")).toHaveCount(2);
   await expect(

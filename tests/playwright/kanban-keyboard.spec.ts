@@ -38,9 +38,8 @@ test("Tab reaches a card; Space, arrows and Enter reorder it", async ({
 
   await page.keyboard.press("Space");
   await expect(live(page)).toContainText("picked up in");
-  await expect(page.locator('[data-kanban-task-id="task-1"]')).toHaveAttribute(
-    "aria-grabbed",
-    "true"
+  await expect(page.locator('[data-kanban-task-id="task-1"]')).toHaveClass(
+    /dcf-kanban-card--grabbed/
   );
 
   await page.keyboard.press("ArrowDown");
@@ -49,9 +48,8 @@ test("Tab reaches a card; Space, arrows and Enter reorder it", async ({
   await page.keyboard.press("Enter");
   await expect(lastEvent(page)).toContainText("taskReordered: task-1");
   await expect(live(page)).toContainText("moved to");
-  await expect(page.locator('[data-kanban-task-id="task-1"]')).toHaveAttribute(
-    "aria-grabbed",
-    "false"
+  await expect(page.locator('[data-kanban-task-id="task-1"]')).not.toHaveClass(
+    /dcf-kanban-card--grabbed/
   );
   await expect.poll(() => activeTaskId(page)).toBe("task-1");
 });
@@ -64,7 +62,7 @@ test("Space, ArrowRight and Enter move a card across columns", async ({
   await expect(live(page)).toContainText("picked up in");
 
   await page.keyboard.press("ArrowRight");
-  await expect(live(page)).toContainText("Done, position 1");
+  await expect(live(page)).toContainText("at position 1 in Done");
 
   await page.keyboard.press("Enter");
   await expect(lastEvent(page)).toContainText("taskMoved: task-6 -> done");
@@ -85,9 +83,8 @@ test("Escape cancels a preview without moving the card", async ({ page }) => {
     "taskMoveRejected: task-1 cancelled"
   );
   await expect(live(page)).toContainText("Move cancelled");
-  await expect(page.locator('[data-kanban-task-id="task-1"]')).toHaveAttribute(
-    "aria-grabbed",
-    "false"
+  await expect(page.locator('[data-kanban-task-id="task-1"]')).not.toHaveClass(
+    /dcf-kanban-card--grabbed/
   );
   await expect(lastEvent(page)).not.toContainText("taskReordered");
 });
@@ -124,7 +121,7 @@ test("a WIP-limited cross-column move is rejected with a spoken reason", async (
   await expect(lastEvent(page)).toContainText(
     "taskMoveRejected: task-1 wip-limit"
   );
-  await expect(live(page)).toContainText("work-in-progress limit");
+  await expect(live(page)).toContainText("has reached its limit of 2");
 
   await page.keyboard.press("Escape");
   await expect(lastEvent(page)).toContainText("cancelled");

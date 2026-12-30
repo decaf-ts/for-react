@@ -1,7 +1,7 @@
-[![Banner](./workdocs/assets/decaf-logo.svg)](https://decaf-ts.github.io/ts-workspace/)
-## Typescript Template
+[![Banner](./workdocs/assets/decaf-logo.svg)](https://github.com/decaf-ts/for-react)
+## @decaf-ts/for-react
 
-This repository is meant to provide an enterprise template for any standard Typescript project
+React rendering engine and Decaf component kit for the decaf-ts stack: model-driven forms, CRUD views, lists, shell and routes, hooks and services, runtime `ModelBuilder` tooling, and optional subpath exports for editors, diagrams, charts, calendars, boards, camera, scanner and terminal.
 
 
 ![Licence](https://img.shields.io/github/license/decaf-ts/for-react.svg?style=plastic)
@@ -31,10 +31,15 @@ Documentation [here](https://decaf-ts.github.io/for-react/), Test results [here]
 
 ### Description
 
-No one needs the hassle of setting up new repos every time.
+`@decaf-ts/for-react` is the React rendering engine and Decaf component kit for the decaf-ts stack. It ships:
 
-Now you can create new repositories from this template and enjoy having everything set up for you.
+- `RgxRenderingEngine` / `getRgxRenderingEngine()` and `registerDefaultComponents()` to render decorated Decaf models as React forms, fieldsets, lists and CRUD screens, plus the `DecafRenderer` component and the `useRgxRenderable` hook;
+- the `Decaf*` component kit: form elements, pickers, CRUD field/form, section, fieldset, CRUD wizard, add-properties, file upload, lists and tables, pagination, searchbar, filter, layout, surfaces, overlays, and the shell and routes (`DecafShell`, `DecafIMenu`, `DecafMenu`, `DecafHeader`, `DecafLogo`, `DecafPage`, `DecafNotFound`, language and theme toggles, `@uiroutes`/`@uipage` with `toReactRoutes`/`renderReactRoutes`);
+- React hooks and services: `useRgxBase`, `useRgxForm`, `useRgxField`, `useRgxSelectorField`, `useRgxParent`, `useRgxModel`, `useRgxRepository`, `useRgxList`, `useRgxSvg`, `RgxI18nProvider`, `RgxServicesProvider`, `RgxMenuService`, `RgxRouterService`, `RgxMediaService`, `RgxTranslateService` and the storage helpers;
+- the fluent runtime `ModelBuilder` and `AttributeBuilder` re-exported from `@decaf-ts/decorator-validation`;
+- optional subpath exports — `code-editor`, `gantt`, `diagrams`, `barcode`, `math`, `cron`, `calendar`, `camera`, `scanner`, `kanban`, `scrum`, `storyboard`, `charts` and `terminal` — so heavy third-party engines are loaded only by hosts that import them.
 
+The root entry is dual ESM/CJS and ships required `react`/`react-dom` `>=19`, `@ionic/react` and `@ionic/react-router` (`>=9.1 <10`), and `react-router`/`react-router-dom` (`>=7.15 <8`) peers. The root component styles are bundled at `@decaf-ts/for-react/styles.css`; the `diagrams`, `gantt`, `cron`, `charts`, `math` and `terminal` subpaths also export a `<subpath>/styles.css` stylesheet.
 
 
 ### How to Use
@@ -42,7 +47,7 @@ Now you can create new repositories from this template and enjoy having everythi
 - [Initial Setup](./workdocs/tutorials/For%20Developers.md#_initial-setup_)
 - [Installation](./workdocs/tutorials/For%20Developers.md#installation)
 - [Scripts](./workdocs/tutorials/For%20Developers.md#scripts)
-- [Linting](./workdocs/tutorials/For%20Developers.md#testing)
+- [Linting](./workdocs/tutorials/For%20Developers.md#linting)
 - [CI/CD](./workdocs/tutorials/For%20Developers.md#continuous-integrationdeployment)
 - [Publishing](./workdocs/tutorials/For%20Developers.md#publishing)
 - [Structure](./workdocs/tutorials/For%20Developers.md#repository-structure)
@@ -51,11 +56,57 @@ Now you can create new repositories from this template and enjoy having everythi
   - [WebStorm](./workdocs/tutorials/For%20Developers.md#webstorm)
 - [Considerations](./workdocs/tutorials/For%20Developers.md#considerations)
 
+### Basic usage (root entry)
+
+```bash
+npm install @decaf-ts/for-react react react-dom @ionic/react @ionic/react-router react-router react-router-dom
+```
+
+The package requires React `>= 19` plus the required Ionic (`@ionic/react` and
+`@ionic/react-router`, `>=9.1 <10`) and React Router (`react-router` and
+`react-router-dom`, `>=7.15 <8`) peers.
+
+```tsx
+import "@ionic/react/css/core.css";
+import "@decaf-ts/styles/dist/main.min.css";
+import "@decaf-ts/for-react/styles.css";
+import { setupIonicReact } from "@ionic/react";
+import {
+  DecafRenderer,
+  registerDefaultComponents,
+  RgxI18nProvider,
+} from "@decaf-ts/for-react";
+
+setupIonicReact();
+registerDefaultComponents();
+
+// A decorated Decaf model (for example @uimodel + @uielement fields)
+function UserForm({ user }: { user: UserProfileModel }) {
+  return (
+    <RgxI18nProvider lang="en" fallbackLang="en">
+      <DecafRenderer model={user} />
+    </RgxI18nProvider>
+  );
+}
+```
+
+`registerDefaultComponents()` registers 68 built-in tags strictly — 16 `field`
+components and 52 `display` components — through
+`RgxRenderingEngine.registerComponent(tag, component, { kind })`
+(`ngx-decaf-crud-field`, `ngx-decaf-crud-form`, `ngx-decaf-fieldset`,
+`ngx-decaf-dashboard`, …). Registering the same component again is idempotent
+and the call restores every default after a registry clear; a different
+component already registered under a default tag throws `InternalError`. Register
+custom tags with `RgxRenderingEngine.registerComponent(tag, component, { kind })`.
+The root entry includes no heavy third-party engine; import the subpath you need
+below.
+
 ### Subpath exports
 
 - [`@decaf-ts/for-react/code-editor`](./src/code-editor/README.md) — CodeMirror 6
-  code/formula editor built on `@uiw/react-codemirror`. Importing the subpath is
-  the only thing that loads CodeMirror; the root package does not include it.
+  code/formula editor built directly on the optional `@codemirror/*` packages.
+  Importing the subpath is the only thing that loads CodeMirror; the root package
+  does not include it.
 - [`@decaf-ts/for-react/gantt`](./src/gantt/README.md) — Typed Gantt timeline
   adapter over the dhtmlx-gantt Community renderer. Importing the subpath is
   the only thing that loads the renderer; the root package does not include it.
@@ -63,31 +114,54 @@ Now you can create new repositories from this template and enjoy having everythi
   editor surfaces over `@xyflow/react` (React Flow). Importing the subpath is
   the only thing that loads React Flow; the root package does not include it.
 - [`@decaf-ts/for-react/barcode`](./src/barcode/README.md) — GS1 DataMatrix,
-  DataMatrix and QR SVG rendering over `@bwip-js/browser`, plus a thin
-  `<Barcode>` React component. Importing the subpath is the only thing that
-  loads the encoder; the root package does not include it.
+  DataMatrix and QR SVG rendering over `@bwip-js/browser`, plus the
+  `DecafBarcode` React component and `registerBarcodeComponents()`. Importing the
+  subpath is the only thing that loads the encoder; the root package does not
+  include it.
 - [`@decaf-ts/for-react/math`](./src/math/README.md) — MathLive-powered
-  controlled math input field. Importing the subpath is the only thing that
-  loads MathLive; the root package does not include it.
-- [`@decaf-ts/for-react/cron`](./src/cron/README.md) — Cron-expression
-  authoring surfaces: the standalone `<CronSelector>`, the five-field
-  `<CronBuilder>` and the `<CronSelectorField>` CRUD form adapter. Importing
-  the subpath is the only thing that loads `cronstrue` and Ionic React; the
-  root package does not include them.
-- [`@decaf-ts/for-react/calendar`](./src/calendar/README.md) — Presentation-only
-  controlled month-grid calendar over `react-day-picker` and `date-fns`.
-  Importing the subpath is the only thing that loads either library; the root
-  package does not include them.
-- [`@decaf-ts/for-react/kanban`](./src/kanban/README.md) — Accessible
-  controlled Kanban board over `@dnd-kit/core` and `@dnd-kit/sortable`.
-  Importing the subpath is the only thing that loads dnd-kit; the root package
+  controlled math input field (`DecafMathInput`, `registerMathComponents()`).
+  Importing the subpath is the only thing that loads MathLive; the root package
   does not include it.
+- [`@decaf-ts/for-react/cron`](./src/cron/README.md) — Cron-expression
+  authoring surfaces: the five-field `DecafCronBuilder` and the
+  `DecafCronSelectorField` CRUD form adapter (there is no standalone selector),
+  plus `registerCronComponents()`. Importing the subpath is the only thing that
+  loads `cronstrue` and Ionic React; the root package does not include them.
+- [`@decaf-ts/for-react/calendar`](./src/calendar/README.md) — Presentation-only
+  controlled month-grid calendar over `react-day-picker` and `date-fns`
+  (`DecafCalendar`, `registerCalendarComponents()`). Importing the subpath is the
+  only thing that loads either library; the root package does not include them.
+- [`@decaf-ts/for-react/camera`](./src/camera/README.md) — Live camera preview
+  with device switching, torch control, still capture and mapped error reasons
+  (`DecafCamera`, `registerCameraComponents()`). Importing the subpath adds no
+  dependency: it uses the browser `getUserMedia` APIs and the shipped Ionic
+  spinner peer.
+- [`@decaf-ts/for-react/scanner`](./src/scanner/README.md) — Code scanner with
+  format filtering, pause-after-scan, camera switch, torch control, mapped
+  errors, translated error modal and manual entry (`DecafScanner`,
+  `registerScannerComponents()`), over the optional `@zxing/browser` and
+  `@zxing/library` peers. Importing the subpath is the only thing that loads the
+  decoder; the root package does not include it.
+- [`@decaf-ts/for-react/terminal`](./src/terminal/README.md) — Terminal surfaces:
+  the presentation-only `DecafTerminalApproval` card, `DecafTerminalQuestion`
+  form, `DecafTerminalSurface` queue and `DecafTerminalEmulator` terminal over
+  the optional `@xterm/xterm` and `@xterm/addon-fit` peers, plus
+  `registerTerminalComponents()`. Importing the subpath is the only thing that
+  loads the xterm engine; the root package does not include it.
+- [`@decaf-ts/for-react/kanban`](./src/kanban/README.md) — Accessible
+  controlled Kanban board over `@dnd-kit/core` and `@dnd-kit/sortable`:
+  `DecafKanbanBoard`, `DecafKanbanCard`, `DecafKanbanColumn` and
+  `registerKanbanComponents()`. Importing the subpath is the only thing that
+  loads dnd-kit; the root package does not include it.
 - [`@decaf-ts/for-react/scrum`](./src/scrum/README.md) — Backlog and sprint
-  views composed from the `/kanban` board. Importing the subpath adds no new
-  dependency: it renders through the shared Kanban implementation.
+  views composed from the `/kanban` board: `DecafScrumSprintBoard`,
+  `DecafScrumBacklog`, `DecafSprintSelector` and `registerScrumComponents()`.
+  Importing the subpath adds no new dependency: it renders through the shared
+  Kanban implementation.
 - [`@decaf-ts/for-react/storyboard`](./src/storyboard/README.md) — Guided
-  storyboard tutorial: the `StoryboardTutorial` host, the module-singleton
-  store with `useSyncExternalStore` hooks, the framework-agnostic engine,
+  storyboard tutorial: the `DecafStoryboardTutorial` host,
+  `registerStoryboardComponents()`, the module-singleton service with
+  `useSyncExternalStore` hooks, the framework-agnostic engine,
   completion/action detection and the focus/message strategies. Importing the
   subpath adds no new dependency.
 - [`@decaf-ts/for-react/charts`](./src/charts/README.md) — CRD-ready line, bar,
@@ -95,12 +169,6 @@ Now you can create new repositories from this template and enjoy having everythi
   optional `echarts` and `@cortex-js/compute-engine` peers. Importing the
   subpath is the only thing that loads either engine; the root package does not
   include them.
-- [`@decaf-ts/for-react/agent`](./src/agent/README.md) — Agent conversation UI
-  over a graph workflow run: the `AgentChatProvider`/`useAgentChat` composition,
-  the `AgentChat` component families, the transport seam (graph-run, legacy
-  bridge and deterministic demo transports), the envelope fold and the Zustand
-  side-channel store. The subpath is the only entry point that loads
-  `@ai-sdk/react`, `ai` and `zustand`; the root package does not include them.
 
 ### Model building utilities
 
@@ -141,12 +209,14 @@ canvas by `GraphRenderer`, with node/edge templates, toolbar and side panels,
 inline editors, catalogue/manifest readers, execution and run surfaces,
 parameter builders and the connection guard around it. See
 [`src/diagrams/README.md`](./src/diagrams/README.md) for the full component and
-service inventory.
+service inventory. The package manifest declares `@decaf-ts/as-graph@^0.12.0` as the
+optional peer (the separate `src/diagrams/README.md` file still mentions `^0.11.5`;
+trust `package.json`).
 
 Install requirements:
 
-- `react`/`react-dom` `>= 18` are peer dependencies of the whole package.
-- `@decaf-ts/as-graph@^0.11.5` is an **optional peer** of the package and is
+- `react`/`react-dom` `>= 19` are peer dependencies of the whole package, alongside the required `@ionic/react`, `@ionic/react-router`, `react-router` and `react-router-dom` peers.
+- `@decaf-ts/as-graph@^0.12.0` is an **optional peer** of the package and is
   **required by this subpath**: every diagram document type comes from
   `@decaf-ts/as-graph/shared`, so hosts importing `./diagrams` must install it.
 - `@xyflow/react@^13.0.2` is a regular dependency: it is installed with the
@@ -177,20 +247,17 @@ i18n: the subpath ships no locale files. `GraphTranslateContract` and
 translator, falling back to the supplied default when the translator is absent
 or a key is not loaded.
 
-Dependency line: the package's `@decaf-ts/*` dependencies now track the
-current line (`core ^0.37.0`, `db-decorators ^0.21.0`, `decoration ^0.20.2`,
-`decorator-validation ^1.25.0`, `ui-decorators ^0.23.0`, …) and ship as regular
-dependencies — installed with the package, one copy per app. The peer set is
-unchanged (`react`, `react-dom` `>= 18` plus the optional `@decaf-ts/as-graph`):
-consumers only need their application on the same current `@decaf-ts` line so
-npm resolves a single copy of each module.
+Dependency line: the package's `@decaf-ts/*` dependencies track the current
+line (`core ^1.0.0`, `db-decorators ^1.0.0`, `decoration ^1.0.0`,
+`decorator-validation ^1.26.1`, `ui-decorators ^1.8.2`, `injectable-decorators ^1.23.0` — see `package.json` for the full list) and ship as regular dependencies — installed with the package, one copy per app. `react`/`react-dom` `>= 19`, `@ionic/react` and `@ionic/react-router` (`>=9.1 <10`), `react-router` and `react-router-dom` (`>=7.15 <8`) are the required peers; `@decaf-ts/as-graph`, `@bwip-js/browser`, `@cortex-js/compute-engine`, `@date-fns/tz`, `cronstrue`, `date-fns`, `echarts`, `mathlive` and `react-day-picker` are optional peers used only by the subpaths that need them. Keep the application on the same current `@decaf-ts` line so npm resolves a single copy of each module.
 
 ### Barcode
 
 The `./barcode` subpath renders GS1 DataMatrix, DataMatrix and QR payloads to
-validated SVG markup with `@bwip-js/browser` and exposes a thin `<Barcode>` React
-component. See [`src/barcode/README.md`](./src/barcode/README.md) for the full
-component, helper and validator contract.
+validated SVG markup with `@bwip-js/browser` and exposes the `DecafBarcode`
+React component and `registerBarcodeComponents()`. See
+[`src/barcode/README.md`](./src/barcode/README.md) for the full component, helper
+and validator contract.
 
 Install requirements:
 
@@ -203,7 +270,7 @@ Install requirements:
   `import()`.
 
 Rendering is client-only: `renderBarcodeSvg` produces validated SVG markup and
-`<Barcode>` binds it through `dangerouslySetInnerHTML`, so both require a browser
+`DecafBarcode` binds it through `dangerouslySetInnerHTML`, so both require a browser
 DOM. `validateBarcodeSvg` is a mandatory gate on every render path; it throws a
 `ValidationError` instead of emitting unvalidated markup.
 
@@ -211,14 +278,13 @@ The demo app (`npm run dev`, `http://localhost:8111`) ships the barcode route:
 
 | Route | What it exercises |
 | --- | --- |
-| `/barcode` | [`./barcode`](./src/barcode/README.md): `<Barcode>` and `renderBarcodeSvg` over an editable payload with symbology (`BarcodeTypes`) and scale selectors, the validated SVG output and the error/empty states |
+| `/barcode` | [`./barcode`](./src/barcode/README.md): `DecafBarcode` and `renderBarcodeSvg` over an editable payload with symbology (`BarcodeTypes`) and scale selectors, the validated SVG output and the error/empty states |
 
 ### Math
 
 The `./math` subpath renders a controlled math input field backed by MathLive
-and exposes a thin `<MathInput>` React component (`MathInputComponent` and
-`RgxMathInput` aliases). See [`src/math/README.md`](./src/math/README.md) for
-the full component contract.
+and exposes the `DecafMathInput` React component and `registerMathComponents()`.
+See [`src/math/README.md`](./src/math/README.md) for the full component contract.
 
 Install requirements:
 
@@ -242,17 +308,16 @@ The demo app (`npm run dev`, `http://localhost:8111`) ships the math route:
 
 | Route | What it exercises |
 | --- | --- |
-| `/math` | [`./math`](./src/math/README.md): `<MathInput>` over an editable formula with value/placeholder/disabled controls, both change callbacks, a read-only toggle and reset button, and the rendered preview |
+| `/math` | [`./math`](./src/math/README.md): `DecafMathInput` over an editable formula with value/placeholder/disabled controls, both change callbacks, a read-only toggle and reset button, and the rendered preview |
 
 ### Cron
 
-The `./cron` subpath hosts the cron-expression editing surfaces: the standalone
-`<CronSelector>` (mode-based schedule editor over daily, hourly interval and
-weekly modes), the five-field `<CronBuilder>` (per-field editing with
-"every N" interval toggles, quick presets, copy-to-clipboard and `multiple`
-accumulation) and the `<CronSelectorField>` CRUD adapter for the for-react
-form-provider contract, plus `registerCronComponents()` to register the
-components with the rendering engine for model-driven forms. See
+The `./cron` subpath hosts the cron-expression editing surfaces: the five-field
+`DecafCronBuilder` (per-field editing with "every N" interval toggles, quick
+presets, copy-to-clipboard and `multiple` accumulation) and the
+`DecafCronSelectorField` CRUD adapter for the for-react form-provider contract
+(there is no standalone selector component), plus `registerCronComponents()` to
+register the components with the rendering engine for model-driven forms. See
 [`src/cron/README.md`](./src/cron/README.md) for the full component, helper and
 registration contract.
 
@@ -282,7 +347,7 @@ The demo app (`npm run dev`, `http://localhost:8111`) ships the cron route:
 
 | Route | What it exercises |
 | --- | --- |
-| `/cron` | [`./cron`](./src/cron/README.md): `<CronSelector>` and `<CronBuilder>` side by side with describe/disabled and hide-daily/interval/weekly toggles, and the generated expression output |
+| `/cron` | [`./cron`](./src/cron/README.md): `DecafCronSelectorField` and `DecafCronBuilder` with describe/disabled and hide-daily/interval/weekly toggles, and the generated expression output |
 
 ### Calendar
 
@@ -331,7 +396,79 @@ route:
 
 | Route | What it exercises |
 | --- | --- |
-| `/calendar` | [`./calendar`](./src/calendar/README.md): `<Calendar>` over host-owned year/month/selection state with event markers, a details panel for the selected day and the Today gesture — with the locale and label strings resolved by the demo page through its own i18n |
+| `/calendar` | [`./calendar`](./src/calendar/README.md): `DecafCalendar` over host-owned year/month/selection state with event markers, a details panel for the selected day and the Today gesture — with the locale and label strings resolved by the demo page through its own i18n |
+
+### Camera
+
+The `./camera` subpath hosts a live camera preview ported from the for-angular
+camera: one `getUserMedia` stream, device switching, torch control, still
+capture, mapped error reasons and a type-only ten-slot theme. It owns no stored
+state — every track is stopped on `stop()` and on unmount, and a captured frame
+is returned as a `data:` URL. See
+[`src/camera/README.md`](./src/camera/README.md) and
+[`src/camera/components/camera/README.md`](./src/camera/components/camera/README.md)
+for the full component, handle, theme and error contract.
+
+Install requirements:
+
+- No third-party camera or scanner package is required: the stream, device and
+  capture rules use the browser `getUserMedia` / `enumerateDevices` /
+  `HTMLCanvasElement` APIs and the loading spinner is the shipped `@ionic/react`
+  `IonSpinner` peer. The camera never imports `@zxing/*`.
+- The subpath is **dual ESM + CJS**: both `import` and `require` conditions are
+  published, so `require('@decaf-ts/for-react/camera')` works in CommonJS hosts.
+- `registerCameraComponents()` registers `ngx-decaf-camera` as kind `display`
+  explicitly and idempotently; importing the subpath has no registration side
+  effect.
+- The component takes its colors from the shipped Tailwind utilities:
+
+```ts
+import "@decaf-ts/for-react/styles.css";
+```
+
+### Scanner
+
+The `./scanner` subpath is the React port of the Angular
+`@decaf-ts/for-angular/scanner` entry point: the `DecafScanner` component
+(registered as `ngx-decaf-scanner` by the idempotent
+`registerScannerComponents()`), the seven framework-neutral helpers
+(`normalizeFormats`, `toZxingFormats`, `fromZxingFormat`, `isWithinPause`,
+`limitManualInput`, `normalizeManualInput`, `nextScannerDeviceIndex`), the
+constants/arrays (`SCANNER_FORMATS`, `DEFAULT_SCANNER_FORMATS`,
+`SCANNER_PAUSE_AFTER_SCAN`, `SCANNER_MANUAL_MAX_LENGTH`, `scannerTheme`, the
+twenty-slot theme map). It reads codes from the device camera, emits the raw
+text, and builds in format filtering, a timestamp pause, camera switch, torch
+control, mapped error reasons, a translated error modal and a manual-entry
+modal. See [`src/scanner/README.md`](./src/scanner/README.md) and
+[`src/scanner/components/scanner/README.md`](./src/scanner/components/scanner/README.md)
+for the full props, outputs, states, theme-slot and error contract.
+
+Install requirements:
+
+- `@zxing/browser@^0.1.5` and `@zxing/library@^0.21.3` are **optional peers**
+  of the package and are **required for live camera decoding**: install them
+  only in applications that import `./scanner`. They are loaded lazily by
+  `src/scanner/zxing-engine.ts` through a non-literal dynamic import, which is
+  the only module naming the vendor; without them the entry still loads and the
+  component reports the translated `unknown` error when started.
+- The subpath is **dual ESM + CJS**: both `import` and `require` conditions are
+  published, so `require('@decaf-ts/for-react/scanner')` works in CommonJS
+  hosts without a dynamic `import()`.
+- The entry has no stylesheet file and no styles export; the library Tailwind
+  source scans `src/scanner/**` so the shipped `styles.css` carries the scanner
+  utilities:
+
+```ts
+import "@decaf-ts/for-react/styles.css";
+```
+
+Registration and translations:
+
+- Importing the subpath never registers a tag; hosts call
+  `registerScannerComponents()` (idempotent) during application boot to register
+  `ngx-decaf-scanner` as kind `display`.
+- Visible strings resolve from the shipped `scanner.*` catalog keys in `en` and
+  `pt` (`preview`, `loading`, `actions.*`, `manual.*`, `errors.*`).
 
 ### Kanban
 
@@ -385,16 +522,17 @@ The demo app (`npm run dev`, `http://localhost:8111`) ships the kanban route:
 
 | Route | What it exercises |
 | --- | --- |
-| `/kanban` | [`./kanban`](./src/kanban/README.md): `<KanbanBoard>` over host-owned task/selection/read-only/disabled/loading/error/filter state with add-card, reset and clear controls, an event log of emitted events and WIP-limit rejection feedback — with the label strings resolved by the demo page through its own i18n |
+| `/kanban` | [`./kanban`](./src/kanban/README.md): `DecafKanbanBoard`/`DecafKanbanCard`/`DecafKanbanColumn` over host-owned task/selection/read-only/disabled/loading/error/filter state with add-card, reset and clear controls, an event log of emitted events and WIP-limit rejection feedback — with the label strings resolved by the demo page through its own i18n |
 
 ### Scrum
 
 The `./scrum` subpath hosts backlog and sprint views for task-management
 screens, composed from the [`./kanban`](./src/kanban/README.md) board instead
-of shipping a second drag/drop engine: the `<SprintBoard>` renders the Kanban
-status columns scoped to one sprint, the `<Backlog>` renders a single backlog
-column with a per-card sprint-assignment select, and the `<SprintSelector>`
-picks the sprint whose board is shown. Both views are **controlled and
+of shipping a second drag/drop engine: `DecafScrumSprintBoard` renders the
+Kanban status columns scoped to one sprint, `DecafScrumBacklog` renders a single
+backlog column with a per-card sprint-assignment select, and `DecafSprintSelector`
+picks the sprint whose board is shown; `registerScrumComponents()` registers the
+entry tags with the rendering engine. Both views are **controlled and
 emit-only**: the host owns tasks, sprints, selection and assignment, and
 applies the typed events the views emit (`onBacklogReordered`,
 `onSprintAssignmentRequested`, `onTaskMoved`, `onTaskReordered`,
@@ -443,16 +581,17 @@ The demo app (`npm run dev`, `http://localhost:8111`) ships the scrum route:
 
 | Route | What it exercises |
 | --- | --- |
-| `/scrum` | [`./scrum`](./src/scrum/README.md): `<SprintSelector>`, `<Backlog>` and `<SprintBoard>` over host-owned task/sprint/selection state with read-only, disabled, loading and error toggles, a search filter, reset and clear controls, an event log of emitted events and sprint-assignment feedback — with the label strings resolved by the demo page through its own i18n |
+| `/scrum` | [`./scrum`](./src/scrum/README.md): `DecafSprintSelector`, `DecafScrumBacklog` and `DecafScrumSprintBoard` over host-owned task/sprint/selection state with read-only, disabled, loading and error toggles, a search filter, reset and clear controls, an event log of emitted events and sprint-assignment feedback — with the label strings resolved by the demo page through its own i18n |
 
 ### Storyboard
 
 The `./storyboard` subpath is the React port of the Angular
 `@decaf-ts/for-angular/storyboard` tutorial entry point. It ships the
-`<StoryboardTutorial>` host, a module-singleton `StoryboardTutorialStore` with
-`useStoryboardTutorial*` hooks built on `useSyncExternalStore`, the
-framework-agnostic `StoryboardTutorialEngine`, `resolveTutorialCompletion` and
-the DOM-aware `StoryboardTutorialActionDetector`, plus the
+`DecafStoryboardTutorial` host, `registerStoryboardComponents()`, the
+module-singleton `StoryboardTutorialService` with `useStoryboardTutorial*` hooks
+built on `useSyncExternalStore`, the framework-agnostic
+`StoryboardTutorialEngine`, `resolveTutorialCompletion` and the DOM-aware
+`StoryboardTutorialActionDetector`, plus the
 `FadeFocusStrategy`/`HighlightFocusStrategy` and `BubbleMessageStrategy`
 plug-ins.
 
@@ -542,6 +681,45 @@ The demo app (`npm run dev`, `http://localhost:8111`) ships the charts route:
 | --- | --- |
 | `/charts` | [`./charts`](./src/charts/README.md): the four chart families over an editable row grid (category/value/weight/series with add/remove row) with per-family option toggles (smoothing, area, stacking, legend, tooltip), plus the controlled `<CurveEditor>` with draggable control points, monotonic/linear interpolation and LaTeX formula sampling — with the label strings resolved by the demo page through its own i18n |
 
+### Terminal
+
+The `./terminal` subpath is the React port of the Angular
+`@decaf-ts/for-angular/terminal` entry point: the presentation-only
+`DecafTerminalApproval` card, `DecafTerminalQuestion` form,
+`DecafTerminalSurface` queue and `DecafTerminalEmulator` terminal, plus their
+four type-only themes, the shared payload types and the explicit idempotent
+`registerTerminalComponents()`. See
+[`src/terminal/README.md`](./src/terminal/README.md) for the full props,
+callbacks and theme-slot contracts.
+
+Install requirements:
+
+- `@xterm/xterm@^6.0.0` and `@xterm/addon-fit@^0.11.0` are **optional peers**
+  of the package and are **required for live emulator rendering**: install them
+  only in applications that need the real terminal. They are loaded lazily
+  through `terminal-xterm-loader.ts` and never statically imported; without
+  them the emulator stays mounted, shows the translated
+  `agent.terminal.emulator.unavailable` status and renders no substitute
+  terminal. The entry imports no Angular or Ionic runtime.
+- The subpath is **dual ESM + CJS**: both `import` and `require` conditions are
+  published, so `require('@decaf-ts/for-react/terminal')` works in CommonJS
+  hosts without a dynamic `import()`.
+
+Styles are consumer-wired — the subpath never imports CSS itself; the adapter
+stylesheet carries the xterm vendor import and the cursor rules scoped by
+`[data-terminal-emulator]`:
+
+```ts
+import "@decaf-ts/for-react/styles.css";
+import "@decaf-ts/for-react/terminal/styles.css";
+```
+
+Registration: importing the subpath never registers a tag; hosts call
+`registerTerminalComponents()` (idempotent) during application boot to register
+`ngx-decaf-terminal-approval`, `ngx-decaf-terminal-question`,
+`ngx-decaf-terminal-surface` and `ngx-decaf-terminal-emulator` as kind
+`display`.
+
 ### Dashboard builder demo
 
 The demo app served by `npm run dev` (`http://localhost:8111`) ships a
@@ -562,7 +740,8 @@ The composition is stored in `localStorage` under the key
 fall back to an empty document when the key is missing. A "Dashboard saved."
 confirmation is announced after each save.
 
-Palette components (registered in `RgxComponentRegistry` by the demo page):
+Palette components (registered as `display` components with
+`RgxRenderingEngine.registerComponent(tag, component, { kind })` by the demo page):
 
 | Tag | Label | Default size | Default config |
 | --- | --- | --- | --- |
@@ -597,12 +776,45 @@ override with `FOR_REACT_E2E_PORT`) and runs the specs under
 behaviour is additionally covered by `tests/unit/dashboard-parity.spec.tsx` and
 `tests/integration/dashboard-builder-demo.spec.tsx`.
 
+### FAQ / Known issues
+
+- **Component styles are missing.** Import `@decaf-ts/for-react/styles.css`
+  (root components) or the matching `<subpath>/styles.css` for subpaths that export
+  one (`diagrams`, `gantt`, `cron`, `charts`, `math`, `terminal`) next to the
+  component, plus `@decaf-ts/styles/dist/main.min.css` and the Ionic CSS files the
+  components rely on. Stylesheets are consumer-wired, never imported by the subpaths;
+  `code-editor`, `barcode`, `calendar`, `camera`, `kanban`, `scanner`, `scrum` and
+  `storyboard` have no stylesheet export.
+- **`@decaf-ts/for-react/barcode` fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`.**
+  The barcode subpath is ESM-only because `@bwip-js/browser@4.11.4` publishes
+  no `require` condition. CommonJS hosts must use dynamic `import()`.
+- **A subpath throws a missing optional peer error.** Install the peer for that
+  subpath only: `@decaf-ts/as-graph` for `/diagrams` (React Flow is a regular
+  dependency), `@bwip-js/browser` for `/barcode`, `mathlive` for `/math`, `cronstrue`
+  for `/cron`, `react-day-picker` + `date-fns` for `/calendar`,
+  `echarts` + `@cortex-js/compute-engine` for `/charts`.
+- **Rendering on the server fails or initializes a graph.** `/diagrams`,
+  `/barcode` and `/math` are browser-only: SSR emits placeholder markup and no
+  engine is evaluated without `window`.
+- **An unknown component tag renders nothing.** Call
+  `registerDefaultComponents()` once at app startup, and register custom tags
+  with `RgxRenderingEngine.registerComponent(tag, component, { kind })` before
+  rendering.
+- **`ModelBuilder` vs `RgxModelBuilder`.** `ModelBuilder` (root export) builds
+  decorated model classes at runtime; `RgxModelBuilder` is the UI component
+  that composes model definitions.
+
 
 
 
 ### Related
 
-[![Readme Card](https://github-readme-stats.vercel.app/api/pin/?username=decaf-ts&repo=ts-workspace)](https://github.com/decaf-ts/ts-workspace)
+- [decaf-ts/for-angular](https://github.com/decaf-ts/for-angular) — Angular counterpart of this rendering engine and component kit.
+- [decaf-ts/ui-decorators](https://github.com/decaf-ts/ui-decorators) — UI metadata decorators consumed by the engine.
+- [decaf-ts/as-graph](https://github.com/decaf-ts/as-graph) — graph workflow document model used by `@decaf-ts/for-react/diagrams`.
+- [decaf-ts/styles](https://github.com/decaf-ts/styles) — shared design tokens and utility CSS.
+- [decaf-ts/decaf-ts](https://github.com/decaf-ts/decaf-ts) — the full module and plugin catalogue.
+
 
 ### Social
 
@@ -620,11 +832,11 @@ behaviour is additionally covered by `tests/unit/dashboard-parity.spec.tsx` and
 
 ## Getting help
 
-If you have bug reports, questions or suggestions, please [create a new issue](https://github.com/decaf-ts/ts-workspace/issues/new/choose).
+If you have bug reports, questions or suggestions, please [create a new issue](https://github.com/decaf-ts/for-react/issues/new/choose).
 
 ## Contributing
 
-I am grateful for any contributions made to this project. Please read [this](./workdocs/98-Contributing.md) to get started.
+I am grateful for any contributions made to this project. Please read [this](./workdocs/tutorials/Contributing.md) to get started.
 
 ## Supporting
 

@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { DecafCard } from "../../src/lib";
+import { DecafCard, DecafLogo } from "../../src/lib";
 import { CardTitle } from "../components/CardTitle";
 import { DemoForm } from "../components/DemoForm";
-import { Logo } from "../components/Logo";
 import { LoginForm } from "../forms/LoginForm";
 
 export function LoginPage() {
@@ -13,7 +12,7 @@ export function LoginPage() {
   return (
     <section className="app-page app-login" aria-labelledby="login-title">
       <div className="app-login-logo">
-        <Logo width={220} />
+        <DecafLogo title="Decaf" subtitle="for-react demo" />
       </div>
       <CardTitle title="login.title" subtitle="login.subtitle" />
       <h2 id="login-title" className="app-visually-hidden">

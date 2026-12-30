@@ -58,7 +58,7 @@ export interface IListSnapshotSource {
 /**
  * @description Options accepted by {@link useRgxList}.
  * @summary Extends the repository options with the list item metadata, display mode, loading
- * flag, data source configuration and mapper.
+ * flag, data source configuration, mapper and the optional result transform override.
  * @interface IRgxListOptions
  * @template M - Model type handled by the hook.
  * @memberOf module:for-react
@@ -72,6 +72,16 @@ export interface IRgxListOptions<M extends Model>
   source?: IListSnapshotSource;
   data?: KeyValue[];
   mapper?: KeyValue | UIFunctionLike;
+  /**
+   * @description Replaces {@link IRgxList.mapResults} for results parsed, created and updated by
+   * the hook, receiving the raw records and the hook surface.
+   * @summary Used by tables to build cell-structured rows `{ _data, "<index>": { prop, value,
+   * index }, uid }`; when omitted the hook maps results through `mapResults` as before.
+   */
+  transformResults?: (
+    records: KeyValue[],
+    api: IRgxList<M>
+  ) => Promise<KeyValue[]>;
 }
 
 /**
@@ -492,12 +502,29 @@ export function useRgxList<M extends Model = Model>(
     [effectiveMapperValue, effectiveOperationsValue, itemValue]
   );
 
+  /**
+   * @description Routes raw records through the optional `transformResults` override or the
+   * default `mapResults` mapping.
+   * @param {KeyValue[]} records - Raw records to resolve.
+   * @return {Promise<KeyValue[]>} The resolved renderable entries.
+   */
+  const resolveResults = useCallback(
+    async (records: KeyValue[]): Promise<KeyValue[]> => {
+      const transform = optionsRef.current.transformResults;
+      if (transform) {
+        return transform(records, apiRef.current);
+      }
+      return apiRef.current.mapResults(records);
+    },
+    []
+  );
+
   const parseResult = useCallback(
     async (result: KeyValue[]): Promise<KeyValue[]> => {
       if (!result || !result.length) return [];
-      return apiRef.current.mapResults(result);
+      return resolveResults(result);
     },
-    []
+    [resolveResults]
   );
 
   const matchesFilterQuery = useCallback(
@@ -771,12 +798,12 @@ export function useRgxList<M extends Model = Model>(
       if (!source || !Object.keys(source).length) {
         source = (await repoRef.current.read(uid)) as unknown as KeyValue;
       }
-      const [item] = await apiRef.current.mapResults([source]);
+      const [item] = await resolveResults([source]);
       const state = stateRef.current;
       state.items = [item, ...state.items];
       rerender();
     },
-    [rerender]
+    [rerender, resolveResults]
   );
 
   const handleUpdate = useCallback(
@@ -785,7 +812,7 @@ export function useRgxList<M extends Model = Model>(
       if (!source || !Object.keys(source).length) {
         source = (await repoRef.current.read(uid)) as unknown as KeyValue;
       }
-      const [mapped] = await apiRef.current.mapResults([source]);
+      const [mapped] = await resolveResults([source]);
       const state = stateRef.current;
       const items = [...state.items];
       const pk = repoRef.current.pk;
@@ -799,7 +826,7 @@ export function useRgxList<M extends Model = Model>(
         rerender();
       }
     },
-    [rerender, resolveUid]
+    [rerender, resolveResults, resolveUid]
   );
 
   const handleDelete = useCallback(
@@ -991,6 +1018,13 @@ export function useRgxList<M extends Model = Model>(
     if (source) deriveListMetadata(source as Model | string);
     rerender();
   }, [deriveListMetadata, rerender, sourceKey]);
+
+  // Re-seed preloaded data on every effect setup so StrictMode's simulated unmount/remount
+  // restores `data` after the teardown effect clears it.
+  useEffect(() => {
+    const data = optionsRef.current.data;
+    stateRef.current.data = Array.isArray(data) ? [...data] : [];
+  }, []);
 
   useEffect(() => {
     const source = options.source;

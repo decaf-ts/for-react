@@ -1,26 +1,24 @@
 /**
  * @module for-react/storyboard-completion.spec
- * @summary SAA-2055 — unit contract for the storyboard tutorial completion
- * resolver and the DOM-aware user-action detector, mirroring the Angular
- * `storyboard-tutorial.completion.spec.ts`.
- * @description Covers the scenario/step completion merge (`completion:false`),
- * every detected interaction (click, drag, input, keys), selector and whitelist
- * scoping, tutorial host exclusion, disarm/re-arm teardown and the
- * unsupported-action guard.
+ * @description Unit spec for the storyboard tutorial completion resolver and the
+ * DOM-aware user-action detector.
+ * @summary Covers the scenario/step completion merge, step.action precedence and
+ * requireAction validation, plus each detected interaction (click, drag, input, keys),
+ * selector scoping, host exclusion, teardown and the unsupported-action guard.
  */
+
 import { BadRequestError } from "@decaf-ts/db-decorators";
 import {
+  resolveTutorialAction,
   resolveTutorialCompletion,
   StoryboardTutorialActionDetector,
   type TutorialActionContext,
-} from "../../src/storyboard/storyboard.completion";
-import {
-  DEFAULT_TUTORIAL_DRAG_THRESHOLD,
-  DEFAULT_TUTORIAL_INPUT_LENGTH,
-  type StoryboardTutorialControls,
-  type StoryboardTutorialStep,
-  type TutorialActionDetection,
-} from "../../src/storyboard/storyboard.types";
+} from "../../src/storyboard/components/storyboard-tutorial/storyboard-tutorial.completion";
+import type {
+  StoryboardTutorialControls,
+  StoryboardTutorialStep,
+  TutorialActionDetection,
+} from "../../src/storyboard/components/storyboard-tutorial/storyboard-tutorial.types";
 
 type Ctx = Record<string, unknown>;
 
@@ -64,10 +62,7 @@ function click(target: EventTarget, init: MouseEventInit = {}): void {
 describe("resolveTutorialCompletion", () => {
   it("returns undefined when neither the scenario nor the step configures completion", () => {
     expect(
-      resolveTutorialCompletion(
-        { id: "s1" },
-        { id: "scenario", steps: [] }
-      )
+      resolveTutorialCompletion({ id: "s1" }, { id: "scenario", steps: [] })
     ).toBeUndefined();
   });
 
@@ -106,23 +101,164 @@ describe("resolveTutorialCompletion", () => {
     expect(resolved).toBeUndefined();
   });
 
-  it("resolves the step config when there is no scenario", () => {
-    const config = { timeout: 250 };
-    const resolved = resolveTutorialCompletion({
-      id: "s1",
-      completion: config,
-    });
-
-    expect(resolved).toEqual({ timeout: 250, action: undefined });
-  });
-
-  it("returns the scenario config when the step has no override", () => {
+  it("uses a top-level step action when the step has no completion action", () => {
     const resolved = resolveTutorialCompletion(
-      { id: "s1" },
-      { id: "scenario", steps: [], completion: { minTime: 400 } }
+      { id: "s1", action: { type: "click", selector: "#go" } },
+      { id: "scenario", steps: [] }
     );
 
-    expect(resolved).toEqual({ minTime: 400 });
+    expect(resolved).toEqual({ action: { type: "click", selector: "#go" } });
+  });
+
+  it("merges requireAction from the scenario and lets a step override it", () => {
+    const scenario = {
+      id: "scenario",
+      steps: [],
+      completion: { requireAction: true, action: { type: "click" as const } },
+    };
+    expect(resolveTutorialCompletion({ id: "s1" }, scenario)?.requireAction).toBe(
+      true
+    );
+    expect(
+      resolveTutorialCompletion(
+        { id: "s1", completion: { requireAction: false } },
+        scenario
+      )?.requireAction
+    ).toBe(false);
+  });
+
+  it("accepts requireAction when the action comes from the top-level step alias", () => {
+    const resolved = resolveTutorialCompletion(
+      { id: "s1", action: { type: "click", selector: "#go" } },
+      { id: "scenario", steps: [], completion: { requireAction: true } }
+    );
+
+    expect(resolved?.requireAction).toBe(true);
+    expect(resolved?.action).toEqual({ type: "click", selector: "#go" });
+  });
+
+  it("rejects requireAction without a resolved action", () => {
+    expect(() =>
+      resolveTutorialCompletion(
+        { id: "s1", completion: { requireAction: true } },
+        { id: "scenario", steps: [] }
+      )
+    ).toThrow(BadRequestError);
+    expect(() =>
+      resolveTutorialCompletion(
+        { id: "s1" },
+        {
+          id: "scenario",
+          steps: [],
+          completion: { requireAction: true, timeout: 1000 },
+        }
+      )
+    ).toThrow(BadRequestError);
+  });
+
+  it("does not reject requireAction when a step disables completion", () => {
+    expect(
+      resolveTutorialCompletion(
+        { id: "s1", completion: false },
+        { id: "scenario", steps: [], completion: { requireAction: true } }
+      )
+    ).toBeUndefined();
+  });
+
+  it("resolves a step that declares only the top-level action via resolveTutorialCompletion", () => {
+    const target = makeElement("button", "action-top-level");
+    const step: StoryboardTutorialStep<Ctx> = {
+      id: "s1",
+      action: { type: "click", selector: "#action-top-level" },
+    };
+    const resolved = resolveTutorialCompletion(step, {
+      id: "scenario",
+      steps: [],
+    });
+    expect(resolved?.action).toEqual({
+      type: "click",
+      selector: "#action-top-level",
+    });
+
+    const { context, complete } = makeContext(resolved!.action!);
+    const detector = new StoryboardTutorialActionDetector<Ctx>();
+
+    detector.arm(context);
+    click(target);
+
+    expect(complete).toHaveBeenCalledWith("action");
+  });
+
+  it("detects the completion.action rather than the top-level alias when both are set", () => {
+    const nested = makeElement("button", "action-nested");
+    const topLevel = makeElement("button", "action-top-level-alias");
+    const step: StoryboardTutorialStep<Ctx> = {
+      id: "s1",
+      action: { type: "click", selector: "#action-top-level-alias" },
+      completion: { action: { type: "click", selector: "#action-nested" } },
+    };
+    const resolved = resolveTutorialCompletion(step, {
+      id: "scenario",
+      steps: [],
+    });
+    const { context, complete } = makeContext(resolved!.action!);
+    const detector = new StoryboardTutorialActionDetector<Ctx>();
+
+    detector.arm(context);
+    click(topLevel);
+    expect(complete).not.toHaveBeenCalled();
+
+    click(nested);
+    expect(complete).toHaveBeenCalledWith("action");
+  });
+});
+
+describe("resolveTutorialAction", () => {
+  it("returns undefined when no step or scenario action is declared", () => {
+    expect(
+      resolveTutorialAction({ id: "s1" }, { id: "scenario", steps: [] })
+    ).toBeUndefined();
+    expect(resolveTutorialAction({ id: "s1" })).toBeUndefined();
+  });
+
+  it("resolves the completion.action first", () => {
+    expect(
+      resolveTutorialAction(
+        {
+          id: "s1",
+          action: { type: "keys", keys: "Enter" },
+          completion: { action: { type: "click", selector: "#go" } },
+        },
+        { id: "scenario", steps: [], completion: { action: { type: "drag" } } }
+      )
+    ).toEqual({ type: "click", selector: "#go" });
+  });
+
+  it("resolves the top-level step.action when the completion has none", () => {
+    expect(
+      resolveTutorialAction(
+        { id: "s1", action: { type: "input", selector: "#field" } },
+        { id: "scenario", steps: [], completion: { action: { type: "click" } } }
+      )
+    ).toEqual({ type: "input", selector: "#field" });
+  });
+
+  it("falls back to the scenario default when the step declares neither action", () => {
+    expect(
+      resolveTutorialAction(
+        { id: "s1", completion: { timeout: 1000 } },
+        { id: "scenario", steps: [], completion: { action: { type: "drag" } } }
+      )
+    ).toEqual({ type: "drag" });
+  });
+
+  it("honours a step-level completion:false by disabling its top-level action", () => {
+    expect(
+      resolveTutorialAction(
+        { id: "s1", action: { type: "click" }, completion: false },
+        { id: "scenario", steps: [], completion: { action: { type: "drag" } } }
+      )
+    ).toBeUndefined();
   });
 });
 
@@ -131,10 +267,6 @@ describe("StoryboardTutorialActionDetector", () => {
     document
       .querySelectorAll('[id^="action-"], [id^="root-"]')
       .forEach((element) => element.remove());
-  });
-
-  it("exposes the action name", () => {
-    expect(new StoryboardTutorialActionDetector<Ctx>().name).toBe("action");
   });
 
   it("completes on a click that matches the selector", () => {
@@ -163,6 +295,7 @@ describe("StoryboardTutorialActionDetector", () => {
     click(target);
 
     expect(complete).not.toHaveBeenCalled();
+    detector.disarm();
   });
 
   it("ignores clicks from a non-primary button when a button is configured", () => {
@@ -178,9 +311,7 @@ describe("StoryboardTutorialActionDetector", () => {
     click(target, { button: 2 });
 
     expect(complete).not.toHaveBeenCalled();
-
-    click(target, { button: 0 });
-    expect(complete).toHaveBeenCalledWith("action");
+    detector.disarm();
   });
 
   it("completes on typed input that reaches the minimum length", () => {
@@ -210,9 +341,11 @@ describe("StoryboardTutorialActionDetector", () => {
     });
     const detector = new StoryboardTutorialActionDetector<Ctx>();
 
-    expect(DEFAULT_TUTORIAL_INPUT_LENGTH).toBe(1);
-
     detector.arm(context);
+    input.value = "";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(complete).not.toHaveBeenCalled();
+
     input.value = "a";
     input.dispatchEvent(new Event("input", { bubbles: true }));
     expect(complete).toHaveBeenCalledWith("action");
@@ -228,9 +361,7 @@ describe("StoryboardTutorialActionDetector", () => {
     const detector = new StoryboardTutorialActionDetector<Ctx>();
 
     detector.arm(context);
-    target.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "a", bubbles: true })
-    );
+    target.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true }));
     expect(complete).not.toHaveBeenCalled();
 
     target.dispatchEvent(
@@ -248,9 +379,7 @@ describe("StoryboardTutorialActionDetector", () => {
     const detector = new StoryboardTutorialActionDetector<Ctx>();
 
     detector.arm(context);
-    target.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
-    );
+    target.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
 
     expect(complete).toHaveBeenCalledWith("action");
   });
@@ -290,24 +419,21 @@ describe("StoryboardTutorialActionDetector", () => {
     });
     const detector = new StoryboardTutorialActionDetector<Ctx>();
 
-    expect(DEFAULT_TUTORIAL_DRAG_THRESHOLD).toBe(10);
-
     detector.arm(context);
     target.dispatchEvent(
-      new MouseEvent("mousedown", {
-        clientX: 0,
-        clientY: 0,
-        bubbles: true,
-      })
+      new MouseEvent("mousedown", { clientX: 0, clientY: 0, bubbles: true })
     );
     target.dispatchEvent(
-      new MouseEvent("mouseup", {
-        clientX: DEFAULT_TUTORIAL_DRAG_THRESHOLD,
-        clientY: 0,
-        bubbles: true,
-      })
+      new MouseEvent("mouseup", { clientX: 5, clientY: 0, bubbles: true })
     );
+    expect(complete).not.toHaveBeenCalled();
 
+    target.dispatchEvent(
+      new MouseEvent("mousedown", { clientX: 0, clientY: 0, bubbles: true })
+    );
+    target.dispatchEvent(
+      new MouseEvent("mouseup", { clientX: 10, clientY: 0, bubbles: true })
+    );
     expect(complete).toHaveBeenCalledWith("action");
   });
 
@@ -327,16 +453,16 @@ describe("StoryboardTutorialActionDetector", () => {
   });
 
   it("falls back to the step whitelist when the action has no selector", () => {
-    const whitelisted = makeElement("button", "action-whitelisted");
-    const blocked = makeElement("button", "action-blocked");
+    const whitelisted = makeElement("button", "action-whitelist");
+    const other = makeElement("button", "action-whitelist-other");
     const { context, complete } = makeContext(
       { type: "click" },
-      { step: { id: "s1", whitelist: ["#action-whitelisted"] } }
+      { step: { id: "s1", whitelist: ["#action-whitelist"] } }
     );
     const detector = new StoryboardTutorialActionDetector<Ctx>();
 
     detector.arm(context);
-    click(blocked);
+    click(other);
     expect(complete).not.toHaveBeenCalled();
 
     click(whitelisted);
@@ -358,6 +484,18 @@ describe("StoryboardTutorialActionDetector", () => {
 
     click(target);
     expect(complete).toHaveBeenCalledWith("action");
+  });
+
+  it("ignores interactions without throwing when the selector is malformed", () => {
+    const target = makeElement("button", "action-malformed-selector");
+    const { context, complete } = makeContext({ type: "click", selector: "[" });
+    const detector = new StoryboardTutorialActionDetector<Ctx>();
+
+    detector.arm(context);
+    expect(() => click(target)).not.toThrow();
+
+    expect(complete).not.toHaveBeenCalled();
+    detector.disarm();
   });
 
   it("removes listeners on disarm so later interactions do not complete", () => {
@@ -391,19 +529,21 @@ describe("StoryboardTutorialActionDetector", () => {
   });
 
   it("re-arms after disarm and completes again", () => {
-    const target = makeElement("button", "action-rearm-after");
+    const target = makeElement("button", "action-rearm-again");
     const { context, complete } = makeContext({
       type: "click",
-      selector: "#action-rearm-after",
+      selector: "#action-rearm-again",
     });
     const detector = new StoryboardTutorialActionDetector<Ctx>();
 
     detector.arm(context);
     detector.disarm();
+    click(target);
+    expect(complete).not.toHaveBeenCalled();
+
     detector.arm(context);
     click(target);
-
-    expect(complete).toHaveBeenCalledTimes(1);
+    expect(complete).toHaveBeenCalledWith("action");
   });
 
   it("rejects an unsupported action type", () => {

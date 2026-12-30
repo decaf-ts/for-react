@@ -1,7 +1,7 @@
 import { UIKeys } from "@decaf-ts/ui-decorators";
 import { OperationKeys } from "@decaf-ts/db-decorators";
 import { VALIDATION_PARENT_KEY } from "@decaf-ts/decorator-validation";
-import type { ICrudFormOptions, IListEmptyOptions } from "./interfaces.js";
+import type { IListEmptyOptions } from "./interfaces.js";
 
 /**
  * @description Metadata keys used by the React rendering engine.
@@ -114,23 +114,6 @@ export enum ListComponentsTypes {
   INFINITE = "infinite",
   PAGINATED = "paginated",
 }
-
-/**
- * @description Default button configuration for reactive CRUD forms.
- * @summary Supplies the label text for the submit and clear buttons used when a
- * form does not provide its own {@link ICrudFormOptions}.
- * @memberOf module:for-react
- */
-export const DefaultFormReactiveOptions: ICrudFormOptions = {
-  buttons: {
-    submit: {
-      text: "Submit",
-    },
-    clear: {
-      text: "Clear",
-    },
-  },
-};
 
 /**
  * @description Default copy for a list's empty state.

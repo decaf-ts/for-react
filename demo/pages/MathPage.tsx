@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { MathInput } from "../../src/math";
+import { DecafMathInput } from "../../src/math";
 import { useTranslate } from "../../src/lib";
 import { CardTitle } from "../components/CardTitle";
 
@@ -76,12 +76,11 @@ export function MathPage() {
         >
           <label className="math-page__field">
             <span>{translate("math.preview_label")}</span>
-            <MathInput
+            <DecafMathInput
               value={value}
               placeholder={placeholder}
               disabled={disabled}
-              onChange={setValue}
-              onValueChange={setValue}
+              onValueChange={(value) => setValue(String(value ?? ""))}
             />
           </label>
 

@@ -1,0 +1,20 @@
+/*
+ * Structural styles for the DecafMenu component.
+ *
+ * Colors come from Tailwind utilities in the theme slots (with explicit `dark:` variants), so
+ * this sheet only carries the layout rules utilities cannot express cleanly and the
+ * grid-template-rows fallback animation support for non-Tailwind contexts.
+ */
+.dcf-menu-panel {
+  display: block;
+  contain: layout style;
+}
+
+/* Fallback grid-template-rows animation support for non-Tailwind contexts */
+.grid-rows-\[0fr\] {
+  grid-template-rows: 0fr;
+}
+
+.grid-rows-\[1fr\] {
+  grid-template-rows: 1fr;
+}

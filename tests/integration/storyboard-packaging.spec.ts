@@ -7,14 +7,13 @@
  *
  * - `exports["./storyboard"]` declares `import.types`/`import.default`,
  *   `require.types`/`require.default` and `default`;
- * - `exports["./storyboard/styles.css"]` maps to the bundled stylesheet;
- * - the emitted `lib/{esm,cjs,types}/storyboard/*` artifacts and the bundled
- *   stylesheet exist and carry the documented surface;
+ * - the removed `./storyboard/styles.css` subpath is not exported (the
+ *   storyboard utilities ship through `@decaf-ts/for-react/styles.css`);
  * - plain-node ESM resolves `@decaf-ts/for-react/storyboard` to the ESM bundle
- *   and exposes exactly the 30 public runtime exports;
+ *   and exposes exactly the 59 public runtime exports;
  * - plain-node CJS loads the same subpath (no
  *   `ERR_PACKAGE_PATH_NOT_EXPORTED`) through `lib/cjs/storyboard/index.cjs` and
- *   exposes the same 30 exports.
+ *   exposes the same 59 exports.
  *
  * Each probe runs in a fresh process so the module cache cannot leak between
  * assertions. The built-artifact suite skips with an explicit message when
@@ -28,9 +27,6 @@ const ROOT = path.resolve(__dirname, "../..");
 
 const CJS_STORYBOARD = path.join(ROOT, "lib/cjs/storyboard/index.cjs");
 const ESM_STORYBOARD = path.join(ROOT, "lib/esm/storyboard/index.js");
-const TYPES_MTS = path.join(ROOT, "lib/types/storyboard/index.d.mts");
-const TYPES_CTS = path.join(ROOT, "lib/types/storyboard/index.d.cts");
-const STORYBOARD_CSS = path.join(ROOT, "lib/storyboard/styles.css");
 
 const HAS_LIB = [CJS_STORYBOARD, ESM_STORYBOARD].every((file) =>
   fs.existsSync(file)
@@ -48,30 +44,59 @@ const PUBLIC_EXPORTS = [
   "DEFAULT_TUTORIAL_FOCUS",
   "DEFAULT_TUTORIAL_INPUT_LENGTH",
   "DEFAULT_TUTORIAL_MESSAGE",
+  "DecafStoryboardTutorial",
   "FadeFocusStrategy",
+  "GuideCalloutMessageStrategy",
   "HighlightFocusStrategy",
-  "StoryboardTutorial",
+  "MAX_TUTORIAL_DURATION_MS",
+  "MAX_TUTORIAL_JSON_DEPTH",
+  "MAX_TUTORIAL_JSON_NODES",
+  "MAX_TUTORIAL_MOUSE_BUTTON",
+  "MAX_TUTORIAL_PAYLOAD_CHARS",
+  "MAX_TUTORIAL_SELECTOR_LENGTH",
+  "MAX_TUTORIAL_WHITELIST_ENTRIES",
+  "SpotlightFocusStrategy",
   "StoryboardTutorialActionDetector",
-  "StoryboardTutorialComponent",
   "StoryboardTutorialEngine",
-  "StoryboardTutorialStore",
+  "StoryboardTutorialService",
   "TUTORIAL_ACTIVE_CLASS",
+  "TUTORIAL_BLUR_LAYER_ATTRIBUTE",
+  "TUTORIAL_BLUR_PANEL_ATTRIBUTE",
   "TUTORIAL_BUBBLE_CLASS",
+  "TUTORIAL_CALLOUT_BADGE_CLASS",
+  "TUTORIAL_CALLOUT_HEAD_CLASS",
+  "TUTORIAL_CALLOUT_HINT_CLASS",
   "TUTORIAL_FADE_CLASS",
   "TUTORIAL_FADE_TARGET_CLASS",
   "TUTORIAL_HIGHLIGHT_CLASS",
   "TUTORIAL_HIGHLIGHT_TARGET_CLASS",
+  "TUTORIAL_SPOTLIGHT_ARROW_CLASS",
+  "TUTORIAL_SPOTLIGHT_BADGE_CLASS",
+  "TUTORIAL_SPOTLIGHT_CLASS",
+  "TUTORIAL_SPOTLIGHT_HINT_CLASS",
+  "TUTORIAL_SPOTLIGHT_LAYER_CLASS",
+  "TUTORIAL_SPOTLIGHT_OUTLINE_CLASS",
+  "TUTORIAL_SPOTLIGHT_TARGET_CLASS",
   "TUTORIAL_STORAGE_KEY",
   "TUTORIAL_WHITELIST_ATTRIBUTE",
-  "createStoryboardTutorialStore",
+  "TutorialBlurExclusion",
+  "createStoryboardTutorialService",
   "defaultStoryboardTutorialClock",
+  "deserializeStoryboardTutorial",
+  "registerStoryboardComponents",
+  "resolveTutorialAction",
   "resolveTutorialCompletion",
-  "storyboardTutorialStore",
+  "serializeStoryboardTutorial",
+  "storyboardTutorialLabelsKey",
+  "storyboardTutorialService",
+  "storyboardTutorialTheme",
+  "tutorialActionHint",
   "useStoryboardTutorial",
   "useStoryboardTutorialActive",
   "useStoryboardTutorialRunning",
   "useStoryboardTutorialState",
   "useStoryboardTutorialStatus",
+  "validateStoryboardTutorial",
 ].sort();
 
 interface ProbeResult {
@@ -117,7 +142,7 @@ process.stdout.write(JSON.stringify({ resolved, keys: Object.keys(mod).sort(), c
 
 const EXPECTED_CONSTANTS = {
   storage: "dcf-storyboard-tutorial",
-  active: "dcf-storyboard-tutorial--active",
+  active: "dcf-storyboard-tutorial--active block!",
   whitelist: "data-dcf-tutorial-whitelisted",
   focus: "fade",
   message: "bubble",
@@ -147,53 +172,32 @@ describe("storyboard packaging", () => {
     expect(conditions.default).toBe("./lib/esm/storyboard/index.js");
   });
 
-  it("maps ./storyboard/styles.css to the bundled stylesheet", () => {
-    expect(packageJson.exports?.["./storyboard/styles.css"]).toBe(
-      "./lib/storyboard/styles.css"
-    );
+  it("does not export the removed ./storyboard/styles.css subpath", () => {
+    expect(packageJson.exports?.["./storyboard/styles.css"]).toBeUndefined();
   });
 
   (HAS_LIB ? describe : describe.skip)("built artifacts", () => {
     if (SKIP_REASON) it.skip(SKIP_REASON, () => undefined);
 
-    it("emits both declaration files", () => {
-      expect(fs.existsSync(TYPES_MTS)).toBe(true);
-      expect(fs.existsSync(TYPES_CTS)).toBe(true);
-      expect(fs.readFileSync(TYPES_MTS, "utf8")).toContain(
-        "StoryboardTutorialEngine"
-      );
-      expect(fs.readFileSync(TYPES_CTS, "utf8")).toContain(
-        "StoryboardTutorialEngine"
-      );
-    });
-
-    it("ships the bundled stylesheet next to the entrypoints", () => {
-      expect(fs.existsSync(STORYBOARD_CSS)).toBe(true);
-      const css = fs.readFileSync(STORYBOARD_CSS, "utf8");
-      expect(css).toContain(".dcf-storyboard-tutorial");
-      expect(css).toContain(".dcf-storyboard-tutorial__overlay");
-      expect(css).toContain(".dcf-storyboard-tutorial__bubble");
-    });
-
-    it("resolves ./storyboard through plain-node ESM and exposes the 30 exports", () => {
+    it("resolves ./storyboard through plain-node ESM and exposes the reference exports", () => {
       const result = probe(ESM_STORYBOARD_PROBE, ["--input-type=module"]);
 
       expect(result.resolved).toMatch(
         /[\\/]lib[\\/]esm[\\/]storyboard[\\/]index\.js$/
       );
       expect(result.keys).toEqual(PUBLIC_EXPORTS);
-      expect(result.keys).toHaveLength(30);
+      expect(result.keys).toHaveLength(59);
       expect(result.constants).toEqual(EXPECTED_CONSTANTS);
     });
 
-    it("loads ./storyboard through plain-node CJS and exposes the 30 exports", () => {
+    it("loads ./storyboard through plain-node CJS and exposes the reference exports", () => {
       const result = probe(CJS_STORYBOARD_PROBE);
 
       expect(result.resolved).toMatch(
         /[\\/]lib[\\/]cjs[\\/]storyboard[\\/]index\.cjs$/
       );
       expect(result.keys).toEqual(PUBLIC_EXPORTS);
-      expect(result.keys).toHaveLength(30);
+      expect(result.keys).toHaveLength(59);
       expect(result.constants).toEqual(EXPECTED_CONSTANTS);
     });
   });

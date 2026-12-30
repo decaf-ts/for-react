@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { CronBuilder, CronSelector } from "../../src/cron";
+import { DecafCronBuilder, DecafCronSelectorField } from "../../src/cron";
 import { useTranslate } from "../../src/lib";
 import { CardTitle } from "../components/CardTitle";
 
@@ -70,14 +70,17 @@ export function CronPage() {
           aria-label={translate("cron.selector_label")}
         >
           <h3>{translate("cron.selector_label")}</h3>
-          <CronSelector
+          <DecafCronSelectorField
+            name="selector"
+            label="cron.selector_label"
             value={selectorValue}
             describeCron={describeCron}
-            disabled={disabled}
+            readonly={disabled}
             hideDaily={hideDaily}
             hideInterval={hideInterval}
             hideWeekly={hideWeekly}
-            onChange={setSelectorValue}
+            multiple={false}
+            onValueChange={(value) => setSelectorValue(String(value ?? ""))}
           />
           <output className="cron-page__output" aria-live="polite">
             {selectorValue}
@@ -89,7 +92,7 @@ export function CronPage() {
           aria-label={translate("cron.builder_label")}
         >
           <h3>{translate("cron.builder_label")}</h3>
-          <CronBuilder
+          <DecafCronBuilder
             label="cron.builder_field_label"
             value={builderValue}
             describeCron={describeCron}

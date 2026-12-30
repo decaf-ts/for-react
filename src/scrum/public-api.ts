@@ -1,23 +1,30 @@
 /**
  * @description Public surface of the `@decaf-ts/for-react/scrum` subpath.
- * @summary Re-exports the controlled {@link SprintBoard}, {@link Backlog} and
- * {@link SprintSelector} components with their `*Component` Angular-name aliases,
- * their prop types, the sprint/assignment/reorder event and rejection types, the
- * {@link ScrumConfig} and {@link ScrumSprint} contracts, the
- * {@link SCRUM_BACKLOG_COLUMN_ID} constant and the
- * {@link scrumSprintIdOf} helper documented under the `scrum` namespace.
+ * @summary Re-exports exactly the nine runtime names — the controlled
+ * {@link DecafSprintSelector}, {@link DecafScrumSprintBoard} and {@link DecafScrumBacklog} components,
+ * their three theme maps, `SCRUM_BACKLOG_COLUMN_ID`, `scrumSprintIdOf` and
+ * `registerScrumComponents` — plus the entry types. The old component names and their
+ * `*Component` aliases are not exported.
+ * @memberOf module:for-react.scrum
  */
-export { Backlog, BacklogComponent } from "./Backlog.js";
-export type { BacklogProps } from "./Backlog.js";
-export { SprintBoard, SprintBoardComponent } from "./SprintBoard.js";
-export type { SprintBoardProps } from "./SprintBoard.js";
-export { SprintSelector, SprintSelectorComponent } from "./SprintSelector.js";
-export type { SprintSelectorProps } from "./SprintSelector.js";
-export { SCRUM_BACKLOG_COLUMN_ID, scrumSprintIdOf } from "./scrum.types.js";
+export { DecafSprintSelector } from "./components/sprint-selector/DecafSprintSelector.js";
+export { sprintSelectorTheme } from "./components/sprint-selector/theme.js";
+export { DecafScrumSprintBoard } from "./components/scrum-sprint-board/DecafScrumSprintBoard.js";
+export { scrumSprintBoardTheme } from "./components/scrum-sprint-board/theme.js";
+export { DecafScrumBacklog } from "./components/scrum-backlog/DecafScrumBacklog.js";
+export { scrumBacklogTheme } from "./components/scrum-backlog/theme.js";
+export { SCRUM_BACKLOG_COLUMN_ID } from "./constants.js";
+export { scrumSprintIdOf } from "./helpers.js";
+export { registerScrumComponents } from "./register-scrum.js";
+export type { ISprintSelectorTheme } from "./components/sprint-selector/theme.js";
+export type { IScrumSprintBoardTheme } from "./components/scrum-sprint-board/theme.js";
+export type { IScrumBacklogTheme } from "./components/scrum-backlog/theme.js";
+export type { DecafSprintSelectorProps } from "./components/sprint-selector/DecafSprintSelector.js";
+export type { DecafScrumSprintBoardProps } from "./components/scrum-sprint-board/DecafScrumSprintBoard.js";
+export type { DecafScrumBacklogProps } from "./components/scrum-backlog/DecafScrumBacklog.js";
 export type {
   BacklogReorderEvent,
   BacklogReorderRejectedEvent,
-  ScrumAssignmentRejectionReason,
   ScrumConfig,
   ScrumSprint,
   SprintAssignmentRejectedEvent,
@@ -27,4 +34,5 @@ export type {
   SprintBoardReorderEvent,
   SprintBoardSelectionEvent,
   SprintSelectionEvent,
-} from "./scrum.types.js";
+} from "./interfaces.js";
+export type { ScrumAssignmentRejectionReason } from "./types.js";

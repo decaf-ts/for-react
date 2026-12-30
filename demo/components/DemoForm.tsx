@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo } from "react";
+import React, { useRef } from "react";
 import {
-  RgxCrudField,
-  RgxCrudForm,
-  RgxFormService,
+  DecafCrudField,
+  DecafCrudForm,
+  RgxFormControl,
+  RgxFormGroup,
   type Option,
 } from "../../src/lib";
 import { useTranslate } from "../../src/lib";
@@ -26,6 +27,27 @@ export interface DemoFormProps {
   onCancel?: () => void;
 }
 
+function createFormGroup(
+  fields: DemoFormField[],
+  initialValues: Record<string, unknown> = {}
+): RgxFormGroup {
+  const controls: Record<string, RgxFormControl> = {};
+  fields.forEach((field) => {
+    const requiredValidator = field.required
+      ? (candidate: { value?: unknown }) => {
+          const value = candidate.value;
+          return value === undefined || value === null || value === ""
+            ? { required: true }
+            : null;
+        }
+      : undefined;
+    controls[field.name] = new RgxFormControl(initialValues[field.name], {
+      validators: requiredValidator,
+    });
+  });
+  return new RgxFormGroup(controls);
+}
+
 export function DemoForm({
   id,
   fields,
@@ -34,25 +56,24 @@ export function DemoForm({
   onSubmit,
   onCancel,
 }: DemoFormProps) {
+  void onCancel;
   const translate = useTranslate();
-  const formProvider = useMemo(() => RgxFormService.get(id), [id]);
-
-  useEffect(() => {
-    formProvider.reset();
-    Object.entries(initialValues || {}).forEach(([key, value]) => {
-      formProvider.setValue(key, value);
-    });
-  }, [formProvider, initialValues]);
+  const groupRef = useRef<{ id: string; group: RgxFormGroup } | null>(null);
+  if (!groupRef.current || groupRef.current.id !== id) {
+    groupRef.current = { id, group: createFormGroup(fields, initialValues) };
+  }
+  const group = groupRef.current.group;
 
   return (
-    <RgxCrudForm
-      formProvider={formProvider}
+    <DecafCrudForm
+      formGroup={group}
       action={submitLabel ? translate(submitLabel) : undefined}
-      onSubmit={(data) => onSubmit?.(data)}
-      onCancel={onCancel}
+      onSubmit={(event) =>
+        onSubmit?.(event.data as Record<string, unknown>)
+      }
     >
       {fields.map((field) => (
-        <RgxCrudField
+        <DecafCrudField
           key={field.name}
           name={field.name}
           path={field.name}
@@ -64,9 +85,9 @@ export function DemoForm({
           required={field.required}
           readonly={field.readonly}
           options={field.options}
-          formProvider={formProvider}
+          formGroup={group}
         />
       ))}
-    </RgxCrudForm>
+    </DecafCrudForm>
   );
 }

@@ -13,6 +13,7 @@ export * from "./useRgxForm.js";
 export * from "./useRgxRepository.js";
 export * from "./useRgxModel.js";
 export * from "./useRgxRenderable.js";
+export * from "./useRgxPage.js";
 export * from "./useRgxList.js";
 export * from "./useRgxSvg.js";
 export { useRgxGrid } from "./useRgxGrid.js";

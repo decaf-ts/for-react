@@ -7,7 +7,7 @@ touching the component internals.
 
 `DecafModal` renders one Ionic `IonModal` from `@ionic/react` with the for-angular Flowbite
 panel: header row with close/expand controls, scrollable body, inline-content slots, loading
-state and dynamic content rendered through `RgxComponentRenderer` (a `model` or a `tag` plus
+state and dynamic content rendered through `DecafRenderer` (a `model` or a `tag` plus
 `globals`). `DecafModalConfirm` extends it with a translated confirmation message, an optional
 typed confirmation code gate, alert layout and confirm/cancel buttons.
 
@@ -64,7 +64,7 @@ register that tag when the host has not called `registerDefaultComponents` yet.
   `resolveModelComponent` helper in `src/lib/engine/model-resolution.ts` (the method
   `RgxRenderingEngine.resolveModelComponent` delegates to it; the component calls the helper
   directly to keep the engine -> modal helper -> modal component import acyclic). Both render
-  one `RgxComponentRenderer` with
+  one `DecafRenderer` with
   `globals` plus `isModalChild: true` and an `onListenEvent` callback routed to `handleEvent`;
   `tag` renders only with truthy `globals`. Neither source, `inlineContent` nor `children`
   renders the `loadingContainer` with `DecafSpinner`.

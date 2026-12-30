@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { OperationKeys } from "@decaf-ts/db-decorators";
-import { RgxComponentRenderer } from "../component-renderer/RgxComponentRenderer.js";
+import { DecafRenderer } from "../renderer/DecafRenderer.js";
 import { translateKey } from "../../services/RgxTranslateService.js";
 import { DashDocument, DashPaletteEntry, DashPlacement } from "./dashboard.types";
 import {
@@ -65,7 +65,7 @@ function tileKeyboardHint(): string {
  * `document` (falling back to `cols`/`rows`), restoring persisted placements
  * through {@link restorePlacements} so unknown tags and unsafe keys are dropped,
  * and renders each placement through `renderPlacement` or
- * {@link RgxComponentRenderer}. For `CREATE`/`UPDATE` it shows a palette that
+ * {@link DecafRenderer}. For `CREATE`/`UPDATE` it shows a palette that
  * inserts entries into the first free cell, supports pointer drag and resize
  * gestures snapped and validated by {@link snapDrag}/{@link snapResize},
  * supports arrow-key movement (Shift plus an arrow resizes) with a per-tile
@@ -414,7 +414,7 @@ export const RgxDashboard: React.FC<RgxDashboardProps> = ({
                 {renderPlacement ? (
                   renderPlacement(placement)
                 ) : (
-                  <RgxComponentRenderer
+                  <DecafRenderer
                     tag={placement.tag}
                     globals={placement.config}
                   />

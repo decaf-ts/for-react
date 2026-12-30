@@ -1,12 +1,13 @@
 /**
  * @module for-react/kanban-dnd-rejections.spec
- * @summary SAA-2043 — board-level assertions for the pointer drag-end rejection
- * branches that cannot be driven through jsdom pointer gestures: the same-position
- * `unchanged` drop, a drop on a target bucket that does not exist and an over id
- * that cannot be mapped back to a column.
- * @description Wraps the real `@dnd-kit/core` `DndContext` so the board's own
- * `onDragEnd` handler can be invoked with controlled drag payloads, then asserts
- * the emitted `onTaskMoveRejected` event and the live-region message.
+ * @description Board-level assertions for pointer drag-end rejection branches: the same-position
+ * `unchanged` drop, a drop on a target bucket that does not exist, an over id that cannot be
+ * mapped back to a column and an over-null drop replayed through dnd-kit's real dispatch order
+ * (`DndContext.onDragEnd` prop first, then every `useDndMonitor` listener). Also asserts the
+ * `DndContext` sensor wiring (`PointerSensor` distance 4, no `KeyboardSensor`). Captures the
+ * `DndContext` props and the column drop monitors registered through `@dnd-kit/core`'s
+ * `useDndMonitor` and invokes them against the real board drop path (`cardDroppedEvent` ->
+ * `handleCardDrop`).
  */
 import React from "react";
 import { act, render } from "@testing-library/react";
@@ -18,13 +19,29 @@ jest.mock("@dnd-kit/core", () => {
     ...actual,
     DndContext: (props: Record<string, unknown>) => {
       (globalThis as Record<string, unknown>).__kanbanDndProps = props;
-      return react.createElement(actual.DndContext, props);
+      return react.createElement("div", null, props.children as React.ReactNode);
+    },
+    useDndMonitor: (listener: unknown) => {
+      const store = ((globalThis as Record<string, unknown>).__kanbanMonitors ??=
+        new Set()) as Set<unknown>;
+      react.useEffect(() => {
+        store.add(listener);
+        return () => {
+          store.delete(listener);
+        };
+      }, [listener]);
     },
   };
 });
 
+import { KeyboardSensor, PointerSensor } from "@dnd-kit/core";
+import { RgxServicesProvider } from "../../src/lib/services/RgxContext";
+import { RgxTranslateService } from "../../src/lib/services/RgxTranslateService";
+import { I18nLoader } from "../../src/lib/i18n/Loader";
+import en from "../../src/lib/i18n/data/en.json";
+import pt from "../../src/lib/i18n/data/pt.json";
 import {
-  KanbanBoard,
+  DecafKanbanBoard,
   type KanbanColumnConfig,
   type KanbanConfig,
   type TaskMoveRejectedEvent,
@@ -37,17 +54,14 @@ interface Task {
 }
 
 const COLUMNS: readonly KanbanColumnConfig[] = [
-  { id: "todo", title: "To do", wipLimit: 4 },
-  { id: "doing", title: "In progress", wipLimit: 2 },
-  { id: "review", title: "Review" },
+  { id: "todo", title: "To do" },
+  { id: "doing", title: "Doing" },
 ];
 
-const TASKS: readonly Task[] = [
-  { id: "task-1", title: "Draft Kanban API contract", status: "todo" },
-  { id: "task-2", title: "Wire drag and drop", status: "todo" },
-  { id: "task-3", title: "Document keyboard move flow", status: "todo" },
-  { id: "task-4", title: "Project card templates", status: "doing" },
-  { id: "task-5", title: "Enforce WIP limits", status: "doing" },
+const ITEMS: readonly Task[] = [
+  { id: "a", title: "A task", status: "todo" },
+  { id: "b", title: "B task", status: "todo" },
+  { id: "c", title: "C task", status: "doing" },
 ];
 
 const CONFIG: KanbanConfig<Task> = {
@@ -57,17 +71,42 @@ const CONFIG: KanbanConfig<Task> = {
   columns: COLUMNS,
 };
 
-interface DragEndPayload {
-  active: { id: string; data: { current: unknown } };
-  over: { id: string; data: { current: unknown } } | null;
+const originalCache = I18nLoader.cache;
+
+interface MonitorListener {
+  onDragEnd?: (event: unknown) => void;
 }
 
-function dragEnd(payload: DragEndPayload): void {
-  const props = (globalThis as Record<string, unknown>).__kanbanDndProps as {
-    onDragEnd: (event: DragEndPayload) => void;
-  };
+function dragEnd(payload: unknown): void {
+  const store = (globalThis as Record<string, unknown>).__kanbanMonitors as Set<
+    MonitorListener
+  >;
+  const listeners = Array.from(store);
   act(() => {
-    props.onDragEnd(payload);
+    for (const listener of listeners) {
+      listener.onDragEnd?.(payload);
+    }
+  });
+}
+
+function dndProps(): Record<string, unknown> {
+  return (globalThis as Record<string, unknown>).__kanbanDndProps as Record<
+    string,
+    unknown
+  >;
+}
+
+/** Replays dnd-kit's real drag-end dispatch: `DndContext.onDragEnd` prop, then monitor listeners. */
+function dispatchDragEnd(payload: unknown): void {
+  const store = (globalThis as Record<string, unknown>).__kanbanMonitors as Set<
+    MonitorListener
+  >;
+  const listeners = Array.from(store);
+  act(() => {
+    (dndProps().onDragEnd as (event: unknown) => void)(payload);
+    for (const listener of listeners) {
+      listener.onDragEnd?.(payload);
+    }
   });
 }
 
@@ -75,12 +114,16 @@ function renderBoard(
   onTaskMoveRejected: jest.Mock<void, [TaskMoveRejectedEvent<Task>]>
 ): ReturnType<typeof render> {
   return render(
-    <KanbanBoard<Task>
-      instanceId="probe"
-      items={TASKS}
-      config={CONFIG}
-      onTaskMoveRejected={onTaskMoveRejected}
-    />
+    <RgxServicesProvider
+      translateService={new RgxTranslateService("en", "en")}
+    >
+      <DecafKanbanBoard<Task>
+        instanceId="probe"
+        items={ITEMS}
+        config={CONFIG}
+        onTaskMoveRejected={onTaskMoveRejected}
+      />
+    </RgxServicesProvider>
   );
 }
 
@@ -98,35 +141,43 @@ function liveText(container: HTMLElement): string {
   );
 }
 
-describe("KanbanBoard — pointer drag-end rejection reasons", () => {
+beforeEach(() => {
+  I18nLoader.enabled = true;
+  I18nLoader.cache = { en, pt };
+  (globalThis as Record<string, unknown>).__kanbanMonitors = new Set();
+});
+
+afterAll(() => {
+  I18nLoader.cache = originalCache;
+});
+
+describe("DecafKanbanBoard — pointer drag-end rejection reasons", () => {
   it("rejects dropping a card back on itself with the unchanged reason", () => {
     const onTaskMoveRejected = jest.fn<void, [TaskMoveRejectedEvent<Task>]>();
     const { container } = renderBoard(onTaskMoveRejected);
-    const dragged = {
+    const activeData = {
       type: "card",
-      task: TASKS[0],
+      task: ITEMS[0],
       columnId: "todo",
       index: 0,
     };
 
     dragEnd({
-      active: { id: "probe-task-1", data: { current: dragged } },
-      over: { id: "probe-task-1", data: { current: dragged } },
+      active: { id: "probe-a-card", data: { current: activeData } },
+      over: { id: "probe-a-card", data: { current: activeData } },
     });
 
     expect(onTaskMoveRejected).toHaveBeenCalledTimes(1);
     expect(onTaskMoveRejected).toHaveBeenCalledWith({
-      task: TASKS[0],
+      task: ITEMS[0],
       fromColumn: "todo",
       toColumn: "todo",
       previousIndex: 0,
       currentIndex: 0,
       reason: "unchanged",
     });
-    expect(liveText(container)).toBe(
-      "Draft Kanban API contract was not moved."
-    );
-    expect(cardIds(container, "todo")).toEqual(["task-1", "task-2", "task-3"]);
+    expect(liveText(container)).toBe("A task was not moved");
+    expect(cardIds(container, "todo")).toEqual(["a", "b"]);
   });
 
   it("rejects a drop on a target bucket that does not exist", () => {
@@ -135,11 +186,11 @@ describe("KanbanBoard — pointer drag-end rejection reasons", () => {
 
     dragEnd({
       active: {
-        id: "probe-task-1",
+        id: "probe-a-card",
         data: {
           current: {
             type: "card",
-            task: TASKS[0],
+            task: ITEMS[0],
             columnId: "todo",
             index: 0,
           },
@@ -153,17 +204,17 @@ describe("KanbanBoard — pointer drag-end rejection reasons", () => {
 
     expect(onTaskMoveRejected).toHaveBeenCalledTimes(1);
     expect(onTaskMoveRejected).toHaveBeenCalledWith({
-      task: TASKS[0],
+      task: ITEMS[0],
       fromColumn: "todo",
       toColumn: "ghost",
       previousIndex: 0,
-      currentIndex: 0,
+      currentIndex: -1,
       reason: "unknown-column",
     });
     expect(liveText(container)).toBe(
-      "Cannot move Draft Kanban API contract: unknown column."
+      "Cannot move A task: column is unavailable"
     );
-    expect(cardIds(container, "todo")).toEqual(["task-1", "task-2", "task-3"]);
+    expect(cardIds(container, "todo")).toEqual(["a", "b"]);
   });
 
   it("rejects an over id that cannot be mapped back to a column", () => {
@@ -172,11 +223,11 @@ describe("KanbanBoard — pointer drag-end rejection reasons", () => {
 
     dragEnd({
       active: {
-        id: "probe-task-1",
+        id: "probe-a-card",
         data: {
           current: {
             type: "card",
-            task: TASKS[0],
+            task: ITEMS[0],
             columnId: "todo",
             index: 0,
           },
@@ -187,7 +238,7 @@ describe("KanbanBoard — pointer drag-end rejection reasons", () => {
 
     expect(onTaskMoveRejected).toHaveBeenCalledTimes(1);
     expect(onTaskMoveRejected).toHaveBeenCalledWith({
-      task: TASKS[0],
+      task: ITEMS[0],
       fromColumn: "todo",
       toColumn: "",
       previousIndex: 0,
@@ -195,8 +246,56 @@ describe("KanbanBoard — pointer drag-end rejection reasons", () => {
       reason: "unknown-column",
     });
     expect(liveText(container)).toBe(
-      "Cannot move Draft Kanban API contract: unknown column."
+      "Cannot move A task: column is unavailable"
     );
-    expect(cardIds(container, "todo")).toEqual(["task-1", "task-2", "task-3"]);
+    expect(cardIds(container, "todo")).toEqual(["a", "b"]);
+  });
+
+  it("rejects an over-null drag end exactly once across prop and monitor dispatch", () => {
+    const onTaskMoveRejected = jest.fn<void, [TaskMoveRejectedEvent<Task>]>();
+    const { container } = renderBoard(onTaskMoveRejected);
+
+    dispatchDragEnd({
+      active: {
+        id: "probe-a-card",
+        data: {
+          current: {
+            type: "card",
+            task: ITEMS[0],
+            columnId: "todo",
+            index: 0,
+          },
+        },
+      },
+      over: null,
+    });
+
+    expect(onTaskMoveRejected).toHaveBeenCalledTimes(1);
+    expect(onTaskMoveRejected).toHaveBeenCalledWith({
+      task: ITEMS[0],
+      fromColumn: "todo",
+      toColumn: "todo",
+      previousIndex: 0,
+      currentIndex: -1,
+      reason: "cancelled",
+    });
+    expect(liveText(container)).toBe("Move cancelled for A task");
+    expect(cardIds(container, "todo")).toEqual(["a", "b"]);
+  });
+
+  it("wires only a PointerSensor with distance 4 and no KeyboardSensor", () => {
+    const onTaskMoveRejected = jest.fn<void, [TaskMoveRejectedEvent<Task>]>();
+    renderBoard(onTaskMoveRejected);
+    const sensors = dndProps().sensors as {
+      sensor: unknown;
+      options?: { activationConstraint?: { distance?: number } };
+    }[];
+
+    expect(sensors).toHaveLength(1);
+    expect(sensors[0].sensor).toBe(PointerSensor);
+    expect(sensors[0].options?.activationConstraint?.distance).toBe(4);
+    expect(sensors.some((descriptor) => descriptor.sensor === KeyboardSensor)).toBe(
+      false
+    );
   });
 });

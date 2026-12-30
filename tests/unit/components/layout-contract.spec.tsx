@@ -241,7 +241,7 @@ describe("R08 layout contract", () => {
         undefined,
       ]);
     }
-    const table = read("src/lib/components/table/RgxTable.tsx");
+    const table = read("src/lib/components/table/DecafTable.tsx");
     expect(table).toContain("DecafTooltip");
     expect(table).not.toContain("RgxTooltip");
     const demo = read("demo/main.tsx");

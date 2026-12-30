@@ -1,87 +1,72 @@
 # `@decaf-ts/for-react/code-editor`
 
 Code and formula editing surface backed by the CodeMirror 6 family, exposed as
-the `./code-editor` subpath export of `@decaf-ts/for-react`. The React binding
-uses [`@uiw/react-codemirror`](https://github.com/uiwjs/react-codemirror); the
-CM6 engine, language packages and theme are reused unchanged from the Angular
-implementation.
+the `./code-editor` subpath export of `@decaf-ts/for-react`. CodeMirror is loaded
+lazily from this entry point, so the root bundle does not include it. When the
+optional CodeMirror packages cannot load, `DecafCodeEditor` renders a native
+textarea fallback.
 
 ## Install
 
 ```bash
 npm install @decaf-ts/for-react \
-  @uiw/react-codemirror@^4.25.12 \
   @codemirror/state@^6.7.6 @codemirror/view@^6.43.14 \
   @codemirror/commands@^6.11.1 @codemirror/language@^6.13.1 \
   @codemirror/autocomplete@^6.20.3 @codemirror/lint@^6.9.7 \
   @codemirror/lang-javascript@^6.2.5 @codemirror/theme-one-dark@^6.1.3
 ```
 
-The CodeMirror packages and `@uiw/react-codemirror` are regular dependencies of
-`@decaf-ts/for-react`; importing the root package does not pull them in. The
-`./code-editor` subpath is the only entry point that loads the editor, so the
-main bundle stays free of CodeMirror.
+Every CodeMirror package is an optional peer dependency of the library. Install
+them only in applications that import `/code-editor`.
 
 ### Compatibility
 
 | Package | Tested range |
 | --- | --- |
-| `react` / `react-dom` | `>=18.0.0` |
-| `@uiw/react-codemirror` | `^4.25.12` |
+| `react` / `react-dom` | `>=19` |
 | CodeMirror packages | versions listed above |
-
-All CodeMirror packages are MIT-licensed; see the package `NOTICE`.
-
-## Fallback decision
-
-The Angular entry point lazy-loads CodeMirror and renders an Ionic textarea when
-the dynamic import fails. The React entry point intentionally does **not** keep
-that fallback:
-
-- `@uiw/react-codemirror` is a static dependency, so a failed import is a
-  manifest/install error rather than a recoverable runtime condition.
-- The `./code-editor` subpath is already the isolation boundary: applications
-  that never import it never download or evaluate CodeMirror.
-- Rendering a second editable control with different semantics would mask a
-  broken install and split the controlled-value contract across two widgets.
-
-The React component therefore always renders a real CodeMirror editor.
 
 ## Controlled-view contract
 
-The editor never persists code and never runs it.
+The editor never persists code and never runs it. `code` is the controlled
+document; the component mirrors it, and `onCodeChange` and
+`node.emit("codeChange", value)` report the full document after each editor or
+fallback edit. Feeding that value back through `code` skips the echo update, so
+the cursor remains in place.
 
-- `code` is the source of truth. The editor mirrors it; changing the input
-  replaces the document. An external value equal to the current document is a
-  no-op, and an echo of the value the editor just emitted is suppressed so the
-  cursor and selection are not reset.
-- `onCodeChange` emits the full document after each change. Persist it and feed
-  it back through `code`; the component skips echo updates.
-- `mode="code"` enables line numbers, folding, lint diagnostics and a JavaScript
-  syntax check. `mode="formula"` renders a single-line, compact field for
-  expressions. Neither mode executes the content while editing.
-- There is no `readOnly` prop: render a non-editing view when a read-only
-  surface is required.
+`mode="code"` enables JavaScript syntax diagnostics, line numbers, folding and
+the lint gutter. `mode="formula"` removes code diagnostics and gutters and
+renders a compact expression field. The editor surface is statically One Dark in
+both app palettes; the syntax colours are the library palette steps
+(`text-primary-300`, `text-error-300`, `text-gray-400`) applied through
+CodeMirror's token `class`. `enableDarkMode` only gates the host
+`dcf-palette-dark` class toggle and never lightens the editor.
 
-### Syntax linter and CSP
+## Fallback
 
-`mode="code"` parses the document with `new Function(doc)` **compile-only**: the
-compiled function is never invoked, and only thrown parse errors become
-`Syntax:` lint diagnostics. This requires a CSP that allows
-`script-src 'unsafe-eval'`; hosts running a strict nonce-based CSP must drop the
-linter (the rest of the editor is unaffected).
+If CodeMirror cannot load, the native `textarea.dcf-code-editor-fallback` stays
+editable and emits through the same `onCodeChange` and `node.emit("codeChange",
+value)` paths. It uses eight rows in code mode and one content-sized row in
+formula mode.
+
+## Theme override
+
+Pass `theme` with any subset of the `codeEditorTheme` slots (`host`, `hostSized`,
+`hostFormula`, `fallback`, `fallbackFormula`). The component renders classes from
+`mergeTheme(codeEditorTheme, theme)`, so each active slot override reaches the
+DOM and `theme={undefined}` restores the defaults.
 
 ## Usage
 
 ```tsx
 import React, { useState } from "react";
-import { CodeEditor } from "@decaf-ts/for-react/code-editor";
+import { DecafCodeEditor } from "@decaf-ts/for-react/code-editor";
 
 export function ExpressionEditor() {
   const [source, setSource] = useState("return value * 2;");
 
   return (
-    <CodeEditor
+    <DecafCodeEditor
       mode="code"
       code={source}
       placeholder="return value * 2;"
@@ -97,43 +82,40 @@ export function ExpressionEditor() {
 | Member | Type | Purpose |
 | --- | --- | --- |
 | `mode` | `'code' \| 'formula'` | Full editor or compact expression field. Defaults to `'code'`. |
-| `code` | `string` | Document content. Defaults to `''`. |
-| `placeholder` | `string` | Placeholder when empty. Defaults to `''`. |
-| `ariaLabel` | `string` | Accessible name for the CodeMirror content element. Defaults to `'Code editor'`. |
-| `onCodeChange` | `(value: string) => void` | Full document after each change. |
-| `className` / `style` | `string` / `CSSProperties` | Applied to the outer editor host. |
+| `code` | `string` | Controlled document content. Defaults to `''`. |
+| `onCodeChange` | `(value: string) => void` | Called with the full document after each change. |
+| `placeholder` | `string` | Placeholder on the native fallback textarea. Defaults to `''`. |
+| `ariaLabel` | `string` | Accessible name; empty uses the translated catalog label. |
+| `height`, `minHeight` | `string` | Inline CSS sizes in code mode; ignored in formula mode. |
+| `className` | `string` | Classes appended to the host theme classes. |
+| `enableDarkMode` | `boolean` | Gates the host `dcf-palette-dark` class; the surface stays One Dark. Defaults to `true`. |
+| `theme` | `ThemeOverride<ICodeEditorTheme>` | Overrides one level of the theme slots. |
+| `ref` | `Ref<DecafCodeEditorHandle>` | Exposes `view`, `state`, `editor` and `focus()`. |
 
-`CodeEditorComponent` and `RgxCodeEditor` are exported as aliases of
-`CodeEditor` for callers porting Angular component names or following the
-`Rgx*` naming convention of the main package.
-
-A `ref` exposes `{ view, state, editor, focus() }` for host integrations and
-tests that need the underlying CodeMirror `EditorView`.
-
-## Styling
-
-The component carries its own styling:
-
-- CodeMirror's `oneDark` theme plus a contrast-safe remapped highlight style
-  (`#c678dd` → `#d99bec`, `#e06c75` → `#ff8a93`, `#7d8799` → `#9aa4b1`).
-- Monospace stack (`Fira Code`, `JetBrains Mono`, `Menlo`, `Consolas`) at 13px.
-- Focus outline `2px solid rgba(59, 130, 246, 0.5)`.
-- Code mode host is 160px tall and vertically resizable; formula mode is a
-  28px–120px single-line surface with horizontal scrolling.
-
-No stylesheet import is required.
+The entry also exports `codeEditorTheme`, `codeEditorSyntaxTokens`,
+`ICodeEditorTheme`, `ICodeEditorSyntaxTokens`, `CodeEditorMode`,
+`DecafCodeEditorProps`, `DecafCodeEditorHandle` and `registerCodeEditorComponents`.
+Importing the entry does not register any component; call
+`registerCodeEditorComponents()` during application boot to register
+`ngx-decaf-code-editor` as a display component.
 
 ## Accessibility and SSR
 
-- The CodeMirror content element receives the `ariaLabel` accessible name via
-  `EditorView.contentAttributes` (`aria-label`).
-- Keyboard editing, history, folding, completion and lint gutter use
-  CodeMirror's standard keymaps.
-- The focus ring is visible and follows the consumer's theme.
-- Importing the subpath is safe in server rendering; the editor is created in an
-  effect on the client.
+- The CodeMirror content and native textarea receive the supplied `ariaLabel`,
+  or the translated `component.code_editor.aria_label` catalog entry; the name
+  updates when the active language changes.
+- Keyboard editing, history, folding and completion use CodeMirror keymaps.
+- CodeMirror loads only after mount inside an effect. Import-time code does not
+  touch `window` or `document`, and server rendering emits the host element.
+- The content is never executed or persisted by this component.
+
+## Testing
+
+```bash
+NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/code-editor.spec.tsx tests/unit/components/code-editor-theme-parity.spec.ts
+```
 
 ## License
 
-The CodeMirror packages are MIT-licensed. They are external dependencies and are
-not vendored.
+The CodeMirror packages are MIT-licensed; they are external optional peers and
+are not vendored.

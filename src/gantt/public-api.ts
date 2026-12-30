@@ -1,67 +1,50 @@
-export {
-  Gantt,
-  GanttComponent,
-  RgxGantt,
-} from "./components/gantt/Gantt.js";
+/**
+ * @module gantt/public-api
+ * @description Public surface of the `@decaf-ts/for-react/gantt` subpath.
+ * @summary Exports the fourteen runtime names - {@link DecafGantt},
+ * {@link registerGanttComponents}, {@link ganttTheme}, the two constants and the nine pure
+ * helpers - plus the reference theme/event types and the component prop and handle types.
+ * Mapping and locale internals stay private to the entry.
+ */
+export { DecafGantt } from "./components/gantt/DecafGantt.js";
+export type { DecafGanttProps, DecafGanttHandle } from "./components/gantt/DecafGantt.js";
+export { registerGanttComponents } from "./register-gantt.js";
+export { ganttTheme } from "./components/gantt/theme.js";
 export type {
-  GanttComponentType,
-  GanttHandle,
-  GanttProps,
-} from "./components/gantt/Gantt.js";
-export {
-  GANTT_LOCALES,
-  GANTT_VIEW_SCALES,
-  GANTT_DEPENDENCY_TYPES,
-  addGanttDays,
-  ganttConfigFromFields,
-  ganttDateOnly,
-  ganttDependencyType,
-  normalizeGanttDate,
-  sameGanttInstant,
-  startOfGanttDay,
-  toGanttDateRange,
-  validateGanttModel,
-} from "./components/gantt/gantt.types.js";
-export type {
-  GanttBarTemplateContext,
-  GanttConfig,
-  GanttCustomLocale,
-  GanttDateChangeMode,
-  GanttDateChangeReason,
-  GanttDateChangeRejectionReason,
   GanttDateInput,
+  GanttViewScale,
+  GanttDependencyType,
   GanttDependency,
   GanttDependencyInput,
-  GanttDependencyType,
+  GanttConfig,
   GanttFieldMap,
-  GanttGridColumn,
-  GanttLocaleInput,
-  GanttLocaleName,
-  GanttModelIssue,
-  GanttModelIssueCode,
+  GanttTaskDateRange,
+  GanttDateChangeReason,
+  GanttDateChangeMode,
+  GanttDateChangeRejectionReason,
   GanttProgressChangeReason,
   GanttProgressChangeRejectionReason,
+  GanttTaskSelectionEvent,
   GanttTaskDateChangeEvent,
   GanttTaskDateChangeRejectedEvent,
-  GanttTaskDateRange,
-  GanttTaskDetailTemplateContext,
   GanttTaskProgressChangeEvent,
   GanttTaskProgressChangeRejectedEvent,
-  GanttTaskSelectionEvent,
-  GanttViewScale,
-} from "./components/gantt/gantt.types.js";
+  GanttBarTemplateContext,
+  GanttGroupTemplateContext,
+  GanttTaskDetailTemplateContext,
+  GanttModelIssueCode,
+  GanttModelIssue,
+  IGanttTheme,
+} from "./components/gantt/theme.js";
+export { GANTT_VIEW_SCALES, GANTT_DEPENDENCY_TYPES } from "./components/gantt/theme.js";
 export {
-  GANTT_LINK_TYPES,
-  buildGanttMapping,
-  ganttLinkType,
-  ganttScales,
-} from "./components/gantt/gantt-mapping.js";
-export type {
-  GanttDataLink,
-  GanttDataTask,
-  GanttMappedTask,
-  GanttMappingOptions,
-  GanttMappingResult,
-  GanttScaleDefinition,
-  GanttTaskOrigin,
-} from "./components/gantt/gantt-mapping.js";
+  ganttConfigFromFields,
+  normalizeGanttDate,
+  ganttDateOnly,
+  toGanttDateRange,
+  addGanttDays,
+  startOfGanttDay,
+  sameGanttInstant,
+  ganttDependencyType,
+  validateGanttModel,
+} from "./components/gantt/gantt.utils.js";

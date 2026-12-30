@@ -1,0 +1,102 @@
+/**
+ * Structural styles of the ionic menu variant (DecafIMenu).
+ * Flattened from the for-angular imenu.component.scss into plain CSS class hooks;
+ * colours come from Tailwind/theme tokens and no hex/rgb literals live here.
+ */
+.dcf-imenu {
+  display: block;
+  /* Same token as the panel; override --dcf-sidebar-width-expanded on :root or above the split pane. */
+  --width: var(--dcf-sidebar-width-expanded);
+}
+
+/* The menu header row shares the app header's height token so both rows line up. */
+.dcf-menu-header {
+  min-height: var(--dcf-shell-header-height, 4rem);
+  box-sizing: border-box;
+}
+
+/* Frosted-glass panel (glassEffect): the tint lives on the ion-menu itself (the same
+   element as the blur — a separately tinted background layer was visibly desyncing from
+   the content while animating). The tint is mobile-drawer only: Ionic marks the
+   side-by-side desktop layout with `.split-pane-visible` on the ancestor ion-split-pane,
+   and that case restores the original clear glass. 85% opaque so the blur still reads
+   without the page bleeding through the drawer. */
+ion-menu.dcf-imenu-glass {
+  --background: color-mix(
+    in oklab,
+    var(--dcf-menu-background, var(--dcf-background-color)) 85%,
+    transparent
+  );
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+
+/* Desktop: the glass exists only for the collapsed menu opened over the page (hover or
+   keyboard focus, neither collapsed nor pinned), where the original clear glass applies. */
+.split-pane-visible ion-menu.dcf-imenu-glass:not(.dcf-fixed, .dcf-collapsed) {
+  /* Clear when the token is unset; a consumer colour stays see-through, so the glass is seen. */
+  --background: color-mix(in oklab, var(--dcf-menu-background, transparent) 60%, transparent);
+  background: transparent !important;
+}
+
+/* Inset shell (ShellModel.inset): the frame replaces the vertical edge between menu and panel. */
+ion-split-pane.dcf-shell-inset.split-pane-visible .dcf-menu-panel {
+  border-right-color: transparent;
+}
+
+/* Forced colors repaints borders with the text colour: paint the hidden edge with the frame's
+   Canvas colour so the vertical line stays invisible without changing the menu measure. */
+@media (forced-colors: active) {
+  ion-split-pane.dcf-shell-inset.split-pane-visible .dcf-menu-panel {
+    border-right-color: Canvas;
+  }
+}
+
+/* Docked beside the page (pinned, or the rail): flat, opaque, one tone, no filter. */
+.split-pane-visible ion-menu.dcf-imenu-glass.dcf-fixed,
+.split-pane-visible ion-menu.dcf-imenu-glass.dcf-collapsed {
+  --background: var(
+    --dcf-menu-background,
+    var(--dcf-menu-default-background, var(--dcf-background-color))
+  );
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.dcf-imenu-glass aside,
+.dcf-imenu-glass .dcf-menu-header {
+  background: transparent !important;
+}
+
+/* Scrollbars of the scrolling menu regions stay transparent until the menu is hovered or holds
+   keyboard focus. Hover-capable pointers only: touch devices keep the native scrollbar, and
+   forced-colors mode keeps it always visible. */
+@media (hover: hover) and (forced-colors: none) {
+  aside:not(:hover, :has(:focus-visible)) .dcf-menu-nav::-webkit-scrollbar-thumb,
+  aside:not(:hover, :has(:focus-visible)) .dcf-menu-footer::-webkit-scrollbar-thumb {
+    background-color: transparent;
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    aside:not(:hover, :has(:focus-visible)) .dcf-menu-nav,
+    aside:not(:hover, :has(:focus-visible)) .dcf-menu-footer {
+      scrollbar-color: transparent transparent;
+    }
+  }
+}
+
+/* `borders` hides a separator line by colour, never by removing the border width, so the items
+   and the footer keep their position. */
+.dcf-menu-header.dcf-imenu-no-top-border {
+  border-bottom-color: transparent;
+}
+
+.dcf-menu-footer.dcf-imenu-no-bottom-border {
+  border-top-color: transparent;
+}
+
+/* The rail has no room for the header's inline padding; here, so a `header` theme override keeps
+   replacing the open padding. */
+ion-menu.dcf-collapsed .dcf-menu-header {
+  padding-inline: 0;
+}

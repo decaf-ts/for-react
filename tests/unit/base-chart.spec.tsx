@@ -234,7 +234,7 @@ describe("chart wrappers", () => {
       />
     );
 
-    const submit = await screen.findByRole("button", { name: /Submit/ });
+    const submit = await screen.findByRole("button", { name: /create|submit/i });
     fireEvent.click(submit);
 
     await waitFor(() => expect(onConfigChanged).toHaveBeenCalledTimes(1));
@@ -263,7 +263,7 @@ describe("chart wrappers", () => {
 
     const symbolSize = await screen.findByLabelText(/Symbol size/i);
     fireEvent.change(symbolSize, { target: { value: "24" } });
-    fireEvent.click(screen.getByRole("button", { name: /Submit/ }));
+    fireEvent.click(screen.getByRole("button", { name: /create|submit/i }));
 
     await waitFor(() => expect(onConfigChanged).toHaveBeenCalledTimes(1));
     expect(onConfigChanged.mock.calls[0][0]).toMatchObject({ symbolSize: 24 });

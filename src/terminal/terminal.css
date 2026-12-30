@@ -1,0 +1,74 @@
+@import "@xterm/xterm/css/xterm.css";
+
+/* Terminal adapter stylesheet. xterm builds its DOM outside React components, so the
+   component theme cannot reach `.xterm*` nodes; own rules are scoped by the
+   `data-terminal-emulator` and `data-terminal-emulator-screen` attributes. */
+
+[data-terminal-emulator] {
+  display: block;
+  min-width: 0;
+  height: 100%;
+}
+
+[data-terminal-emulator-screen] .xterm {
+  height: 100%;
+}
+
+/* Inherit the screen font (set from `--font-mono` by the theme slot) so the rendered grid
+   matches xterm's measured cell font instead of a global unlayered font rule. */
+[data-terminal-emulator-screen] .xterm,
+[data-terminal-emulator-screen] .xterm * {
+  font-family: inherit;
+}
+
+[data-terminal-emulator-screen] .xterm-viewport {
+  background: transparent;
+}
+
+/* Cursor colors depend on its cell, so they must not update xterm's shared ANSI theme. */
+[data-terminal-emulator-screen] .xterm-cursor {
+  opacity: 1;
+}
+
+[data-terminal-emulator-screen] .xterm .xterm-rows .xterm-cursor.xterm-cursor-block {
+  background-color: var(--terminal-cursor);
+  color: var(--terminal-cursor-accent);
+}
+
+[data-terminal-emulator-screen]
+  .xterm
+  .xterm-rows
+  .xterm-cursor.xterm-cursor-block:not(.xterm-cursor-blink) {
+  background-color: var(--terminal-cursor) !important;
+  color: var(--terminal-cursor-accent) !important;
+}
+
+[data-terminal-emulator-screen] .xterm .xterm-rows .xterm-cursor.xterm-cursor-outline {
+  outline-color: var(--terminal-cursor);
+}
+
+[data-terminal-emulator-screen] .xterm .xterm-rows .xterm-cursor.xterm-cursor-bar {
+  box-shadow: 1px 0 0 var(--terminal-cursor) inset;
+}
+
+[data-terminal-emulator-screen] .xterm .xterm-rows .xterm-cursor.xterm-cursor-underline {
+  border-bottom-color: var(--terminal-cursor);
+}
+
+[data-terminal-emulator-screen]
+  .xterm
+  .xterm-rows.xterm-focus
+  .xterm-cursor.xterm-cursor-block.xterm-cursor-blink {
+  animation: terminal-cursor-blink 1s step-end infinite;
+}
+
+@keyframes terminal-cursor-blink {
+  0% {
+    background-color: var(--terminal-cursor);
+    color: var(--terminal-cursor-accent);
+  }
+  50% {
+    background-color: var(--terminal-cursor-cell-background);
+    color: var(--terminal-cursor-cell-foreground);
+  }
+}

@@ -26,7 +26,7 @@ import {
   type OffcanvasState,
 } from "../../../src/lib/components/offcanvas/theme";
 import * as modelResolution from "../../../src/lib/engine/model-resolution";
-import { RgxComponentRegistry } from "../../../src/lib/engine/ComponentRegistry";
+import { RgxRenderingEngine } from "../../../src/lib/engine/RgxRenderingEngine";
 import type { KeyValue } from "../../../src/lib/engine/types";
 
 const ROOT = path.join(__dirname, "../../..");
@@ -157,13 +157,15 @@ describe("DecafOffcanvas", () => {
   }
 
   beforeAll(() => {
-    RgxComponentRegistry.register(
+    RgxRenderingEngine.registerComponent(
       "ngx-decaf-offcanvas-spec-model",
-      OffcanvasModelProbe
+      OffcanvasModelProbe,
+      { kind: "display" }
     );
-    RgxComponentRegistry.register(
+    RgxRenderingEngine.registerComponent(
       "ngx-decaf-offcanvas-spec-tag",
-      OffcanvasTagProbe
+      OffcanvasTagProbe,
+      { kind: "display" }
     );
   });
 

@@ -128,12 +128,10 @@ describe("R06 component pattern contract", () => {
     expect(exists("src/lib/components/icon/icon.component.css")).toBe(false);
     for (const caller of [
       "src/lib/components/empty-state/DecafEmptyState.tsx",
-      "src/lib/components/list-item/RgxListItem.tsx",
       "demo/components/ProductItem.tsx",
       "src/lib/components/index.ts",
       "src/lib/components/register-defaults.ts",
       "tests/unit/security-f3-url-allowlist.spec.tsx",
-      "tests/unit/components-behavior.spec.tsx",
     ]) {
       const source = read(caller);
       expect([caller, source.includes("RgxIcon")]).toEqual([caller, false]);
@@ -147,7 +145,6 @@ describe("R06 component pattern contract", () => {
     expect(read("src/lib/public-apis.ts")).toContain('export * from "./hooks/index.js"');
     for (const file of [
       "tests/integration/fa2-svg-sanitizer.spec.tsx",
-      "tests/unit/components-behavior.spec.tsx",
     ]) {
       expect([file, read(file).includes("RgxSvgDirective")]).toEqual([file, false]);
     }

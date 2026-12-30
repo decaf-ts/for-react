@@ -26,8 +26,7 @@ by hand:
 - `rows`: number or array (strings become row titles); `props` merges as component inputs.
 - Child placement: `@uilayoutprop(col, row)` — FIRST ARG IS COL.
 
-On the engine path `DecafLayout` reads `node.children` and renders each cell with
-`<RgxNodeView node={child}/>`; `childrenDefinitions` is ignored while a node is present.
+`DecafLayout` reads `node.children` and renders each cell with `<RgxNodeView node={child}/>`.
 
 ## Consumer API
 
@@ -45,13 +44,9 @@ On the engine path `DecafLayout` reads `node.children` and renders each cell wit
   breakpoint="medium"            // forwarded to columns (dcf-width-*@m/@l/...)
   className=""                   // extra classes handed to the row grid host
   enableDarkMode={true}          // root carries dcf-palette-dark when the scheme is dark
-  operation="create"             // forwarded to legacy definitions
-  includeHidden={false}          // render hidden definitions visually hidden
-  parentForm={...}               // forwarded to legacy definitions
-  childrenDefinitions={[...]}    // legacy definitions until R13
-  formProvider={...}             // accepted for compatibility until R13
-  cardBody="small"               // card padding when wrapping a ngx-decaf-crud-form
-  cardType="shadow"              // card shadow mode when wrapping a ngx-decaf-crud-form
+  operation="create"             // active CRUD operation forwarded to the base hook
+  includeHidden={false}          // render hidden node children visually hidden
+  isModalChild={false}           // accepted for the base-directive contract
   theme={...}                    // ThemeOverride<ILayoutTheme>
   ref={elementRef}               // React 19 ref on the root section
 />
@@ -78,18 +73,15 @@ On the engine path `DecafLayout` reads `node.children` and renders each cell wit
   when flex mode is active).
 - **Titles**: a titled row renders a first full-width `DecafCol` (`breakpoint`, `first`,
   `layoutTheme.title`) holding a translated `h3` that follows language changes.
-- **Legacy definitions**: filtered with `resolveDefinitionVisibility` (`shouldSkip` entries are
-  omitted), rendered through `getRgxRenderingEngine().renderFieldDefinition` with the layout
-  `operation` forwarded, `ngx-decaf-crud-form` wrapped in `DecafCard` (`size={cardBody}`,
-  `boxShadow={cardType === 'shadow' ? 'default' : 'none'}`) and a deep-frozen input array kept
-  unmutated.
+- **Engine nodes only**: cells come from `node.children` and render through `RgxNodeView`;
+  raw children render only when no `node` is supplied.
 - **Raw React children** are not distributed into rows; use the grid/flex/col primitives for
   direct composition.
 - **No Ionic elements**: layout renders zero `ion-*` tags.
 
 ## Gotchas (do not regress)
 
-- Never mutate the `childrenDefinitions` input; the spec renders a deep-frozen array.
+- Never mutate the `node.children` input; rows render them as read-only entries.
 - `layout.css` never declares a `:root` palette and no rule reaches a nested grid.
 - The uid shown in an engine node is owned by the node; the root section renders no duplicate id.
 - Spacing between rows comes from the row grid gap (`gap`); a caller that wants vertical rhythm

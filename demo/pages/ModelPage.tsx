@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { OperationKeys } from "@decaf-ts/db-decorators";
 import { Model } from "@decaf-ts/decorator-validation";
-import { DecafCard, RgxModelRenderer } from "../../src/lib";
+import { DecafCard, DecafRenderer } from "../../src/lib";
 import { CardTitle } from "../components/CardTitle";
 import { CategoryModel } from "../models/CategoryModel";
 import { DemoModel } from "../models/DemoModel";
@@ -94,7 +94,7 @@ export function ModelPage() {
         </select>
       </div>
       <DecafCard boxShadow="default">
-        <RgxModelRenderer model={model} globals={{ operation }} />
+        <DecafRenderer model={model} globals={{ operation }} />
       </DecafCard>
     </section>
   );

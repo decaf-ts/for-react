@@ -7,18 +7,54 @@
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DecafLayout } from "./DecafLayout.js";
-import { registerDefaultComponents } from "../register-defaults.js";
+import { DecafCard } from "../card/DecafCard.js";
+import { RgxRenderNode, RgxRenderSession } from "../../engine/render-tree.js";
+import type { IRgxNode } from "../../engine/interfaces.js";
 import "./layout.css";
 import "./width.css";
 import "./visibility.css";
 import "./grid.css";
 import "./flex.css";
 
-const DEFINITIONS = [
-  { tag: "ngx-decaf-card", props: { row: 1, col: 1, title: "First card" } },
-  { tag: "ngx-decaf-card", props: { row: 1, col: 2, title: "Second card" } },
-  { tag: "ngx-decaf-card", props: { row: 2, col: 1, title: "Third card" } },
+interface IStoryEntry {
+  row: number;
+  col: number | string;
+  title: string;
+}
+
+const DEFINITIONS: IStoryEntry[] = [
+  { row: 1, col: 1, title: "First card" },
+  { row: 1, col: 2, title: "Second card" },
+  { row: 2, col: 1, title: "Third card" },
 ];
+
+/**
+ * @description Builds a layout node whose children render cards with the supplied entries.
+ */
+function layoutNode(entries: IStoryEntry[]): IRgxNode {
+  const session = new RgxRenderSession(undefined, { globals: {} });
+  const node = new RgxRenderNode({
+    id: "layout-story",
+    tag: "ngx-decaf-layout",
+    kind: "display",
+    session,
+    props: {},
+    componentType: DecafLayout as unknown as React.ComponentType,
+  });
+  entries.forEach((entry, index) => {
+    node.children.push(
+      new RgxRenderNode({
+        id: `layout-story-${index}`,
+        tag: "ngx-decaf-card",
+        kind: "display",
+        session,
+        props: { ...entry },
+        componentType: DecafCard as unknown as React.ComponentType,
+      })
+    );
+  });
+  return node;
+}
 
 const meta = {
   title: "Layout/Layout",
@@ -34,12 +70,9 @@ const meta = {
     wrapItems: false,
     className: "",
     theme: undefined,
-    childrenDefinitions: DEFINITIONS,
+    node: layoutNode(DEFINITIONS),
   },
-  render: (args) => {
-    registerDefaultComponents();
-    return <DecafLayout {...args} />;
-  },
+  render: (args) => <DecafLayout {...args} />,
   argTypes: {
     rows: { control: "number" },
     cols: { control: "number" },
@@ -73,7 +106,7 @@ export const TitledRows: Story = {
     cols: 2,
     borders: true,
     match: true,
-    childrenDefinitions: DEFINITIONS,
+    node: layoutNode(DEFINITIONS),
   },
 };
 
@@ -87,11 +120,11 @@ export const FlexMode: Story = {
     cols: 1,
     flexMode: true,
     gap: "small",
-    childrenDefinitions: [
-      { tag: "ngx-decaf-card", props: { row: 1, col: 1, title: "Weight 1" } },
-      { tag: "ngx-decaf-card", props: { row: 1, col: 2, title: "Weight 2" } },
-      { tag: "ngx-decaf-card", props: { row: 1, col: 3, title: "Weight 3" } },
-    ],
+    node: layoutNode([
+      { row: 1, col: 1, title: "Weight 1" },
+      { row: 1, col: 2, title: "Weight 2" },
+      { row: 1, col: 3, title: "Weight 3" },
+    ]),
   },
 };
 

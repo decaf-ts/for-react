@@ -3,7 +3,7 @@
  * @description Theme parity spec for the R09 overlays: every theme constant deep-equals the
  * for-angular entry at the pinned reference checkout (`../for-angular`, commit `dade7939`).
  */
-import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
 import * as ts from "typescript";
 import { modalConfirmTheme, modalTheme } from "../../../src/lib/components/modal/theme";
@@ -11,15 +11,18 @@ import { offcanvasTheme } from "../../../src/lib/components/offcanvas/theme";
 import { toastTheme } from "../../../src/lib/components/toast/theme";
 
 const REFERENCE = path.join(__dirname, "../../../../for-angular");
+const PINNED_COMMIT = "dade7939";
 
 /**
  * Transpiles and evaluates a for-angular theme module, eliding its import statements so the
  * pure class-string constants can be compared without loading the Angular reference tree.
  */
 function loadReference(relativePath: string): Record<string, unknown> {
-  const source = fs
-    .readFileSync(path.join(REFERENCE, relativePath), "utf8")
-    .replace(/^import\s+.*;\s*$/gm, "");
+  const source = execFileSync(
+    "git",
+    ["-C", REFERENCE, "show", `${PINNED_COMMIT}:${relativePath}`],
+    { encoding: "utf8" }
+  ).replace(/^import\s+.*;\s*$/gm, "");
   const js = ts.transpileModule(source, {
     compilerOptions: {
       module: ts.ModuleKind.CommonJS,

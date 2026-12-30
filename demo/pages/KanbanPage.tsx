@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
-  KanbanBoard,
+  DecafKanbanBoard,
   type KanbanCardTemplateContext,
   type KanbanConfig,
   type KanbanSelectionEvent,
@@ -66,7 +66,7 @@ const INITIAL_TASKS: DemoTask[] = [
 /**
  * @description Interactive demo of the controlled Kanban board.
  * @summary Resolves labels through the application translator at the page level
- * and passes them to {@link KanbanBoard} as plain strings. The page owns all
+ * and passes them to {@link DecafKanbanBoard} as plain strings. The page owns all
  * state — tasks, selection, read-only/disabled/loading/error flags and the
  * optional assignee filter — and applies every emitted move, reorder, selection,
  * edit, clear-selection, rejection and retry request to that state, keeping the
@@ -304,7 +304,7 @@ export function KanbanPage() {
       </div>
 
       <div className="kanban-page__board" data-testid="kanban-board">
-        <KanbanBoard
+        <DecafKanbanBoard
           items={tasks}
           config={config}
           selectedId={selectedId}

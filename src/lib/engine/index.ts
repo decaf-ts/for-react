@@ -1,6 +1,6 @@
 /**
  * @file Engine barrel.
- * @description Re-exports the rendering engine, form service, directives, providers,
+ * @description Re-exports the rendering engine, component registry, form service, providers,
  * constants, types and adapters that implement Decaf model-driven rendering in React.
  * @summary Single import point for the engine surface.
  */
@@ -17,16 +17,10 @@ export * from "./form-field-config.js";
 export * from "./form-context.js";
 export * from "./RgxFormService.js";
 export * from "./ValidatorFactory.js";
-export * from "./RgxEventHandler.js";
-export * from "./RgxComponentDirective.js";
-export * from "./RgxParentComponentDirective.js";
-export * from "./RgxRenderableComponentDirective.js";
-export * from "./RgxFormFieldDirective.js";
-export * from "./RgxFormDirective.js";
-export * from "./RgxPageDirective.js";
-export * from "./RgxModelPageDirective.js";
 export * from "./SessionRamAdapter.js";
 export * from "./helpers.js";
 export * from "./providers.js";
 export * from "./decorators.js";
-export * from "./DynamicModule.js";
+export * from "./uidecorators/index.js";
+export * from "./routes.js";
+export * from "../guards/index.js";
