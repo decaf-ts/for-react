@@ -69,7 +69,7 @@ describe("R33 documentation consistency", () => {
 
   it("leaves workdocs 5-HowToUse to R16 and reports any stale entry", () => {
     const howTo = read("workdocs", "5-HowToUse.md");
-    const report = read("workdocs", "ai/specs/features/demo-and-release-close/REPORT.md");
+    const report = readFileSync(join(specDir, "REPORT.md"), "utf8");
 
     expect(howTo).not.toContain("@uiw/react-codemirror");
     expect(report).toContain("DECISION FLAGGED FOR REVIEW");
