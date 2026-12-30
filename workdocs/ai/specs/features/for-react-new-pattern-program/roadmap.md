@@ -16,8 +16,8 @@ component, directive, service and module with its action: [inventory.md](invento
 
 | Row | Area | Delivers | Removes | Contract specs closed | Depends on | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| R00 | `repository-guidance` | `AGENTS.md`: folders, commands, gates, commit format, and a pointer to POLICY.md and the for-angular skills (AD-013) | - | - | - | pending |
-| R01 | `engine-core` | decoration readers and selection statics, registry, pure render tree, session, node handle, handler and event resolution, visibility, React binding, `src/lib/shared` | nothing (additive) | `ui-decorators`, `ui-decorators-fields`, `ui-decorators-modes`, `ui-decorators-child-instance`, `engine-selection`, `model-support`, `node-change-dispatch`, `base-directive-findelement`, `operation-visibility` | R00 | planned react-engine-core |
+| R00 | `repository-guidance` | `AGENTS.md`: folders, commands, gates, commit format, and a pointer to POLICY.md and the for-angular skills (AD-013) | - | - | - | done a985cd3 |
+| R01 | `engine-core` | decoration readers and selection statics, registry, pure render tree, session, node handle, handler and event resolution, visibility, React binding, `src/lib/shared` | nothing (additive) | `ui-decorators`, `ui-decorators-fields`, `ui-decorators-modes`, `ui-decorators-child-instance`, `engine-selection`, `model-support`, `node-change-dispatch`, `base-directive-findelement`, `operation-visibility` | R00 | done e2fdafa |
 | R02 | `services-i18n-storage` | media (scheme, `dcf-palette-dark`), menu, router and translate services, whole catalogs, pipes, storage, rest of the shared helpers, `useRgxBase` | `utils/window.ts` | - | R01 | done 5c94ed3 |
 | R03 | `forms` | form store owned by the session, validators, control kinds, `useRgxForm`, `useRgxField`, `useRgxSelectorField`, `useRgxParent` | nothing; the static form registry stays beside the new store until R13 | `form-display-elements`, `read-delete-no-form-group` | R01, R02 | done 5ef2421 |
 | R04 | `data-and-transactions` | repository, model and list hooks, event handler base, transaction pipeline, adapters, providers, service and repository injection as hooks | `RgxRepositoryDirective`, no-op `Dynamic`, `DecafAxiosHttpAdapter` | - | R03 | done d81d383 |
@@ -29,32 +29,32 @@ component, directive, service and module with its action: [inventory.md](invento
 | R10 | `form-elements-text` | label, field error, input, password, text area, pin, checkbox, radio, range | - | - | R03, R09 | done 3b2797e |
 | R11 | `form-elements-pickers` | select, multi select, multi input, date picker, time picker, file input, folder input | - | - | R10 | done 7507e58 |
 | R12 | `renderer` | `DecafRenderer` (`ngx-decaf-renderer`) and `useRgxRenderable`: model, tag and definition sources, record refresh, session ownership; proven with fixture components | nothing; the old renderers feed the old CRUD form until R13 | `renderer-update-read`, `render-hook` | R04, R06 | done ab18c18 |
-| R13 | `crud` | crud field, crud form, section, fieldset, crud wizard, add properties, file upload | `RgxSteppedForm`, `RgxComponentRenderer`, `RgxModelRenderer` (also used by the charts, the dashboard, the agent settings drawer and the demo), the legacy engine path and the static form registry | `child-model`, `crud-form-read-hook`, `multiple-fieldset-nesting`, `root-tag` | R11, R12 | pending |
-| R14 | `lists-and-tables` | list, list item, table, editable table, pagination, searchbar, filter | old versions | `list-model-handlers`, `list-row-mapper` | R13 | pending |
-| R15 | `routes-page-shell` | route decorators, `toReactRoutes` on `IonReactRouter` and `IonRouterOutlet`, `RgxGuard`, page, header, shell, menu, imenu, menu list, language and theme toggles, not found | - | `crud-route`, `page-component-selection`, `route-data-precedence`, `route-handlers`, `views-route`, `route-access-doc` | R14 | pending |
-| R16 | `lib-close` | final barrels, `registerDefaultComponents`, surface spec, `workdocs/5-HowToUse.md`, scan for leftovers of the old pattern | the seven `Rgx*Directive` classes with `RgxEventEmitter` (one inheritance chain, extended by no component), `DynamicModule`, any remaining old file or CSS in `src/lib` | - | R15 | pending |
+| R13 | `crud` | crud field, crud form, section, fieldset, crud wizard, add properties, file upload | `RgxSteppedForm`, `RgxComponentRenderer`, `RgxModelRenderer` (also used by the charts, the dashboard, the agent settings drawer and the demo), the legacy engine path and the static form registry | `child-model`, `crud-form-read-hook`, `multiple-fieldset-nesting`, `root-tag` | R11, R12 | done e199c17 |
+| R14 | `lists-and-tables` | list, list item, table, editable table, pagination, searchbar, filter | old versions | `list-model-handlers`, `list-row-mapper` | R13 | done e199c17 |
+| R15 | `routes-page-shell` | route decorators, `toReactRoutes` on `IonReactRouter` and `IonRouterOutlet`, `RgxGuard`, page, header, shell, menu, imenu, menu list, language and theme toggles, not found | - | `crud-route`, `page-component-selection`, `route-data-precedence`, `route-handlers`, `views-route`, `route-access-doc` | R14 | done e199c17 |
+| R16 | `lib-close` | final barrels, `registerDefaultComponents`, surface spec, `workdocs/5-HowToUse.md`, scan for leftovers of the old pattern | the seven `Rgx*Directive` classes with `RgxEventEmitter` (one inheritance chain, extended by no component), `DynamicModule`, any remaining old file or CSS in `src/lib` | - | R15 | done e199c17 |
 
 ## Rows - other folders of `src`
 
 | Row | Area | Delivers | Removes | Depends on | Status |
 | --- | --- | --- | --- | --- | --- |
-| R17 | `agent-removal` | nothing | `src/agent` (47 components), `./agent` and `./agent/styles.css` exports, its block in `scripts/bundle-styles.mjs`, `demo/pages/AgentPage.tsx` with its route, menu item and CSS import, `tests/integration/agent`, `tests/playwright/agent-*.spec.ts`, its README sections. Dependencies used only there: `ai`, `@ai-sdk/react`, `zustand`, `zod` (the row re-checks each before removing it) | R16 | pending |
-| R18 | `builders` | new entry `./builders`: dashboard builder and its catalog service, model builder and its structured definition helper | `RgxDashboard` and `DecafModelBuilder` from `src/lib` | R16 | pending |
-| R19 | `barcode` | barcode | - | R16 | pending |
-| R20 | `math` | math input, virtual keyboard | - | R16 | pending |
-| R21 | `code-editor` | code editor | - | R16 | pending |
-| R22 | `charts-echarts` | chart base, bar, line, pie, scatter, curve editor, presets, sanitize | - | R16 | pending |
-| R23 | `charts-apex` | new family: apex base and nine charts | - | R22 | pending |
-| R24 | `calendar` | calendar | - | R16 | pending |
-| R25 | `cron` | cron builder, cron selector field, without Ionic as in for-angular | `CronSelector`, the Ionic controls of the current cron components | R16 | pending |
-| R26 | `kanban` | board, column, card, render props | - | R16 | pending |
-| R27 | `scrum` | backlog, sprint board, sprint selector | - | R26 | pending |
-| R28 | `gantt` | gantt, task detail handler and model, render props | - | R16 | pending |
-| R29 | `storyboard` | tutorial, engine, serialization | - | R16 | pending |
-| R30 | `camera` | new entry `./camera` | - | R16 | pending |
-| R31 | `scanner` | new entry `./scanner` | - | R16 | pending |
-| R32 | `terminal` | new entry `./terminal`: approval, emulator, question, surface | - | R16 | pending |
-| R33 | `demo-and-release-close` | demo rebuilt on the new shell and routes, docs, clean-consumer check, archive of the program | old demo layouts and pages | every other row | pending |
+| R17 | `agent-removal` | nothing | `src/agent` (47 components), `./agent` and `./agent/styles.css` exports, its block in `scripts/bundle-styles.mjs`, `demo/pages/AgentPage.tsx` with its route, menu item and CSS import, `tests/integration/agent`, `tests/playwright/agent-*.spec.ts`, its README sections. Dependencies used only there: `ai`, `@ai-sdk/react`, `zustand`, `zod` (the row re-checks each before removing it) | R16 | done e199c17 |
+| R18 | `builders` | new entry `./builders`: dashboard builder and its catalog service, model builder and its structured definition helper | `RgxDashboard` and `DecafModelBuilder` from `src/lib` | R16 | excluded - owner decision out of program |
+| R19 | `barcode` | barcode | - | R16 | done e199c17 |
+| R20 | `math` | math input, virtual keyboard | - | R16 | done e199c17 |
+| R21 | `code-editor` | code editor | - | R16 | done e199c17 |
+| R22 | `charts-echarts` | chart base, bar, line, pie, scatter, curve editor, presets, sanitize | - | R16 | done e199c17 |
+| R23 | `charts-apex` | new family: apex base and nine charts | - | R22 | done e199c17 |
+| R24 | `calendar` | calendar | - | R16 | done e199c17 |
+| R25 | `cron` | cron builder, cron selector field, without Ionic as in for-angular | `CronSelector`, the Ionic controls of the current cron components | R16 | done e199c17 |
+| R26 | `kanban` | board, column, card, render props | - | R16 | done e199c17 |
+| R27 | `scrum` | backlog, sprint board, sprint selector | - | R26 | done e199c17 |
+| R28 | `gantt` | gantt, task detail handler and model, render props | - | R16 | done e199c17 |
+| R29 | `storyboard` | tutorial, engine, serialization | - | R16 | done e199c17 |
+| R30 | `camera` | new entry `./camera` | - | R16 | done e199c17 |
+| R31 | `scanner` | new entry `./scanner` | - | R16 | done e199c17 |
+| R32 | `terminal` | new entry `./terminal`: approval, emulator, question, surface | - | R16 | done e199c17 |
+| R33 | `demo-and-release-close` | demo rebuilt on the new shell and routes, docs, clean-consumer check, archive of the program | old demo layouts and pages | every other row | done e199c17 |
 
 All 25 contract specs of for-angular are closed by exactly one row. Two files have a part that waits for a later row: the route
 case of `model-support` ("expands list-only models to CRUD routes") is added by R15, and the enabling and disabling of the
@@ -98,3 +98,9 @@ The plan of R01 was approved on the same day; its `checks.md` is written and the
 `src/diagrams` is the graph editor and nothing else, so the whole folder, the `./diagrams` export and their specs stay as they
 are (AD-010, W8). The only part of the for-angular `src/diagrams` that is not the editor is the helper
 `structured-output.ts`. In for-react the model builder imports it, so it goes with the model builder in R18.
+
+R18 (`builders`) is excluded from the program by owner decision: `src/builders/**`, the `RgxDashboard` / `DecafModelBuilder`
+migration and the builder demo page rebuild stay as they are (the components remain in `src/lib` and `./builders` is not
+exported). The for-angular page-feature ports (`access`, `feature-flags`, `form-elements`, `handler-forms`,
+`user-request`, `model/:modelName`, `layout-replica`, `category`, `ram/seed.ts`, `handlers/**`, `graph`/`diagrams`
+pages and the menu footer component) are deferred by owner decision.
