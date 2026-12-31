@@ -2609,6 +2609,14 @@
       background-color: color-mix(in oklab, var(--color-gray-900) 10%, transparent);
     }
   }
+  .bg-gray-900\/40 {
+    background-color: rgba(16, 24, 40, 0.4);
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-gray-900\/40 {
+      background-color: color-mix(in oklab, var(--color-gray-900) 40%, transparent);
+    }
+  }
   .bg-gray-900\/50 {
     background-color: rgba(16, 24, 40, 0.5019607843);
   }

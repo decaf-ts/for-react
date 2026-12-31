@@ -2612,6 +2612,14 @@
       background-color: color-mix(in oklab, var(--color-gray-900) 10%, transparent);
     }
   }
+  .bg-gray-900\/40 {
+    background-color: rgba(16, 24, 40, 0.4);
+  }
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-gray-900\/40 {
+      background-color: color-mix(in oklab, var(--color-gray-900) 40%, transparent);
+    }
+  }
   .bg-gray-900\/50 {
     background-color: rgba(16, 24, 40, 0.5019607843);
   }
@@ -11266,6 +11274,12 @@ html[data-dcf-palette-transition]::view-transition {
       background-color: color-mix(in oklab, var(--color-gray-900) 10%, transparent);
     }
   }
+  .bg-gray-900\/40 {
+    background-color: color-mix(in srgb, oklch(21% 0.034 264.665) 40%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-gray-900) 40%, transparent);
+    }
+  }
   .bg-gray-900\/50 {
     background-color: color-mix(in srgb, oklch(21% 0.034 264.665) 50%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
@@ -16875,12 +16889,10 @@ ion-popover.dcf-select-popover {
  * Enter/leave transitions of the alert block, ported from the for-angular
  * `alert.component.scss`. `DecafAlert` adds `.dcf-alert-enter` while shown and
  * `.dcf-alert-leave` while closing, then unmounts on `animationend` or the 200 ms
- * fallback. Reduced-motion visitors get no animation.
+ * fallback. Reduced-motion visitors get no animation. The Angular host `display: block`
+ * rule is intentionally not ported: the React root itself carries the `dcf-alert flex`
+ * theme classes, so a display rule here would override the card flex layout.
  */
-/* Host `display: block` of the for-angular `alert.component.scss`. */
-.dcf-alert {
-  display: block;
-}
 
 @keyframes dcf-alert-in {
   from {
@@ -17317,8 +17329,9 @@ ion-popover.dcf-select-popover {
  * no custom element host, so `:host` keys on the `.dcf-empty-state` card marker, the icon on
  * `.dcf-empty-state .dcf-icon-root`, and the action button wrapper on `.dcf-empty-state-action`.
  */
+/* Angular host `display: block` is omitted: the React root is the Card itself and
+   already carries the theme `flex flex-col` layout, which a display rule would override. */
 .dcf-empty-state {
-  display: block;
   text-align: center;
 }
 
@@ -17357,10 +17370,9 @@ ion-popover.dcf-select-popover {
   align-items: center;
 }
 
-.dcf-fieldset-loading > [role="status"] {
-  width: 30px;
-  height: 30px;
-}
+/* No `> [role="status"]` sizing rule: the current Angular template renders a
+   `<ngx-decaf-skeleton lines="3">` here, so the old 30px spinner sizing would collapse the
+   skeleton root (which also carries role="status") and contradict `w-full max-w-sm`. */
 
 .dcf-fieldset-read-item {
   border: 1px solid var(--dcf-color-gray-3);
@@ -17922,6 +17934,7 @@ button.dcf-icon-root {
   text-decoration: none;
   color: inherit;
   font: inherit;
+  line-height: 0;
 }
 
 button.dcf-icon-root:disabled {
@@ -18513,8 +18526,9 @@ ion-reorder-group {
  * this sheet only carries the layout rules utilities cannot express cleanly and the
  * grid-template-rows fallback animation support for non-Tailwind contexts.
  */
+/* Angular's `.dcf-menu-panel` sheet only sets containment; the host `display: block` must
+   not override the theme panel's `flex flex-col` layout on the React root. */
 .dcf-menu-panel {
-  display: block;
   contain: layout style;
 }
 
@@ -18744,6 +18758,11 @@ ion-reorder-group {
  * Rules ported from the for-angular `spinner.component.scss`: the svg fills its wrapper as a
  * block and the dots variant staggers its three circles.
  */
+/* Angular `:host` sets line-height 0 so the inline-flex status wrapper does not add a line box. */
+.dcf-spinner {
+  line-height: 0;
+}
+
 .dcf-spinner-svg {
   display: block;
 }
