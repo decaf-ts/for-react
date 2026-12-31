@@ -42,6 +42,8 @@ export interface DecafTabProps {
   handler?: (index: number, item: ITabItem) => void;
   /** @description Called once per selection change with the activated index and item. */
   onTabChange?: (event: { index: number; item: ITabItem }) => void;
+  /** @description Optional accessible name for the tab list, translated like tab titles; omitted renders no `aria-label`. */
+  ariaLabel?: string;
   /** @description Renders one panel per item when given; otherwise projected children stay mounted. */
   renderPanel?: (item: ITabItem, index: number) => React.ReactNode;
   /** @description Optional locale identifier. */
@@ -80,6 +82,7 @@ export function DecafTab({
   mode = "default",
   handler,
   onTabChange,
+  ariaLabel,
   renderPanel,
   locale,
   children,
@@ -185,6 +188,7 @@ export function DecafTab({
       <div
         className={resolvedTheme.tabList(position, mode)}
         role="tablist"
+        aria-label={ariaLabel ? translate(ariaLabel) : undefined}
         aria-orientation={position === "left" ? "vertical" : "horizontal"}
       >
         {items.map((item, index) => (

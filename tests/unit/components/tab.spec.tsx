@@ -149,6 +149,18 @@ describe("DecafTab", () => {
     expect(root.classList.contains("extra-class")).toBe(true);
   });
 
+  it("renders the translated ariaLabel on the tablist only when set", () => {
+    const translate = new RgxTranslateService("en", "en");
+    const view = renderTab({ items: [{ title: "One" }], ariaLabel: "settings.tabs" }, { translate });
+    expect(
+      view.container.querySelector('[role="tablist"]')?.getAttribute("aria-label")
+    ).toBe("settings.tabs");
+    view.rerender({ items: [{ title: "One" }] });
+    expect(
+      view.container.querySelector('[role="tablist"]')?.hasAttribute("aria-label")
+    ).toBe(false);
+  });
+
   it("renders the ARIA tablist tab and panel contract", () => {
     const { container } = renderTab({ items: ITEMS });
     const tabList = container.querySelector('[role="tablist"]') as HTMLElement;

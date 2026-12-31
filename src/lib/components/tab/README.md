@@ -22,6 +22,7 @@ selected panel follows the active tab.
   activeIndex={active}           // default 0
   onActiveIndexChange={setActive}
   onTabChange={({ index, item }) => handle(index, item)}
+  ariaLabel="settings.tabs"      // tablist accessible name, translated like tab titles; omitted renders no aria-label
   handler={(index, item) => handleHandler(index, item)}
   position="top"                 // 'top' | 'left'
   mode="default"                 // 'default' | 'toggle' | 'button'
@@ -43,8 +44,9 @@ selected panel follows the active tab.
 
 ## Behavior contracts
 
-- The tablist carries `role="tablist"`, `tabTheme.tabList(position, mode)` and
-  `aria-orientation="vertical"` for `left` (`horizontal` otherwise).
+- The tablist carries `role="tablist"`, `tabTheme.tabList(position, mode)`,
+  `aria-orientation="vertical"` for `left` (`horizontal` otherwise) and `aria-label` when
+  `ariaLabel` is set (resolved through the active translator like tab titles).
 - Every item is one `button[type="button"][role="tab"]` with `aria-selected`, `aria-disabled`
   only when disabled, roving `tabindex` (`0` on the focused or selected tab), native `disabled`
   and the tab classes.
