@@ -207,6 +207,9 @@
     "processing": "A processar {0}..."
   },
   "component": {
+    "skeleton": {
+      "loading": "Carregando..."
+    },
     "add_properties": {
       "prop_name": "Nome da propriedade",
       "prop_value": "Valor da propriedade",

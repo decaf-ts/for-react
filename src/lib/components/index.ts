@@ -125,6 +125,8 @@ export * from "./pagination/theme.js";
 export * from "./searchbar/DecafSearchbar.js";
 export * from "./searchbar/theme.js";
 export * from "./section/DecafSection.js";
+export * from "./skeleton/DecafSkeleton.js";
+export * from "./skeleton/theme.js";
 export * from "./section/theme.js";
 export * from "./spinner/DecafSpinner.js";
 export * from "./spinner/theme.js";

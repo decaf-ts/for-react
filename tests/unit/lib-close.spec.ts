@@ -260,15 +260,15 @@ describe("R16 lib-close", () => {
     RgxComponentRegistry.clear();
     registerDefaultComponents();
     const first = RgxRenderingEngine.components();
-    expect(first).toHaveLength(68);
+    expect(first).toHaveLength(69);
     const tags = first.map((entry) => entry.tag).sort();
-    expect(new Set(tags).size).toBe(68);
+    expect(new Set(tags).size).toBe(69);
     const fields = first
       .filter((entry) => entry.kind === "field")
       .map((entry) => entry.tag)
       .sort();
     expect(fields).toEqual([...FIELD_TAGS].sort());
-    expect(first.filter((entry) => entry.kind === "display")).toHaveLength(52);
+    expect(first.filter((entry) => entry.kind === "display")).toHaveLength(53);
     for (const tag of UNREGISTERED_TAGS) {
       expect([tag, RgxComponentRegistry.get(tag)]).toEqual([tag, undefined]);
     }

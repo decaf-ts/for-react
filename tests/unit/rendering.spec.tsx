@@ -133,6 +133,7 @@ describe("dynamic model rendering", () => {
       "ngx-decaf-progress",
       "ngx-decaf-searchbar",
       "ngx-decaf-section",
+      "ngx-decaf-skeleton",
       "ngx-decaf-spinner",
       "ngx-decaf-tab",
       "ngx-decaf-table",
