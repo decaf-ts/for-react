@@ -208,7 +208,7 @@ RUN2: DONE
   the `dcf-palette-dark` branch (light off, dark on, `enableDarkMode={false}` keeps it off) and
   `className`.
 
-### Phase 2 continued — dialog family (`6c6576e`, `03e8142`-style stack rebuild `1908b84`)
+### Phase 2 continued — dialog family (`6c6576e`, theme stack rebuild `1908b84`)
 
 - **dialog** (`src/lib/components/dialog/`): ported `DecafDialog` with `theme.ts` (class strings
   byte-identical to for-angular), `dialog-layer-stack.ts`, `dialog-resize.ts`, story, README and
