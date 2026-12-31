@@ -43,7 +43,10 @@ function loadReference(relativePath: string, commit: string = PINNED_COMMIT): Re
 
 describe("R09 overlays theme parity", () => {
   it("matches every R09 theme constant to the for-angular reference", () => {
-    const modal = loadReference("src/lib/components/modal/theme.ts");
+    const modal = loadReference(
+      "src/lib/components/modal/theme.ts",
+      REVISED_COMMIT
+    );
     expect(modalTheme).toEqual(modal["modalTheme"]);
     expect(modalConfirmTheme).toEqual(modal["modalConfirmTheme"]);
 

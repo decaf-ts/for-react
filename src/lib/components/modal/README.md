@@ -28,6 +28,7 @@ The folder also ships `modal.helpers.ts` (`presentModal`, `presentModalConfirm`,
   fullscreen={false}
   expandable={false}
   lightBox={false}
+  blank={false}                         // content over the backdrop, no panel surface/padding
   headerTransparent={false}
   headerBackground="transparent"
   showHeader

@@ -224,6 +224,7 @@ describe("DecafModal", () => {
     expect(el.classList.contains("dcf-modal-no-borders")).toBe(false);
     expect(el.classList.contains("dcf-modal-expand")).toBe(false);
     expect(el.classList.contains("dcf-modal-lightbox")).toBe(false);
+    expect(el.classList.contains("dcf-modal-blank")).toBe(false);
     expect(el.classList.contains("dcf-modal-header-transparent")).toBe(false);
     expect(el.classList.contains("dcf-modal-no-header")).toBe(false);
     expect(el.classList.contains("dcf-palette-dark")).toBe(false);
@@ -583,6 +584,86 @@ describe("DecafModal", () => {
         "p-0!"
       )
     ).toBe(true);
+  });
+
+  it("renders the blank panel mode without surface, border, cap or padding", async () => {
+    const { ion, mountBody, rerender } = renderModal({
+      uid: "modal-blank",
+      title: "Blank",
+      inlineContent: "Blank body",
+      showCloseButton: true,
+      expandable: true,
+    });
+    await mountBody();
+    const host = () => ion();
+    const panel = () =>
+      document.querySelector('[role="dialog"]') as HTMLElement;
+    const panelBody = () =>
+      elementWithClasses(document.body, modalTheme.panelBodyBlank) as HTMLElement;
+
+    expect(host().classList.contains("dcf-modal-blank")).toBe(false);
+    rerender({
+      uid: "modal-blank",
+      title: "Blank",
+      inlineContent: "Blank body",
+      showCloseButton: true,
+      expandable: true,
+      blank: true,
+    });
+    expect(host().classList.contains("dcf-modal-blank")).toBe(true);
+    expect(
+      elementWithClasses(document.body, modalTheme.centerBlank)
+    ).toBeTruthy();
+    expect(panel()).toBeTruthy();
+    for (const token of classTokens(modalTheme.panelBlank)) {
+      expect(panel().classList.contains(token)).toBe(true);
+    }
+    expect(panel().classList.contains("bg-white")).toBe(false);
+    expect(panel().classList.contains("rounded-lg")).toBe(false);
+    expect(panel().classList.contains("max-h-[85vh]")).toBe(false);
+    expect(panelBody()).toBeTruthy();
+    expect(panelBody().classList.contains("p-6")).toBe(false);
+    for (const selector of [
+      '[role="dialog"]',
+      '[role="dialog"] .dcf-modal-header-borderless',
+      '[role="dialog"] .dcf-modal-body-center',
+    ]) {
+      expect(document.body.querySelector(selector)).toBeTruthy();
+    }
+    const header = document.body.querySelector(
+      ".dcf-modal-panel-header"
+    ) as HTMLElement;
+    expect(header.className).toContain("absolute");
+    expect(header.className).toContain("top-2");
+    expect(header.className).toContain("right-2");
+    const title = document.body.querySelector(
+      `#modal-blank-title`
+    ) as HTMLElement;
+    expect(title.className).toContain("rounded-lg");
+    expect(title.className).toContain("px-3");
+    const close = document.body.querySelector(
+      ".dcf-button-close"
+    ) as HTMLElement;
+    expect(close.className).toContain("shadow-theme-xs!");
+    const expandIcon = document.body.querySelector(
+      ".dcf-button-expand svg"
+    );
+    expect(expandIcon?.getAttribute("style") ?? "").toContain(
+      "--dcf-color-light"
+    );
+
+    rerender({
+      uid: "modal-blank",
+      title: "Blank",
+      inlineContent: "Blank body",
+      showCloseButton: true,
+      expandable: true,
+      blank: false,
+    });
+    expect(host().classList.contains("dcf-modal-blank")).toBe(false);
+    expect(panel().classList.contains("bg-white")).toBe(true);
+    expect(panel().classList.contains("rounded-lg")).toBe(true);
+    expect(panel().classList.contains("max-h-[85vh]")).toBe(true);
   });
 
   it("renders inline content before or after the main content and children after", async () => {

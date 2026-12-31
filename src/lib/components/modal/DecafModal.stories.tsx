@@ -1,8 +1,8 @@
 /**
  * @module stories/modal
  * @description Storybook stories for `DecafModal` in the CSF3 meta pattern.
- * @summary Covers the default open modal, expandable and fullscreen variants, lightbox and
- * transparent header variants, the loading state, dark mode and a theme override.
+ * @summary Covers the default open modal, expandable and fullscreen variants, lightbox, blank
+ * and transparent header variants, the loading state, dark mode and a theme override.
  */
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
@@ -23,6 +23,7 @@ const meta = {
     fullscreen: false,
     expandable: false,
     lightBox: false,
+    blank: false,
     headerTransparent: false,
     headerBackground: "transparent",
     showHeader: true,
@@ -68,6 +69,18 @@ export const LightBox: Story = {
     headerBackground: "primary",
     title: "Lightbox title",
     inlineContent: "<p>Lightbox content with a floating header.</p>",
+  },
+};
+
+/** @description Blank fullscreen lightbox: content over the backdrop without a panel surface. */
+export const Blank: Story = {
+  name: "Blank",
+  args: {
+    lightBox: true,
+    fullscreen: true,
+    blank: true,
+    title: "",
+    inlineContent: '<img src="assets/icons/icon-512.webp" alt="" />',
   },
 };
 

@@ -141,6 +141,8 @@ export interface DecafModalProps {
   expandable?: boolean;
   /** @description Lightbox presentation flag; default `false`. */
   lightBox?: boolean;
+  /** @description Blank mode: content over the backdrop with no panel surface, border, shadow, rounding, height cap or padding; default `false`. */
+  blank?: boolean;
   /** @description Transparent floating header flag; default `false`. */
   headerTransparent?: boolean;
   /** @description Header background Ionic color; default `transparent`. */
@@ -301,6 +303,7 @@ export function DecafModal(props: DecafModalProps): React.ReactElement {
     fullscreen = false,
     expandable = false,
     lightBox = false,
+    blank = false,
     headerTransparent = false,
     headerBackground = "transparent",
     showHeader = true,
@@ -392,12 +395,13 @@ export function DecafModal(props: DecafModalProps): React.ReactElement {
         headerBackground
       ) ||
       headerTransparent ||
-      lightBox
+      lightBox ||
+      blank
     ) {
       return "light";
     }
     return "dark";
-  }, [headerBackground, headerTransparent, lightBox]);
+  }, [headerBackground, headerTransparent, lightBox, blank]);
   const iconColorRef = useRef(iconColor);
   iconColorRef.current = iconColor;
 
@@ -756,6 +760,7 @@ export function DecafModal(props: DecafModalProps): React.ReactElement {
     !borders ? "dcf-modal-no-borders" : "",
     expanded ? "dcf-fullscreen-expanded" : "",
     lightBox ? "dcf-modal-lightbox" : "",
+    blank ? "dcf-modal-blank" : "",
     expandable ? "dcf-modal-expand" : "",
     !showHeader ? "dcf-modal-no-header" : "",
     headerTransparent ? "dcf-modal-header-transparent" : "",
@@ -768,12 +773,14 @@ export function DecafModal(props: DecafModalProps): React.ReactElement {
 
   const headerClasses = [
     resolvedTheme.panelHeader,
-    !title.length || !borders || headerTransparent || lightBox
+    !title.length || !borders || headerTransparent || lightBox || blank
       ? "dcf-modal-header-borderless"
       : "",
     lightBox ? "dcf-modal-header-solid" : "",
-    lightBox || headerTransparent
-      ? "absolute -top-[21px] left-0 right-[-15px] z-10 flex justify-between border-0! bg-transparent! p-0!"
+    lightBox || headerTransparent || blank
+      ? blank
+        ? "absolute top-2 right-2 z-10 flex justify-between border-0! bg-transparent! p-0!"
+        : "absolute -top-[21px] left-0 right-[-15px] z-10 flex justify-between border-0! bg-transparent! p-0!"
       : "",
   ]
     .filter(Boolean)
@@ -782,7 +789,7 @@ export function DecafModal(props: DecafModalProps): React.ReactElement {
 
   const titleClasses = [
     resolvedTheme.panelTitle,
-    lightBox || headerTransparent
+    lightBox || headerTransparent || blank
       ? "rounded-lg bg-gray-200 px-3 py-1.5 text-gray-900! dark:bg-gray-800 dark:text-white!"
       : "",
   ]
@@ -791,12 +798,14 @@ export function DecafModal(props: DecafModalProps): React.ReactElement {
     .trim();
 
   const panelBodyClasses = [
-    resolvedTheme.panelBody,
-    lightBox || (headerTransparent && !title.length)
-      ? "p-0!"
-      : headerTransparent
-        ? "pt-10!"
-        : "",
+    blank ? resolvedTheme.panelBodyBlank : resolvedTheme.panelBody,
+    blank
+      ? ""
+      : lightBox || (headerTransparent && !title.length)
+        ? "p-0!"
+        : headerTransparent
+          ? "pt-10!"
+          : "",
   ]
     .filter(Boolean)
     .join(" ")
@@ -805,23 +814,24 @@ export function DecafModal(props: DecafModalProps): React.ReactElement {
   const bodyClasses = [
     resolvedTheme.body,
     title.length ? "dcf-has-title" : "",
-    lightBox ? "dcf-modal-body-center" : "",
+    lightBox || blank ? "dcf-modal-body-center" : "",
+    blank ? "flex-1" : "",
   ]
     .filter(Boolean)
     .join(" ")
     .trim();
 
   const panelClasses = [
-    resolvedTheme.panel,
+    blank ? resolvedTheme.panelBlank : resolvedTheme.panel,
     lightBox || headerTransparent ? "border-0! overflow-visible!" : "",
-    lightBox ? "dcf-modal-panel-transparent" : "",
+    lightBox && !blank ? "dcf-modal-panel-transparent" : "",
   ]
     .filter(Boolean)
     .join(" ")
     .trim();
 
   const closeExtraClass =
-    lightBox || headerTransparent
+    lightBox || headerTransparent || blank
       ? "bg-gray-200! dark:bg-gray-700! dark:text-gray-100! h-(--dcf-control-height)! w-(--dcf-control-height)! p-0! rounded-lg! shadow-theme-xs!"
       : "";
 
@@ -838,7 +848,7 @@ export function DecafModal(props: DecafModalProps): React.ReactElement {
       onWillDismiss={handleWillDismiss as never}
       onDidDismiss={handleDidDismiss as never}
     >
-      <div className={resolvedTheme.center}>
+      <div className={blank ? resolvedTheme.centerBlank : resolvedTheme.center}>
         <section
           className={panelClasses}
           role="dialog"
@@ -849,9 +859,10 @@ export function DecafModal(props: DecafModalProps): React.ReactElement {
             <div
               className={headerClasses}
               style={{
-                backgroundColor: lightBox
-                  ? `var(--ion-color-${headerBackground})`
-                  : "transparent",
+                backgroundColor:
+                  lightBox && !blank
+                    ? `var(--ion-color-${headerBackground})`
+                    : "transparent",
               }}
             >
               {title.length ? (
