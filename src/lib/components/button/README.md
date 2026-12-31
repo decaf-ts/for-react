@@ -66,6 +66,9 @@ button semantics, disabled behavior, click callback and accessibility inputs rem
 - Theme override: `theme={{ size: { large: "px-8 py-4" }, color: { primary: { solid: "bg-primary-600" } } }}`
   is merged one level deep over `buttonTheme` by `mergeTheme`.
 - Disabled buttons never call `onClick`.
+- The engine passes a `node` handle to routed buttons: an enabled click calls `node.handleClick`
+  when the node exposes one (`@uionclick`), otherwise emits the `clickEvent` output through
+  `node.emit`; disabled clicks only prevent the default action.
 - `elementClass` combines base/expand/flex/shape/weight/size/`color[fill]`/interaction plus
   `className`; a `round` button keeps the shape slot's box and ignores `size`.
 - In forced-colors mode, keyboard focus uses a solid `Highlight` outline. Heights come from

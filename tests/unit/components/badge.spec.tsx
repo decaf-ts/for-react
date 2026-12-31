@@ -37,23 +37,25 @@ function renderBadge(props: DecafBadgeProps = {}) {
 }
 
 describe("DecafBadge", () => {
-  it("renders a span with the light primary default classes and appends className", () => {
+  it("renders a className wrapper around the badge span with the light primary default classes", () => {
     const { container } = renderBadge({ className: "shrink-0 tabular-nums", children: "Active" });
+    const wrapper = container.firstElementChild as HTMLDivElement;
     const spans = container.querySelectorAll("span");
     const badge = container.querySelector("span") as HTMLSpanElement;
+    expect(wrapper.tagName).toBe("DIV");
+    expect(wrapper.className).toBe("shrink-0 tabular-nums");
     expect(spans).toHaveLength(1);
+    expect(badge.parentElement).toBe(wrapper);
     expect(badge.textContent).toBe("Active");
     for (const token of [
       ...badgeTheme.base.split(/\s+/).filter(Boolean),
       ...badgeTheme.shape.circled.split(/\s+/).filter(Boolean),
       ...badgeTheme.size.default.split(/\s+/).filter(Boolean),
       ...badgeTheme.color.light.primary.split(/\s+/).filter(Boolean),
-      "shrink-0",
-      "tabular-nums",
     ]) {
       expect(badge.classList.contains(token)).toBe(true);
     }
-    expect(Array.from(badge.classList).slice(-1)[0]).toBe("tabular-nums");
+    expect(badge.classList.contains("shrink-0")).toBe(false);
   });
 
   it("omits aria-live unless ariaLive is set", () => {

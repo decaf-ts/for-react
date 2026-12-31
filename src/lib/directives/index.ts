@@ -14,3 +14,6 @@ export * from "./tooltip/config.js";
 export * from "./tooltip/DecafTooltip.js";
 export * from "./visible-when/config.js";
 export * from "./visible-when/DecafVisibleWhen.js";
+export * from "./virtual-for/config.js";
+export * from "./virtual-for/virtual-list.js";
+export * from "./virtual-for/DecafVirtualFor.js";

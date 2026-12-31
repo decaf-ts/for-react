@@ -21,7 +21,7 @@ Pure presentational: all styling comes from the computed Tailwind class string i
   ariaLive="polite"    // optional: 'off' | 'polite' | 'assertive'
   startIcon="check"    // Tabler icon name or inline <svg>; optional
   endIcon="check"      // Tabler icon name or inline <svg>; optional
-  className="shrink-0" // appended after generated classes
+  className="shrink-0" // applied to the wrapper div around the badge span
   content="Active"     // replaces children when set
 >
   Active
@@ -31,7 +31,9 @@ Pure presentational: all styling comes from the computed Tailwind class string i
 - `BadgeColor` is the subset `primary | success | error | warning | info | light | dark`
   (`Extract` of `ElementColor`).
 - `content` replaces `children` when set.
-- `className` is appended after the generated classes; there are no user interaction outputs.
+- `className` is applied to the wrapper `<div>` around the badge `<span>`, mirroring the
+  for-angular template; the span itself carries only the generated classes. There are no user
+  interaction outputs.
 - `handlers` and `events` are contract-only registries kept for for-angular parity (the rendering
   engine writes them); the reference template does not render or invoke them.
 - `ariaLive` optionally sets `aria-live` on the rendered span; when omitted the attribute stays
@@ -39,8 +41,8 @@ Pure presentational: all styling comes from the computed Tailwind class string i
 
 ### Behavior contracts
 
-- Renders one `<span>` carrying `badgeTheme.base`, `shape[shape]`, `size[size]`,
-  `color[fill][color]` and `className`.
+- Renders a wrapper `<div>` carrying `className` around one `<span>` carrying `badgeTheme.base`,
+  `shape[shape]`, `size[size]` and `color[fill][color]`.
 - Icons render only when non-empty, before/after the label. A registered Tabler icon name
   renders through `DecafIcon` with `size="small"`; inline `<svg` markup passes
   `sanitizeHtmlContent` before `dangerouslySetInnerHTML`, so hostile markup is stripped.

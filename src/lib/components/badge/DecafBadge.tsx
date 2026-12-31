@@ -121,35 +121,36 @@ export function DecafBadge({
     resolvedTheme.shape[shape],
     resolvedTheme.size[size],
     resolvedTheme.color[fill][color],
-    className,
   ]
     .filter(Boolean)
     .join(" ")
     .trim();
 
   return (
-    <span className={elementClass} aria-live={ariaLive}>
-      {startIconView.inline ? (
-        <span
-          className="mr-1"
-          dangerouslySetInnerHTML={{
-            __html: sanitizeHtmlContent(startIconView.inline),
-          }}
-        />
-      ) : startIconView.name ? (
-        <DecafIcon name={startIconView.name} size="small" className="mr-1" />
-      ) : null}
-      {content ? content : children}
-      {endIconView.inline ? (
-        <span
-          className="ml-1"
-          dangerouslySetInnerHTML={{
-            __html: sanitizeHtmlContent(endIconView.inline),
-          }}
-        />
-      ) : endIconView.name ? (
-        <DecafIcon name={endIconView.name} size="small" className="ml-1" />
-      ) : null}
-    </span>
+    <div className={className}>
+      <span className={elementClass} aria-live={ariaLive}>
+        {startIconView.inline ? (
+          <span
+            className="mr-1"
+            dangerouslySetInnerHTML={{
+              __html: sanitizeHtmlContent(startIconView.inline),
+            }}
+          />
+        ) : startIconView.name ? (
+          <DecafIcon name={startIconView.name} size="small" className="mr-1" />
+        ) : null}
+        {content ? content : children}
+        {endIconView.inline ? (
+          <span
+            className="ml-1"
+            dangerouslySetInnerHTML={{
+              __html: sanitizeHtmlContent(endIconView.inline),
+            }}
+          />
+        ) : endIconView.name ? (
+          <DecafIcon name={endIconView.name} size="small" className="ml-1" />
+        ) : null}
+      </span>
+    </div>
   );
 }

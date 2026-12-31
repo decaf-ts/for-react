@@ -143,6 +143,30 @@ describe("DecafButton", () => {
     expect(disabledClick).not.toHaveBeenCalled();
   });
 
+  it("dispatches node.handleClick when present, else node.emit clickEvent, and skips both when disabled", () => {
+    const handleClick = jest.fn();
+    const emit = jest.fn();
+    const { container, rerender } = renderButton({
+      node: { handleClick, emit } as never,
+      children: "Run",
+    });
+    fireEvent.click(container.querySelector("button") as HTMLButtonElement);
+    expect(handleClick).toHaveBeenCalledTimes(1);
+    expect(emit).not.toHaveBeenCalled();
+
+    const fallbackEmit = jest.fn();
+    rerender({ node: { emit: fallbackEmit } as never, children: "Run" });
+    fireEvent.click(container.querySelector("button") as HTMLButtonElement);
+    expect(fallbackEmit).toHaveBeenCalledWith("clickEvent", expect.anything());
+
+    handleClick.mockClear();
+    fallbackEmit.mockClear();
+    rerender({ node: { handleClick, emit: fallbackEmit } as never, disabled: true, children: "Run" });
+    fireEvent.click(container.querySelector("button") as HTMLButtonElement);
+    expect(handleClick).not.toHaveBeenCalled();
+    expect(fallbackEmit).not.toHaveBeenCalled();
+  });
+
   it("blocks a disabled anchor dropping href aria-disabled tabindex and the click", () => {
     const onClick = jest.fn();
     const { container } = renderButton({

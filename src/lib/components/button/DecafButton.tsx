@@ -6,6 +6,7 @@
  */
 import React from "react";
 import { useTranslate } from "../../services/RgxContext.js";
+import type { IRgxNode } from "../../engine/interfaces.js";
 import { safeHref, sanitizeHtmlContent } from "../../pipes/safe-html.js";
 import { mergeTheme, type ThemeOverride } from "../../utils/helpers.js";
 import type {
@@ -101,6 +102,8 @@ export interface DecafButtonProps {
   theme?: ThemeOverride<IButtonTheme>;
   /** @description Button content rendered when `label` is not set. */
   children?: React.ReactNode;
+  /** @description Optional engine node handle that receives the `handleClick` event and `clickEvent` output. */
+  node?: IRgxNode;
   /** @description Emits native click events from enabled buttons. */
   onClick?: (
     event: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>
@@ -189,6 +192,7 @@ export function DecafButton({
   unstyled = false,
   theme,
   children,
+  node,
   onClick,
 }: DecafButtonProps): React.ReactElement {
   const translate = useTranslate();
@@ -208,12 +212,14 @@ export function DecafButton({
     if (unstyled) return className.trim();
     // A round button is always the default square; the shape slot carries its whole box.
     const sizeClass = shape === "round" ? "" : resolvedTheme.size[size];
-    const shapeClass = resolvedTheme.shape[shape === "round" ? "round" : "default"];
+    const shapeClass =
+      resolvedTheme.shape[shape === "round" ? "round" : "default"];
     const expandClass = resolvedTheme.expand[expand];
     const flexClass = resolvedTheme.flex[flex];
     const weightClass = resolvedTheme.weight[strong ? "bold" : "regular"];
     const variant = resolvedTheme.color[color][fill];
-    const interaction = resolvedTheme.interaction[disabled ? "disabled" : "enabled"];
+    const interaction =
+      resolvedTheme.interaction[disabled ? "disabled" : "enabled"];
     return `${resolvedTheme.base} ${expandClass} ${flexClass} ${shapeClass} ${weightClass} ${sizeClass} ${variant} ${interaction} ${className}`.trim();
   })();
 
@@ -223,6 +229,11 @@ export function DecafButton({
     if (disabled) {
       event.preventDefault();
       return;
+    }
+    if (node?.handleClick) {
+      void node.handleClick(event);
+    } else {
+      node?.emit("clickEvent", event);
     }
     onClick?.(event);
   };
@@ -246,7 +257,7 @@ export function DecafButton({
   );
 
   if (isAnchor) {
-    const safeTarget = disabled ? undefined : safeHref(href) ?? undefined;
+    const safeTarget = disabled ? undefined : (safeHref(href) ?? undefined);
     return (
       <a
         className={elementClass}
