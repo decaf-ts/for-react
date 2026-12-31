@@ -6,8 +6,8 @@
  * the `ion-loading` contract — `spinner`, `message`, `duration`, `showBackdrop`,
  * `backdropDismiss`, `translucent`, `animated`, `keyboardClose`, `htmlAttributes`, `isOpen` —
  * with callback props replacing the Angular outputs and a React 19 `ref` prop exposing
- * {@link DecafLoadingHandle}. The overlay unmounts on close; `animated` drives Tailwind
- * transition classes.
+ * {@link DecafLoadingHandle}. The overlay unmounts on close; `animated` binds the keyframe
+ * enter animation classes from `loading.css`.
  */
 import React, { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { useTranslate } from "../../services/RgxContext.js";
@@ -20,14 +20,10 @@ import type { SpinnerName } from "../spinner/theme.js";
 import type { ILoadingTheme } from "./theme.js";
 import { loadingTheme } from "./theme.js";
 
-/** Tailwind transition classes bound to the backdrop while `animated` is true. */
-const BACKDROP_TRANSITION =
-  "transition-opacity duration-200 ease-in-out motion-reduce:transition-none";
-/** Tailwind transition classes bound to the card while `animated` is true. */
-const WRAPPER_TRANSITION =
-  "transition-[opacity,transform] duration-200 ease-in-out motion-reduce:transition-none";
-/** Translucent card treatment applied when `translucent` is true. */
-const TRANSLUCENT_WRAPPER = "dcf-loading-translucent backdrop-blur-xl bg-white/80 dark:bg-gray-800/80";
+/** Enter animation class bound to the backdrop while `animated` is true. */
+const BACKDROP_ANIMATION = "dcf-loading-backdrop-enter";
+/** Enter animation class bound to the card while `animated` is true. */
+const WRAPPER_ANIMATION = "dcf-loading-wrapper-enter";
 
 /**
  * @description Imperative handle exposed by {@link DecafLoading} through a React 19 `ref` prop.
@@ -329,8 +325,7 @@ export function DecafLoading(props: DecafLoadingProps): React.ReactElement | nul
   const wrapperClass = [
     "dcf-loading-wrapper",
     resolvedTheme.wrapper,
-    translucent ? TRANSLUCENT_WRAPPER : "",
-    animated ? WRAPPER_TRANSITION : "",
+    animated ? WRAPPER_ANIMATION : "",
   ]
     .filter(Boolean)
     .join(" ")
@@ -363,7 +358,7 @@ export function DecafLoading(props: DecafLoadingProps): React.ReactElement | nul
       {showBackdrop ? (
         <div
           className={`dcf-loading-backdrop absolute inset-0 bg-gray-900/40${
-            animated ? ` ${BACKDROP_TRANSITION}` : ""
+            animated ? ` ${BACKDROP_ANIMATION}` : ""
           }`}
           role="button"
           tabIndex={0}

@@ -8,7 +8,9 @@ touching the component internals.
 Full-viewport loading overlay with an **`ion-loading`-compatible API**: dimmed backdrop,
 focus traps, and a centered card hosting the first-party `DecafSpinner` plus an optional
 message. Closed renders nothing; open renders a `role="dialog"` overlay and unmounts on
-close. `animated` drives Tailwind transition classes.
+close. `animated` binds the keyframe enter classes (`dcf-loading-backdrop-enter`,
+`dcf-loading-wrapper-enter`) defined in `loading.css`; `translucent` applies the blur
+treatment through `loading.css` on the overlay class `dcf-loading-translucent`.
 
 ## Consumer API
 
@@ -55,6 +57,9 @@ await ref.current?.dismiss(undefined, "cancel");
   `didDismiss()` on dismiss, all carrying `{ data, role }` (`backdrop` from the backdrop,
   `timeout` from the duration).
 - **Unmount on close**: the overlay is removed from the DOM immediately after dismissal.
+- **Translucent**: the root gets `dcf-loading-translucent`; `loading.css` paints the wrapper
+  with the translucent light/dark background and `backdrop-filter` (dark through
+  `dcf-palette-dark` on the root).
 - **A11y**: the root is `role="dialog"` `aria-modal="true"` `tabindex="-1"` with
   `aria-labelledby` pointing at `loading-<overlayIndex>-msg` only while a message exists;
   the card carries `role="status"` `aria-busy="true"` and an `sr-only` translation;

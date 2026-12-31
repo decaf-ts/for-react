@@ -316,13 +316,12 @@ describe("DecafLoading", () => {
     const { container, rerender } = renderLoading({ isOpen: true, message: "Themed" });
     const wrapper = () => container.querySelector(".dcf-loading-wrapper") as HTMLElement;
     const backdrop = () => container.querySelector(".dcf-loading-backdrop") as HTMLElement;
-    expect(wrapper().className).toContain("duration-200");
-    expect(backdrop().className).toContain("transition-opacity");
+    expect(wrapper().className).toContain("dcf-loading-wrapper-enter");
+    expect(backdrop().className).toContain("dcf-loading-backdrop-enter");
 
     rerender({ isOpen: true, message: "Themed", animated: false });
-    expect(wrapper().className).not.toContain("duration-200");
-    expect(wrapper().className).not.toContain("transition-[opacity,transform]");
-    expect(backdrop().className).not.toContain("transition-opacity");
+    expect(wrapper().className).not.toContain("dcf-loading-wrapper-enter");
+    expect(backdrop().className).not.toContain("dcf-loading-backdrop-enter");
 
     rerender({
       isOpen: true,
@@ -332,7 +331,7 @@ describe("DecafLoading", () => {
     });
     const overlay = container.querySelector('[role="dialog"]') as HTMLElement;
     expect(overlay.classList.contains("dcf-loading-translucent")).toBe(true);
-    expect(wrapper().className).toContain("backdrop-blur-xl");
+    expect(wrapper().className).not.toContain("dcf-loading-translucent");
   });
 
   it("blurs the active element on present when keyboardClose is on", () => {
