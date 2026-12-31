@@ -55,4 +55,16 @@ export default [
       "prefer-const": "off",
     },
   },
+  // The ascii-kit specs are mechanical Jest ports of the vendored upstream kit tests (same
+  // pinned commit as the ascii entries); keep the upstream test style intact.
+  {
+    files: ["tests/unit/ascii-kit/**/*.ts"],
+    rules: {
+      "@typescript-eslint/ban-types": "off",
+      "@typescript-eslint/no-unused-vars": "off",
+      "no-sparse-arrays": "off",
+      "no-control-regex": "off",
+      "prefer-const": "off",
+    },
+  },
 ];
