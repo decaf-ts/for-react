@@ -90,7 +90,7 @@ describe("R33 documentation consistency", () => {
     expect(expected).toContain("scanner");
     expect(expected).toContain("terminal");
     expect(expected).not.toContain("agent");
-    expect(expected).not.toContain("builders");
+    expect(expected).toContain("builders");
 
     const section = readme.split("### Subpath exports")[1]?.split("\n### ")[0] ?? "";
     const listed = [...section.matchAll(/`@decaf-ts\/for-react\/([a-z-]+)`\]\(\.\/src\/([a-z-]+)\/README\.md\)/g)];
@@ -101,7 +101,7 @@ describe("R33 documentation consistency", () => {
       expect(match[1]).toBe(match[2]);
       expect(existsSync(join(root, "src", match[1], "README.md"))).toBe(true);
     }
-    expect(readme).not.toMatch(/@decaf-ts\/for-react\/(agent|builders)\b/);
+    expect(readme).not.toMatch(/@decaf-ts\/for-react\/agent\b/);
   });
 
   it("records the clean consumer evidence", () => {

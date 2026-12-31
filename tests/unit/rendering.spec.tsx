@@ -128,7 +128,6 @@ describe("dynamic model rendering", () => {
       "ngx-decaf-modal-confirm",
       "ngx-decaf-offcanvas",
       "ngx-decaf-toast",
-      "ngx-decaf-model-builder",
       "ngx-decaf-pagination",
       "ngx-decaf-progress",
       "ngx-decaf-searchbar",

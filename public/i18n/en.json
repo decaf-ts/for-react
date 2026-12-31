@@ -690,15 +690,6 @@
     "definition": "Generated definition"
   },
   "component": {
-    "model_builder": {
-      "add_property": "Add property",
-      "build_model": "Build model",
-      "empty_properties": "No properties yet",
-      "live_preview": "Preview",
-      "preview_empty": "Build a model to preview it",
-      "model_name": "Model name",
-      "invalid": "Every property needs a name"
-    },
     "dashboard": {
       "palette": "Components",
       "emptyPalette": "No dashboard components registered.",

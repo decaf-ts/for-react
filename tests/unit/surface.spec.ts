@@ -77,7 +77,6 @@ describe(`public api surface (${target})`, () => {
       "DecafThreeColumnImageGrid",
       "DecafTwoColumnImageGrid",
       "RgxDashboard",
-      "RgxModelBuilder",
       "DecafPagination",
       "DecafSearchbar",
       "DecafFilter",

@@ -1,7 +1,7 @@
 /**
  * @module tests/unit/lib-close.spec
  * @description Closes row R16 `lib-close`: the nine legacy engine files and their symbols are
- * gone from `src/lib`, only the R18 dashboard/model-builder/structured-output legacy files
+ * gone from `src/lib`, only the R18 dashboard and structured-output legacy files
  * remain, the legacy silent register API and every caller are migrated to the strict engine
  * API, the 68 default components register with explicit kinds and idempotence, and the root
  * how-to plus the component skill describe the final surface.
@@ -153,7 +153,7 @@ describe("R16 lib-close", () => {
     expect(hook).not.toContain("RgxFormDirective");
   });
 
-  it("leaves only the R18 dashboard model-builder and structured-output legacy files under src/lib", () => {
+  it("leaves only the R18 dashboard and structured-output legacy files under src/lib", () => {
     const files = listFiles(path.join(ROOT, "src/lib"), [".ts", ".tsx", ".css"]);
     expect(files.filter((file) => file.endsWith(".component.css"))).toEqual([
       "src/lib/components/dashboard/dashboard.component.css",
@@ -163,7 +163,6 @@ describe("R16 lib-close", () => {
     );
     expect(legacyComponents).toEqual([
       "src/lib/components/dashboard/RgxDashboard.tsx",
-      "src/lib/components/model-builder/RgxModelBuilder.tsx",
     ]);
     const legacyShaped = files.filter(
       (file) =>
@@ -172,17 +171,21 @@ describe("R16 lib-close", () => {
         file === "src/lib/utils/structured-output.ts"
     );
     const allowed =
-      /^(src\/lib\/components\/dashboard\/|src\/lib\/components\/model-builder\/RgxModelBuilder\.tsx$|src\/lib\/utils\/structured-output\.ts$)/;
+      /^(src\/lib\/components\/dashboard\/|src\/lib\/utils\/structured-output\.ts$)/;
     expect(legacyShaped.filter((file) => !allowed.test(file))).toEqual([]);
     for (const kept of [
       "src/lib/components/dashboard/dashboard.component.css",
       "src/lib/components/dashboard/dashboard.types.ts",
       "src/lib/components/dashboard/dashboard.utils.ts",
       "src/lib/components/dashboard/RgxDashboard.tsx",
-      "src/lib/components/model-builder/RgxModelBuilder.tsx",
       "src/lib/utils/structured-output.ts",
     ]) {
       expect([kept, exists(kept)]).toEqual([kept, true]);
+    }
+    for (const moved of [
+      "src/lib/components/model-builder/RgxModelBuilder.tsx",
+    ]) {
+      expect([moved, exists(moved)]).toEqual([moved, false]);
     }
   });
 
@@ -260,15 +263,15 @@ describe("R16 lib-close", () => {
     RgxComponentRegistry.clear();
     registerDefaultComponents();
     const first = RgxRenderingEngine.components();
-    expect(first).toHaveLength(72);
+    expect(first).toHaveLength(71);
     const tags = first.map((entry) => entry.tag).sort();
-    expect(new Set(tags).size).toBe(72);
+    expect(new Set(tags).size).toBe(71);
     const fields = first
       .filter((entry) => entry.kind === "field")
       .map((entry) => entry.tag)
       .sort();
     expect(fields).toEqual([...FIELD_TAGS].sort());
-    expect(first.filter((entry) => entry.kind === "display")).toHaveLength(56);
+    expect(first.filter((entry) => entry.kind === "display")).toHaveLength(55);
     for (const tag of UNREGISTERED_TAGS) {
       expect([tag, RgxComponentRegistry.get(tag)]).toEqual([tag, undefined]);
     }

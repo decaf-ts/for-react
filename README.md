@@ -179,6 +179,10 @@ below.
 - [`@decaf-ts/for-react/ascii-core`](./src/ascii-core/README.md) — The shared
   piece contract types and the `banner()` builder, without the full piece
   registry or the components.
+- [`@decaf-ts/for-react/builders`](./src/builders/README.md) — Runtime model
+  authoring: the `DecafModelBuilder` panel (`ngx-decaf-model-builder`) with
+  live preview, its theme and types, plus `registerBuilderComponents()`.
+  Importing the subpath adds no dependency.
 
 ### Model building utilities
 

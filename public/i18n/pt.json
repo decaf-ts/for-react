@@ -690,15 +690,6 @@
     "definition": "Definição gerada"
   },
   "component": {
-    "model_builder": {
-      "add_property": "Adicionar propriedade",
-      "build_model": "Construir modelo",
-      "empty_properties": "Ainda sem propriedades",
-      "live_preview": "Pré-visualização",
-      "preview_empty": "Construa um modelo para o pré-visualizar",
-      "model_name": "Nome do modelo",
-      "invalid": "Cada propriedade precisa de um nome"
-    },
     "dashboard": {
       "palette": "Componentes",
       "emptyPalette": "Nenhum componente de dashboard registado.",

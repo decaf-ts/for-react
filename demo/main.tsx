@@ -12,6 +12,7 @@ import {
   useI18nLoaded,
 } from "../src/lib";
 import { registerBarcodeComponents } from "../src/barcode";
+import { registerBuilderComponents } from "../src/builders";
 import { registerCalendarComponents } from "../src/calendar";
 import { registerCodeEditorComponents } from "../src/code-editor";
 import { registerCronComponents } from "../src/cron";
@@ -22,6 +23,7 @@ import { CronCurrentLine } from "./components/CronCurrentLine";
 
 setupDecafIonic();
 registerDefaultComponents();
+registerBuilderComponents();
 registerMathComponents();
 registerBarcodeComponents();
 registerCalendarComponents();

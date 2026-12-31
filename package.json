@@ -15,6 +15,17 @@
       },
       "default": "./lib/esm/index.js"
     },
+    "./builders": {
+      "import": {
+        "types": "./lib/types/builders/index.d.mts",
+        "default": "./lib/esm/builders/index.js"
+      },
+      "require": {
+        "types": "./lib/types/builders/index.d.cts",
+        "default": "./lib/cjs/builders/index.cjs"
+      },
+      "default": "./lib/esm/builders/index.js"
+    },
     "./code-editor": {
       "import": {
         "types": "./lib/types/code-editor/index.d.mts",
