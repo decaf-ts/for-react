@@ -165,6 +165,39 @@
       },
       "default": "./lib/esm/terminal/index.js"
     },
+    "./ascii": {
+      "import": {
+        "types": "./lib/types/ascii/index.d.mts",
+        "default": "./lib/esm/ascii/index.js"
+      },
+      "require": {
+        "types": "./lib/types/ascii/index.d.cts",
+        "default": "./lib/cjs/ascii/index.cjs"
+      },
+      "default": "./lib/esm/ascii/index.js"
+    },
+    "./ascii-core": {
+      "import": {
+        "types": "./lib/types/ascii-core/index.d.mts",
+        "default": "./lib/esm/ascii-core/index.js"
+      },
+      "require": {
+        "types": "./lib/types/ascii-core/index.d.cts",
+        "default": "./lib/cjs/ascii-core/index.cjs"
+      },
+      "default": "./lib/esm/ascii-core/index.js"
+    },
+    "./ascii-kit": {
+      "import": {
+        "types": "./lib/types/ascii-kit/index.d.mts",
+        "default": "./lib/esm/ascii-kit/index.js"
+      },
+      "require": {
+        "types": "./lib/types/ascii-kit/index.d.cts",
+        "default": "./lib/cjs/ascii-kit/index.cjs"
+      },
+      "default": "./lib/esm/ascii-kit/index.js"
+    },
     "./terminal/styles.css": "./lib/terminal/styles.css",
     "./diagrams/styles.css": "./lib/diagrams/styles.css",
     "./gantt/styles.css": "./lib/gantt/styles.css",

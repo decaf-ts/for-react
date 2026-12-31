@@ -61,6 +61,7 @@
     --font-weight-bold: 700;
     --font-weight-extrabold: 800;
     --tracking-tight: -0.025em;
+    --tracking-normal: 0em;
     --tracking-wide: 0.025em;
     --tracking-wider: 0.05em;
     --leading-tight: 1.25;
@@ -578,6 +579,9 @@
   }
   .mb-0 {
     margin-bottom: 0px;
+  }
+  .mb-0\! {
+    margin-bottom: 0px !important;
   }
   .mb-1 {
     margin-bottom: var(--spacing);
@@ -2621,6 +2625,9 @@
   .text-\[length\:calc\(var\(--dcf-control-height\)\/3\)\] {
     font-size: calc(var(--dcf-control-height) / 3);
   }
+  .text-\[length\:inherit\] {
+    font-size: inherit;
+  }
   .leading-4 {
     --tw-leading: calc(var(--spacing) * 4);
     line-height: calc(var(--spacing) * 4);
@@ -2697,6 +2704,10 @@
     --tw-tracking: 0.04em;
     letter-spacing: 0.04em;
   }
+  .tracking-normal {
+    --tw-tracking: var(--tracking-normal);
+    letter-spacing: var(--tracking-normal);
+  }
   .tracking-tight {
     --tw-tracking: var(--tracking-tight);
     letter-spacing: var(--tracking-tight);
@@ -2726,6 +2737,9 @@
   }
   .whitespace-nowrap {
     white-space: nowrap;
+  }
+  .whitespace-pre {
+    white-space: pre;
   }
   .whitespace-pre-wrap {
     white-space: pre-wrap;
@@ -3363,6 +3377,9 @@
   }
   .\[clip-path\:inset\(0_100\%_0_0\)\] {
     clip-path: inset(0 100% 0 0);
+  }
+  .\[font-variant-ligatures\:none\] {
+    font-variant-ligatures: none;
   }
   :is(:where(.group):focus-within .group-focus-within\:invisible) {
     visibility: hidden;

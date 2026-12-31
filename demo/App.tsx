@@ -156,7 +156,7 @@ export const DEMO_MENU_GROUPS: ReadonlyArray<IDemoMenuGroup> = [
         icon: "ti-list-numbers",
       },
       {
-        path: "features/ascii",
+        path: "ascii",
         label: "menu.features.ascii",
         icon: "ti-terminal-2",
       },
@@ -296,8 +296,9 @@ const menuRoutes = buildDemoMenuRoutes(routes);
 /**
  * @description Wraps every routed page element in the shared {@link PageShell} page frame.
  * @summary Routes keep their paths, data and children; only the rendered `element` is
- * projected inside the frame. Redirects, the login route and the custom `/model` page keep
- * their own chrome and stay unwrapped.
+ * projected inside the frame. Redirects, the login route, the custom `/model` page and the
+ * default-page model routes (lazy model loaders that render the library `DecafPage`, which
+ * carries its own Ionic page and card frame) keep their own chrome and stay unwrapped.
  * @param {IRgxRouteObject[]} source - Generated route objects.
  * @return {IRgxRouteObject[]} Route objects whose page elements render inside the frame.
  * @function withPageShell
@@ -311,10 +312,13 @@ function withPageShell(source: IRgxRouteObject[]): IRgxRouteObject[] {
       route.path === "/login" ||
       route.path === "model" ||
       route.path === "/model";
+    const usesDefaultPage =
+      typeof route.resolve?.["modelName"] === "function";
     const wrap =
       route.element !== undefined &&
       route.redirectTo === undefined &&
-      !custom;
+      !custom &&
+      !usesDefaultPage;
     const blankCard = route.path === "dashboard" || route.path === "/dashboard";
     return {
       ...route,

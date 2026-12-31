@@ -41,4 +41,18 @@ export default [
       "@typescript-eslint/no-explicit-any": "off",
     },
   },
+  // The ascii entries vendor the bas3line/ascii source (MIT) at a pinned commit with only import and
+  // type-config adaptations. Its compact comma-expression style and control-character regexes are
+  // part of the parity baseline, so the rules below stay off for the ported files only; the React
+  // components under src/ascii/components keep the full library rule set.
+  {
+    files: ["src/ascii/**/*.ts", "src/ascii-core/**/*.ts", "src/ascii-kit/**/*.ts"],
+    ignores: ["src/ascii/components/**"],
+    rules: {
+      "@typescript-eslint/ban-types": "off",
+      "@typescript-eslint/no-unused-vars": "off",
+      "no-control-regex": "off",
+      "prefer-const": "off",
+    },
+  },
 ];

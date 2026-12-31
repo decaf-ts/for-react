@@ -125,6 +125,16 @@ below.
   optional `echarts` and `@cortex-js/compute-engine` peers. Importing the
   subpath is the only thing that loads either engine; the root package does not
   include them.
+- [`@decaf-ts/for-react/ascii`](./src/ascii/README.md) — Animated ASCII art
+  ported from `ascii.rest` v0.4.0: the pieces, `mount()`, `svg()`, `banner()`,
+  the `DecafAscii` and `DecafAsciiBanner` components and
+  `registerAsciiComponents()`. Importing the subpath adds no dependency.
+- [`@decaf-ts/for-react/ascii-kit`](./src/ascii-kit/README.md) — The upstream
+  `ascii.rest/kit` authoring toolkit (recipes plus draw, field, vector, image
+  and FX modules) exported as named exports and as the `kit` namespace.
+- [`@decaf-ts/for-react/ascii-core`](./src/ascii-core/README.md) — The shared
+  piece contract types and the `banner()` builder, without the full piece
+  registry or the components.
 
 ### Model building utilities
 

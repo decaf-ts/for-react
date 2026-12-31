@@ -213,6 +213,15 @@ export class AppRoutes {
   })
   charts!: IDcfUiRouteConfig;
 
+  /** @description ASCII art demo route. */
+  @uipage({
+    path: "ascii",
+    loadComponent: () => import("./pages/AsciiPage").then((m) => m.AsciiPage),
+    menu: { label: "menu.features.ascii", icon: "ti-terminal-2" },
+    title: "menu.features.ascii",
+  })
+  ascii!: IDcfUiRouteConfig;
+
   /** @description Login route hiding the shell menu and header. */
   @uipage({
     path: "login",
