@@ -313,3 +313,143 @@ also makes a flagged decision in the report false). L1/L2 are small parity nits 
 same pass.
 
 ROUND2: DONE
+
+# Round 3
+
+Date: 2026-12-31
+Scope: commits `10ede6b..fdeea3b` on `DECAF-895_newForReact` (RUN4 in `REPORT-phase2.md`):
+round-2 fixes (H1, M1, L1, L2), `context-menu`, `empty-state` and `list` updates, theme stack.
+
+## How verified
+
+- Code diff of every commit, compared against `../for-angular`: `context-menu/`
+  (`context-menu.component.ts/.html`, `theme.ts`, stories), `empty-state/`
+  (`empty-state.component.html/.scss`), `list/list.component.html`,
+  `directives/animation/config.ts`.
+- Temporary Jest probe outside the repository (job temp dir) for the dialog H1/L2 fixes; React
+  Storybook started on 6008 for this run (stopped afterwards); Angular Storybook 6007 reused
+  untouched (it now lists `For Angular/Context menu`). Shots under
+  `/home/demerson/.claude/jobs/af59773c/tmp/evidence-r3/` (job temp dir, not committed).
+- Browser probes: dialog leave timing after Escape and initial resize-handle aria; context menu
+  `States`, `Search` (right click) and `Dark mode` captured in both storybooks with panel/row
+  geometry; empty-state `Loading` DOM on React.
+- Gates re-run: `npm run lint` 0, `npx tsc --noEmit -p tsconfig.json` 0,
+  `npx tsc --noEmit -p tsconfig.demo.json` 0, `npm run test:all` 339/339 suites, 3624/3624 tests,
+  `npm run build:prod` 0, `npm run test:lib` 0 (15 esm, 14 cjs, 58 targets),
+  `npm run test:circular` 0, `npm run check:theme-stack` 0, `npm run check:theme-drift` 0,
+  `node scripts/build-theme-stack.mjs --check` ok.
+
+## Round-2 findings closed
+
+- **H1 (dialog state/focus reset)** fixed: `onClose`/`onOpenChange` are kept in refs
+  (`DecafDialog.tsx:245-251,300-304`), so `handleClose`, `handleKeydown` and `cleanupClosed` are
+  stable. Temp Jest probe (`open` + inline `onOpenChange` and inline `onClose`, parent tick
+  re-render): before fix `fullscreen true -> false`; now `fullscreen true -> true`, layer count 1
+  before and after.
+- **M1 (leave animation)** fixed: browser probe on `overlays-dialog--default` at 1280x800 after
+  Escape: at 0/40/120/240 ms the dialog is still mounted with the overlay class
+  `dcf-animation-slide-bottom-small dcf-animation-slow dcf-animation-reverse
+  dcf-animation-child-slide-bottom-small` and `pointer-events: none`; at 320 ms the dialog is gone
+  (`dialogs: 0`, overlay `null`). Matches Angular's `animate.leave` hold; the RUN3 flagged-decision
+  correction in the report is accurate.
+- **L1 (resize aria values)** fixed: `overlays-dialog--resizable` without touching the handle now
+  reports dialog 512 x 208.4 px, `aria-valuenow="512"`, `aria-valuemin="320"`,
+  `aria-valuemax="1068"`, `aria-valuetext="512 × 208"`.
+- **L2 (testids)** fixed: probe shows `[data-testid="dialog-close"]` and
+  `[data-testid="dialog-fullscreen"]` present; `DecafButton` forwards `data-testid` on both
+  `<button>` and `<a>`; README testid list updated.
+- **N1**: dead `void el` effect removed.
+
+## Verified as correct (context-menu)
+
+- **Theme / i18n / registration.** `context-menu/theme.ts` differs from the Angular reference only
+  in the module JSDoc class name; every class string and exported type is equal. `en`/`pt`
+  `component.context_menu.{label,search,empty}` are byte-equal to for-angular. Registered
+  `ngx-decaf-context-menu` (72 entries: 16 field, 56 display; theme-file count 68; `lib-close.spec`,
+  `rendering.spec.tsx`, `surface.spec` pins updated). Barrel exports component and theme.
+- **API.** Props mirror the Angular inputs (`theme`, `open`, `items`, `label`, `labelParams`,
+  `point`, `anchor`, `placement`, `beside`, `searchable`, `disabled`, `className`, `uid`, `locale`,
+  `refreshing`, `enableDarkMode`); outputs become `onSelect`/`onAction`/`onClose`; the `#row`
+  template becomes `rowTemplate(item, state)` with the same `IContextMenuRowState`. The projected
+  area is `children`; outside it the component renders the same `contents` wrapper, mark span and
+  `DecafDropdown` (`role` prop added: `menu` default, `dialog` when searchable — mirrors Angular's
+  post-render role switch).
+- **Behaviour (handler-by-handler against the Angular component).** Right click, Shift+F10 and
+  ContextMenu key (same `contextMenuPoint`), touch long press 500 ms / 8 px cancel, nested-area
+  ownership through the root attribute (`data-dcf-context-menu` vs `ngx-decaf-context-menu`),
+  native opt-out attribute, hover leave 250 ms, open on point/anchor/beside, rows changing while
+  open, submenu open/close focus moves, search filter + combobox/listbox + `aria-activedescendant`
+  + scroll-into-view, letter mnemonics only outside search and without modifiers, Escape/Arrow
+  semantics, close returns focus and emits, timers cleared on unmount, two menus independent,
+  `fixedOrigin`/`placeBox` arithmetic identical to Angular `fixedOrigin`/`place`.
+- **Visual (side by side with Angular 6007).** `States`: panel at 120,124 sized 256 x 320 on both,
+  same background (`oklch(0.985 0.002 247.839)`), 10 px radius, same border colour, 36 px rows at
+  14 px, same text colour, active row fill, danger row, disabled row, checks and shortcut badges,
+  same roles (`menuitem`/`menuitemcheckbox`/`menuitemradio`); `Search`: panel role `dialog`
+  256 x 320, 7 `option` rows, combobox placeholder/aria "Search options" on both; `Dark mode`:
+  panel 256 x 289 at 120,124, dark `oklch(0.278 0.033 256.848)` background, white text, same
+  rows on both. Screenshots compared visually; the 404 in `States` is the story's
+  `/assets/icons/search.svg` image icon missing in both storybooks (same error on Angular).
+
+## Verified as correct (empty-state, list)
+
+- **empty-state style parity.** `empty-state.css` ports the Angular host/element rules
+  (`.dcf-empty-state` block + centered, `.dcf-empty-state .dcf-icon-root`, the action wrapper, and
+  `.dcf-spinner-container` flex/center with `:not(:empty)` `min-height: 2rem`); it is compiled into
+  `src/assets/theme-stack.css`; the card carries `dcf-empty-state`, the icon `dcf-icon-root`; the
+  refreshing branch renders `DecafSkeleton` with `lines={2}` and `w-full max-w-xs`, matching the
+  Angular template; spec and surfaces contract updated to the skeleton (assertions are stricter,
+  not loosened).
+- **list skeleton parity.** The refreshing branch matches `list.component.html:99-120`: a
+  `role="status" aria-live="polite" aria-busy="true"` block, `sr-only` translated `${locale}.loading`
+  text, one `aria-hidden` row per `skeletonData` entry
+  (`flex items-center gap-3 px-3 py-2`), circle avatar plus two bars in a
+  `flex min-w-0 flex-1 flex-col gap-1` column, the second bar 20% (`dcf-list-skeleton-meta` sets
+  `width: 20%`); Ionic skeleton/thumbnail/label markup removed; spec asserts the status block,
+  row count, meta class and six bars.
+
+## Findings
+
+### M1 (medium) Empty-state loading exposes two nested `role="status"` regions; Angular hides the skeleton from assistive tech
+
+Angular renders `<ngx-decaf-skeleton class="w-full max-w-xs" aria-hidden="true" [lines]="2" />`
+inside the `role="status"` container (`for-angular/.../empty-state.component.html:2-10`), so
+only the outer live region is exposed. React renders `<DecafSkeleton className="w-full max-w-xs"
+lines={2} />` without hiding it (`DecafEmptyState.tsx:183-193`), and `DecafSkeleton` itself renders
+a `role="status" aria-live="polite" aria-busy="true"` wrapper with its own `sr-only` text
+(`DecafSkeleton.tsx:122-138`). Browser probe on `surfaces-empty-state--loading` shows two status
+nodes in the loading DOM:
+
+```
+{ cls: "dcf-spinner-container", aria-label: "Loading...", busy: "true", live: null }
+{ cls: "flex flex-col gap-2 w-full max-w-xs", aria-label: null, busy: "true", live: "polite", text: "Loading..." }
+```
+
+Both are visible to assistive technology (`hiddenAncestor: false`), so a screen reader gets the
+loading announcement twice and a live region nested inside a status region. The new spec asserts
+the nested node (`status.querySelector('[role="status"]')`, `tests/unit/components/empty-state.spec.tsx`),
+codifying the divergence. Fix: hide the skeleton like Angular does (accept and forward
+`aria-hidden` on `DecafSkeleton`, or wrap it in an `aria-hidden="true"` element) and assert a single
+exposed status region in the spec/contract. Angular 6007's empty-state stories are stale (the
+loading story renders no status node), so the proof is the Angular template plus the React DOM.
+
+### N1 (note) Angular Storybook staleness
+
+Angular Storybook 6007 has current context-menu stories (used above) but its empty-state stories
+still serve an older build, as RUN4 reported; no Angular-side empty-state capture was possible.
+
+### N2 (note) List visual
+
+The list refreshing state has no Angular story capture in this round; parity rests on the Angular
+template/CSS line-by-line match and the stricter spec.
+
+## Round 3 verdict
+
+`CHANGES REQUESTED` — all four round-2 findings are fixed and verified (H1 state/focus, M1 leave
+animation, L1 resize aria, L2 testids), the context-menu port is faithful (theme, API, i18n,
+behaviour, a11y and side-by-side light/dark visuals verified), and the list skeleton matches
+Angular. One medium accessibility parity issue remains in empty-state (M1: the skeleton is not
+hidden from assistive technology, producing nested status live regions that Angular does not
+expose).
+
+ROUND3: DONE
