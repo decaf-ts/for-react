@@ -21,6 +21,8 @@ import type { SpinnerName } from "../spinner/theme.js";
 import type { ILoadingTheme } from "./theme.js";
 import { loadingTheme } from "./theme.js";
 
+/** Static backdrop layout and dim classes so Tailwind emits the utility from the theme stack. */
+const BACKDROP_BASE = "dcf-loading-backdrop absolute inset-0 bg-gray-900/40";
 /** Enter animation class bound to the backdrop while `animated` is true. */
 const BACKDROP_ENTER = "dcf-loading-backdrop-enter";
 /** Leave animation class bound to the backdrop while `animated` is true. */
@@ -396,7 +398,7 @@ export function DecafLoading(props: DecafLoadingProps): React.ReactElement | nul
     >
       {showBackdrop ? (
         <div
-          className={`dcf-loading-backdrop absolute inset-0 bg-gray-900/40${
+          className={`${BACKDROP_BASE}${
             animated
               ? ` ${leaving ? BACKDROP_LEAVE : BACKDROP_ENTER}`
               : ""
