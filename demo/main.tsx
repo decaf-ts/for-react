@@ -12,6 +12,7 @@ import {
   useI18nLoaded,
 } from "../src/lib";
 import { registerBarcodeComponents } from "../src/barcode";
+import { registerCalendarComponents } from "../src/calendar";
 import { registerCodeEditorComponents } from "../src/code-editor";
 import { registerCronComponents } from "../src/cron";
 import { registerMathComponents } from "../src/math";
@@ -22,6 +23,7 @@ setupDecafIonic();
 registerDefaultComponents();
 registerMathComponents();
 registerBarcodeComponents();
+registerCalendarComponents();
 registerCronComponents();
 registerCodeEditorComponents();
 RgxRenderingEngine.registerComponent("app-cron-current", CronCurrentLine, {

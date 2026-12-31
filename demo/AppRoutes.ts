@@ -170,8 +170,8 @@ export class AppRoutes {
   /** @description Calendar demo route. */
   @uipage({
     path: "calendar",
-    loadComponent: () =>
-      import("./pages/CalendarPage").then((m) => m.CalendarPage),
+    model: () => import("./models/CalendarPageModel").then((m) => m.CalendarPageModel),
+    isCrud: false,
     menu: { label: "menu.calendar", icon: "ti-calendar" },
     title: "menu.calendar",
   })
