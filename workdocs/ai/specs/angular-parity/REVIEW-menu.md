@@ -112,3 +112,53 @@ reuse), but the mobile-open drawer brand is offset 12 px vertically in React (M1
 state called out in the parity requirement. L1 is a cleanup nit.
 
 STATUS: DONE
+
+# Round 2
+
+Date: 2026-12-31
+Scope: commits `7e6ffd9..d8790bc` (RUN2 in `REPORT-menu.md`): menu header logo host wrapper
+(`b9f4d1a`), collapsed footer width token cleanup (`4d20814`) and the report (`d8790bc`).
+Reference: `../for-angular` at `74649d34`. Read-only review; browser checks against the running
+apps (Angular 8110, React 8111; both reused and left running) at 1280 x 800 and 375 x 800, light
+and dark.
+
+## Round 1 findings — verified fixed
+
+- **M1 (mobile-open brand offset).** `DecafShell.tsx:253-267` now wraps `DecafLogo` in a
+  `min-w-0` block `div`, mirroring Angular's `ngx-decaf-logo` block host; the spec asserts the
+  host and the inner `relative flex w-full items-center min-w-0` root (`shell.spec.tsx:330-336`).
+  Browser at 375 x 800 with the drawer open, light and dark: brand wrapper `[12, 8, 263, 47]`
+  in both apps, React logo host `[14, 8, 96, 47]` holding the root `[14, 8, 96, 24]`, icon
+  image `[14, 8, 24, 24]` and wordmark `[14, 8, 84, 24]` — identical to Angular (was React
+  y=20). Screenshots `r2-m-light-open-{R,A}` / `r2-m-dark-open-{R,A}` now show the brand at the
+  same height. Desktop expanded (`[14, 19.5, 84, 24]`) and collapsed (`[11.5, 19.5, 24, 24]`)
+  are unchanged and still match Angular, as do the panel `288 x 800`, the `Dashboard` entry
+  `[8, 76, 271, 32]`, header and footer in the mobile-open state.
+- **L1 (duplicated width token).** `AppMenuFooter.tsx:94-98` removes the repeated
+  `w-(--dcf-control-height)` from the collapsed block; the collapsed logout button now carries
+  the width token once (`widthTokens: 1`), rect `[5.5, 756, 36, 36]`, aria `Logout`, empty text
+  (icon only), same style tokens as Angular. The new spec asserts a single width token, the
+  square height, centring and the aria. Expanded footer `[8, 756, 223, 36]` with `Logout` text
+  and mobile-open footer `[8, 756, 271, 36]` unchanged and equal.
+- **N2 (report details).** The report now records the drawer panel as `288 x 800` (ion-menu host
+  `375 x 800`), explains `menu.expand` comes from Angular's library i18n defaults, and keeps the
+  opaque body background as the known residual.
+
+## Re-check
+
+- Desktop expanded/collapsed and mobile closed states were re-probed in light and dark: the only
+  structural differences are React's new wrapper `div` (the intended host counterpart) and
+  React's opaque body background (known residual). Entries (37), group labels and footer rects
+  remain equal.
+- `npm run lint` 0; `npx tsc --noEmit -p tsconfig.json` 0; `tsconfig.demo.json` 0;
+  `npm run test:all` 340/340 suites, 3653/3653 tests. Only `DecafShell.tsx`,
+  `shell.spec.tsx`, `AppMenuFooter.tsx`, `demo-shell.spec.tsx` and the report changed; no
+  screenshots committed.
+
+## Round 2 verdict
+
+`APPROVED` — both Round 1 findings are fixed with browser proof in the 375 px drawer (light and
+dark) and the collapsed footer, desktop states remain aligned, regression assertions are in the
+suite and every checked gate is green.
+
+ROUND2: DONE
