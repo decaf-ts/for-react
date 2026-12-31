@@ -39,7 +39,7 @@
     "agent": "Agente",
     "collapse": "Reduzir barra lateral",
     "fixed": "Fixar menu",
-    "expand": "Expandir menu",
+    "expand": "Expandir barra lateral",
     "logout": "Sair",
     "features": {
       "label": "Recursos",
@@ -61,7 +61,8 @@
       "featureFlags": "Feature flags",
       "stepsForm": "Formulário em etapas",
       "userRequest": "Pedido de utilizador",
-      "formElements": "Elementos de formulário"
+      "formElements": "Elementos de formulário",
+      "ascii": "Arte ASCII"
     },
     "builders": {
       "label": "Construtores"

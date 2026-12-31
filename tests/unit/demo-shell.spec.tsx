@@ -620,43 +620,126 @@ describe("demo shell", () => {
     expect(routes).toHaveLength(23);
   });
 
-  it("builds the reference menu groups for the existing routes", async () => {
+  it("builds the for-angular menu catalog with the same entries order grouping labels and icons", async () => {
     const items = await builMenu(buildDemoMenuRoutes(routes));
-    expect(items.map((item) => item.label)).toEqual([
-      "menu.dashboard",
-      "menu.features.label",
-      "menu.builders.label",
-      "menu.demos.label",
+    expect(items.map((item) => [item.label, item.icon])).toEqual([
+      ["menu.dashboard", "ti-layout-dashboard"],
+      ["menu.features.label", "components"],
+      ["menu.builders.label", "layers-union"],
+      ["menu.demos.label", "color-swatch"],
+      ["menu.layouts.label", "layout"],
+      ["menu.handlers.label", "ease-in-out-control-points"],
     ]);
     expect(items[0].url).toBe("/dashboard");
-    expect(
-      items[1].children?.map((item) => [item.label, item.url])
-    ).toEqual([
-      ["menu.steps_form", "/steps-form"],
-      ["menu.code_editor", "/code-editor"],
-      ["menu.barcode", "/barcode"],
-      ["menu.math", "/math"],
-      ["menu.cron", "/cron"],
-      ["menu.gantt", "/gantt"],
-      ["menu.calendar", "/calendar"],
-      ["menu.kanban", "/kanban"],
-      ["menu.scrum", "/scrum"],
-      ["menu.storyboard", "/storyboard"],
-      ["menu.charts", "/charts"],
+    const shape = (entries: typeof items[1]["children"]) =>
+      entries?.map((item) => [item.label, item.url, item.icon]);
+    expect(shape(items[1].children)).toEqual([
+      ["menu.features.scrum", "/scrum", "ti-layout-kanban"],
+      ["menu.features.kanban", "/kanban", "ti-layout-board"],
+      ["menu.features.math", "/math", "ti-math"],
+      ["menu.features.storyboard", "/storyboard", "ti-help-circle"],
+      ["menu.features.barcode", "/barcode", "ti-file-barcode"],
+      ["menu.features.gantt", "/gantt", "ti-chart-arrows"],
+      ["menu.calendar", "/calendar", "ti-calendar"],
+      ["menu.features.charts", "/charts", "ti-chart-bar"],
+      ["menu.features.codeEditor", "/code-editor", "ti-code"],
+      ["menu.features.graph", "/features/graph", "ti-hierarchy-3"],
+      ["menu.features.diagrams", "/features/diagrams", "ti-hierarchy-3"],
+      ["menu.features.workflows", "/features/workflows", "ti-list-details"],
+      ["menu.features.cronSelector", "/cron", "ti-clock-cog"],
+      [
+        "menu.features.medicationSchedule",
+        "/features/medication-schedule",
+        "ti-pill",
+      ],
+      ["menu.features.stepsForm", "/steps-form", "ti-list-numbers"],
+      [
+        "menu.features.userRequest",
+        "/features/user-request",
+        "ti-user-question",
+      ],
+      [
+        "menu.features.featureFlags",
+        "/features/feature-flags",
+        "ti-flag",
+      ],
+      [
+        "menu.features.formElements",
+        "/features/form-elements",
+        "ti-list-numbers",
+      ],
+      ["menu.features.ascii", "/features/ascii", "ti-terminal-2"],
     ]);
-    expect(
-      items[2].children?.map((item) => [item.label, item.url])
-    ).toEqual([
-      ["menu.model_builder", "/model-builder"],
-      ["dashboard-builder.title", "/dashboard-builder"],
+    expect(shape(items[2].children)).toEqual([
+      ["menu.builder", "/dashboard-builder", "ti-layout-grid"],
+      ["menu.model_builder", "/model-builder", "ti-box-model"],
     ]);
-    expect(
-      items[3].children?.map((item) => [item.label, item.url])
-    ).toEqual([
-      ["menu.crud", "/crud"],
-      ["menu.fieldset", "/fieldset"],
-      ["menu.list_model", "/list-model"],
-      ["menu.components", "/components"],
+    expect(shape(items[3].children)).toEqual([
+      ["menu.demos.categories", "/demos/categories", undefined],
+      ["menu.demos.categoriesLazy", "/demos/categoriesLazy", undefined],
+      ["menu.demos.listOnly", "/demos/listOnly", undefined],
+      ["menu.demos.fieldset", "/fieldset", undefined],
+      ["menu.demos.overrides", "/demos/overrides", undefined],
+      ["menu.demos.fieldsetCrud", "/demos/fieldsetCrud", undefined],
+      ["menu.demos.noOperation", "/demos/noOperation", undefined],
+      ["menu.demos.handlerForms", "/demos/handlerForms", "ti-hand-click"],
+    ]);
+    expect(shape(items[4].children)).toEqual([
+      ["menu.layouts.grid", "/layouts/grid", undefined],
+      ["menu.layouts.flex", "/layouts/flex", undefined],
+    ]);
+    expect(shape(items[5].children)).toEqual([
+      ["menu.handlers.classes", "/handlers/classes", "ti-bug"],
+      ["menu.handlers.property", "/handlers/property", "ti-bug"],
+      ["menu.handlers.route", "/handlers/route", "ti-route"],
+      ["menu.handlers.children", "/handlers/children", "ti-bug"],
+      ["menu.handlers.visibility", "/handlers/visibility", "ti-eye"],
+    ]);
+    const en = JSON.parse(read("public/i18n/en.json")) as Record<string, any>;
+    const pt = JSON.parse(read("public/i18n/pt.json")) as Record<string, any>;
+    const resolveKey = (catalog: Record<string, any>, key: string) =>
+      key.split(".").reduce((value, part) => value?.[part], catalog);
+    const sprite = read("src/assets/icons-sprites.svg");
+    const allLabels = [
+      ...items.map((item) => item.label),
+      ...items.flatMap((item) => (item.children ?? []).map((child) => child.label)),
+    ];
+    const allIcons = [
+      ...items.map((item) => item.icon),
+      ...items.flatMap((item) => (item.children ?? []).map((child) => child.icon)),
+    ].filter((icon): icon is string => Boolean(icon));
+    for (const label of allLabels) {
+      expect([label, resolveKey(en, label)]).toEqual([label, expect.any(String)]);
+      expect([label, resolveKey(pt, label)]).toEqual([label, expect.any(String)]);
+    }
+    for (const icon of allIcons) {
+      expect([icon, sprite.includes(`id="tabler-${icon.replace(/^ti-/, "")}"`)]).toEqual([
+        icon,
+        true,
+      ]);
+    }
+  });
+
+  it("keeps for-angular routes without a for-react page in the menu", async () => {
+    const items = await builMenu(buildDemoMenuRoutes(routes));
+    const featureLabels = (items[1].children ?? []).map((item) => item.label);
+    const demoLabels = (items[3].children ?? []).map((item) => item.label);
+    expect(featureLabels).toContain("menu.features.graph");
+    expect(featureLabels).toContain("menu.features.ascii");
+    expect(demoLabels).toContain("menu.demos.categories");
+    expect(items[1].children?.find((item) => item.label === "menu.features.graph")?.url).toBe(
+      "/features/graph"
+    );
+    expect(items[4].children?.map((item) => item.url)).toEqual([
+      "/layouts/grid",
+      "/layouts/flex",
+    ]);
+    expect(items[5].children?.map((item) => item.url)).toEqual([
+      "/handlers/classes",
+      "/handlers/property",
+      "/handlers/route",
+      "/handlers/children",
+      "/handlers/visibility",
     ]);
   });
 
@@ -707,11 +790,13 @@ describe("demo shell", () => {
     expect(en.menu.demos.label).toBe("Demos");
     expect(pt.menu.collapse).toBe("Reduzir barra lateral");
     expect(pt.menu.fixed).toBe("Fixar menu");
-    expect(pt.menu.expand).toBe("Expandir menu");
+    expect(pt.menu.expand).toBe("Expandir barra lateral");
     expect(pt.menu.logout).toBe("Sair");
     expect(pt.menu.features.label).toBe("Recursos");
     expect(pt.menu.builders.label).toBe("Construtores");
     expect(pt.menu.demos.label).toBe("Demos");
+    expect(en.menu.features.ascii).toBe("ASCII art");
+    expect(pt.menu.features.ascii).toBe("Arte ASCII");
     expect(en.menu.login).toBeTruthy();
     expect(pt.menu.login).toBeTruthy();
   });

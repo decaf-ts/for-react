@@ -61,7 +61,8 @@
       "featureFlags": "Feature flags",
       "stepsForm": "Stepped form",
       "userRequest": "User request",
-      "formElements": "Form elements"
+      "formElements": "Form elements",
+      "ascii": "ASCII art"
     },
     "builders": {
       "label": "Builders"

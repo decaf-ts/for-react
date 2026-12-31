@@ -43,51 +43,210 @@ const shellModel = new ShellModel({
 });
 
 /**
- * @description Reference menu group catalog for the existing flat demo routes.
- * @summary Mirrors the for-angular `AppRoutes.ts` group labels, icons and child order
- * (`menu.features.label`, `menu.builders.label`, `menu.demos.label`) while keeping the
- * router paths of the existing for-react pages unchanged.
+ * @description One demo menu entry: its router path, translation key and icon.
+ * @interface IDemoMenuItem
+ * @memberOf module:demo/App
  */
-export const DEMO_MENU_GROUPS: ReadonlyArray<{
-  label: string;
-  icon: string;
-  paths: ReadonlyArray<string>;
-}> = [
+export interface IDemoMenuItem {
+  /** @description Route path opened by the entry. Existing for-react pages keep their router path; entries without a page in for-react keep the for-angular route. */
+  readonly path: string;
+  /** @description Translation key of the visible label. */
+  readonly label: string;
+  /** @description Optional Tabler icon name (with or without the `ti-` prefix). */
+  readonly icon?: string;
+}
+
+/**
+ * @description One demo menu group: label key, group icon and its child entries.
+ * @interface IDemoMenuGroup
+ * @memberOf module:demo/App
+ */
+export interface IDemoMenuGroup {
+  /** @description Translation key of the group heading. */
+  readonly label: string;
+  /** @description Tabler icon name of the group heading. */
+  readonly icon: string;
+  /** @description Whether the for-angular route metadata marks the group as a separator section. */
+  readonly separator?: boolean;
+  /** @description Child entries in for-angular order. */
+  readonly children: ReadonlyArray<IDemoMenuItem>;
+}
+
+/**
+ * @description Demo menu catalog mirroring the for-angular `AppRoutes.ts` metadata.
+ * @summary Same entries, order, grouping, label keys and icons as
+ * `../for-angular/src/app/AppRoutes.ts`: Dashboard first, then the Features (19), Builders
+ * (2), Demos (8), Layouts (2) and Handlers (5) groups. Entries whose for-react page exists
+ * keep the existing for-react router path; entries with no for-react page keep the
+ * for-angular route verbatim.
+ */
+export const DEMO_MENU_GROUPS: ReadonlyArray<IDemoMenuGroup> = [
   {
     label: "menu.features.label",
     icon: "components",
-    paths: [
-      "steps-form",
-      "code-editor",
-      "barcode",
-      "math",
-      "cron",
-      "gantt",
-      "calendar",
-      "kanban",
-      "scrum",
-      "storyboard",
-      "charts",
+    children: [
+      { path: "scrum", label: "menu.features.scrum", icon: "ti-layout-kanban" },
+      { path: "kanban", label: "menu.features.kanban", icon: "ti-layout-board" },
+      { path: "math", label: "menu.features.math", icon: "ti-math" },
+      {
+        path: "storyboard",
+        label: "menu.features.storyboard",
+        icon: "ti-help-circle",
+      },
+      {
+        path: "barcode",
+        label: "menu.features.barcode",
+        icon: "ti-file-barcode",
+      },
+      {
+        path: "gantt",
+        label: "menu.features.gantt",
+        icon: "ti-chart-arrows",
+      },
+      { path: "calendar", label: "menu.calendar", icon: "ti-calendar" },
+      { path: "charts", label: "menu.features.charts", icon: "ti-chart-bar" },
+      {
+        path: "code-editor",
+        label: "menu.features.codeEditor",
+        icon: "ti-code",
+      },
+      {
+        path: "features/graph",
+        label: "menu.features.graph",
+        icon: "ti-hierarchy-3",
+      },
+      {
+        path: "features/diagrams",
+        label: "menu.features.diagrams",
+        icon: "ti-hierarchy-3",
+      },
+      {
+        path: "features/workflows",
+        label: "menu.features.workflows",
+        icon: "ti-list-details",
+      },
+      {
+        path: "cron",
+        label: "menu.features.cronSelector",
+        icon: "ti-clock-cog",
+      },
+      {
+        path: "features/medication-schedule",
+        label: "menu.features.medicationSchedule",
+        icon: "ti-pill",
+      },
+      {
+        path: "steps-form",
+        label: "menu.features.stepsForm",
+        icon: "ti-list-numbers",
+      },
+      {
+        path: "features/user-request",
+        label: "menu.features.userRequest",
+        icon: "ti-user-question",
+      },
+      {
+        path: "features/feature-flags",
+        label: "menu.features.featureFlags",
+        icon: "ti-flag",
+      },
+      {
+        path: "features/form-elements",
+        label: "menu.features.formElements",
+        icon: "ti-list-numbers",
+      },
+      {
+        path: "features/ascii",
+        label: "menu.features.ascii",
+        icon: "ti-terminal-2",
+      },
     ],
   },
   {
     label: "menu.builders.label",
     icon: "layers-union",
-    paths: ["model-builder", "dashboard-builder"],
+    children: [
+      {
+        path: "dashboard-builder",
+        label: "menu.builder",
+        icon: "ti-layout-grid",
+      },
+      {
+        path: "model-builder",
+        label: "menu.model_builder",
+        icon: "ti-box-model",
+      },
+    ],
   },
   {
     label: "menu.demos.label",
     icon: "color-swatch",
-    paths: ["crud", "fieldset", "list-model", "components"],
+    separator: true,
+    children: [
+      { path: "demos/categories", label: "menu.demos.categories" },
+      { path: "demos/categoriesLazy", label: "menu.demos.categoriesLazy" },
+      { path: "demos/listOnly", label: "menu.demos.listOnly" },
+      { path: "fieldset", label: "menu.demos.fieldset" },
+      { path: "demos/overrides", label: "menu.demos.overrides" },
+      { path: "demos/fieldsetCrud", label: "menu.demos.fieldsetCrud" },
+      { path: "demos/noOperation", label: "menu.demos.noOperation" },
+      {
+        path: "demos/handlerForms",
+        label: "menu.demos.handlerForms",
+        icon: "ti-hand-click",
+      },
+    ],
+  },
+  {
+    label: "menu.layouts.label",
+    icon: "layout",
+    separator: true,
+    children: [
+      { path: "layouts/grid", label: "menu.layouts.grid" },
+      { path: "layouts/flex", label: "menu.layouts.flex" },
+    ],
+  },
+  {
+    label: "menu.handlers.label",
+    icon: "ease-in-out-control-points",
+    separator: true,
+    children: [
+      {
+        path: "handlers/classes",
+        label: "menu.handlers.classes",
+        icon: "ti-bug",
+      },
+      {
+        path: "handlers/property",
+        label: "menu.handlers.property",
+        icon: "ti-bug",
+      },
+      {
+        path: "handlers/route",
+        label: "menu.handlers.route",
+        icon: "ti-route",
+      },
+      {
+        path: "handlers/children",
+        label: "menu.handlers.children",
+        icon: "ti-bug",
+      },
+      {
+        path: "handlers/visibility",
+        label: "menu.handlers.visibility",
+        icon: "ti-eye",
+      },
+    ],
   },
 ];
 
 /**
- * @description Builds the grouped shell menu route table from the flat router routes.
- * @summary Keeps the router paths flat (existing page URLs stay unchanged) while the menu
- * renders the Dashboard entry first followed by the Features, Builders and Demos groups in
- * the reference order. Group parents are pathless so each child keeps its own absolute URL;
- * routes without a menu role (`model`, `login`, redirects and the wildcard) are omitted.
+ * @description Builds the grouped shell menu route table from the router routes and catalog.
+ * @summary Dashboard first, then each {@link DEMO_MENU_GROUPS} section as a pathless parent.
+ * Existing router routes are reused so their leaf links keep working and highlight on the
+ * active URL; catalog entries without a router route in for-react produce menu-only routes
+ * with the for-angular path (their navigation lands on the wildcard not-found page). Labels
+ * and icons always come from the catalog, keeping the rendered menu identical to for-angular.
  * @param {IRgxRouteObject[]} source - Flat route objects produced by `toReactRoutes`.
  * @return {IDcfRouteOptions[]} Grouped route table consumed by the shell menu builder.
  * @function buildDemoMenuRoutes
@@ -101,15 +260,34 @@ export function buildDemoMenuRoutes(
   const byPath = new Map(
     source.map((route) => [normalize(route.path), route])
   );
+  const dashboardEntry: IDcfRouteOptions = {
+    path: "dashboard",
+    menu: { label: "menu.dashboard", icon: "ti-layout-dashboard" },
+  };
   const dashboard = byPath.get("dashboard");
   const groups = DEMO_MENU_GROUPS.map((group) => ({
     path: "",
-    menu: { label: group.label, icon: group.icon },
-    children: group.paths
-      .map((routePath) => byPath.get(routePath))
-      .filter((route): route is IRgxRouteObject => Boolean(route)),
+    menu: {
+      label: group.label,
+      icon: group.icon,
+      ...(group.separator ? { separator: true } : {}),
+    },
+    children: group.children.map((item) => {
+      const routePath = normalize(item.path);
+      const menu = {
+        label: item.label,
+        ...(item.icon ? { icon: item.icon } : {}),
+      };
+      const route = byPath.get(routePath);
+      return route
+        ? { ...route, menu }
+        : { path: routePath, menu };
+    }),
   }));
-  return [...(dashboard ? [dashboard] : []), ...groups] as IDcfRouteOptions[];
+  return [
+    ...(dashboard ? [{ ...dashboard, menu: dashboardEntry.menu }] : [dashboardEntry]),
+    ...groups,
+  ] as IDcfRouteOptions[];
 }
 
 /** @description Grouped menu route table shared by the shell and its menu builder. */
