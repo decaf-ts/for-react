@@ -675,3 +675,90 @@ to 30 x 30 px (M1), loading never plays its leave animation (M2), and `DecafAnim
 `animationChild` class lands on the host with no child animated (M3).
 
 ROUND5: DONE
+
+# Round 6
+
+Date: 2026-12-31
+Scope: commits `08b0ab7..6637dc9` on `DECAF-895_newForReact` (RUN7 in `REPORT-phase2.md`):
+fieldset skeleton fix (`db664fb`), loading leave hold (`f93616d`), animation child fix
+(`bddb04c`), loading backdrop utility (`e2b632a`), spinner line-height (`b193dc6`), alert root
+layout (`fcc6403`), empty-state root layout (`f46fe70`), menu panel layout (`a6725ca`), icon
+button line-height (`90fae60`), theme-stack rebuild (`5729b71`) and the report (`e861c7f`,
+`6637dc9`). Reference: `../for-angular` at `74649d34`. Read-only review; browser checks against
+React Storybook 6008 (started and stopped for this review) and Angular 6007 at 1000 x 800.
+
+## Round 5 findings — verified fixed
+
+- **M1 (fieldset loading skeleton).** The `> [role="status"]` 30px rule is gone from
+  `fieldset.css`; `fieldset.spec.tsx` asserts its absence. Browser (`crud-fieldset--default`, args
+  `{ operation: "read", refreshing: true }`): skeleton computes `384 x 58 px` (three lines, 384 px
+  wide) in both light and dark; screenshots show the three full-width bars on the light and dark
+  palette. Matches Angular's `ngx-decaf-skeleton [lines]="3"` in the `w-full max-w-sm` slot.
+- **M2 (loading leave animation).** `DecafLoading.tsx` now binds `dcf-loading-backdrop-leave` /
+  `dcf-loading-wrapper-leave` while leaving, holds the overlay until the wrapper's
+  `animationend` with a 250 ms fallback, and removes immediately for `animated=false` or without
+  the Web Animations API; two new spec cases cover the hold and fallback. Browser
+  (`primitives-loading--backdrop-dismiss`, corner click): at 20 ms the dialog is present with both
+  leave classes; at 350 ms it is gone. Angular's `animate.leave` and `didDismiss` timing match
+  (`dismiss()` emits `willDismiss` then `didDismiss` synchronously in both, DOM removal deferred).
+- **M3 (animationChild).** `DecafAnimation.tsx` wraps a leaf child in a host `div` when
+  `animationChild` is set and keeps an element with element children as host; specs cover both
+  DOM shapes. Browser (`directives-animation--child`, preset `fade`, `animationChild="scale"`):
+  leave — host `dcf-animation-fade dcf-animation-medium dcf-animation-reverse
+  dcf-animation-child-scale`, computed `dcf-fade` 0.15 s reverse, target computed
+  `dcf-animation-scale` 0.15 s reverse, both running, target unmounted after leave; enter — both
+  `0.25 s normal`. Matches the Angular `ScrimAndSurface` composition and shared `animation.scss`.
+
+## Visual fixes — verified (browser + Angular 6007 where available)
+
+- **Loading backdrop (`e2b632a`).** `bg-gray-900/40` is now a static `BACKDROP_BASE` constant and
+  the utility is present in `src/assets/theme-stack.css`; browser backdrop computes
+  `oklab(0.21 -0.003 ... / 0.4)` over the full 1000 x 800 viewport (was transparent), card
+  216 x 72, radius 6 px, padding 24 px; light/dark screenshots show the dimmed page and dark card.
+- **Alert (`fcc6403`).** Root computes `display: flex`, height 74 px, white surface, matching
+  Angular 6007 (`display: flex`, 74 px); the light screenshot matches the Angular alert card
+  side by side (width difference is story-frame padding).
+- **Empty-state (`f46fe70`).** Root computes `display: flex; flex-direction: column`, 215 px
+  high; Angular 6007's story is the stale build noted in Round 3 (no `.dcf-empty-state` marker),
+  so parity is confirmed against the current Angular template (the card carries its theme flex
+  layout; the removed `display: block` only belonged to the Angular host element).
+- **Menu (`a6725ca`).** `.dcf-menu-panel` computes `display: flex; flex-direction: column;
+  contain: layout style` in both React and Angular 6007.
+- **Spinner (`b193dc6`).** Wrapper carries `dcf-spinner`, computes `line-height: 0px`, 24 x 24,
+  `inline-flex`; Angular 6007 computes the same box and line-height.
+- **Icon button (`90fae60`).** `button.dcf-icon-root` computes `line-height: 0px` after
+  `font: inherit` (fix confirmed in `primitives-icon--states`; Angular 6007's states story does not
+  render the icon host, and the current `icon.component.scss` host `line-height: 0` with
+  `button { font: inherit }` yields the same 0 px inner button).
+- **Button / fieldset read / file upload / loading cards.** Unchanged since Round 5; re-probed
+  button (77 x 36, `capitalize`, `rgb(91, 46, 204)`, radius 8 px, 14 px/500 vs Angular
+  78 x 36 identical tokens) and loading/fieldset visuals in light and dark.
+
+## Gates
+
+`npm run lint` 0; `npx tsc --noEmit -p tsconfig.json` 0; `tsconfig.demo.json` 0;
+`npm run test:all` 340/340 suites, 3649/3649 tests; `npm run build:prod` 0; `npm run test:lib` 0
+(15 esm, 14 cjs, 58 targets); `npm run test:circular` 0; `check:theme-stack` 0;
+`check:theme-drift` 0; `node scripts/build-theme-stack.mjs --check` 0. Theme-stack rebuild adds
+the restored backdrop utility and the new sheet rules; only expected source/test/theme/report
+paths changed; the replaced animation test was split into stronger cases; no screenshots, skill
+folders or `ngx-decaf-*` CSS classes committed.
+
+## Notes
+
+- The React story named `Scrim and surface` still renders the leaf-box `ToggleDemo` (host wrapper
+  + scaled box) rather than Angular's scrim + inner `section`; the element-host path is covered by
+  the new spec only. Cosmetic naming/story nit, no runtime impact.
+- Angular 6007's empty-state and icon-states stories are older builds; those two rows rely on the
+  current Angular template/SCSS plus the React browser metrics.
+- `alert.css` keeps a per-component `prefers-reduced-motion` guard where Angular relies on the
+  global `a11y.scss`; harmless and accessible.
+
+## Round 6 verdict
+
+`APPROVED` — all three Round 5 findings are fixed with browser proof (fieldset skeleton
+384 x 58 px light/dark, loading leave classes at 20 ms and removal by 350 ms, host fade + child
+scale on enter/leave), the equal-check layout fixes (alert, empty-state, menu, spinner, icon,
+loading backdrop) compute the Angular values, the theme stack is rebuilt and every gate is green.
+
+ROUND6: DONE
