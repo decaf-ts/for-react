@@ -9957,6 +9957,9 @@ html[data-dcf-palette-transition]::view-transition {
   .h-11 {
     height: calc(var(--spacing) * 11);
   }
+  .h-24 {
+    height: calc(var(--spacing) * 24);
+  }
   .h-64 {
     height: calc(var(--spacing) * 64);
   }
@@ -10226,6 +10229,9 @@ html[data-dcf-palette-transition]::view-transition {
   }
   .w-40 {
     width: calc(var(--spacing) * 40);
+  }
+  .w-48 {
+    width: calc(var(--spacing) * 48);
   }
   .w-56 {
     width: calc(var(--spacing) * 56);
@@ -16941,6 +16947,17 @@ ion-popover.dcf-select-popover {
   .dcf-alert-leave {
     animation: none;
   }
+}
+
+
+/* src/lib/components/button/button.css */
+/*
+ * `button.component.scss` port. The Angular :host display rules are carried by the theme
+ * `expand` slot (`inline-flex` default, `flex w-full` for block/full), and React has no wrapper
+ * `div` around the native button/anchor, so only the text transform rule needs a sheet.
+ */
+.dcf-button {
+  text-transform: capitalize;
 }
 
 

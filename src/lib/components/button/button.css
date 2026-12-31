@@ -1,0 +1,8 @@
+/*
+ * `button.component.scss` port. The Angular :host display rules are carried by the theme
+ * `expand` slot (`inline-flex` default, `flex w-full` for block/full), and React has no wrapper
+ * `div` around the native button/anchor, so only the text transform rule needs a sheet.
+ */
+.dcf-button {
+  text-transform: capitalize;
+}

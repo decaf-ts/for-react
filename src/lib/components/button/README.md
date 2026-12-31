@@ -113,3 +113,10 @@ default theme constant through `mergeTheme`, so only the given slots change.
 
 Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
 `undefined` restores the defaults.
+
+## Stylesheet
+
+`button.css` ports the applicable for-angular `button.component.scss` rule: `.dcf-button`
+applies `text-transform: capitalize`. Angular host display/expansion rules are carried by the
+theme `expand` slot (`inline-flex` default, `flex w-full` for `block`/`full`), and the Angular
+wrapper `div` does not exist in the React DOM.

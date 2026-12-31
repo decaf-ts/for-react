@@ -74,6 +74,14 @@ function classTokens(theme: string): string[] {
 }
 
 describe("DecafButton", () => {
+  it("ships the button CSS sheet with the capitalize rule", () => {
+    const css = fs.readFileSync(
+      path.join(process.cwd(), "src/lib/components/button/button.css"),
+      "utf8"
+    );
+    expect(css).toContain(".dcf-button");
+    expect(css).toContain("text-transform: capitalize;");
+  });
   beforeEach(() => {
     I18nLoader.enabled = true;
     I18nLoader.cache = {
