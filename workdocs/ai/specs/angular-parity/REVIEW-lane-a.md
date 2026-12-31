@@ -186,3 +186,99 @@ HEAD; M2 is an unclosed pending row for a layout-family component. Everything el
 range gaps, editable table, modal-confirm, virtual-for) verified clean.
 
 STATUS: DONE
+
+## Round 2 (2026-12-31)
+
+Re-review of RUN2 (`78839de`, `fix(layout): keep card title margins in grid cells and restore the
+lane C report`) and `REPORT-rest.md` RUN2, against this review's H1, M1, M2 and the coverage table.
+Demo servers `8110` / `8111` reused; fresh contexts with `localStorage['dcf-color-scheme']`;
+Playwright/Chromium captures at 1280x900 and 375x812, light and dark; screenshots in the job temp
+directory (not committed). Storybooks were not restarted (see "How verified" in Round 1; the
+story/id claims are unchanged and were not re-run in this round).
+
+### How verified
+
+- `/dashboard` and `/login` on both apps, 1280x900 / 375x812, light and dark, viewport plus
+  real wheel scroll to the bottom and collapsed sidebar at 1280 / 1440: pixel diff with PIL.
+- `/math` (`/features/math` vs `/math`) and `/cron` (`/features/cron-selector` vs `/cron`):
+  full-page pixel diff and element-by-element computed probe of every `[role="heading"]`
+  (`margin-bottom`, y, height) plus the select/row geometry at the remaining cron diff region.
+- `npm run check:theme-drift`, `npm run check:theme-stack`, `node scripts/build-theme-stack.mjs
+  --check`, `npx tsc --noEmit -p tsconfig.json`, `npx eslint` on the RUN2 TS files, and
+  `NODE_ENV=test npx jest --watchman=false tests/unit/components/section.spec.tsx
+  tests/unit/components/card-title.spec.tsx tests/unit/components/crud-theme-parity.spec.ts`
+  (3 suites / 11 tests pass).
+- Git: `REPORT-lane-c.md` tracking status and the `78839de` file list.
+
+### Verified fixed
+
+- **H1 — heading margins in grid cells.** `/math`: heading `margin-bottom` and y equal on both
+  sides — Math `24px` y `119`, Examples `0px` y `307.98`, LaTeX `8px` y `185.39`, Result `8px`
+  y `272.78`; pixel diff 0 at 1280x900 and 375x812, light and dark. `/cron`: `Cron Selector`
+  `8px` y `119` both; pixel diff 0 at 375 light/dark.
+- **M2 — section flex mode.** `sectionFlexReact` (`[&>:not(:only-child)>[role=heading]]:mb-0!`)
+  is added by `DecafSection` only in flex mode and only when the `flex` slot is not overridden;
+  the Examples multi-column row is `0px` on both sides and the single-column rows keep `8px` on
+  both. `section.spec.tsx` asserts added / absent / overridden; `sectionTheme` stays
+  byte-identical to Angular and `crud-theme-parity.spec.ts` passes.
+- **M1 — Lane C report.** `workdocs/ai/specs/angular-parity/REPORT-lane-c.md` is tracked again in
+  `78839de` (171 lines, Lane C's RUN2 references intact); `git status` clean for it. `78839de`
+  touched only Lane A files plus the restored report.
+- `/dashboard` pixel diff 0 at 1280x900 and 375x812, light and dark, top and wheel-scrolled
+  bottom; collapsed sidebar pixel diff 0 at 1280 and 1440; `/login` pixel diff 0 in all four
+  combinations.
+- `tsc` 0, `eslint` 0 on the RUN2 TS files, 3 suites / 11 tests pass, `build-theme-stack --check`
+  passes, `check:theme-drift` passes.
+
+### Findings (Round 2)
+
+#### H2 (high) `npm run check:theme-stack` is now red — the fix edits a verbatim copied file
+
+`check:theme-stack` exits 1 with `DRIFT src/assets/theme/utils/grid.scss`: the RUN2 fix changed
+`.dcf-grid > * > :last-child` to `:not([role="heading"])` inside `grid.scss`, and that path is in
+`VERBATIM_PATHS` (`scripts/theme-stack-manifest.mjs:30`, "Source files copied byte-for-byte from
+the reference checkout"). `scripts/check-theme-stack.mjs` compares it with
+`../for-angular/src/assets/theme/utils/grid.scss` byte-for-byte. This breaks the copied-file
+contract (plan C4 "add a `.dcf-*` equivalent in a React-only override sheet; keep copied files
+byte-identical"; `src/assets/theme/overrides/react.scss` header "keeping the mirrored theme
+sources byte-identical to the reference (check:theme-stack)") and the next
+`npm run sync:theme-stack` (`scripts/sync-theme-stack.mjs` copies `VERBATIM_PATHS` verbatim)
+silently reverts the fix. The RUN2 gates list `build:theme-stack` but not `check:theme-stack` and
+does not mention the drift. Fix by implementing the exception where React-only overrides belong —
+e.g. the `grid.scss` rule stays byte-identical and the exception lives in
+`src/assets/theme/overrides/react.scss` or in the component DOM (a host wrapper on
+`DecafCardTitle`, which also restores the Angular structure) — rebuild the stack, and confirm
+`npm run check:theme-stack` exits 0 with H1 still pixel 0 on `/math`.
+
+#### M3 (medium) `DecafSelect` caller `className` is not on the flex item — `/cron` 1280 residual is the select width, not the Lane B time value
+
+RUN2 says the only remaining `/cron` 1280 diff is "the Lane B time value (`0` vs `09:00`)". Both
+sides now render `09:00`; the remaining pixel diff `(736, 225, 840, 263)` is the `Daily at`
+select width:
+
+- Angular: `ngx-decaf-select.min-w-0.flex-1` (the caller class is on the host, which is the flex
+  item) rect `[682, 225.39, 96, 36]`; clear-time button at x `786`.
+- React: root `div.relative.dcf-select-component` rect `[682, 225.39, 125.22, 36]`; the
+  `min-w-0 flex-1` classes from `DecafCronBuilder.tsx:778` land on the inner combo and trigger
+  (`DecafSelect.tsx:596-603`, trigger classes), not on the root flex item, so the root keeps
+  `min-width: auto` (min-content 125.22) and the clear-time button moves to x `815.22` and
+  overflows the 144px field (container ends at 826).
+- `DecafMultiSelect` in the same row matches (`95.44` vs Angular `95.44`), so only the select
+  differs. The `DecafSelect` coverage row ("no component difference") did not test a caller
+  sizing/`className`; fix the root/host class placement (or apply the caller layout classes to
+  the root) and re-diff `/cron` at 1280.
+
+#### L1 (low) RUN2 gates point to a line that is not in the report
+
+`REPORT-rest.md` RUN2 gates say "Owned-file `npx eslint` and `npx tsc --noEmit -p tsconfig.json`
+— see final gate line below (run after the last edit)", but the report ends at `RUN2: DONE` with
+no such line. Re-run here: `tsc` 0 and `eslint` 0 on `DecafSection.tsx`, `section/theme.ts`,
+`section.spec.tsx` and `card-title.spec.tsx`. Add the real result line.
+
+### Round 2 verdict
+
+`CHANGES REQUESTED` — H1, M1 and M2 are fixed and verified on screen and by tests; H2 leaves
+`npm run check:theme-stack` red and the fix reversible by `sync:theme-stack`, and M3 is the real
+remaining `/cron` 1280 difference (select root width) that the report still attributes to Lane B.
+
+ROUND2: DONE
