@@ -56,7 +56,11 @@ await ref.current?.dismiss(undefined, "cancel");
   present; `onWillDismiss`/`willDismiss()` -> `onIsOpenChange(false)` -> `onDidDismiss`/
   `didDismiss()` on dismiss, all carrying `{ data, role }` (`backdrop` from the backdrop,
   `timeout` from the duration).
-- **Unmount on close**: the overlay is removed from the DOM immediately after dismissal.
+- **Leave hold**: when `animated` is true and the Web Animations API is present, dismissal
+  switches backdrop and card to the leave classes (`dcf-loading-backdrop-leave`,
+  `dcf-loading-wrapper-leave`) and keeps the overlay in the DOM until its `animationend` (or a
+  250 ms fallback); without Web Animations support or with `animated` false it unmounts at
+  once, matching the for-angular `animate.leave` fallback.
 - **Translucent**: the root gets `dcf-loading-translucent`; `loading.css` paints the wrapper
   with the translucent light/dark background and `backdrop-filter` (dark through
   `dcf-palette-dark` on the root).

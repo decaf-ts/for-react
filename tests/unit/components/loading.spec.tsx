@@ -334,6 +334,69 @@ describe("DecafLoading", () => {
     expect(wrapper().className).not.toContain("dcf-loading-translucent");
   });
 
+  it("binds leave classes and holds the overlay until animationend", async () => {
+    const original = (Element.prototype as Element & { getAnimations?: unknown }).getAnimations;
+    (Element.prototype as Element & { getAnimations?: () => unknown[] }).getAnimations = () => [{}];
+    try {
+      const ref = React.createRef<DecafLoadingHandle>();
+      const { container } = renderLoading({ ref, isOpen: true, message: "Bye" });
+      await act(async () => {
+        await ref.current!.dismiss(undefined, "cancel");
+      });
+      const overlay = container.querySelector('[role="dialog"]') as HTMLElement;
+      expect(overlay).toBeTruthy();
+      const wrapper = container.querySelector(".dcf-loading-wrapper") as HTMLElement;
+      const backdrop = container.querySelector(".dcf-loading-backdrop") as HTMLElement;
+      expect(wrapper.className).toContain("dcf-loading-wrapper-leave");
+      expect(backdrop.className).toContain("dcf-loading-backdrop-leave");
+      fireEvent.animationEnd(wrapper);
+      expect(container.querySelector('[role="dialog"]')).toBeNull();
+    } finally {
+      if (original) {
+        (Element.prototype as Element & { getAnimations?: unknown }).getAnimations = original;
+      } else {
+        delete (Element.prototype as Element & { getAnimations?: unknown }).getAnimations;
+      }
+    }
+  });
+
+  it("removes the overlay after the leave fallback timer and skips leave when animated false", async () => {
+    jest.useFakeTimers();
+    const original = (Element.prototype as Element & { getAnimations?: unknown }).getAnimations;
+    (Element.prototype as Element & { getAnimations?: () => unknown[] }).getAnimations = () => [{}];
+    try {
+      const ref = React.createRef<DecafLoadingHandle>();
+      const { container } = renderLoading({ ref, isOpen: true, message: "Timeout" });
+      await act(async () => {
+        await ref.current!.dismiss();
+      });
+      expect(container.querySelector('[role="dialog"]')).toBeTruthy();
+      act(() => {
+        jest.advanceTimersByTime(250);
+      });
+      expect(container.querySelector('[role="dialog"]')).toBeNull();
+
+      const immediateRef = React.createRef<DecafLoadingHandle>();
+      const immediate = renderLoading({
+        ref: immediateRef,
+        isOpen: true,
+        message: "Instant",
+        animated: false,
+      });
+      await act(async () => {
+        await immediateRef.current!.dismiss();
+      });
+      expect(immediate.container.querySelector('[role="dialog"]')).toBeNull();
+      expect(immediate.container.querySelector(".dcf-loading-wrapper")).toBeNull();
+    } finally {
+      if (original) {
+        (Element.prototype as Element & { getAnimations?: unknown }).getAnimations = original;
+      } else {
+        delete (Element.prototype as Element & { getAnimations?: unknown }).getAnimations;
+      }
+    }
+  });
+
   it("blurs the active element on present when keyboardClose is on", () => {
     const input = document.createElement("input");
     document.body.appendChild(input);

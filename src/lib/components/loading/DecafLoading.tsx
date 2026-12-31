@@ -6,8 +6,9 @@
  * the `ion-loading` contract — `spinner`, `message`, `duration`, `showBackdrop`,
  * `backdropDismiss`, `translucent`, `animated`, `keyboardClose`, `htmlAttributes`, `isOpen` —
  * with callback props replacing the Angular outputs and a React 19 `ref` prop exposing
- * {@link DecafLoadingHandle}. The overlay unmounts on close; `animated` binds the keyframe
- * enter animation classes from `loading.css`.
+ * {@link DecafLoadingHandle}. `animated` binds the keyframe enter and leave classes from
+ * `loading.css`; when the Web Animations API is present the overlay holds through the leave
+ * animation before unmounting, matching the for-angular `animate.leave` binding.
  */
 import React, { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { useTranslate } from "../../services/RgxContext.js";
@@ -21,9 +22,23 @@ import type { ILoadingTheme } from "./theme.js";
 import { loadingTheme } from "./theme.js";
 
 /** Enter animation class bound to the backdrop while `animated` is true. */
-const BACKDROP_ANIMATION = "dcf-loading-backdrop-enter";
+const BACKDROP_ENTER = "dcf-loading-backdrop-enter";
+/** Leave animation class bound to the backdrop while `animated` is true. */
+const BACKDROP_LEAVE = "dcf-loading-backdrop-leave";
 /** Enter animation class bound to the card while `animated` is true. */
-const WRAPPER_ANIMATION = "dcf-loading-wrapper-enter";
+const WRAPPER_ENTER = "dcf-loading-wrapper-enter";
+/** Leave animation class bound to the card while `animated` is true. */
+const WRAPPER_LEAVE = "dcf-loading-wrapper-leave";
+/** Fallback leave hold duration in milliseconds, matching the 0.2s keyframes. */
+const LEAVE_DURATION_MS = 250;
+
+function supportsAnimations(): boolean {
+  return (
+    typeof Element !== "undefined" &&
+    typeof (Element.prototype as Element & { getAnimations?: unknown })
+      .getAnimations === "function"
+  );
+}
 
 /**
  * @description Imperative handle exposed by {@link DecafLoading} through a React 19 `ref` prop.
@@ -178,6 +193,7 @@ export function DecafLoading(props: DecafLoadingProps): React.ReactElement | nul
   propsRef.current = props;
 
   const [rendered, setRendered] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const presentedRef = useRef(false);
   const transitioningRef = useRef(false);
   const dismissingRef = useRef(false);
@@ -198,6 +214,11 @@ export function DecafLoading(props: DecafLoadingProps): React.ReactElement | nul
     }
   }, []);
 
+  const finishLeave = useCallback((): void => {
+    setLeaving(false);
+    setRendered(false);
+  }, []);
+
   const present = useCallback(async (): Promise<void> => {
     if (presentedRef.current || transitioningRef.current) return;
     transitioningRef.current = true;
@@ -207,6 +228,7 @@ export function DecafLoading(props: DecafLoadingProps): React.ReactElement | nul
     current.onWillPresent?.();
 
     presentedRef.current = true;
+    setLeaving(false);
     setRendered(true);
 
     if (
@@ -241,7 +263,11 @@ export function DecafLoading(props: DecafLoadingProps): React.ReactElement | nul
       propsRef.current.onWillDismiss?.(detail);
       willDismissRef.current?.resolve(detail);
 
-      setRendered(false);
+      if (propsRef.current.animated !== false && supportsAnimations()) {
+        setLeaving(true);
+      } else {
+        setRendered(false);
+      }
       presentedRef.current = false;
       dismissingRef.current = false;
       transitioningRef.current = false;
@@ -298,6 +324,12 @@ export function DecafLoading(props: DecafLoadingProps): React.ReactElement | nul
 
   useEffect(() => () => clearDurationTimeout(), [clearDurationTimeout]);
 
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(finishLeave, LEAVE_DURATION_MS);
+    return () => clearTimeout(timer);
+  }, [leaving, finishLeave]);
+
   if (!rendered) return null;
 
   const hasMessage = !!message?.trim();
@@ -325,7 +357,7 @@ export function DecafLoading(props: DecafLoadingProps): React.ReactElement | nul
   const wrapperClass = [
     "dcf-loading-wrapper",
     resolvedTheme.wrapper,
-    animated ? WRAPPER_ANIMATION : "",
+    animated ? (leaving ? WRAPPER_LEAVE : WRAPPER_ENTER) : "",
   ]
     .filter(Boolean)
     .join(" ")
@@ -345,6 +377,13 @@ export function DecafLoading(props: DecafLoadingProps): React.ReactElement | nul
     }
   };
 
+  const handleLeaveAnimationEnd = (
+    event: React.AnimationEvent<HTMLDivElement>
+  ): void => {
+    if (event.target !== event.currentTarget) return;
+    if (leaving) finishLeave();
+  };
+
   return (
     <div
       role="dialog"
@@ -358,7 +397,9 @@ export function DecafLoading(props: DecafLoadingProps): React.ReactElement | nul
       {showBackdrop ? (
         <div
           className={`dcf-loading-backdrop absolute inset-0 bg-gray-900/40${
-            animated ? ` ${BACKDROP_ANIMATION}` : ""
+            animated
+              ? ` ${leaving ? BACKDROP_LEAVE : BACKDROP_ENTER}`
+              : ""
           }`}
           role="button"
           tabIndex={0}
@@ -368,7 +409,12 @@ export function DecafLoading(props: DecafLoadingProps): React.ReactElement | nul
         />
       ) : null}
       <div tabIndex={-1} aria-hidden="true" className="dcf-loading-trap" />
-      <div className={wrapperClass} role="status" aria-busy="true">
+      <div
+        className={wrapperClass}
+        role="status"
+        aria-busy="true"
+        onAnimationEnd={handleLeaveAnimationEnd}
+      >
         {showSpinner ? (
           <div
             className={`dcf-loading-spinner ${resolvedTheme.spinnerBox}`}
