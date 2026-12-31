@@ -195,3 +195,93 @@ lane-owned docs still describe the removed component (M4), and the report carrie
 gate placeholder (L1). Fix or explicitly document with owner approval, then re-run the gates.
 
 STATUS: DONE
+
+## Round 2 — re-review of RUN3 fixes
+
+Date: 2026-12-31
+Fixes re-reviewed: `REPORT-lane-c.md` RUN3 section and the working-tree changes it lists
+(`2c5b8bf` is still the last lane C code commit; the RUN3 fixes are present in the working tree
+and the shared index, not yet in a commit).
+
+### How verified
+
+- Source read and diffed against `2c5b8bf` / pre-removal `2c5b8bf^`: restored
+  `src/lib/components/model-builder/RgxModelBuilder.tsx` (byte-identical to the pre-removal file
+  plus the `@deprecated` JSDoc), root export in `src/lib/components/index.ts`,
+  `register-defaults.ts` registration (`72` tags in `lib-close`), `scripts/test-lib.mjs`
+  `requiredRootExports`, `tests/unit/surface.spec.ts`, `tests/unit/rgx-model-builder.spec.tsx`,
+  `src/builders/register-builders.ts` (`{ kind: "display", override: true }`,
+  `RgxComponentRegistry.registerStrict` replaces the legacy default registration and stays
+  idempotent for the same component), `src/builders/model/DecafModelBuilder.tsx` build button
+  (`className="self-start"`, no `expand="block"`).
+- Roadmap/POLICY and docs: `roadmap.md` R18 row is `partial - owner reversed for model builder
+  (RUN2); dashboard blocked on gridstack owner decision`, the out-of-program paragraph records the
+  RUN2 reversal for the model builder only and keeps the dashboard deferred;
+  `docs-consistency.spec.ts` asserts the new text; `workdocs/5-HowToUse.md` and the regenerated
+  `README.md` describe `./builders` and the deprecated root `RgxModelBuilder`;
+  `src/builders/README.md` and `model/README.md` updated (M3 gotcha included).
+- Demo: `demo/App.tsx` and `demo/AppRoutes.ts` back to `features/ascii`, `demo-shell` assertions
+  updated. Live on 8111: `/features/ascii` loads the ASCII art page (title `Arte ASCII`, canvas
+  and sections render) and the menu highlights the entry; `/model-builder` Build button is now
+  content width (`x=322 y=753 178.06x36` with the pt label `Construir Modelo`; Angular's
+  `Build Model` is `140.7x36` — same content-width behavior, label length differs), matching the
+  Angular box model.
+- Tickets exist: `TICKET-31-12-2026-02` (kanban/scrum/storyboard model routes) and
+  `TICKET-31-12-2026-03` (skills docs), both with findings, starting point and closing rule.
+  Coverage rows for kanban/scrum/storyboard now say `route parity deferred —
+  TICKET-31-12-2026-02`; the ascii row and RUN2 report were corrected; the `TESTALL_RESULT`
+  placeholder is gone; `src/ascii/parity/SKIPPED.md` added for for-react/Jest/`DecafAscii`; skip
+  comments in `tests/unit/ascii-kit/kit/{index,image}.spec.ts` rewritten; the `06449d3`
+  `withPageShell` change is documented in the report.
+- Gates re-run in this review: `npx tsc --noEmit -p tsconfig.json` 0 and
+  `-p tsconfig.demo.json` 0; scoped eslint of lane C paths 0, full `npm run lint` fails only on
+  `skills/decaf-react-ui/scripts/build.mjs` (skills writer, TICKET-03); targeted Jest
+  (model-builder, rgx-model-builder, lib-close, surface, rendering, components, docs-consistency,
+  demo-shell, ascii, terminal-entry) all pass; `npm run build:prod` exit 0; `npm run test:lib`
+  exit 0 (19 esm, 18 cjs, 74 targets, root baseline surface PASS); `npm run test:circular` clean;
+  `npm run test:all` 360/361 suites pass, 4193/4220 tests, 26 skipped — the only failure is
+  `tests/unit/components/radio.spec.tsx` ("renders the single radio branch with checked and
+  change semantics"), reproduced from lane B's `6386bea` `useRgxField` value effect, untouched by
+  lane C.
+
+### Findings resolved
+
+- **H1 fixed**: `RgxModelBuilder` is exported from the root again and default-registered
+  (`ngx-decaf-model-builder`), the surface/test-lib guards are restored, `registerBuilderComponents()`
+  overrides that default tag with `DecafModelBuilder`, the roadmap/docs-consistency record the
+  owner reversal for the model builder only, and README/5-HowToUse describe both surfaces. No
+  public API break remains.
+- **M1 deferred with ticket**: `TICKET-31-12-2026-02` opened and the three coverage rows corrected
+  to `route parity deferred`. Accepted as the documented deferral the Round 1 fix allowed; the
+  on-screen gap itself stays open until the ticket is done.
+- **M2 fixed**: ascii route and menu entry are `features/ascii` again (verified live).
+- **M3 fixed**: Build button rendered at content width through `self-start`; verified on 8111
+  and documented in the component README.
+- **M4 fixed (lane-owned)**: README/5-HowToUse/builders README updated; skills writer scope moved
+  to `TICKET-31-12-2026-03`.
+- **L1 fixed**: report placeholder replaced, `SKIPPED.md` added, skip comments fixed,
+  `withPageShell` change documented.
+
+### Remaining / accepted
+
+- RUN3 fixes are not committed yet: the shared index/worktree holds them and the shared index is
+  stale against HEAD (`D src/builders/*`, `D tests/unit/ascii-kit/*` plus untracked copies).
+  Commit the lane C paths by explicit path (private index) before closing; do not sweep the
+  other lanes' unstaged `DecafSection`/`grid.scss`/skills edits.
+- `registerBuilderComponents()` now uses `override: true`, so calling it after a host has
+  registered its own `ngx-decaf-model-builder` component will replace it; boot order
+  (`registerDefaultComponents()` -> `registerBuilderComponents()` -> host overrides) is the
+  intended sequence. Note only, matches the compatibility requirement.
+- The `tests/unit/components/radio.spec.tsx` regression from lane B `6386bea` lacks an owner
+  ticket in `workdocs/ai/artifacts/` (governance requires one); outside lane C files, reported
+  for its owner.
+- Dashboard builder remains blocked on the owner `gridstack` decision (not a finding, as before).
+
+## Verdict (Round 2)
+
+`APPROVED` — every Round 1 finding is fixed or accepted as a documented deferral with an owner
+ticket; the public API is restored, the ascii route and Build button match Angular on screen, the
+gates are green for lane C (the only failing suite is lane B's radio regression), and the RUN3
+fixes are ready to commit.
+
+ROUND2: DONE
