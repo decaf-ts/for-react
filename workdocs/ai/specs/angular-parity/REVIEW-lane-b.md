@@ -131,3 +131,62 @@ or expose/use a write path) and M1, add the missing math route spec and the inte
 then update the report.
 
 STATUS: DONE
+
+## Round 2 — re-review of RUN3 fixes
+
+Date: 2026-12-31
+Commits re-reviewed: `6386bea` (fixes), `3e98a3a` (gantt demo-shell assertions), `f5f5484`
+(report RUN3) against `REPORT-lane-b.md` "Run 3 — review findings".
+
+### How verified
+
+- Source read of both fixes: `src/lib/hooks/useRgxField.ts` (`incomingValue` prop tracking with
+  `incomingValueRef`, syncing `localValue` and the bound form control when the prop changes
+  externally), `src/code-editor/components/code-editor/DecafCodeEditor.tsx` (`applyingCodeRef`
+  around the `code` prop-sync dispatch and the update-listener guard), `demo/AppRoutes.ts` (barcode
+  `menu.features.barcode` / `ti-file-barcode`, cron `menu.features.cronSelector` / `ti-clock-cog`).
+- Browser re-probe on the live apps (`localhost:8110` Angular, `localhost:8111` for-react; fresh
+  contexts, logged in as `demo` / `Demo@1234`): math Clear + Quadratic, barcode payload/symbology/
+  scale changes + Reset, code-editor Formula mode + Clear editor + Range formula + Value transform.
+- Specs re-run: math-demo, barcode-demo, cron-demo, code-editor-demo, calendar-demo, gantt-demo
+  and demo-shell — 7 suites, 48 tests, all pass. Unit suites for the hook and fields touched by the
+  library fix (useRgxField, useRgxForm, input-field, select, range, text-area, math-input,
+  code-editor, code-editor-theme-parity) — 9 suites, 116 tests, all pass.
+  `npx tsc --noEmit -p tsconfig.json` exit 0.
+
+### Findings resolved
+
+- **H1 fixed**: with the `useRgxField` external-value sync, programmatic `node.setInput("value", ...)`
+  writes now reach the rendered controls. Verified on screen, React matching Angular in every case:
+  math Clear empties the `<math-field>` and both badges (`badges ["",""]`), Quadratic sets
+  `x^{2} - 4x + 4` in the field and badges; barcode Reset after `HELLO` / `qrcode` / scale `7`
+  restores payload `DECAF-1234-5678`, symbology `datamatrix`, scale `4` and `15 characters encoded`;
+  code-editor Clear from Formula shows `Code`, empty document and the emitted placeholder.
+- **M1 fixed**: `DecafCodeEditor` no longer emits `codeChange` for changes originating from the
+  `code` prop. On screen React now matches Angular: Range formula shows `Formula mode is active.`
+  and keeps `LATEST EMITTED CODE` at `Edit the document to see its latest emitted value.`; Value
+  transform switches to `Code`, `Syntax is valid.`, same placeholder.
+- **L1 fixed**: `tests/integration/math-demo.spec.tsx` added with 4 tests (initial render, Clear,
+  Quadratic example, input event); it passes.
+- **L2 fixed**: the barcode and cron route menu metadata now match Angular (`ti-file-barcode`,
+  `ti-clock-cog`); both labels resolve through the existing catalog keys.
+- **Coverage**: barcode spec now asserts Reset restores payload, symbology, scale and preview;
+  code-editor spec asserts Formula → Clear restores `Code` mode and placeholder, and that a snippet
+  click leaves the emitted placeholder untouched. Gantt demo-shell assertions updated for the
+  model route and pass.
+
+### Remaining / accepted
+
+- Charts conversion and the Apex family / `ngx-decaf-curve-editor` work remain blocked on the
+  missing `apexcharts` dependency (owner decision, nothing installed); unchanged from the blocked
+  claim verified in Round 1.
+- Gantt vendor differences (`dhtmlx-gantt` vs `@worktile/gantt` header labels and bar overflow)
+  remain the documented, accepted deviation.
+
+## Verdict (Round 2)
+
+`APPROVED` — H1, M1, L1 and L2 are fixed and verified on screen against Angular and by the new
+automated assertions; the math, barcode, cron, code-editor, calendar and gantt model routes match
+the Angular pages and behaviour, and the blocked claims remain accurate.
+
+ROUND2: DONE
