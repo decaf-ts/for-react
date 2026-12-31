@@ -10,7 +10,6 @@ import React from "react";
 import { IonContent, IonPage } from "@ionic/react";
 import { DecafCard, DecafContainer } from "../../src/lib";
 import type { CardSize } from "../../src/lib/components/card/theme";
-import type { ContainerSizes } from "../../src/lib/components/container/theme";
 
 /**
  * @description Props accepted by {@link PageShell}.
@@ -48,10 +47,7 @@ export function PageShell({
     <IonPage>
       <IonContent fullscreen>
         <div data-testid="decaf-page" className="dcf-page min-h-full w-full">
-          <DecafContainer
-            size={"default" as ContainerSizes}
-            verticalPadding="small"
-          >
+          <DecafContainer size="expand" verticalPadding="small">
             <DecafCard size={card}>{children}</DecafCard>
           </DecafContainer>
         </div>

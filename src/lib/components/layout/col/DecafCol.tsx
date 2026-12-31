@@ -82,7 +82,6 @@ export function DecafCol({
     ColBreakPointSuffix[String(breakpoint).toLowerCase()] ?? String(breakpoint);
   const classes = [
     resolvedTheme.base,
-    "dcf-col",
     resolvedWidth && `dcf-width-${resolvedWidth}@${suffix}`,
     first && "dcf-first-column",
     hidden && "dcf-hidden",

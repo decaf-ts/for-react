@@ -1,0 +1,23 @@
+# Rest-of-parity coverage (everything except the graph)
+
+Date: 2026-12-31
+Branch: `DECAF-895_newForReact`
+Reference (read-only): `../for-angular`
+Method per row: same URL on demo 8110 (for-angular) and 8111 (for-react), or the matching
+Storybook story on 6007 (for-angular) and the for-react Storybook; light and dark, desktop and
+375px; whole-page or component-subtree pixel diff plus class and computed-style comparison.
+
+## Layout family and `/dashboard` (batch 1)
+
+| Component | Compared (how) | Difference found | Fix commit |
+| --- | --- | --- | --- |
+| `/dashboard` (demo page) | Pixel diff of `/dashboard` on 8110 vs 8111 at 1440, 1920, 1024, 1280, 1536, 1680, 2560, 1440 with collapsed sidebar, 375 light/dark, 375 scrolled to bottom, light and dark | `demo/components/PageShell.tsx` passed `size="default"` (cast) to `DecafContainer`; the Angular `DcfPageComponent` defaults to `ElementSizes.expand` (`dcf-container-expand`, `max-width: none`). React capped the page at 1200px, visible at 1920+ and whenever the sidebar is collapsed at 1440. `tests/playwright/demo-layout.spec.ts` pinned `max-width: 1200px`. | this batch: `fix(demo): use the expand container size in the page shell` |
+| `/login` (demo page) | Pixel diff at 1440 light/dark | none (0 differing pixels) | — |
+| `DecafContainer` / `DcfContainerComponent` | Storybook `for-angular-layout-container--default` vs `surfaces-container--default` and `--fullscreen` vs `surfaces-container--fullscreen`, light/dark; class and computed-style subtree compare | none (only story fixture text differs: `(expand / center)` suffix). Class order differs, computed styles equal | — |
+| `DecafCard` / `DcfCardComponent` | Storybook default, with-description, no-title, button, anchor, disabled-button stories, light/dark; class and computed-style subtree compare | none. Dark mode adds `dcf-palette-dark` on the React root element; Angular adds the same class on its `ngx-decaf-card` host (`card.component.ts` `toggleClass`), so the effect is equal. Colors/box-shadows/image-positions/borders stories use different fixtures on each side and are not directly comparable; the default family covers the slots | — |
+| `DecafGrid` / `DcfGridComponent` | Storybook `for-angular-layout-grid--default`/`--bordered` vs `layout-grid--default`/`--bordered`, light; class, computed style and per-column width ratio compare | none. Grid class list and column width classes equal; width/height numbers differ only because the Angular story frame is `max-w-[75rem]` with a Card fixture | — |
+| `DecafFlex` / `DcfFlexComponent` | Storybook `for-angular-layout-flex--default`/`--column` vs `layout-flex--default`/`--column`, light; class, computed style and per-column width ratio compare | none (same fixture frame difference as Grid) | — |
+| `DecafCol` / `DcfColComponent` | Storybook `layout-col--default` and grid/flex col classes; source comparison | React emitted an extra literal `dcf-col` class that Angular never emits (`col.component.ts` host class has `base` + width/visibility only). No `.dcf-col` CSS rule exists in either theme stack, so it was inert; removed for DOM parity and the unit spec updated | this batch: `fix(layout): drop the extra dcf-col class from DecafCol` |
+| `DecafLayout` / `DcfLayoutComponent` | Source and helper comparison (`layout.helpers.ts` identical), class/structure probe of `layout-layout--default` vs `for-angular-layout--grid-default`/`--flex-mode`/`--dark-mode`; `/dashboard` pixel diff (the dashboard is a model-driven `ngx-decaf-layout` page) | none in the component. The Storybook fixtures differ on each side (React synthetic node with cards, Angular crud fields / different rows), so the stories are not pixel-comparable; the `/dashboard` page is the on-screen comparison | — |
+| `DecafSection` / `DcfSectionComponent` | Source and theme comparison (byte-identical `sectionTheme`), React `layout-section--default`/`--framed`/`--flex-mode` stories; no Angular Section story exists | none visible so far. Note: `sectionTheme.flex` carries the Angular selector `ngx-decaf-col:not(:only-child)>ngx-decaf-renderer>ngx-decaf-card-title>*`, which matches no React element; to be exercised on screen with the Kanban filter section (`flexMode`) in the kanban batch and adapted there if the flex-mode card title margin differs | pending kanban batch |
+| Demo `/layouts/grid` and `/layouts/flex` routes | URL probe on both apps | for-angular serves `ProductGridLayout` and `LayoutReplicaPage`; for-react has no page for these two menu entries and lands on the not-found wildcard (already recorded in `REPORT-menu.md`, not built there). Not a layout component difference | not built (deferred by menu decision, see `REPORT-menu.md`) |

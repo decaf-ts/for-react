@@ -54,7 +54,7 @@ describe("DecafCol", () => {
   it("emits no width class without a width", () => {
     const { container } = renderCol({ width: "" });
     const root = container.firstElementChild as HTMLElement;
-    expect(root.className).toBe(`${colTheme.base} dcf-col`.trim());
+    expect(root.className).toBe(colTheme.base.trim());
     expect(root.classList.contains("dcf-width-1-2@m")).toBe(false);
     expect(Array.from(root.classList).some((name) => name.startsWith("dcf-width-"))).toBe(false);
   });

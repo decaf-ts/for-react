@@ -272,7 +272,7 @@ test.describe("demo layout parity", () => {
       timeout: 20_000,
     });
     const container = await styleOf(page, ".dcf-container");
-    expect(container.maxWidth).toBe("1200px");
+    expect(container.maxWidth).toBe("none");
     expect(container.paddingLeft).toBe("40px");
     expect(container.paddingRight).toBe("40px");
     expect(container.paddingTop).toBe("30px");
