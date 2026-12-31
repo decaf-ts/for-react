@@ -653,3 +653,115 @@ No push, no install, no screenshots/skill folders committed; own React Storybook
 started and stopped by this run; Angular servers 8110/6007 reused untouched.
 
 RUN7: DONE
+
+## RUN8
+
+### Per-variant visual sweep of form elements
+
+Compared React and Angular Storybook stories with matching variant args through a Playwright
+computed-style probe at 1280 x 800, light and dark, scoped to the story root: `date-picker`,
+`select`, `multi-select`, `multi-input`, `input-field`, `checkbox`, `radio`, `range`, `pin`,
+`password-field`, `text-area`, `label`, `time-picker`, `file-input`. Angular stories that timed
+out or are absent on 6007 (select/readonly, multi-select/readonly, multi-input/readonly,
+input-field/readonly, text-area/sizes, text-area/readonly, time-picker/readonly) could not be
+swept and stay recorded as not covered by Angular 6007.
+
+- **Fixed (`cea77ee`)**: `fieldset.css` ported Angular's component-scoped rules (for example
+  `.dcf-max-message-container`) unscoped, so they leaked into `MultiInput` and other components
+  and added padding/margin to their own `.dcf-max-message-container` in dark mode. Every
+  selector in `fieldset.css` is now prefixed with `.dcf-fieldset-component`; the style test
+  asserts every selector in the sheet starts with that root and survives the lint fix
+  (`2729b98`, dropped a useless regex escape flagged by ESLint). Theme stack rebuilt (`6d5c4bf`).
+- Story-arg/state differences recorded, not component defects: React `date-picker` default story
+  prefills a value and renders the clear strip while the Angular default story is empty (same
+  args render the same field; subpixel flatpickr layout differences remain); `password-field`
+  enabled toggle icon computes black in both (button `color: inherit` overrides the text class
+  in both implementations); select/multi-select default values differ by story data.
+- Other swept variants (checkbox, radio, range, pin, label, file-input, input-field, multi-input
+  light, text-area light, time-picker) matched Angular computed layout and token styles.
+
+### Table dark / truncate
+
+- **Truncate**: `lists-table--truncated-content` vs `for-angular-table--truncated-content`: both
+  truncate the cell text with ellipsis through `DecafTooltip` (`truncate: true`,
+  `announce: false`); only the story row data differs.
+- **Table dark**: `th/td` computed `rgb(255, 255, 255)` on React vs
+  `oklch(0.967 0.003 264.542)` on Angular; root cause is inherited text color from the Angular
+  story frame/preview, not the table component. Table sheet/theme (`dcf-table`,
+  `dcf-table-container`, borders `1px solid oklch(0.373 ...)`) is identical and cells inherit
+  the color the same way in both. No component change; recorded as story-frame inheritance.
+
+### Shell and header dark
+
+- **Header** (`structure-header--dark-mode` vs `for-angular-header--dark-mode`): background
+  `oklch(0.21 0.034 264.665)`, border `1px solid oklch(0.278 0.033 256.848)`, color white,
+  height 64 px identical; width difference is the Angular story frame.
+- **Shell** (`structure-shell--default` with `globals=colorScheme:dark` vs Angular shell dark):
+  `.dcf-menu-panel` rect `[0, 0, 48, 800]`, right border `1px solid oklch(0.278 0.033 256.848)`,
+  header rect `[48, 0, 1232, 64]` with `oklch(0.21 0.034 264.665)` background, shell color white
+  identical. Screenshots reviewed (`r8-header-*-dark.png`, `r8-shell-*-dark.png`).
+
+### Directive source comparisons
+
+- **grid**: `src/lib/hooks/useRgxGrid.ts` matches Angular `grid.directive.ts` (skip selectors,
+  `dcf-grid` class, childList/subtree false MutationObserver, host+children ResizeObserver,
+  rAF batch, `getRows`, `dcf-grid-margin`/`dcf-first-column`, RTL, cleanup); constants,
+  helpers and interfaces are ported; unit coverage in `tests/unit/hooks/use-rgx-grid.spec.tsx`
+  and `tests/unit/components/grid.spec.tsx`. No change.
+- **overlay-panel**: `useRgxOverlayPanel.ts` wraps the same `openOverlayPanel` and helpers are
+  logic-identical (formatting/docs only); Angular's `afterRenderEffect` write plus destroy
+  cleanup maps to the React effect cleanup on open/anchor/panel change and unmount. No change.
+- **tooltip**: `DecafTooltip.tsx` ports options, limit, trail, position, color, announce,
+  truncation, naming, overlay/top-layer and Escape/pointer/keyboard rules; theme config and
+  README contract align with Angular; covered by `tests/unit/components/tooltip.spec.tsx`. No
+  change.
+- **visible-when**: **fixed (`d05391c`)** — React now accepts `ObservableLike<boolean>` access
+  rules (in addition to sync and Promise), subscribes in the effect, settles on `next`/`error`
+  and unsubscribes on cleanup/input change, with tests for observable resolution, error and
+  teardown; README documents it. **Stays different**: `route` in the rule context remains
+  `undefined`; there is no automatic route `requires`/`:operation` fallback or `paramMap`
+  re-evaluation, because the React package has no React Router provider integration for this
+  directive (and no rxjs dependency, hence the structural `ObservableLike` type).
+
+### /dashboard re-check, light and dark
+
+Both apps at 1280 x 800 after all RUN8 changes (React 8111 vs Angular 8110):
+
+- **Light**: header rect `[240, 0, 1040, 64]` white with `1px solid oklch(0.928 ...)` border;
+  menu rect `[0, 0, 240, 800]` with same token colors; main content rect `[240, 0, 1040, 800]`
+  transparent; `has-dark-mode` present; `Switch to dark mode` button present. Menu catalogue text
+  differs (known demo story catalogue difference); computed styles match.
+- **Dark**: toggled through `Switch to dark mode`; `dcf-palette-dark` present in both; header
+  `oklch(0.21 0.034 264.665)` white text with `1px solid oklch(0.278 0.033 256.848)` border;
+  menu rect `[0, 0, 240, 800]`, white text, right border `1px solid oklch(0.278 0.033 256.848)`;
+  body text white, `--dcf-text-color: #ffffff`. Visual screenshots (`r8-dashboard-*-light.png`,
+  `r8-dashboard-*-dark.png`) match. Residual: React adds an opaque dark `body` background
+  (`oklch(0.21 ...)`) where Angular's body stays transparent and the dark surface comes from
+  Ionic containers; visually identical, no change.
+
+### Commits
+
+- `cea77ee` fix(fieldset): scope sheet rules to the fieldset root
+- `2729b98` fix(fieldset): drop useless escape in scoping test regex
+- `d05391c` feat(visible-when): support observable-like access rules
+- `6d5c4bf` chore(styles): rebuild the theme stack after the fieldset scoping
+
+### Gates (RUN8 final)
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | exit 0 |
+| `npx tsc --noEmit -p tsconfig.json` | exit 0 |
+| `npx tsc --noEmit -p tsconfig.demo.json` | exit 0 |
+| `npm run test:all` | exit 0 — 340/340 suites, 3651/3651 tests |
+| `npm run build:prod` | exit 0 |
+| `npm run test:lib` | exit 0 — 15 esm, 14 cjs, 58 declared targets |
+| `npm run test:circular` | exit 0 |
+| `npm run check:theme-stack` | exit 0 |
+| `npm run check:theme-drift` | exit 0 |
+| `node scripts/build-theme-stack.mjs --check` | exit 0 |
+
+No push, no install, no screenshots/skill folders committed; own React demo 8111 and Storybook
+6015 were started and stopped by this run; Angular servers 8110/6007 reused untouched.
+
+RUN8: DONE
