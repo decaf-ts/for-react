@@ -63,8 +63,10 @@ import { DecafFieldset } from "@decaf-ts/for-react";
 - Refresh: READ/DELETE map each entry to visible child definitions with values; CREATE/UPDATE
   fill the FormArray groups and run `setValue` retention (`disabled || valid || persisted ||
   (index < lastIndex && hasValue)` plus non-empty values).
-- Loading status: `refreshing` renders the `loadingContainer` with `role="status"`,
-  `aria-busy="true"`, translated loading label and `IonSpinner` (`crescent`).
+- Loading status: `refreshing` renders the `loadingContainer` (plus `dcf-fieldset-loading`) with
+  `role="status"`, `aria-busy="true"`, translated loading label and a three-line `DecafSkeleton`
+  (`w-full max-w-sm`, `aria-hidden="true"`). The ported `fieldset.css` carries the read-item,
+  fields-list/card state, max-message and not-unique host rules from the Angular sheet.
 
 ## Theme
 

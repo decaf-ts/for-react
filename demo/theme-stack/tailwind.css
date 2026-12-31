@@ -119,6 +119,14 @@
       --color-primary-400: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 70%, white);
     }
     --color-primary-500: var(--dcf-color-primary, #5b2ecc);
+    --color-error-300: var(--dcf-color-danger, #dc2626);
+    @supports (color: color-mix(in lab, red, red)) {
+      --color-error-300: color-mix(in oklch, var(--dcf-color-danger, #dc2626) 50%, white);
+    }
+    --color-error-700: var(--dcf-color-danger, #dc2626);
+    @supports (color: color-mix(in lab, red, red)) {
+      --color-error-700: color-mix(in oklch, var(--dcf-color-danger, #dc2626) 65%, black);
+    }
     --shadow-theme-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
   }
 }

@@ -9298,6 +9298,14 @@ html[data-dcf-palette-transition]::view-transition {
       --color-primary-400: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 70%, white);
     }
     --color-primary-500: var(--dcf-color-primary, #5b2ecc);
+    --color-error-300: var(--dcf-color-danger, #dc2626);
+    @supports (color: color-mix(in lab, red, red)) {
+      --color-error-300: color-mix(in oklch, var(--dcf-color-danger, #dc2626) 50%, white);
+    }
+    --color-error-700: var(--dcf-color-danger, #dc2626);
+    @supports (color: color-mix(in lab, red, red)) {
+      --color-error-700: color-mix(in oklch, var(--dcf-color-danger, #dc2626) 65%, black);
+    }
     --shadow-theme-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
   }
 }
@@ -17365,6 +17373,194 @@ ion-popover.dcf-select-popover {
 
 .dcf-spinner-container:not(:empty) {
   min-height: 2rem;
+}
+
+
+/* src/lib/components/fieldset/fieldset.css */
+/*
+ * Host and element rules ported from the for-angular `fieldset.component.scss`, adapted to the
+ * React DOM: the read-branch spinner wrapper carries `dcf-fieldset-loading`, Angular
+ * `::ng-deep ion-label` maps to the read item `label`, and the reorderable card states key on the
+ * same `dcf-*` hooks the React template renders.
+ */
+.dcf-fieldset-loading {
+  height: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.dcf-fieldset-loading > [role="status"] {
+  width: 30px;
+  height: 30px;
+}
+
+.dcf-fieldset-read-item {
+  border: 1px solid var(--dcf-color-gray-3);
+  border-radius: 0.75rem;
+  padding: var(--dcf-padding-small);
+  margin-bottom: var(--dcf-margin-small) !important;
+}
+
+.dcf-fieldset-read-item label {
+  width: 100% !important;
+}
+
+.dcf-fieldset-read-item.dcf-accordion {
+  margin-top: 0.5rem;
+}
+
+.dcf-fieldset-component.create .dcf-item-readonly {
+  display: none !important;
+}
+
+.dcf-fieldset-component.dcf-open.dcf-empty .dcf-button-add {
+  margin-top: 1rem !important;
+  margin-bottom: 0.15rem !important;
+}
+
+.dcf-fieldset-component .dcf-fieldset-content {
+  overflow-x: clip;
+  padding-inline: 0.25rem;
+}
+
+.dcf-max-message-container {
+  padding: 0 0.125rem;
+  margin-bottom: var(--dcf-margin-xsmall);
+}
+
+.dcf-fieldset-content:not(.dcf-empty) .dcf-grid {
+  min-height: 80px;
+}
+
+.dcf-not-unique-container .dcf-icon-root {
+  display: inline-flex;
+  margin-top: 0.125rem;
+}
+
+.dcf-fields-list.list-md {
+  background: transparent;
+}
+
+.dcf-fields-list {
+  margin-top: var(--dcf-margin-small);
+  padding-bottom: var(--dcf-padding-small) !important;
+  padding: 0.5rem !important;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.dcf-fields-list ion-reorder-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dcf-fields-list .dcf-fieldset-item-card {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+}
+
+.dcf-fields-list .dcf-fieldset-item-card.cursor-grab:not(.updating):hover {
+  border-color: var(--dcf-color-gray-4) !important;
+  box-shadow: var(--dcf-shadow, 0 1px 3px 0 rgb(0 0 0 / 0.08));
+}
+
+.dcf-fields-list .dcf-fieldset-item-card.cursor-grab:active {
+  cursor: grabbing;
+}
+
+.dcf-fields-list .dcf-fieldset-item-card.updating {
+  border-color: var(--dcf-color-primary) !important;
+  background: rgba(var(--dcf-color-primary-rgb), 0.06) !important;
+}
+
+.dcf-fields-list .dcf-fieldset-item-card.not-unique {
+  border-color: rgba(var(--dcf-color-danger-rgb), 0.35) !important;
+  background: rgba(var(--dcf-color-danger-rgb), 0.05) !important;
+}
+
+.dcf-fields-list .dcf-fieldset-item-card.not-unique .dcf-item-title {
+  color: var(--dcf-color-danger) !important;
+}
+
+.dcf-fields-list .dcf-reorder-disabled {
+  cursor: not-allowed;
+}
+
+.dcf-fields-list .dcf-reorder-disabled .dcf-drag-handle {
+  color: var(--dcf-color-gray-4);
+}
+
+
+/* src/lib/components/file-upload/file-upload.css */
+/*
+ * Element styles ported from the for-angular `file-upload.component.scss`, adapted to the
+ * React DOM: `:host` keys on `.decaf-file-component`, Ionic label and the select/error hooks stay
+ * class-based, and `:host-context(.dark)` maps to the palette classes on an ancestor.
+ */
+.decaf-file-component ion-label {
+  font-weight: bold;
+  display: block;
+  margin: 0.75rem;
+  margin-bottom: 0 !important;
+  font-size: var(--text-sm);
+  font-weight: 1rem !important;
+  color: var(--dcf-color-gray-8) !important;
+}
+
+.decaf-file-component ion-label .dcf-file-empty {
+  font-weight: initial;
+  position: relative;
+  top: 0.8rem;
+}
+
+.decaf-file-component .dcf-button-select {
+  margin-top: var(--dcf-margin-small) !important;
+}
+
+.decaf-file-component .dcf-file-error {
+  color: var(--color-error-700) !important;
+  font-size: var(--text-xs) !important;
+  font-weight: 500 !important;
+  line-height: 1.1rem;
+  z-index: 9999;
+  animation-duration: 0.05s;
+  animation-timing-function: ease-in;
+  animation-fill-mode: both;
+  animation-name: fadeBottomSmallAnimation;
+}
+
+.decaf-file-component .dcf-file-error .ti,
+.decaf-file-component .dcf-file-error ion-icon {
+  position: relative;
+  top: 2px !important;
+  min-width: 20px;
+  font-size: var(--text-base) !important;
+  text-align: left;
+}
+
+.decaf-file-component .dcf-error-message {
+  color: var(--color-error-700);
+  font-size: var(--text-xs);
+}
+
+.dcf-palette-dark .decaf-file-component .dcf-file-error,
+.dcf-palette-dark .decaf-file-component .dcf-error-message,
+.dark .decaf-file-component .dcf-file-error,
+.dark .decaf-file-component .dcf-error-message {
+  color: var(--color-error-300) !important;
+}
+
+.decaf-file-component .dcf-drop-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.decaf-file-component .dcf-drop-area.dcf-large {
+  min-height: 180px;
 }
 
 

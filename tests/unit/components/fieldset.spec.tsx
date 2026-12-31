@@ -1165,7 +1165,19 @@ describe("DecafFieldset", () => {
     expect(loadingContainer.getAttribute("role")).toBe("status");
     expect(loadingContainer.getAttribute("aria-busy")).toBe("true");
     expect(loadingContainer.getAttribute("aria-label")).toBe("Loading...");
-    expect(loadingContainer.querySelector("ion-spinner")).toBeTruthy();
+    const skeleton = loadingContainer.querySelector(
+      '[role="status"][aria-hidden="true"]'
+    ) as HTMLElement;
+    expect(skeleton).toBeTruthy();
+    expect(skeleton.className).toContain("w-full");
+    expect(skeleton.className).toContain("max-w-sm");
+    expect(skeleton.querySelectorAll(".animate-pulse")).toHaveLength(3);
+    const exposedStatuses = [
+      loadingContainer,
+      ...Array.from(loadingContainer.querySelectorAll('[role="status"]')),
+    ].filter((element) => element.closest('[aria-hidden="true"]') === null);
+    expect(exposedStatuses).toEqual([loadingContainer]);
+    expect(loadingContainer.className).toContain("dcf-fieldset-loading");
     expect(loading.container.querySelector(".dcf-card")).toBeNull();
     expect(loading.container.querySelector(".dcf-fieldset-read-item")).toBeNull();
     loading.unmount();

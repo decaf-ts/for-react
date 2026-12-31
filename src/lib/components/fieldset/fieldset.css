@@ -1,0 +1,115 @@
+/*
+ * Host and element rules ported from the for-angular `fieldset.component.scss`, adapted to the
+ * React DOM: the read-branch spinner wrapper carries `dcf-fieldset-loading`, Angular
+ * `::ng-deep ion-label` maps to the read item `label`, and the reorderable card states key on the
+ * same `dcf-*` hooks the React template renders.
+ */
+.dcf-fieldset-loading {
+  height: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.dcf-fieldset-loading > [role="status"] {
+  width: 30px;
+  height: 30px;
+}
+
+.dcf-fieldset-read-item {
+  border: 1px solid var(--dcf-color-gray-3);
+  border-radius: 0.75rem;
+  padding: var(--dcf-padding-small);
+  margin-bottom: var(--dcf-margin-small) !important;
+}
+
+.dcf-fieldset-read-item label {
+  width: 100% !important;
+}
+
+.dcf-fieldset-read-item.dcf-accordion {
+  margin-top: 0.5rem;
+}
+
+.dcf-fieldset-component.create .dcf-item-readonly {
+  display: none !important;
+}
+
+.dcf-fieldset-component.dcf-open.dcf-empty .dcf-button-add {
+  margin-top: 1rem !important;
+  margin-bottom: 0.15rem !important;
+}
+
+.dcf-fieldset-component .dcf-fieldset-content {
+  overflow-x: clip;
+  padding-inline: 0.25rem;
+}
+
+.dcf-max-message-container {
+  padding: 0 0.125rem;
+  margin-bottom: var(--dcf-margin-xsmall);
+}
+
+.dcf-fieldset-content:not(.dcf-empty) .dcf-grid {
+  min-height: 80px;
+}
+
+.dcf-not-unique-container .dcf-icon-root {
+  display: inline-flex;
+  margin-top: 0.125rem;
+}
+
+.dcf-fields-list.list-md {
+  background: transparent;
+}
+
+.dcf-fields-list {
+  margin-top: var(--dcf-margin-small);
+  padding-bottom: var(--dcf-padding-small) !important;
+  padding: 0.5rem !important;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.dcf-fields-list ion-reorder-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dcf-fields-list .dcf-fieldset-item-card {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+}
+
+.dcf-fields-list .dcf-fieldset-item-card.cursor-grab:not(.updating):hover {
+  border-color: var(--dcf-color-gray-4) !important;
+  box-shadow: var(--dcf-shadow, 0 1px 3px 0 rgb(0 0 0 / 0.08));
+}
+
+.dcf-fields-list .dcf-fieldset-item-card.cursor-grab:active {
+  cursor: grabbing;
+}
+
+.dcf-fields-list .dcf-fieldset-item-card.updating {
+  border-color: var(--dcf-color-primary) !important;
+  background: rgba(var(--dcf-color-primary-rgb), 0.06) !important;
+}
+
+.dcf-fields-list .dcf-fieldset-item-card.not-unique {
+  border-color: rgba(var(--dcf-color-danger-rgb), 0.35) !important;
+  background: rgba(var(--dcf-color-danger-rgb), 0.05) !important;
+}
+
+.dcf-fields-list .dcf-fieldset-item-card.not-unique .dcf-item-title {
+  color: var(--dcf-color-danger) !important;
+}
+
+.dcf-fields-list .dcf-reorder-disabled {
+  cursor: not-allowed;
+}
+
+.dcf-fields-list .dcf-reorder-disabled .dcf-drag-handle {
+  color: var(--dcf-color-gray-4);
+}

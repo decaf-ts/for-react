@@ -15,7 +15,7 @@ import React, {
 import { OperationKeys, type CrudOperations } from "@decaf-ts/db-decorators";
 import type { Model } from "@decaf-ts/decorator-validation";
 import type { IDecafModal, UIFunctionLike } from "@decaf-ts/ui-decorators";
-import { IonList, IonReorder, IonReorderGroup, IonSpinner } from "@ionic/react";
+import { IonList, IonReorder, IonReorderGroup } from "@ionic/react";
 import type {
   IonReorderGroupCustomEvent,
   ReorderEndEventDetail,
@@ -58,6 +58,7 @@ import {
 } from "../../utils/helpers.js";
 import { DecafButton } from "../button/DecafButton.js";
 import { DecafCard } from "../card/DecafCard.js";
+import { DecafSkeleton } from "../skeleton/DecafSkeleton.js";
 import { DecafCardDescription } from "../card/DecafCardDescription.js";
 import { DecafCardTitle } from "../card/DecafCardTitle.js";
 import { DecafIcon } from "../icon/DecafIcon.js";
@@ -1315,12 +1316,16 @@ export function DecafFieldset(
     if (refreshing) {
       return (
         <div
-          className={resolvedTheme.loadingContainer}
+          className={`${resolvedTheme.loadingContainer} dcf-fieldset-loading`}
           role="status"
           aria-busy="true"
           aria-label={loadingLabel}
         >
-          <IonSpinner name="crescent" color="primary" />
+          <DecafSkeleton
+            className="w-full max-w-sm"
+            lines={3}
+            aria-hidden="true"
+          />
         </div>
       );
     }
