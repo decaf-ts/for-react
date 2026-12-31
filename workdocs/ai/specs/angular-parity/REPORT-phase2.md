@@ -765,3 +765,64 @@ No push, no install, no screenshots/skill folders committed; own React demo 8111
 6015 were started and stopped by this run; Angular servers 8110/6007 reused untouched.
 
 RUN8: DONE
+
+## RUN9
+
+Round 7 review finding H1 fixed.
+
+### H1 — fieldset read and loading branches restored
+
+- `fieldset.css` no longer forces every selector under `.dcf-fieldset-component`. The loading
+  rule now keys on `.dcf-fieldset-loading` and the read-item rules on `.dcf-fieldset-read-item`
+  (with `label` and `.dcf-accordion`), so both branches keep the Angular rules while the edit
+  rules (`.dcf-max-message-container`, `.dcf-fieldset-content` clip, fields list, etc.) stay
+  scoped under `.dcf-fieldset-component`. The read card still has no marker, so the edit-only
+  `.dcf-fieldset-content` clip does not apply there, matching Angular.
+- `fieldset.spec.tsx` replaced the blanket "every selector starts with `.dcf-fieldset-component`"
+  assertion with branch-level coverage: allowed selector roots, no `.dcf-fieldset-component`
+  prefixed read/loading rules, no unscoped `.dcf-max-message-container`, exact declaration checks
+  for the loading flex/height rule and the read-item border/radius/padding/margin/label/accordion
+  rules, edit content clip rule present, and the rendered read branch root has no
+  `.dcf-fieldset-component` marker.
+- Browser at 1000 x 800, React Storybook 6015 vs Angular 6007 (reused untouched):
+  - **Read-only light and dark** (`crud-fieldset--read-only` vs `for-angular-fieldset--read-only`):
+    React `.dcf-fieldset-read-item` computes `1px solid oklch(0.872 0.01 258.338)` border,
+    `12px` radius, `12px` padding, `8px` top / `12px` bottom margin, matching Angular; the label is
+    full width (`916px` inside the `942px` box vs Angular `862px` in `892px`); `.dcf-fieldset-content`
+    computes `overflow-x: visible; padding-inline-start: 0px` in both. Screenshots
+    (`r9-read-react-{light,dark}.png`, `r9-read-angular-{light,dark}.png`) show the same bordered
+    rounded read boxes (the Angular frame header is Storybook frame only).
+  - **Loading light and dark** (`crud-fieldset--default` with args
+    `operation: read; refreshing: true`): React `.dcf-fieldset-loading` computes `display: flex;
+    height: 50%; justify-content: center; align-items: center`, with the 384 x 58 three-line
+    skeleton centered (`x=308` in the 968 px box), matching Angular's `.dcf-loading-container`
+    SCSS. Angular 6007's fieldset template does not bind `[refreshing]`, so its story cannot
+    enter the loading branch; comparison rests on the Angular SCSS rule plus the React browser.
+  - **Edit branch regression check** (`crud-fieldset--default`, light and dark): React root still
+    carries `dcf-fieldset-component create` and `.dcf-fieldset-content` computes
+    `overflow-x: clip; padding-inline-start: 4px`, matching Angular.
+
+### Commits
+
+- `e176038` fix(fieldset): scope read and loading sheet rules per branch
+- `efbe2e8` chore(styles): rebuild the theme stack after the fieldset branch scoping
+
+### Gates (RUN9 final)
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | exit 0 |
+| `npx tsc --noEmit -p tsconfig.json` | exit 0 |
+| `npx tsc --noEmit -p tsconfig.demo.json` | exit 0 |
+| `npm run test:all` | exit 0 — 340/340 suites, 3651/3651 tests |
+| `npm run build:prod` | exit 0 |
+| `npm run test:lib` | exit 0 — 15 esm, 14 cjs, 58 declared targets |
+| `npm run test:circular` | exit 0 |
+| `npm run check:theme-stack` | exit 0 |
+| `npm run check:theme-drift` | exit 0 |
+| `node scripts/build-theme-stack.mjs --check` | exit 0 |
+
+No push, no install, no screenshots/skill folders committed; own React Storybook 6015 was started
+and stopped by this run; Angular servers 8110/6007 reused untouched.
+
+RUN9: DONE
