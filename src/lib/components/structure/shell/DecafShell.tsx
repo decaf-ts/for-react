@@ -250,18 +250,20 @@ export function DecafShell({
           onCollapsedChange={(value) => menuService.setMenuState({ collapsed: value })}
           onFixedChange={(value) => menuService.setMenuState({ fixed: value })}
           header={
-            <DecafLogo
-              collapsed={snapshot.collapsed}
-              title={logoConfig.title}
-              subtitle={logoConfig.subtitle}
-              iconSrc={logoConfig.iconSrc}
-              logoSrc={logoConfig.logoSrc}
-              logoSrcDark={logoConfig.logoSrcDark}
-              logoWidth={logoConfig.logoWidth}
-              logoHeight={logoConfig.logoHeight}
-              iconSize={logoConfig.iconSize}
-              alt={logoConfig.alt}
-            />
+            <div className="min-w-0">
+              <DecafLogo
+                collapsed={snapshot.collapsed}
+                title={logoConfig.title}
+                subtitle={logoConfig.subtitle}
+                iconSrc={logoConfig.iconSrc}
+                logoSrc={logoConfig.logoSrc}
+                logoSrcDark={logoConfig.logoSrcDark}
+                logoWidth={logoConfig.logoWidth}
+                logoHeight={logoConfig.logoHeight}
+                iconSize={logoConfig.iconSize}
+                alt={logoConfig.alt}
+              />
+            </div>
           }
           top={menuTop}
           main={menuMain}

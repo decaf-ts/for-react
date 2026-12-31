@@ -327,10 +327,13 @@ describe("DecafShell", () => {
     expect(ionMenu.className).toContain("dcf-imenu");
     expect(ionMenu.className).toContain("dcf-imenu-glass");
 
-    const logo = container.querySelector(
+    const logoHost = container.querySelector(
       ".dcf-menu-header .dcf-menu-header-brand > div"
     ) as HTMLElement;
-    expect(logo).toBeTruthy();
+    expect(logoHost).toBeTruthy();
+    expect(logoHost.classList.contains("min-w-0")).toBe(true);
+    const logo = logoHost.firstElementChild as HTMLElement;
+    expect(logo.className).toContain("relative flex w-full items-center min-w-0");
     expect(logo.querySelectorAll("img").length).toBeGreaterThanOrEqual(1);
 
     const header = container.querySelector(
