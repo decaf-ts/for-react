@@ -169,7 +169,66 @@ grids, heading margin 8px on both sides), pixel diff 0. The batch 1 row was upda
 ### RUN2 gates
 
 - `NODE_ENV=test npx jest --watchman=false tests/unit/components/section.spec.tsx tests/unit/components/card-title.spec.tsx tests/unit/components/crud-theme-parity.spec.ts` — 3 suites / 11 tests pass.
-- Owned-file `npx eslint` and `npx tsc --noEmit -p tsconfig.json` — see final gate line below (run after the last edit).
+- Owned-file `npx eslint` and `npx tsc --noEmit -p tsconfig.json` — both exit 0 (re-run in RUN3, see below).
 - `npm run build:theme-stack` — pass; generated CSS committed with this batch.
 
 RUN2: DONE
+
+
+## RUN3 — fixes for REVIEW-lane-a.md Round 2 (H2, M3, L1)
+
+### H2 — `check:theme-stack` red from editing the verbatim `grid.scss`
+
+`src/assets/theme/utils/grid.scss` is restored byte-identical to the for-angular reference (the
+previous `.dcf-grid > * > :last-child:not([role="heading"])` edit is gone). The heading exception
+now lives in the React-only sheet `src/assets/theme/overrides/react.scss`:
+
+```css
+.dcf-grid > * > :last-child[role="heading"] {
+  margin-bottom: revert-layer;
+}
+```
+
+The unlayered grid reset still matches the heading, and `revert-layer` rolls only its
+`margin-bottom` back to the Tailwind `@layer utilities` rule, so the card title keeps its own
+`mb-*` utility (including caller overrides) exactly as with Angular's host wrapper. The theme
+stack was rebuilt (`npm run build:theme-stack`); `demo/theme-stack/{global,main,react}.css` and
+`src/assets/theme-stack.css` carry the compiled rule. `tests/unit/components/card-title.spec.tsx`
+now asserts the override rule and that `grid.scss` keeps the original reset.
+
+Verification:
+- `npm run check:theme-stack` exits 0; `npm run check:theme-drift` exits 0;
+  `node scripts/build-theme-stack.mjs --check` exits 0.
+- `/math` vs `/features/math`: headings equal again (`Math` 24px, `Examples` 0px, `LaTeX` 8px,
+  `Result` 8px; y 119 / 307.98 / 185.39 / 272.78 on both); `/cron` heading `8px` both. Full-page
+  pixel diff 0 at 1280x900 and 375x812, light and dark, for `/math`, `/cron`, `/dashboard` and
+  `/login`.
+
+### M3 — `DecafSelect` caller `className` on the root flex item
+
+`DecafSelect` now appends `className` to its root wrapper (`.dcf-select-component`) in both the
+editable and read-only branches, the React analog of the Angular `ngx-decaf-select` host class
+that is the flex item; labels and the inner trigger keep receiving it as before.
+`tests/unit/components/select.spec.tsx` asserts `min-w-0 flex-1` lands on the root in both
+branches.
+
+On-screen `/cron` vs `/features/cron-selector`: the `Daily at` select root rect is
+`x 682, width 96` on both sides (React root classes `relative min-w-0 flex-1 dcf-select-component`
+against Angular's `min-w-0 flex-1` host); full-page pixel diff 0 at 1280x900 and 375x812, light
+and dark. The earlier "Lane B time value" attribution was wrong; both sides now render `09:00`.
+
+### L1 — RUN2 gate line
+
+The RUN2 bullet now points to the real result: `npx tsc --noEmit -p tsconfig.json` exit 0 and
+`npx eslint` exit 0 on the RUN3 changed files (`DecafSelect.tsx`, `select.spec.tsx`,
+`card-title.spec.tsx`; RUN2 TS files re-run too).
+
+### RUN3 gates
+
+- `npx tsc --noEmit -p tsconfig.json` — exit 0.
+- `npx eslint src/lib/components/form-elements/select/DecafSelect.tsx tests/unit/components/select.spec.tsx tests/unit/components/card-title.spec.tsx` — 0 issues.
+- `NODE_ENV=test npx jest --watchman=false tests/unit/components/select.spec.tsx tests/unit/components/multi-select.spec.tsx tests/unit/components/card-title.spec.tsx tests/unit/components/section.spec.tsx tests/unit/components/crud-theme-parity.spec.ts` — 5 suites / 43 tests pass.
+- `npm run check:theme-stack` — exit 0; `npm run check:theme-drift` — exit 0; `node scripts/build-theme-stack.mjs --check` — exit 0.
+- Demo servers 8110 / 8111 reused and left running; no Storybook started in RUN3.
+
+RUN3: DONE

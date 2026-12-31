@@ -74,11 +74,19 @@ describe("DecafCardTitle", () => {
   });
 
   it("keeps its bottom margin when it is the last child of a grid cell", () => {
+    const overrideCss = fs.readFileSync(
+      path.join(__dirname, "../../../src/assets/theme/overrides/react.scss"),
+      "utf8"
+    );
+    expect(overrideCss).toContain(
+      ".dcf-grid > * > :last-child[role=\"heading\"]"
+    );
+    expect(overrideCss).toContain("margin-bottom: revert-layer;");
     const gridCss = fs.readFileSync(
       path.join(__dirname, "../../../src/assets/theme/utils/grid.scss"),
       "utf8"
     );
-    expect(gridCss).toContain(".dcf-grid > * > :last-child:not([role=\"heading\"])");
+    expect(gridCss).toContain(".dcf-grid > * > :last-child {\n  margin-bottom: 0;\n}");
     const { container } = renderTitle({ content: "Cell title" });
     const heading = container.querySelector("div[role='heading']") as HTMLDivElement;
     expect(heading.parentElement?.classList.contains("dcf-grid")).toBe(false);

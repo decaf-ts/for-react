@@ -53,6 +53,10 @@ at most one option forces `popover`.
   `aria-label` with the placeholder or translated `common.select`), `aria-required` only while
   required, `aria-disabled`, `aria-invalid`, `aria-describedby` and `aria-activedescendant` only
   while open and not searchable. No native `<select>` is rendered.
+- `className` is applied to the root wrapper (`.dcf-select-component`), which is the flex item
+  analog of the Angular `ngx-decaf-select` host class, in both the editable and read-only
+  branches; the label and inner trigger keep receiving it as before (caller layout classes such
+  as `min-w-0 flex-1` size the root).
 - The panel is promoted through `useRgxOverlayPanel` (`align: "auto"`, `placement: "auto"`,
   `matchWidth: false`) while keeping the absolute dropdown classes as the no-Popover-API fallback.
 - Keyboard: Enter/Space/ArrowDown open; ArrowUp/ArrowDown move with wrap; Home/End jump; Enter

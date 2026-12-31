@@ -6942,12 +6942,9 @@ body.dark {
 }
 
 /*
- * Remove margin from the last-child.
- * React renders the cell content without Angular's renderer/card-title host elements, so a
- * direct heading (DecafCardTitle) would be matched here and lose its own margin utility;
- * Angular resets only the host wrapper inside the cell and the heading keeps `mb-2`.
+ * Remove margin from the last-child
  */
-.dcf-grid > * > :last-child:not([role=heading]) {
+.dcf-grid > * > :last-child {
   margin-bottom: 0;
 }
 
@@ -17314,6 +17311,10 @@ ion-popover.dcf-select-popover {
  * Covered rules:
  * - main.no-core.scss: field width (ngx-decaf-select ... ngx-decaf-range host block/width).
  * - global.scss: list empty-state card (ngx-decaf-list ngx-decaf-empty-state > *).
+ * - grid.scss: `.dcf-grid > * > :last-child` resets the last cell child margin; React renders the
+ *   card title heading directly in the cell (no Angular renderer/card-title host), so the reset
+ *   must leave the heading's own margin utility in force (`revert-layer` restores the utilities
+ *   layer rule).
  * - overrides/ionic.scss: modal stage already keys on `.dcf-modal-component`, which React binds;
  *   the imenu pane rules are restated in src/lib/components/imenu/imenu.css (`ion-menu.dcf-imenu`
  *   inside `ion-split-pane.dcf-shell-pane`).
@@ -17340,6 +17341,16 @@ ion-popover.dcf-select-popover {
   border-radius: var(--dcf-border-radius) !important;
   box-shadow: var(--dcf-box-shadow-small) !important;
   border: 1px solid var(--dcf-color-gray-2) !important;
+}
+
+/*
+ * React renders the cell content without Angular's renderer/card-title host elements, so
+ * `.dcf-grid > * > :last-child` (grid.scss) would match a direct card title heading and drop its
+ * margin utility. Roll the reset back to the utilities layer for headings only; the heading
+ * keeps its own `mb-*` class and Angular's host-wrapper behaviour is preserved.
+ */
+.dcf-grid > * > :last-child[role=heading] {
+  margin-bottom: revert-layer;
 }
 
 

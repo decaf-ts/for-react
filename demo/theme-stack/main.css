@@ -6939,12 +6939,9 @@ body.dark {
 }
 
 /*
- * Remove margin from the last-child.
- * React renders the cell content without Angular's renderer/card-title host elements, so a
- * direct heading (DecafCardTitle) would be matched here and lose its own margin utility;
- * Angular resets only the host wrapper inside the cell and the heading keeps `mb-2`.
+ * Remove margin from the last-child
  */
-.dcf-grid > * > :last-child:not([role=heading]) {
+.dcf-grid > * > :last-child {
   margin-bottom: 0;
 }
 

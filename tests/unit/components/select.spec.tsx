@@ -315,6 +315,32 @@ describe("DecafSelect", () => {
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
   });
 
+  it("puts the caller className on the root flex item in the editable and readonly branches", () => {
+    const editable = renderSelect({
+      options: OPTIONS,
+      label: "Country",
+      className: "min-w-0 flex-1",
+    });
+    const root = editable.container.querySelector(
+      ".dcf-select-component"
+    ) as HTMLElement;
+    expect(root.classList.contains("min-w-0")).toBe(true);
+    expect(root.classList.contains("flex-1")).toBe(true);
+
+    const readonly = renderSelect({
+      options: OPTIONS,
+      label: "Country",
+      value: "br",
+      operation: "read",
+      className: "min-w-0 flex-1",
+    });
+    const readonlyRoot = readonly.container.querySelector(
+      ".dcf-select-component"
+    ) as HTMLElement;
+    expect(readonlyRoot.classList.contains("min-w-0")).toBe(true);
+    expect(readonlyRoot.classList.contains("flex-1")).toBe(true);
+  });
+
   it("never opens when disabled or readonly and renders the readonly branch", () => {
     const { container, unmount } = renderSelect({
       name: "country",
