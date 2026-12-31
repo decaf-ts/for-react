@@ -32,6 +32,8 @@ Pure presentational: all styling comes from the computed Tailwind class string i
   (`Extract` of `ElementColor`).
 - `content` replaces `children` when set.
 - `className` is appended after the generated classes; there are no user interaction outputs.
+- `handlers` and `events` are contract-only registries kept for for-angular parity (the rendering
+  engine writes them); the reference template does not render or invoke them.
 - `ariaLive` optionally sets `aria-live` on the rendered span; when omitted the attribute stays
   absent.
 

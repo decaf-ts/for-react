@@ -4,6 +4,7 @@
  * @summary Exposes {@link DecafBadge}, which renders compact semantic labels with optional icons.
  */
 import React from "react";
+import type { UIFunctionLike } from "@decaf-ts/ui-decorators";
 import { sanitizeHtmlContent } from "../../pipes/safe-html.js";
 import { mergeTheme, type ThemeOverride } from "../../utils/helpers.js";
 import type { ElementFill } from "../../shared/types.js";
@@ -73,6 +74,10 @@ export interface DecafBadgeProps {
   className?: string;
   /** @description Optional live-region behavior applied to the badge label. */
   ariaLive?: BadgeAriaLive;
+  /** @description Contract-only handlers registry written by the rendering engine; not rendered. */
+  handlers?: Record<string, UIFunctionLike>;
+  /** @description Contract-only events registry written by the rendering engine; not rendered. */
+  events?: Record<string, UIFunctionLike>;
   /** @description Optional locale identifier. */
   locale?: string;
   /** @description Optional generated unique id. */

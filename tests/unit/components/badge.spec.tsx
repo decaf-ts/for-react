@@ -197,6 +197,17 @@ describe("DecafBadge", () => {
       }
     });
 
+    it("accepts the contract-only handlers and events registries without changing the output", () => {
+      const { container, rerender } = renderBadge({ children: "Label" });
+      const plain = container.innerHTML;
+      rerender({
+        children: "Label",
+        handlers: { click: () => undefined },
+        events: { change: () => undefined },
+      });
+      expect(container.innerHTML).toBe(plain);
+    });
+
     it("keeps the primary light fill on the passing dark text and adds no extra token when empty", () => {
       expect(badgeTheme.color.clear.primary).toBe(
         "bg-transparent text-primary-500 dark:text-primary-300"
