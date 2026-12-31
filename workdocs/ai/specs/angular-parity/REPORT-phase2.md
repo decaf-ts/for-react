@@ -360,3 +360,72 @@ No push, no install, no screenshots/skill folders committed; React Storybook 601
 stopped by this run; Angular servers 8110/6007 reused untouched.
 
 RUN4: DONE
+
+## RUN5
+
+### Round 3 findings fixed — commit `39e4b3f`
+
+- **M1 (empty-state nested status regions)** fixed: `DecafSkeleton` now accepts and forwards
+  `aria-hidden` to its `role="status"` wrapper (`DecafSkeleton.tsx`), the empty-state refreshing
+  branch renders `<DecafSkeleton aria-hidden="true" …>` like the Angular template, and both the
+  empty-state and list refreshing skeletons pass `aria-hidden="true"` so only the host status
+  region is exposed (the list template already did this). Regression tests added red-before-green:
+  `skeleton.spec.tsx` "forwards aria-hidden to the status wrapper"; `empty-state.spec.tsx` and
+  `list.spec.tsx` now assert a single exposed `role="status"` after filtering out elements under
+  `[aria-hidden="true"]`; `surfaces-contract.spec.tsx` asserts the hidden skeleton status.
+  READMEs for skeleton, empty-state and list updated.
+- **N1/N2 notes**: Angular Storybook 6007 still serves the older empty-state build; the list
+  refreshing state still has no separate browser capture — proofs remain the Angular template/CSS
+  line-by-line match and specs.
+
+### Phase 2 continued — next "differs" rows
+
+- **offcanvas** (`6996ed4`): added `maxHeight` and `offsetTop` inputs with the same `fullscreen`
+  exclusion and `min(maxHeight, calc(100% - offsetTop))` / `calc(100% - offsetTop)` style
+  arithmetic as for-angular; updated `panel`/`panelTransform` theme strings to the current
+  for-angular closed-state `invisible` + `transition-[translate,transform,visibility]` and open
+  `transition-[translate,transform]`; added the `Size limits` story, README rows and spec cases
+  (default, max only, offset only, both, empty strings, fullscreen, closed visibility).
+- **modal** (`326ac20`): added the `blank` input with the `centerBlank`, `panelBlank` and
+  `panelBodyBlank` theme slots; blank host class, no-surface panel, floating top-right header,
+  chip title, chip close extra classes, `panelBodyBlank`, body `dcf-modal-body-center flex-1`,
+  light icon colour and transparent header style; aligned `modalConfirmTheme.buttonsGrid` footer
+  to `mt-8` (was `mt-4`); added the `Blank` story, README entry and `modal.spec.tsx` test.
+- `overlays-theme-parity.spec.ts` now compares modal and offcanvas against the current
+  for-angular revision `74649d34` (toast still at the original pin), and the theme stack was
+  rebuilt (`55aef39`, plus generated utilities in `6996ed4`).
+- Browser check: React Storybook started on 6015 (own server, stopped afterwards); `Overlays/Modal`
+  Blank (light/dark) shows the fullscreen image with transparent panel, floating close chip and
+  dark backdrop; `Overlays/Offcanvas` Size limits (light/dark) matches Angular 6007 `For
+  Angular/Offcanvas` Size limits geometry (top offset 3rem, capped height, scrolling body). The
+  Angular 6007 modal Blank story renders closed behind its "Click to open" button, so modal Blank
+  visual proof is React Storybook + theme/source parity. Angular servers 8110/6007 reused untouched.
+
+### What is left in Phase 2 (RUN5 stop point)
+
+Stopped at the component boundary after `offcanvas` and `modal`. Remaining "differs" rows: icon C5
+review, grid (`dcf-grid-title` / C6), badge (`handlers`/`events` — React engine writes them as
+props), crud-field C5 review, crud-form (`fieldOptions` + C6), fieldset (scss + skeleton +
+`repository`), file-upload (scss + skeleton), imenu (C4 pane), progress (`refreshing`,
+contract-only), loading (enter/leave animations); plus the "equal" checks, directive `animation`,
+and tooltip/visible-when/overlay-panel/grid directives; open questions 3-8 skipped; Phase 3 out.
+
+### Gates (RUN5 final)
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | exit 0 |
+| `npx tsc --noEmit -p tsconfig.json` | exit 0 |
+| `npx tsc --noEmit -p tsconfig.demo.json` | exit 0 |
+| `npm run test:all` | exit 0 — 339/339 suites, 3627/3627 tests |
+| `npm run build:prod` | exit 0 (generated CSS committed in `55aef39`) |
+| `npm run test:lib` | exit 0 — 15 esm, 14 cjs, 58 declared targets |
+| `npm run test:circular` | exit 0 |
+| `npm run check:theme-stack` | exit 0 |
+| `npm run check:theme-drift` | exit 0 |
+| `node scripts/build-theme-stack.mjs --check` | exit 0 |
+
+No push, no install, no screenshots/skill folders committed; React Storybook 6015 was started and
+stopped by this run; Angular servers 8110/6007 reused untouched.
+
+RUN5: DONE
