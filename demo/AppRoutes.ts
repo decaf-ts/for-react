@@ -161,9 +161,10 @@ export class AppRoutes {
   /** @description Gantt demo route. */
   @uipage({
     path: "gantt",
-    loadComponent: () => import("./pages/GanttPage").then((m) => m.GanttPage),
-    menu: { label: "menu.gantt", icon: "ti-chart-bar" },
-    title: "menu.gantt",
+    model: () => import("./models/GanttPageModel").then((m) => m.GanttPageModel),
+    isCrud: false,
+    menu: { label: "menu.features.gantt", icon: "ti-chart-arrows" },
+    title: "menu.features.gantt",
   })
   gantt!: IDcfUiRouteConfig;
 

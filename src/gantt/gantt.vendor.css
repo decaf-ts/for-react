@@ -87,6 +87,13 @@
   background: var(--gantt-color-background);
 }
 
+/* Selected row: palette-tinted surface so the grid text keeps contrast in both palettes. */
+.dcf-gantt .gantt_row.gantt_selected,
+.dcf-gantt .gantt_task_row.gantt_selected {
+  background: color-mix(in srgb, var(--gantt-color-primary) 12%, var(--gantt-color-background)) !important;
+  color: var(--gantt-color-text-main);
+}
+
 .dcf-gantt .gantt_tree_icon,
 .dcf-gantt .gantt_grid_head_cell {
   color: var(--gantt-color-text-muted);

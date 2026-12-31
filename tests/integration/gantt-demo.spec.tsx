@@ -1,16 +1,20 @@
 /**
  * @module tests/integration/gantt-demo.spec
- * @description End-to-end coverage of `demo/pages/GanttPage.tsx` over the real dhtmlx-gantt
- * renderer under jsdom: task bars, dependencies and the milestone, the group hierarchy and
- * progress column, scale switching, locale-driven grid/calendar labels, read-only rejection,
- * loading/error/retry states, reset and the selection/edit/detail/keyboard flows.
+ * @description End-to-end coverage of the gantt demo route model
+ * (`demo/models/GanttPageModel.ts`) rendered through the library renderer over the real
+ * dhtmlx-gantt renderer under jsdom: task bars, dependencies and the milestone, the progress
+ * column, the view-scale select, selection/date/progress commits through the handler and the
+ * last-event badge. Mirrors the for-angular gantt model route.
  */
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { GanttPage } from "../../demo/pages/GanttPage";
 import { I18nLoader } from "../../src/lib/i18n/Loader";
+import { registerDefaultComponents } from "../../src/lib/components/register-defaults";
+import { DecafRenderer } from "../../src/lib/components/renderer/DecafRenderer";
+import { registerGanttComponents } from "../../src/gantt";
+import { GanttPageModel } from "../../demo/models/GanttPageModel";
 import en from "../../src/lib/i18n/data/en.json";
-import pt from "../../src/lib/i18n/data/pt.json";
+import enDemo from "../../public/i18n/en.json";
 
 const originalOffsetHeight = Object.getOwnPropertyDescriptor(
   HTMLElement.prototype,
@@ -25,6 +29,8 @@ const originalCache = I18nLoader.cache;
 const originalEnabled = I18nLoader.enabled;
 
 beforeAll(() => {
+  registerDefaultComponents();
+  registerGanttComponents();
   Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
     configurable: true,
     get: () => 600,
@@ -51,9 +57,14 @@ beforeAll(() => {
 beforeEach(() => {
   I18nLoader.enabled = true;
   I18nLoader.cache = {
-    ...originalCache,
-    en: JSON.parse(JSON.stringify(en)),
-    pt: JSON.parse(JSON.stringify(pt)),
+    en: {
+      ...(JSON.parse(JSON.stringify(en)) as Record<string, unknown>),
+      ...(JSON.parse(JSON.stringify(enDemo)) as Record<string, unknown>),
+      component: {
+        ...((JSON.parse(JSON.stringify(en)) as { component?: Record<string, unknown> }).component ?? {}),
+        ...((JSON.parse(JSON.stringify(enDemo)) as { component?: Record<string, unknown> }).component ?? {}),
+      },
+    },
   };
 });
 
@@ -91,38 +102,16 @@ function taskLine(container: HTMLElement, taskId: string): HTMLElement | null {
   );
 }
 
-async function readyDemo(container: HTMLElement): Promise<void> {
+function badge(): string {
+  return (
+    document.querySelector(".dcf-flex-right")?.textContent?.trim() ?? ""
+  );
+}
+
+async function renderPage(container: HTMLElement): Promise<void> {
   await waitFor(() => expect(taskBar(container, "theme")).toBeTruthy(), {
     timeout: 5000,
   });
-}
-
-function lastEvent(): string {
-  return screen.getByTestId("gantt-last-event").textContent ?? "";
-}
-
-function gridHeadLabels(container: HTMLElement): string[] {
-  return Array.from(
-    container.querySelectorAll(".gantt_grid_head_cell")
-  ).map((cell) => cell.textContent ?? "");
-}
-
-function rowRanges(container: HTMLElement): string[] {
-  return Array.from(
-    container.querySelectorAll(".dcf-gantt-table-range")
-  ).map((cell) => cell.textContent ?? "");
-}
-
-function scaleText(container: HTMLElement): string {
-  return Array.from(container.querySelectorAll(".gantt_scale_cell"))
-    .map((cell) => cell.textContent ?? "")
-    .join(" ");
-}
-
-function viewButton(container: HTMLElement, scale: string): HTMLElement | null {
-  return container.querySelector<HTMLElement>(
-    `[data-gantt-view="${scale}"] button`
-  );
 }
 
 function pressBar(
@@ -139,12 +128,18 @@ function pressBar(
   });
 }
 
-describe("Gantt demo page — timeline rendering", () => {
-  it("renders every task bar dependency links and the milestone", async () => {
-    const { container } = render(<GanttPage />);
-    await readyDemo(container);
+describe("Gantt demo route model — timeline rendering", () => {
+  it("renders the controls, every task bar, links and the milestone", async () => {
+    const { container } = render(
+      <DecafRenderer model={new GanttPageModel()} />
+    );
+    const mount = document.body;
+    await waitFor(() => expect(taskBar(mount, "theme")).toBeTruthy(), {
+      timeout: 5000,
+    });
 
-    expect(lastEvent()).toBe("No Gantt event yet.");
+    expect(screen.getByText("View scale")).toBeDefined();
+    expect(badge()).toBe("Ready");
     expect(container.querySelectorAll(".gantt_task_line")).toHaveLength(5);
     for (const id of ["discovery", "adapter", "mapping", "theme", "review"]) {
       expect(taskLine(container, id)).not.toBeNull();
@@ -160,17 +155,6 @@ describe("Gantt demo page — timeline rendering", () => {
     expect(milestone?.classList.contains("dcf-gantt-bar-milestone")).toBe(
       true
     );
-    expect(milestone?.classList.contains("gantt_milestone")).toBe(true);
-  });
-
-  it("renders the group hierarchy and progress column", async () => {
-    const { container } = render(<GanttPage />);
-    await readyDemo(container);
-
-    expect(
-      container.querySelectorAll(".gantt_grid_data .gantt_row")
-    ).toHaveLength(5);
-    expect(scaleText(container).length).toBeGreaterThan(0);
     expect(
       Array.from(
         container.querySelectorAll(".dcf-gantt-table-progress")
@@ -179,205 +163,56 @@ describe("Gantt demo page — timeline rendering", () => {
   });
 });
 
-describe("Gantt demo page — toolbar and locale", () => {
-  it("switches the timeline scale and reports viewTypeChange", async () => {
-    const { container } = render(<GanttPage />);
-    await readyDemo(container);
-
-    expect(viewButton(container, "week")?.getAttribute("aria-pressed")).toBe(
-      "true"
+describe("Gantt demo route model — handler events", () => {
+  it("selects a task and updates the last-event badge", async () => {
+    const { container } = render(
+      <DecafRenderer model={new GanttPageModel()} />
     );
-
-    fireEvent.click(viewButton(container, "day") as HTMLElement);
-    await waitFor(() => expect(lastEvent()).toBe("viewTypeChange: day"));
-    expect(viewButton(container, "day")?.getAttribute("aria-pressed")).toBe(
-      "true"
-    );
-    expect(viewButton(container, "week")?.getAttribute("aria-pressed")).toBe(
-      "false"
-    );
-
-    fireEvent.click(viewButton(container, "month") as HTMLElement);
-    await waitFor(() => expect(lastEvent()).toBe("viewTypeChange: month"));
-  });
-
-  it("localizes the grid and calendar labels from the locale selector", async () => {
-    const { container } = render(<GanttPage />);
-    await readyDemo(container);
-
-    expect(gridHeadLabels(container).length).toBeGreaterThan(0);
-    expect(rowRanges(container).some((range) => range.includes("Oct"))).toBe(
-      true
-    );
-    expect(scaleText(container)).toContain("Sep");
-
-    fireEvent.change(screen.getByTestId("gantt-locale"), {
-      target: { value: "de" },
-    });
-    await waitFor(() =>
-      expect(rowRanges(container).some((range) => range.includes("Okt"))).toBe(
-        true
-      )
-    );
-
-    fireEvent.change(screen.getByTestId("gantt-locale"), {
-      target: { value: "ja" },
-    });
-    await waitFor(() =>
-      expect(rowRanges(container).some((range) => range.includes("10月"))).toBe(
-        true
-      )
-    );
-    await waitFor(() => expect(scaleText(container)).toContain("9月"));
-
-    fireEvent.change(screen.getByTestId("gantt-locale"), {
-      target: { value: "ru" },
-    });
-    await waitFor(() =>
-      expect(rowRanges(container).some((range) => range.includes("окт"))).toBe(
-        true
-      )
-    );
-    await waitFor(() => expect(scaleText(container)).toContain("Сентябрь"));
-
-    fireEvent.change(screen.getByTestId("gantt-locale"), {
-      target: { value: "zh" },
-    });
-    await waitFor(() =>
-      expect(rowRanges(container).some((range) => range.includes("10月"))).toBe(
-        true
-      )
-    );
-    await waitFor(() => expect(scaleText(container)).toContain("九月"));
-
-    fireEvent.change(screen.getByTestId("gantt-locale"), {
-      target: { value: "zh-Hant" },
-    });
-    await waitFor(() =>
-      expect(
-        rowRanges(container).some((range) => range.includes("10月"))
-      ).toBe(true)
-    );
-  });
-});
-
-describe("Gantt demo page — host states", () => {
-  it("toggles read-only and rejects an edit with the readonly reason", async () => {
-    const { container } = render(<GanttPage />);
-    await readyDemo(container);
-
-    fireEvent.click(screen.getByTestId("gantt-readonly"));
-    await waitFor(() =>
-      expect(container.querySelector(".dcf-gantt-readonly")).not.toBeNull()
-    );
-    await readyDemo(container);
-
-    pressBar(container, "theme", "ArrowRight", { altKey: true });
-    await waitFor(() =>
-      expect(lastEvent()).toBe("taskDateChangeRejected: theme readonly")
-    );
-  });
-
-  it("shows loading and error states and clears the error through retry", async () => {
-    const { container } = render(<GanttPage />);
-    await readyDemo(container);
-
-    fireEvent.click(screen.getByTestId("gantt-loading"));
-    await waitFor(() =>
-      expect(container.querySelector(".dcf-gantt-state-loading")).not.toBeNull()
-    );
-    expect(container.querySelector(".dcf-gantt-toolbar")).toBeNull();
-    expect(container.querySelector(".gantt_grid")).toBeNull();
-
-    fireEvent.click(screen.getByTestId("gantt-loading"));
-    await readyDemo(container);
-
-    fireEvent.click(screen.getByTestId("gantt-error"));
-    await waitFor(() =>
-      expect(container.querySelector(".dcf-gantt-state-error")).not.toBeNull()
-    );
-    const alert = container.querySelector(".dcf-gantt-state-error");
-    expect(alert?.getAttribute("role")).toBe("alert");
-    expect(alert?.textContent).toContain("The timeline could not be loaded");
-
-    fireEvent.click(container.querySelector(".dcf-gantt-retry") as HTMLElement);
-    await waitFor(() =>
-      expect(container.querySelector(".dcf-gantt-state-error")).toBeNull()
-    );
-    expect(lastEvent()).toBe("retryRequested");
-    await readyDemo(container);
-  });
-
-  it("resets scale locale read-only and the last event", async () => {
-    const { container } = render(<GanttPage />);
-    await readyDemo(container);
-
-    fireEvent.click(viewButton(container, "day") as HTMLElement);
-    fireEvent.change(screen.getByTestId("gantt-locale"), {
-      target: { value: "de" },
-    });
-    fireEvent.click(screen.getByTestId("gantt-readonly"));
-    await waitFor(() =>
-      expect(container.querySelector(".dcf-gantt-readonly")).not.toBeNull()
-    );
-
-    fireEvent.click(screen.getByTestId("gantt-reset"));
-
-    await waitFor(() => expect(lastEvent()).toBe("Gantt demo reset."));
-    expect(viewButton(container, "week")?.getAttribute("aria-pressed")).toBe(
-      "true"
-    );
-    expect(container.querySelector(".dcf-gantt-readonly")).toBeNull();
-    expect((screen.getByTestId("gantt-locale") as HTMLSelectElement).value).toBe(
-      "en"
-    );
-    await waitFor(() =>
-      expect(rowRanges(container).some((range) => range.includes("Oct"))).toBe(
-        true
-      )
-    );
-    await readyDemo(container);
-  });
-});
-
-describe("Gantt demo page — events and task detail", () => {
-  it("reports selection edit requests the detail panel and keyboard date progress changes", async () => {
-    const { container } = render(<GanttPage />);
-    await readyDemo(container);
+    await renderPage(container);
 
     pressBar(container, "theme", "Enter");
-    await waitFor(() => expect(lastEvent()).toBe("taskSelected: theme"));
+    await waitFor(() => expect(badge()).toBe("Selected theme"));
+    expect(
+      taskLine(container, "theme")?.classList.contains("dcf-gantt-bar-selected")
+    ).toBe(true);
+  });
 
-    pressBar(container, "theme", "e");
-    await waitFor(() => expect(lastEvent()).toBe("taskEditRequested: theme"));
-    await waitFor(() =>
-      expect(container.querySelector(".dcf-gantt-detail-fields")).not.toBeNull()
+  it("commits keyboard date and progress changes into the badge", async () => {
+    const { container } = render(
+      <DecafRenderer model={new GanttPageModel()} />
     );
-    const detail = container.querySelector(".dcf-gantt-detail") as HTMLElement;
-    expect(detail).not.toBeNull();
-    expect(detail.textContent).toContain(
-      "Theme adapter and stylesheet isolation"
-    );
-    expect(detail.textContent).toContain("Identifier");
-    expect(detail.textContent).toContain("theme");
+    await renderPage(container);
 
-    fireEvent.click(
-      container.querySelector(".dcf-gantt-detail-close") as HTMLElement
-    );
-    await waitFor(() =>
-      expect(container.querySelector(".dcf-gantt-detail-fields")).toBeNull()
-    );
     pressBar(container, "theme", "ArrowRight", { altKey: true });
-    await waitFor(() =>
-      expect(lastEvent()).toBe(
-        "taskDateChanged: theme 2026-10-22 -> 2026-10-28 (move)"
-      )
-    );
-    await readyDemo(container);
+    await waitFor(() => expect(badge()).toBe("Moved theme"));
 
     pressBar(container, "theme", "]");
-    await waitFor(() =>
-      expect(lastEvent()).toBe("taskProgressChanged: theme 30%")
+    await waitFor(() => expect(badge()).toBe("Progress theme → 30%"));
+  });
+
+  it("applies the selected view scale from the select control", async () => {
+    const { container } = render(
+      <DecafRenderer model={new GanttPageModel()} />
     );
+    await renderPage(container);
+
+    const combobox = container.querySelector('[role="combobox"]');
+    expect(combobox).not.toBeNull();
+    fireEvent.click(combobox as HTMLElement);
+    const option = await waitFor(() => {
+      const found = Array.from(
+        document.querySelectorAll('[role="option"]')
+      ).find((element) => element.textContent?.trim() === "day");
+      if (!found) throw new Error("day option not found");
+      return found;
+    });
+    fireEvent.click(option);
+
+    await waitFor(() => expect(badge()).toBe("View: day"));
+    expect(
+      document
+        .querySelector('[data-gantt-view="day"] button')
+        ?.getAttribute("aria-pressed")
+    ).toBe("true");
   });
 });

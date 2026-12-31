@@ -15,6 +15,7 @@ import { registerBarcodeComponents } from "../src/barcode";
 import { registerCalendarComponents } from "../src/calendar";
 import { registerCodeEditorComponents } from "../src/code-editor";
 import { registerCronComponents } from "../src/cron";
+import { registerGanttComponents } from "../src/gantt";
 import { registerMathComponents } from "../src/math";
 import { App } from "./App";
 import { CronCurrentLine } from "./components/CronCurrentLine";
@@ -25,6 +26,7 @@ registerMathComponents();
 registerBarcodeComponents();
 registerCalendarComponents();
 registerCronComponents();
+registerGanttComponents();
 registerCodeEditorComponents();
 RgxRenderingEngine.registerComponent("app-cron-current", CronCurrentLine, {
   kind: "display",
