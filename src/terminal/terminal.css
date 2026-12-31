@@ -5,7 +5,6 @@
    `data-terminal-emulator` and `data-terminal-emulator-screen` attributes. */
 
 [data-terminal-emulator] {
-  display: block;
   min-width: 0;
   height: 100%;
 }
