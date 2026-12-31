@@ -4,6 +4,8 @@
  * overlay-panel positioning helpers, the tooltip and visible-when components with their configs.
  * @summary Single import point for directive utilities.
  */
+export * from "./animation/config.js";
+export * from "./animation/DecafAnimation.js";
 export * from "./grid/constants.js";
 export * from "./grid/interfaces.js";
 export * from "./grid/helpers.js";
