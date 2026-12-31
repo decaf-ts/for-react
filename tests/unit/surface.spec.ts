@@ -215,7 +215,7 @@ describe(`public api surface (${target})`, () => {
       }
     };
     walk(directory);
-    expect(themeFiles).toHaveLength(67);
+    expect(themeFiles).toHaveLength(68);
     const available = api as unknown as Record<string, unknown>;
     let constants = 0;
     for (const file of themeFiles.sort()) {

@@ -136,6 +136,7 @@ describe("dynamic model rendering", () => {
       "ngx-decaf-skeleton",
       "ngx-decaf-dialog",
       "ngx-decaf-dialog-section",
+      "ngx-decaf-context-menu",
       "ngx-decaf-spinner",
       "ngx-decaf-tab",
       "ngx-decaf-table",

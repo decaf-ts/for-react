@@ -142,6 +142,8 @@ export interface DecafDropdownProps {
   isOpen?: boolean;
   /** @description Optional id rendered on the `role="menu"` panel for `aria-controls` references. */
   id?: string;
+  /** @description ARIA role of the panel root; default `menu`, `dialog` for a searchable menu. */
+  role?: "menu" | "dialog";
   /** @description Optional accessible name for the menu panel. */
   ariaLabel?: string;
   /** @description Optional id of the element naming the menu panel. */
@@ -186,6 +188,7 @@ export function DecafDropdown({
   baseClassName = "",
   isOpen = false,
   id,
+  role = "menu",
   ariaLabel,
   ariaLabelledBy,
   anchor = null,
@@ -333,7 +336,7 @@ export function DecafDropdown({
     <div
       ref={setRootRef}
       id={id || undefined}
-      role="menu"
+      role={role}
       tabIndex={-1}
       aria-label={ariaLabel || undefined}
       aria-labelledby={ariaLabelledBy || undefined}

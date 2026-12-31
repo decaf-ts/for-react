@@ -26,6 +26,7 @@ engine tag.
 </button>
 <DecafDropdown
   id="account-menu"                       // optional id on the role=menu panel
+  role="menu"                             // menu (default) or dialog for a searchable listbox
   isOpen={open}                           // false renders nothing
   ariaLabel="Account"                     // optional accessible name
   ariaLabelledBy="trigger-label"          // optional naming id

@@ -11,6 +11,7 @@ import { DecafCardMeta } from "./card/DecafCardMeta.js";
 import { DecafCardSubtitle } from "./card/DecafCardSubtitle.js";
 import { DecafCardTitle } from "./card/DecafCardTitle.js";
 import { DecafContainer } from "./container/DecafContainer.js";
+import { DecafContextMenu } from "./context-menu/DecafContextMenu.js";
 import { DecafCrudField } from "./crud-field/DecafCrudField.js";
 import { DecafCrudForm } from "./crud-form/DecafCrudForm.js";
 import { DecafCrudWizard } from "./crud-wizard/DecafCrudWizard.js";
@@ -76,9 +77,9 @@ import { DecafNotFound } from "./utils/not-found/DecafNotFound.js";
 
 /**
  * @description Registers the library's built-in components with the rendering engine.
- * @summary Registers the 71 entries of the typed default component table through the strict
+ * @summary Registers the 72 entries of the typed default component table through the strict
  * `RgxRenderingEngine.registerComponent(tag, component, { kind })` API with explicit kinds
- * (16 `field` and 55 `display`: `ngx-decaf-image*`, `ngx-decaf-dropdown*`, `ngx-decaf-tooltip`
+ * (16 `field` and 56 `display`: `ngx-decaf-image*`, `ngx-decaf-dropdown*`, `ngx-decaf-tooltip`
  * and `ngx-decaf-visible-when` stay unregistered). Registering the same component again is a
  * no-op, so repeated calls and calls after `RgxComponentRegistry.clear()` restore every entry.
  * A different component already registered under a default tag is refused by the strict
@@ -99,6 +100,7 @@ export function registerDefaultComponents(): void {
     ["ngx-decaf-card-description", DecafCardDescription, "display"],
     ["ngx-decaf-card-meta", DecafCardMeta, "display"],
     ["ngx-decaf-container", DecafContainer, "display"],
+    ["ngx-decaf-context-menu", DecafContextMenu, "display"],
     ["ngx-decaf-crud-field", DecafCrudField, "field"],
     ["ngx-decaf-crud-form", DecafCrudForm, "display"],
     ["ngx-decaf-crud-wizard", DecafCrudWizard, "display"],

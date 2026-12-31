@@ -20,6 +20,8 @@ export * from "./card/DecafCardMeta.js";
 export * from "./card/theme.js";
 export * from "./container/DecafContainer.js";
 export * from "./container/theme.js";
+export * from "./context-menu/DecafContextMenu.js";
+export * from "./context-menu/theme.js";
 export * from "./crud-field/DecafCrudField.js";
 export * from "./crud-field/theme.js";
 export * from "./crud-form/DecafCrudForm.js";
