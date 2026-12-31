@@ -6,6 +6,8 @@
  * fallback, dark palette class and theme overrides.
  */
 import React from "react";
+import fs from "node:fs";
+import path from "node:path";
 import { act, render } from "@testing-library/react";
 import { RgxServicesProvider } from "../../../src/lib/services/RgxContext";
 import { RgxTranslateService } from "../../../src/lib/services/RgxTranslateService";
@@ -74,6 +76,17 @@ function renderSpinner(
 }
 
 describe("DecafSpinner", () => {
+  it("ships the spinner CSS sheet with the svg block and dot delay rules", () => {
+    const css = fs.readFileSync(
+      path.join(process.cwd(), "src/lib/components/spinner/spinner.css"),
+      "utf8"
+    );
+    expect(css).toContain(".dcf-spinner-svg");
+    expect(css).toContain("display: block;");
+    expect(css).toContain(".dcf-spinner-dot:nth-of-type(2)");
+    expect(css).toContain("animation-delay: 150ms;");
+  });
+
   beforeEach(() => {
     I18nLoader.enabled = true;
     I18nLoader.cache = {
@@ -138,6 +151,7 @@ describe("DecafSpinner", () => {
   it("renders the crescent animation on the svg and a track circle with the accent arc", () => {
     const { container } = renderSpinner({ name: "crescent" });
     const svg = container.querySelector("svg") as SVGElement;
+    expect(svg.classList.contains("dcf-spinner-svg")).toBe(true);
     expect(svg.classList.contains(spinnerTheme.variants.crescent)).toBe(true);
     expect(classTokens(spinnerTheme.svg).every((token) => svg.classList.contains(token))).toBe(true);
     expect(svg.querySelectorAll("circle")).toHaveLength(1);

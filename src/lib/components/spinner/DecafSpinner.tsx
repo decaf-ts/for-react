@@ -117,7 +117,7 @@ export function DecafSpinner({
     animationDuration: duration !== undefined ? `${duration}ms` : undefined,
     animationPlayState: playState,
   };
-  const svgClasses = `${resolvedTheme.svg}${
+  const svgClasses = `dcf-spinner-svg ${resolvedTheme.svg}${
     resolvedName === "crescent" ? ` ${resolvedTheme.variants.crescent}` : ""
   }`;
 

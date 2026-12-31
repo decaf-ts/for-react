@@ -82,3 +82,9 @@ the default theme constant through `mergeTheme`, so only the given slots change.
 
 Nested maps merge one level (overriding one key keeps its siblings), and setting `theme` to
 `undefined` restores the defaults.
+
+## Stylesheet
+
+`spinner.css` ports the for-angular `spinner.component.scss`: `.dcf-spinner-svg` displays the
+svg as a block and `.dcf-spinner-dot:nth-of-type(n)` staggers the dots delays (0s, 150ms, 300ms).
+The svg carries `dcf-spinner-svg` alongside the theme `svg` slot.

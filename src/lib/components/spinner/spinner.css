@@ -1,0 +1,19 @@
+/*
+ * Rules ported from the for-angular `spinner.component.scss`: the svg fills its wrapper as a
+ * block and the dots variant staggers its three circles.
+ */
+.dcf-spinner-svg {
+  display: block;
+}
+
+.dcf-spinner-dot:nth-of-type(1) {
+  animation-delay: 0s;
+}
+
+.dcf-spinner-dot:nth-of-type(2) {
+  animation-delay: 150ms;
+}
+
+.dcf-spinner-dot:nth-of-type(3) {
+  animation-delay: 300ms;
+}
