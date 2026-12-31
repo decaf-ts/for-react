@@ -10,10 +10,12 @@ import {
   setupDecafIonic,
   useI18nLoaded,
 } from "../src/lib";
+import { registerMathComponents } from "../src/math";
 import { App } from "./App";
 
 setupDecafIonic();
 registerDefaultComponents();
+registerMathComponents();
 provideDecafDarkMode();
 
 const rootElement = document.getElementById("root");

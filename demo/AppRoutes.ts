@@ -141,9 +141,10 @@ export class AppRoutes {
   /** @description Math input demo route. */
   @uipage({
     path: "math",
-    loadComponent: () => import("./pages/MathPage").then((m) => m.MathPage),
+    model: () => import("./models/MathPageModel").then((m) => m.MathPageModel),
+    isCrud: false,
     menu: { label: "menu.math", icon: "ti-math" },
-    title: "menu.math",
+    title: "menu.features.math",
   })
   math!: IDcfUiRouteConfig;
 

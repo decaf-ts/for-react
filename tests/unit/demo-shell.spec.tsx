@@ -141,10 +141,26 @@ describe("demo shell", () => {
       (entry) => entry !== "" && entry !== "home" && entry !== "**"
     )) {
       const route = routeByPath(routePath);
+      const modelRoute = typeof route.resolve?.["modelName"] === "function";
       expect([routePath, typeof route.loadComponent]).toEqual([
         routePath,
-        "function",
+        modelRoute ? "undefined" : "function",
       ]);
+      if (modelRoute) {
+        expect([routePath, route.menu?.label]).toEqual([
+          routePath,
+          expect.any(String),
+        ]);
+        expect([routePath, route.menu?.icon]).toEqual([
+          routePath,
+          expect.any(String),
+        ]);
+        expect([routePath, route.data?.title]).toEqual([
+          routePath,
+          expect.any(String),
+        ]);
+        continue;
+      }
       const elementType = route.element?.type as { $$typeof?: symbol };
       expect([routePath, elementType?.$$typeof]).toEqual([
         routePath,
