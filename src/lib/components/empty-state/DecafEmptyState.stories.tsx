@@ -68,7 +68,7 @@ const meta = {
       control: "boolean",
       description: "Whether title, subtitle and button texts go through translation",
     },
-    refreshing: { control: "boolean", description: "Shows the refresh spinner instead of the card" },
+    refreshing: { control: "boolean", description: "Shows the skeleton placeholder instead of the card" },
   },
 } satisfies Meta<typeof DecafEmptyState>;
 
@@ -186,7 +186,7 @@ export const MessageOnly: Story = {
 };
 
 /**
- * @description Refresh spinner replaces the card while the underlying data refreshes.
+ * @description Refresh skeleton replaces the card while the underlying data refreshes.
  */
 export const Loading: Story = {
   args: { refreshing: true },

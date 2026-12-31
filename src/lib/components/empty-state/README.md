@@ -6,13 +6,13 @@ touching the component internals.
 ## What it is
 
 Card-backed empty-state block: icon, translated title and subtitle, optional action button and
-a refresh spinner. Built on `DecafCard`, `DecafCardTitle`, `DecafCardSubtitle`, `DecafIcon`,
-`DecafButton` and the Ionic `IonSpinner` from `@ionic/react` (POLICY I3). Registered for
+a refresh skeleton. Built on `DecafCard`, `DecafCardTitle`, `DecafCardSubtitle`, `DecafIcon`,
+`DecafButton` and `DecafSkeleton`. Registered for
 dynamic rendering as `ngx-decaf-empty-state`.
 
 The spinner wrapper is a `role="status"` live region that stays mounted with a translated
 label; `aria-busy` follows `refreshing`, the wrapper renders no height while idle
-(reserving `2rem` height only while refreshing), and the Ionic spinner renders only while `refreshing`.
+(reserving `2rem` height only while refreshing), and a two-line `DecafSkeleton` renders only while `refreshing`.
 
 ## Consumer API
 
@@ -31,7 +31,7 @@ label; `aria-busy` follows `refreshing`, the wrapper renders no height while idl
   buttonLink="/invoices/create"     // string route OR () => void callback
   fill="solid" color="primary" size="default"
   translatable={true}
-  refreshing={false}                // true renders the Ionic spinner instead of the card
+  refreshing={false}                // true renders the skeleton instead of the card
   className="extra"                 // forwarded to the card (text-center is appended)
   onButton={() => onAction()}
 />
@@ -47,7 +47,7 @@ label; `aria-busy` follows `refreshing`, the wrapper renders no height while idl
 
 ### Behavior contracts
 
-- While `refreshing` only the Ionic spinner renders in the status region; the card is withheld.
+- While `refreshing` only the two-line skeleton (`w-full max-w-xs`) renders in the status region; the card is withheld.
 - The card receives `title=""`, `description=""`, `enableDarkMode` forwarded and
   `className` equal to `className` plus `text-center`. Children render in order: icon
   (`mb-4 opacity-75`), title, subtitle and the action button inside a `mt-3` wrapper.
@@ -76,7 +76,7 @@ label; `aria-busy` follows `refreshing`, the wrapper renders no height while idl
 
 ## Testing
 
-Spec: `tests/unit/components/empty-state.spec.tsx` — defaults, ordered content, spinner
+Spec: `tests/unit/components/empty-state.spec.tsx` — defaults, ordered content, skeleton
 gating, status region, subtitle interpolation and sanitization, action button visibility and
 click paths, theme slots, dark palette class and the theme override helper.
 

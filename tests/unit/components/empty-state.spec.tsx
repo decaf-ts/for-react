@@ -1,7 +1,7 @@
 /**
  * @module tests/unit/components/empty-state.spec
  * @description Proves the `DecafEmptyState` contract: prop defaults, ordered content projection
- * into an input-empty card, the mounted status region with the Ionic spinner, subtitle
+ * into an input-empty card, the mounted status region with the skeleton, subtitle
  * interpolation and sanitization, action button visibility and click paths, the action button
  * theme slots per size, the dark palette class and the theme override helper.
  */
@@ -161,19 +161,24 @@ describe("DecafEmptyState", () => {
       refreshing: true,
       onButton,
     });
-    expect(container.querySelector("ion-spinner")).not.toBeNull();
     const status = container.querySelector(
       '[role="status"][aria-busy="true"]'
     ) as HTMLElement;
     expect(status).not.toBeNull();
     expect(status.getAttribute("aria-label")).toBeTruthy();
+    expect(status.className).toContain("dcf-spinner-container");
+    const skeleton = status.querySelector('[role="status"]') as HTMLElement;
+    expect(skeleton).not.toBeNull();
+    expect(skeleton.className).toContain("w-full");
+    expect(skeleton.className).toContain("max-w-xs");
+    expect(skeleton.querySelectorAll("span.animate-pulse")).toHaveLength(2);
     expect(container.querySelector(".dcf-card")).toBeNull();
 
     rerender({ refreshing: false, buttonText: "Continue", onButton });
     expect(
       container.querySelector('[role="status"]')?.getAttribute("aria-busy")
     ).toBe("false");
-    expect(container.querySelector("ion-spinner")).toBeNull();
+    expect(container.querySelector("span.animate-pulse")).toBeNull();
     expect(container.querySelector(".dcf-card")).toBeTruthy();
     fireEvent.click(
       container.querySelector("button") as HTMLButtonElement
@@ -200,12 +205,10 @@ describe("DecafEmptyState", () => {
   it("renders the spinner container slot while refreshing and while the card shows", () => {
     const { container, rerender } = renderEmptyState({ refreshing: true });
     const status = container.querySelector('[role="status"]') as HTMLElement;
-    for (const token of [
-      ...classTokens(emptyStateTheme.spinnerContainer),
-      ...classTokens("flex justify-center min-h-8"),
-    ]) {
+    for (const token of classTokens(emptyStateTheme.spinnerContainer)) {
       expect([token, status.classList.contains(token)]).toEqual([token, true]);
     }
+    expect(status.querySelector('[role="status"]')).not.toBeNull();
 
     rerender({ refreshing: false, title: "Nothing here" });
     const idle = container.querySelector('[role="status"]') as HTMLElement;
@@ -213,7 +216,7 @@ describe("DecafEmptyState", () => {
     for (const token of classTokens(emptyStateTheme.spinnerContainer)) {
       expect(idle.classList.contains(token)).toBe(true);
     }
-    expect(idle.classList.contains("min-h-8")).toBe(false);
+    expect(idle.querySelector('[role="status"]')).toBeNull();
     expect(container.querySelector(".dcf-card")).toBeTruthy();
   });
 

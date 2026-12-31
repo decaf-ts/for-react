@@ -1,0 +1,29 @@
+/*
+ * Host and element rules ported from the for-angular `empty-state.component.scss`. React has
+ * no custom element host, so `:host` keys on the `.dcf-empty-state` card marker, the icon on
+ * `.dcf-empty-state .dcf-icon-root`, and the action button wrapper on `.dcf-empty-state-action`.
+ */
+.dcf-empty-state {
+  display: block;
+  text-align: center;
+}
+
+.dcf-empty-state .dcf-icon-root {
+  display: inline-block;
+  margin-bottom: 1rem;
+  opacity: 0.75;
+}
+
+.dcf-empty-state-action {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+.dcf-spinner-container {
+  display: flex;
+  justify-content: center;
+}
+
+.dcf-spinner-container:not(:empty) {
+  min-height: 2rem;
+}

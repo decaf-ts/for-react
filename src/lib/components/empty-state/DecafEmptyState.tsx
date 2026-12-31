@@ -3,10 +3,9 @@
  * @description Card-backed empty-state component with a refresh spinner.
  * @summary Exposes {@link DecafEmptyState}, which composes {@link DecafCard},
  * {@link DecafCardTitle}, {@link DecafCardSubtitle}, {@link DecafIcon}, {@link DecafButton} and
- * the Ionic `IonSpinner` into an empty-state feedback block with a persistent status region.
+ * {@link DecafSkeleton} into an empty-state feedback block with a persistent status region.
  */
 import React from "react";
-import { IonSpinner } from "@ionic/react";
 import { OperationKeys, type CrudOperations } from "@decaf-ts/db-decorators";
 import { useRgxBase } from "../../hooks/useRgxBase.js";
 import { useTranslate } from "../../services/RgxContext.js";
@@ -19,6 +18,7 @@ import { DecafCard } from "../card/DecafCard.js";
 import { DecafCardSubtitle } from "../card/DecafCardSubtitle.js";
 import { DecafCardTitle } from "../card/DecafCardTitle.js";
 import { DecafIcon } from "../icon/DecafIcon.js";
+import { DecafSkeleton } from "../skeleton/DecafSkeleton.js";
 import type { IEmptyStateTheme } from "./theme.js";
 import { emptyStateTheme } from "./theme.js";
 
@@ -62,7 +62,7 @@ export interface DecafEmptyStateProps {
   size?: ButtonSize;
   /** @description Value interpolated into the translated subtitle as `{0}`. */
   searchValue?: string;
-  /** @description Shows the Ionic spinner instead of the card while `true`; default `false`. */
+  /** @description Shows the skeleton instead of the card while `true`; default `false`. */
   refreshing?: boolean;
   /** @description Whether title, subtitle and button text are dictionary keys; default `true`. */
   translatable?: boolean;
@@ -88,8 +88,8 @@ export interface DecafEmptyStateProps {
 
 /**
  * @description Card-backed empty-state block.
- * @summary Keeps a `role="status"` region mounted above the card, renders the Ionic
- * `IonSpinner` only while `refreshing` and otherwise renders a {@link DecafCard} with the
+ * @summary Keeps a `role="status"` region mounted above the card, renders a {@link DecafSkeleton}
+ * only while `refreshing` and otherwise renders a {@link DecafCard} with the
  * ordered icon, title, translated subtitle and optional action button. The subtitle interpolates
  * the HTML-escaped `searchValue` into `{0}` and binds the result through `sanitizeHtmlContent`.
  * Action clicks route string `buttonLink` targets through `useRgxBase().router` after
@@ -180,13 +180,18 @@ export function DecafEmptyState({
   return (
     <>
       <div
-        className={`${resolvedTheme.spinnerContainer} flex justify-center${refreshing ? " min-h-8" : ""}`}
+        className={resolvedTheme.spinnerContainer}
         role="status"
         aria-busy={refreshing}
         aria-label={loadingLabel}
         ref={ref as React.Ref<HTMLDivElement>}
       >
-        {refreshing ? <IonSpinner color="primary" name="circular" /> : null}
+        {refreshing ? (
+          <DecafSkeleton
+            className="w-full max-w-xs"
+            lines={2}
+          />
+        ) : null}
       </div>
       {refreshing ? null : (
         <DecafCard
@@ -229,7 +234,7 @@ export function DecafEmptyState({
             </DecafCardSubtitle>
           ) : null}
           {showActionButton ? (
-            <div className="mt-3">
+            <div className="dcf-empty-state-action">
               <DecafButton
                 type="button"
                 fill={fill}
