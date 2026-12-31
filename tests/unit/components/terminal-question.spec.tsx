@@ -298,7 +298,7 @@ describe("DecafTerminalQuestion", () => {
     const view = renderQuestion({ questions: QUESTIONS });
     const first = groups(view.container)[0];
     const badge = first.querySelector(
-      ".terminal-question__header > span"
+      ".terminal-question__header > div > span"
     ) as HTMLElement;
     expect(badge?.textContent?.trim()).toBe("Deploy target");
     for (const token of badgeTheme.color.outline.light.split(" ")) {
@@ -343,7 +343,7 @@ describe("DecafTerminalQuestion", () => {
 
     view.rerender({ questions: [{ question: "No header?" }] });
     expect(
-      groups(view.container)[0].querySelector(".terminal-question__header > span")
+      groups(view.container)[0].querySelector(".terminal-question__header > div > span")
     ).toBeNull();
   });
 
