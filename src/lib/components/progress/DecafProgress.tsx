@@ -126,6 +126,8 @@ export interface DecafProgressProps {
   uid?: string;
   /** @description Optional locale identifier. */
   locale?: string;
+  /** @description Contract-only model input kept for for-angular parity; the reference template does not render it. */
+  refreshing?: boolean;
   /** @description Consumer theme override merged one level deep over {@link progressTheme}. */
   theme?: ThemeOverride<IProgressTheme>;
 }

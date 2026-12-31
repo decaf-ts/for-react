@@ -37,6 +37,8 @@ component exported from the components barrel.
   `bg-linear-to-r from-primary-500 to-primary-700` slot instead of the solid default.
 - Give the progressbar an accessible name with `ariaLabel` or `ariaLabelledBy`. When neither is set,
   the visible `label` supplies the accessible name.
+- `refreshing` is a contract-only prop kept for for-angular parity (the reference template does
+  not render it); it defaults to false and does not change the rendered output.
 - `className` appends classes to the wrapper. `enableDarkMode` defaults to true and follows the
   media service; set it false to ignore palette changes.
 

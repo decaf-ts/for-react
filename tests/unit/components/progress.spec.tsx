@@ -358,6 +358,14 @@ describe("DecafProgress", () => {
     }
   });
 
+  it("accepts the contract-only refreshing prop without changing the output", () => {
+    const plain = renderProgress({ label: "Upload progress" });
+    const plainHtml = plain.container.innerHTML;
+    plain.unmount();
+    const refreshing = renderProgress({ label: "Upload progress", refreshing: true });
+    expect(refreshing.container.innerHTML).toBe(plainHtml);
+  });
+
   it("overrides every theme slot through the theme prop", () => {
     const result = render(
       <RgxServicesProvider>
