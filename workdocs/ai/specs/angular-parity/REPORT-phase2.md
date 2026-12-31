@@ -538,7 +538,7 @@ RUN6: DONE
   `operation:read;refreshing:true`): skeleton computes `384 x 58` (`w-full max-w-sm`, three
   lines); screenshots light/dark captured (`r6-fieldset-loading-react-*.png`). Angular 6007's
   fieldset story template does not bind `[refreshing]`, so the Angular rendered proof remains its
-  current template/SCSS line (`ngx-decaf-skeleton [lines]="2"` in a `w-full max-w-sm` slot).
+  current template/SCSS line (`ngx-decaf-skeleton [lines]="3"` in a `w-full max-w-sm` slot).
 - **M2 — loading leave animation never played** (`f93616d`): `DecafLoading` now switches backdrop
   and card to `dcf-loading-backdrop-leave` / `dcf-loading-wrapper-leave` on dismissal when
   `animated` is true and the Web Animations API is present, holds the overlay until the card's
