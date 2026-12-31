@@ -74,6 +74,7 @@ const EXPECTED_PATHS = [
   "scrum",
   "storyboard",
   "charts",
+  "ascii",
   "home",
   "**",
 ];
@@ -126,7 +127,7 @@ describe("demo shell", () => {
   });
 
   it("declares every demo route path plus the redirect and not-found route", () => {
-    expect(routes).toHaveLength(23);
+    expect(routes).toHaveLength(24);
     expect(routes.map((route) => route.path).sort()).toEqual(
       [...EXPECTED_PATHS].sort()
     );
@@ -221,7 +222,7 @@ describe("demo shell", () => {
       expect.objectContaining({ replace: true, to: "/dashboard" })
     );
     expect(routeByPath("**").data?.title).toBe("menu.not_found");
-    expect(renderReactRoutes(routes)).toHaveLength(23);
+    expect(renderReactRoutes(routes)).toHaveLength(24);
     expect(
       renderReactRoutes(routes).every((element) => element.type === Route)
     ).toBe(true);
@@ -291,7 +292,7 @@ describe("demo shell", () => {
     const main = shell?.props.main as ReactElement;
     expect(main.type).toBe(IonRouterOutlet);
     const routeElements = Children.toArray(main.props.children) as ReactElement[];
-    expect(routeElements).toHaveLength(23);
+    expect(routeElements).toHaveLength(24);
     expect(routeElements.every((element) => element.type === Route)).toBe(true);
   });
 
@@ -633,7 +634,7 @@ describe("demo shell", () => {
     expect(routeByPath("login").data?.showMenu).toBe(false);
     expect(routeByPath("login").data?.showHeader).toBe(false);
     expect(routeByPath("**").element?.type).toBe(DecafNotFound);
-    expect(routes).toHaveLength(23);
+    expect(routes).toHaveLength(24);
   });
 
   it("builds the for-angular menu catalog with the same entries order grouping labels and icons", async () => {
@@ -684,7 +685,7 @@ describe("demo shell", () => {
         "/features/form-elements",
         "ti-list-numbers",
       ],
-      ["menu.features.ascii", "/features/ascii", "ti-terminal-2"],
+      ["menu.features.ascii", "/ascii", "ti-terminal-2"],
     ]);
     expect(shape(items[2].children)).toEqual([
       ["menu.builder", "/dashboard-builder", "ti-layout-grid"],
