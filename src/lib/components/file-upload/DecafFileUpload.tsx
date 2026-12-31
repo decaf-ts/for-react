@@ -10,7 +10,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { OperationKeys } from "@decaf-ts/db-decorators";
 import { Logging } from "@decaf-ts/logging";
-import { IonLabel, IonSkeletonText } from "@ionic/react";
+import { IonLabel } from "@ionic/react";
 import { ComponentEventNames } from "../../engine/constants.js";
 import type { IRgxChangeEventDetail } from "../../engine/form-field-config.js";
 import type { IFileUploadError } from "../../engine/interfaces.js";
@@ -26,6 +26,7 @@ import {
   type ThemeOverride,
 } from "../../utils/helpers.js";
 import { DecafButton } from "../button/DecafButton.js";
+import { DecafSkeleton } from "../skeleton/DecafSkeleton.js";
 import { DecafCard } from "../card/DecafCard.js";
 import { DecafIcon } from "../icon/DecafIcon.js";
 import type { IFormFieldBaseProps } from "../form-elements/form-field-props.js";
@@ -1060,7 +1061,7 @@ export function DecafFileUpload(
               {translate(`${locale}.empty`)}
             </span>
           ) : (
-            <IonSkeletonText animated />
+            <DecafSkeleton lines={2} />
           )}
         </div>
       ) : (

@@ -876,7 +876,7 @@ describe("DecafFileUpload", () => {
     ).toBe("No files found.");
     readEmpty.unmount();
     const refreshing = renderUpload({ operation: "read", refreshing: true });
-    expect(refreshing.container.querySelector("ion-skeleton-text")).toBeTruthy();
+    expect(refreshing.container.querySelectorAll(".animate-pulse")).toHaveLength(2);
     expect(refreshing.container.querySelector(".dcf-file-empty")).toBeNull();
     refreshing.unmount();
 

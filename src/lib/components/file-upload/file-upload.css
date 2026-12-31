@@ -1,0 +1,67 @@
+/*
+ * Element styles ported from the for-angular `file-upload.component.scss`, adapted to the
+ * React DOM: `:host` keys on `.decaf-file-component`, Ionic label and the select/error hooks stay
+ * class-based, and `:host-context(.dark)` maps to the palette classes on an ancestor.
+ */
+.decaf-file-component ion-label {
+  font-weight: bold;
+  display: block;
+  margin: 0.75rem;
+  margin-bottom: 0 !important;
+  font-size: var(--text-sm);
+  font-weight: 1rem !important;
+  color: var(--dcf-color-gray-8) !important;
+}
+
+.decaf-file-component ion-label .dcf-file-empty {
+  font-weight: initial;
+  position: relative;
+  top: 0.8rem;
+}
+
+.decaf-file-component .dcf-button-select {
+  margin-top: var(--dcf-margin-small) !important;
+}
+
+.decaf-file-component .dcf-file-error {
+  color: var(--color-error-700) !important;
+  font-size: var(--text-xs) !important;
+  font-weight: 500 !important;
+  line-height: 1.1rem;
+  z-index: 9999;
+  animation-duration: 0.05s;
+  animation-timing-function: ease-in;
+  animation-fill-mode: both;
+  animation-name: fadeBottomSmallAnimation;
+}
+
+.decaf-file-component .dcf-file-error .ti,
+.decaf-file-component .dcf-file-error ion-icon {
+  position: relative;
+  top: 2px !important;
+  min-width: 20px;
+  font-size: var(--text-base) !important;
+  text-align: left;
+}
+
+.decaf-file-component .dcf-error-message {
+  color: var(--color-error-700);
+  font-size: var(--text-xs);
+}
+
+.dcf-palette-dark .decaf-file-component .dcf-file-error,
+.dcf-palette-dark .decaf-file-component .dcf-error-message,
+.dark .decaf-file-component .dcf-file-error,
+.dark .decaf-file-component .dcf-error-message {
+  color: var(--color-error-300) !important;
+}
+
+.decaf-file-component .dcf-drop-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.decaf-file-component .dcf-drop-area.dcf-large {
+  min-height: 180px;
+}

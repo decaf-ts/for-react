@@ -70,11 +70,17 @@ import { DecafFileUpload } from "@decaf-ts/for-react";
 - The remove button follows the control height (5/9) and its `ti-x` icon receives the
   `removeIconSize` theme slot as the icon size; the button carries an `aria-label` and title.
 - READ mode (`read`/`delete`): no drop area; `IonLabel` renders the translated label; empty
-  shows the translated `locale.empty` message, `refreshing` (or before mount) shows
-  `IonSkeletonText`; stored files render one own row per entry (`readRow`/`readThumb`/
+  shows the translated `locale.empty` message, `refreshing` (or before mount) shows a two-line
+  `DecafSkeleton`; stored files render one own row per entry (`readRow`/`readThumb`/
   `readThumbImage`/`readName`/`readEnd`) that previews on click, Enter or Space. Rows are the
   component's own instead of projecting into `ngx-decaf-list-item` (R14 owns `DecafListItem`).
 - Unmounting resets local state only — the bound control keeps its value.
+
+## Stylesheet
+
+`file-upload.css` ports the Angular `file-upload.component.scss` rules: the read label, select
+button spacing, error text animation/colours (with dark palette counterpart) and the drop-area
+flex baseline/`dcf-large` min-height.
 
 ## Gotchas (do not regress)
 
