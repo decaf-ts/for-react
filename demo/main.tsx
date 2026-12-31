@@ -7,17 +7,24 @@ import {
   provideDecafDarkMode,
   registerDefaultComponents,
   RgxI18nProvider,
+  RgxRenderingEngine,
   setupDecafIonic,
   useI18nLoaded,
 } from "../src/lib";
 import { registerBarcodeComponents } from "../src/barcode";
+import { registerCronComponents } from "../src/cron";
 import { registerMathComponents } from "../src/math";
 import { App } from "./App";
+import { CronCurrentLine } from "./components/CronCurrentLine";
 
 setupDecafIonic();
 registerDefaultComponents();
 registerMathComponents();
 registerBarcodeComponents();
+registerCronComponents();
+RgxRenderingEngine.registerComponent("app-cron-current", CronCurrentLine, {
+  kind: "display",
+});
 provideDecafDarkMode();
 
 const rootElement = document.getElementById("root");

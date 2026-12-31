@@ -148,12 +148,13 @@ export class AppRoutes {
   })
   math!: IDcfUiRouteConfig;
 
-  /** @description Cron demo route. */
+  /** @description Cron demo route. The model renders its own title card, matching for-angular. */
   @uipage({
     path: "cron",
-    loadComponent: () => import("./pages/CronPage").then((m) => m.CronPage),
+    model: () => import("./models/CronSelectorPageModel").then((m) => m.CronSelectorPageModel),
+    isCrud: false,
     menu: { label: "menu.cron", icon: "ti-clock" },
-    title: "menu.cron",
+    title: "",
   })
   cron!: IDcfUiRouteConfig;
 
