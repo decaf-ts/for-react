@@ -19,6 +19,8 @@ lifecycle callbacks `onWillOpen`, `onOpen`, `onWillClose`, `onClose` and `onIsOp
 | `mode`             | `'slide' \| 'push' \| 'none'`  | `'slide'`        | Presentation mode (see below).                                                        |
 | `overlay`          | `boolean`                      | `false`          | Full-viewport page mask while open. Never rendered in `push`.                         |
 | `width`            | `string`                       | `'290px'`        | Panel width (any CSS length), capped at the viewport width.                           |
+| `maxHeight`        | `string \| undefined`          | —                | Panel maximum height; the body scrolls. Ignored while `fullscreen` is on.            |
+| `offsetTop`        | `string \| undefined`          | —                | Distance from the panel's default top edge; caps height at `calc(100% - offsetTop)`. Ignored while `fullscreen` is on. |
 | `escClose`         | `boolean`                      | `true`           | Escape closes the open panel. An Escape an inner control already claimed (`defaultPrevented`) is honoured. |
 | `bgClose`          | `boolean`                      | `true`           | Outside click closes the panel (armed on `pointerdown`, confirmed on `click`). Ignored in `push`. |
 | `closeButton`      | `'icon' \| 'button' \| 'none'` | `'icon'`         | Header close control: icon-only button, text button with the translated close label, or none. |

@@ -238,6 +238,70 @@ describe("DecafOffcanvas", () => {
     expect(typeof handleRef.current?.toggle).toBe("function");
   });
 
+  it("applies maxHeight and offsetTop to the panel and ignores them in fullscreen", () => {
+    const panelStyle = (container: HTMLElement): HTMLElement =>
+      container.querySelector(".dcf-offcanvas-panel") as HTMLElement;
+    const plain = renderOffcanvas({ uid: "offcanvas-size-plain" });
+    expect(panelStyle(plain.container).style.marginTop).toBe("");
+    expect(panelStyle(plain.container).style.maxHeight).toBe("");
+
+    const maxOnly = renderOffcanvas({
+      uid: "offcanvas-size-max",
+      isOpen: true,
+      maxHeight: "70vh",
+    });
+    expect(panelStyle(maxOnly.container).style.maxHeight).toBe("70vh");
+    expect(panelStyle(maxOnly.container).style.marginTop).toBe("");
+
+    const offsetOnly = renderOffcanvas({
+      uid: "offcanvas-size-offset",
+      isOpen: true,
+      offsetTop: "2rem",
+    });
+    expect(panelStyle(offsetOnly.container).style.marginTop).toBe("2rem");
+    expect(panelStyle(offsetOnly.container).style.maxHeight).toBe(
+      "calc(100% - 2rem)"
+    );
+
+    const both = renderOffcanvas({
+      uid: "offcanvas-size-both",
+      isOpen: true,
+      maxHeight: "70vh",
+      offsetTop: "2rem",
+    });
+    expect(panelStyle(both.container).style.marginTop).toBe("2rem");
+    expect(panelStyle(both.container).style.maxHeight).toBe(
+      "min(70vh, calc(100% - 2rem))"
+    );
+
+    const empty = renderOffcanvas({
+      uid: "offcanvas-size-empty",
+      isOpen: true,
+      maxHeight: "",
+      offsetTop: "",
+    });
+    expect(panelStyle(empty.container).style.marginTop).toBe("");
+    expect(panelStyle(empty.container).style.maxHeight).toBe("");
+
+    const full = renderOffcanvas({
+      uid: "offcanvas-size-full",
+      isOpen: true,
+      fullscreen: true,
+      maxHeight: "70vh",
+      offsetTop: "2rem",
+    });
+    expect(panelStyle(full.container).style.marginTop).toBe("");
+    expect(panelStyle(full.container).style.maxHeight).toBe("");
+    expect(panelStyle(plain.container).classList.contains("invisible")).toBe(
+      true
+    );
+    expect(
+      panelStyle(plain.container).classList.contains(
+        "transition-[translate,transform,visibility]"
+      )
+    ).toBe(true);
+  });
+
   it("renders no Ionic elements and renders on the server without window", () => {
     const { container } = renderOffcanvas({
       uid: "offcanvas-no-ionic",

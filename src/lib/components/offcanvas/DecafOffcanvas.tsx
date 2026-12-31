@@ -81,6 +81,10 @@ export interface DecafOffcanvasProps {
   overlay?: boolean;
   /** @description Panel width; default `290px`. */
   width?: string;
+  /** @description Panel maximum height (any CSS length); the body scrolls. Ignored while `fullscreen` is on. */
+  maxHeight?: string;
+  /** @description Distance the panel starts below its default top edge (any CSS length). Ignored while `fullscreen` is on. */
+  offsetTop?: string;
   /** @description Whether the Escape key closes the open panel; default `true`. */
   escClose?: boolean;
   /** @description Whether an outside click closes the panel; default `true`. Ignored in `push`. */
@@ -173,6 +177,8 @@ export function DecafOffcanvas(
     mode = "slide",
     overlay = false,
     width = "290px",
+    maxHeight,
+    offsetTop,
     closeButton = "icon",
     closeButtonProps = {},
     fullscreen = false,
@@ -593,6 +599,20 @@ export function DecafOffcanvas(
     .join(" ")
     .trim();
 
+  const sizingApplies = !fullscreen;
+  const panelOffsetTop =
+    sizingApplies && offsetTop ? offsetTop : undefined;
+  const trimmedMaxHeight = sizingApplies && maxHeight ? maxHeight : undefined;
+  const trimmedOffsetTop = sizingApplies && offsetTop ? offsetTop : undefined;
+  const panelMaxHeight =
+    trimmedMaxHeight && trimmedOffsetTop
+      ? `min(${trimmedMaxHeight}, calc(100% - ${trimmedOffsetTop}))`
+      : trimmedMaxHeight
+        ? trimmedMaxHeight
+        : trimmedOffsetTop
+          ? `calc(100% - ${trimmedOffsetTop})`
+          : undefined;
+
   const titleText = translatable ? translate(title) : title;
   const resolvedModelTag = model ? resolveModelComponent(model) : undefined;
   const rendererGlobals: KeyValue = globals ?? {};
@@ -610,7 +630,11 @@ export function DecafOffcanvas(
       <aside
         ref={panelRef}
         className={panelClasses}
-        style={{ width: panelWidth }}
+        style={{
+          width: panelWidth,
+          marginTop: panelOffsetTop,
+          maxHeight: panelMaxHeight,
+        }}
         role="dialog"
         aria-modal={surfaceOverlay ? "true" : undefined}
         aria-labelledby={

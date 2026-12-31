@@ -132,7 +132,7 @@ export interface IOffcanvasCloseSettings {
  * @property {Readonly<Record<OffcanvasSide, string>>} panelPosition - Border side of the panel
  * keyed by the anchored side.
  * @property {Readonly<Record<OffcanvasSide, Readonly<Record<OffcanvasState, string>>>>}
- * panelTransform - Slide transform of the panel keyed by side and open state.
+ * panelTransform - Slide transform and visibility of the panel keyed by side and open state.
  * @property {string} panelPush - Extra panel classes for `push` mode.
  * @property {string} header - Header row holding the title, the projected `offcanvasHeader`
  * slot and the close action.
@@ -202,7 +202,7 @@ export const offcanvasTheme = {
     closed: 'pointer-events-none opacity-0',
   },
   panel:
-    'dcf-offcanvas-panel pointer-events-auto relative z-10 flex h-full flex-col bg-white text-gray-900 transition-transform duration-300 ease-in-out dark:bg-gray-900 dark:text-gray-100 motion-reduce:transition-none',
+    'dcf-offcanvas-panel pointer-events-auto relative z-10 flex h-full flex-col bg-white text-gray-900 duration-300 ease-in-out dark:bg-gray-900 dark:text-gray-100 motion-reduce:transition-none',
   panelState: {
     open: 'shadow-xl',
     closed: 'shadow-none',
@@ -213,12 +213,12 @@ export const offcanvasTheme = {
   },
   panelTransform: {
     left: {
-      open: 'translate-x-0',
-      closed: '-translate-x-full',
+      open: 'translate-x-0 transition-[translate,transform]',
+      closed: '-translate-x-full invisible transition-[translate,transform,visibility]',
     },
     right: {
-      open: 'translate-x-0',
-      closed: 'translate-x-full',
+      open: 'translate-x-0 transition-[translate,transform]',
+      closed: 'translate-x-full invisible transition-[translate,transform,visibility]',
     },
   },
   panelPush: 'min-h-full shadow-none',

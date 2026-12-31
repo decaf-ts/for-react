@@ -52,6 +52,8 @@ const meta = {
     mode: "slide",
     overlay: false,
     width: "290px",
+    maxHeight: undefined,
+    offsetTop: undefined,
     escClose: true,
     bgClose: true,
     closeButton: "icon",
@@ -110,6 +112,12 @@ export const ClosePropsOverride: Story = {
 /** @description Full-viewport-height panel through the Popover API top layer. */
 export const Fullscreen: Story = {
   args: { fullscreen: true, title: "Fullscreen panel" },
+};
+
+/** @description Panel size limits: maxHeight and offsetTop cap the panel while the body scrolls. */
+export const SizeLimits: Story = {
+  name: "Size limits",
+  args: { maxHeight: "70vh", offsetTop: "3rem", title: "Size limits" },
 };
 
 /** @description Left-anchored panel. */
