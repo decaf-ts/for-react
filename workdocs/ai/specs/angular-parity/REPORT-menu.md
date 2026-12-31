@@ -106,7 +106,7 @@ and 375 x 800, each state loaded fresh:
 | Desktop dark expanded/collapsed | `dcf-palette-dark` on both; same panel/header/footer rects, labels and icons; theme toggle switches to `moon` / `Switch to light mode`. |
 | Desktop pt (light/dark) | Labels translated identically (`Painel`, `Recursos`, `Scrum`, `Kanban`, `Matemática`, `Tutorial storyboard`, ..., `Sair`); search placeholder `Buscar`, aria `Alterar idioma` / `Mudar para modo escuro` / `Mudar para modo claro`. |
 | Mobile 375 light/dark closed | Header `[0,0,375,64]` with menu button `[15,14,36,36]`, theme `[280,14,36,36]`, language `[324,14,36,36]`; search hidden; panel closed in both. |
-| Mobile 375 light/dark open | Drawer panel `[0,0,375,800]` with the same menu entries/icons/rects, footer `[0,756,287,36]` logout `[8,756,271,36]`. |
+| Mobile 375 light/dark open | Drawer panel `288 x 800` at `[0,0]` (the `ion-menu` host is `375 x 800`) with the same menu entries/icons/rects, footer `[0,756,287,36]` logout `[8,756,271,36]`. |
 
 The only computed difference found is CSS class order on the footer root (`block
 dcf-app-menu-footer px-2 w-full` in Angular vs `dcf-app-menu-footer block w-full px-2` in React);
@@ -125,3 +125,38 @@ No push, no install, no screenshots committed. React 8111 was reused and not sto
 8110 and 6007 were reused untouched.
 
 STATUS: DONE
+
+## RUN2
+
+Review findings M1 and L1 fixed; N2 report details corrected.
+
+- **M1 (mobile-open brand offset).** `DecafShell` wraps the menu header `DecafLogo` in a
+  `min-w-0` block host matching Angular's `ngx-decaf-logo` block host, so the logo root is no
+  longer a stretched flex item of `.dcf-menu-header-brand` in the 375 px drawer. Browser
+  (React 8111 vs Angular 8110, 375 x 800 light and dark): brand wrapper `[12,8,263,47]` in both,
+  logo host `[14,8,96,47]`, logo root `[14,8,96,24]`, icon `[14,8,24,24]` and wordmark
+  `[14,8,84,24]` in both (was React y=20). Desktop expanded (`[14,19.5,24,24]` and
+  `[14,19.5,84,24]`, brand `[12,19.5,171,24]`) and collapsed (`[11.5,19.5,24,24]`, wordmark
+  `[2,19.5,84,24]`) still match Angular. Regression assertion added to `shell.spec.tsx`
+  (`b9f4d1a`).
+- **L1 (duplicated collapsed footer width token).** The collapsed `AppMenuFooter` expand block
+  no longer repeats `w-(--dcf-control-height)`; the size slot keeps the 36 px square and the
+  `mx-auto flex` block keeps centring. Browser collapsed footer button class now carries the
+  width token once like Angular, rect `[5.5,756,36,36]` in both. Regression assertion added to
+  `demo-shell.spec.tsx` (`4d20814`).
+- **N2 (report details).** Corrected the mobile-open drawer width to `288 x 800` at `[0,0]`
+  (ion-menu host `375 x 800`); `menu.expand` renders from Angular's library i18n defaults
+  (`../for-angular/src/lib/i18n/data/pt.json`) and matches the rendered label; the opaque React
+  body background remains the known residual and does not affect menu output.
+
+### Gates (RUN2 final)
+
+`npm run lint` 0; `npx tsc --noEmit -p tsconfig.json` 0; `tsconfig.demo.json` 0;
+`npm run test:all` 340/340 suites, 3653/3653 tests; `npm run build:prod` 0; `npm run test:lib` 0
+(15 esm, 14 cjs, 58 targets); `npm run test:circular` 0; `check:theme-stack` 0;
+`check:theme-drift` 0; `node scripts/build-theme-stack.mjs --check` 0.
+
+No push, no install, no screenshots committed; React 8111 and Angular 8110 were reused and left
+running.
+
+RUN2: DONE
