@@ -63,6 +63,8 @@ export interface DecafButtonProps {
   download?: string | boolean;
   /** @description Additional classes appended to the computed button classes. */
   className?: string;
+  /** @description Optional `data-testid` forwarded to the rendered native control. */
+  "data-testid"?: string;
   /** @description Optional translated label that replaces `children` and names the control. */
   label?: string;
   /** @description Sanitized icon markup rendered before the button content. */
@@ -170,6 +172,7 @@ export function DecafButton({
   rel,
   download,
   className = "",
+  "data-testid": dataTestId,
   label,
   startIcon,
   endIcon,
@@ -247,6 +250,7 @@ export function DecafButton({
     return (
       <a
         className={elementClass}
+        data-testid={dataTestId}
         href={safeTarget}
         target={target}
         rel={resolvedRel}
@@ -269,6 +273,7 @@ export function DecafButton({
   return (
     <button
       className={elementClass}
+      data-testid={dataTestId}
       type={resolveButtonType(type)}
       disabled={disabled}
       form={form}

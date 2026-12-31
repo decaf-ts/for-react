@@ -76,8 +76,8 @@ block for the body. Registered for dynamic rendering as `ngx-decaf-dialog`.
 
 ## Testids and translation keys
 
-Testids: `dialog-dialog`, `dialog-header`, `dialog-description`, `dialog-controls`, `dialog-body`,
-`dialog-footer`, `dialog-resize-handle`. Keys: `component.dialog.close`, `component.dialog.expand`,
+Testids: `dialog-dialog`, `dialog-header`, `dialog-description`, `dialog-controls`, `dialog-fullscreen`,
+`dialog-close`, `dialog-body`, `dialog-footer`, `dialog-resize-handle`. Keys: `component.dialog.close`, `component.dialog.expand`,
 `component.dialog.collapse`, `component.dialog.resize`.
 
 ## Spec

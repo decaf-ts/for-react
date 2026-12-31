@@ -242,9 +242,13 @@ export function DecafDialog({
   const openRef = useRef(open);
   const closeOnEscapeRef = useRef(closeOnEscape);
   const closeDisabledRef = useRef(closeDisabled);
+  const onCloseRef = useRef(onClose);
+  const onOpenChangeRef = useRef(onOpenChange);
   openRef.current = open;
   closeOnEscapeRef.current = closeOnEscape;
   closeDisabledRef.current = closeDisabled;
+  onCloseRef.current = onClose;
+  onOpenChangeRef.current = onOpenChange;
 
   const [fullscreen, setFullscreen] = useState(false);
   const [draggedSize, setDraggedSize] = useState<IDialogSize | null>(null);
@@ -253,6 +257,7 @@ export function DecafDialog({
     size: resolvedTheme.minSize,
     max: resolvedTheme.minSize,
   });
+  const boundsRef = useRef<IDialogBounds>(bounds);
   const [leaving, setLeaving] = useState(false);
   const wasOpenRef = useRef(false);
 
@@ -294,9 +299,9 @@ export function DecafDialog({
 
   const handleClose = useCallback((): void => {
     if (!openRef.current || closeDisabledRef.current) return;
-    onOpenChange?.(false);
-    onClose?.();
-  }, [onClose, onOpenChange]);
+    onOpenChangeRef.current?.(false);
+    onCloseRef.current?.();
+  }, []);
 
   const endDrag = useCallback((): void => {
     dragRef.current = null;
@@ -308,6 +313,12 @@ export function DecafDialog({
     const overlay = overlayRef.current;
     if (dialog && overlay) {
       const { width, height } = dialog.getBoundingClientRect();
+      const hasLayout =
+        width > 0 &&
+        height > 0 &&
+        overlay.clientWidth > 0 &&
+        overlay.clientHeight > 0;
+      if (!hasLayout) return boundsRef.current;
       const style = getComputedStyle(overlay);
       const space = (outer: number, ...paddings: string[]): number =>
         paddings.reduce((left, value) => left - (parseFloat(value) || 0), outer);
@@ -326,11 +337,12 @@ export function DecafDialog({
           ),
         },
       };
+      boundsRef.current = next;
       setBounds(next);
       return next;
     }
-    return bounds;
-  }, [bounds]);
+    return boundsRef.current;
+  }, []);
 
   const focusInitial = useCallback((): void => {
     const dialog = dialogRef.current;
@@ -482,11 +494,9 @@ export function DecafDialog({
   }, [canResize, endDrag]);
 
   useEffect(() => {
-    const el = overlayRef.current;
-    return () => {
-      void el;
-    };
-  }, []);
+    if (!open || !resizable || headless || fullscreen || size === "full") return;
+    measure();
+  }, [open, resizable, headless, fullscreen, size, measure]);
 
   useEffect(
     () => () => {
@@ -568,13 +578,18 @@ export function DecafDialog({
     if (event.pointerId === dragRef.current?.pointerId) endDrag();
   };
 
-  if (!open && !leaving) return null;
+  const supportsAnimations =
+    typeof Element !== "undefined" &&
+    typeof (Element.prototype as Element & { getAnimations?: unknown })
+      .getAnimations === "function";
+  const holdLeave = !open && wasOpenRef.current && supportsAnimations;
+  if (!open && !leaving && !holdLeave) return null;
 
   const overlayClasses = [
     resolvedTheme.overlay,
     fullscreen ? "" : resolvedTheme.overlayInset,
     backdropBlur ? resolvedTheme.overlayBlur : "",
-    leaving ? animationClasses.leave : animationClasses.enter,
+    !open || leaving ? animationClasses.leave : animationClasses.enter,
     isDarkMode ? ReactEngineKeys.DARK_PALETTE_CLASS : "",
   ]
     .filter(Boolean)
@@ -600,7 +615,7 @@ export function DecafDialog({
       popover="manual"
       role="presentation"
       className={overlayClasses}
-      style={leaving ? { pointerEvents: "none" } : undefined}
+      style={!open || leaving ? { pointerEvents: "none" } : undefined}
       onPointerDown={handleOverlayPointerdown}
       onClick={handleOverlayClick}
     >
@@ -657,6 +672,7 @@ export function DecafDialog({
                       className={resolvedTheme.iconButton}
                       ariaLabel={fullscreenLabel || translate(fullscreenKey)}
                       ariaPressed={fullscreen}
+                      data-testid="dialog-fullscreen"
                       onClick={() => setFullscreen((value) => !value)}
                     >
                       <DecafIcon
@@ -677,6 +693,7 @@ export function DecafDialog({
                     size="small"
                     className={resolvedTheme.iconButton}
                     ariaLabel={closeLabel || translate("component.dialog.close")}
+                    data-testid="dialog-close"
                     disabled={closeDisabled}
                     onClick={handleClose}
                   >

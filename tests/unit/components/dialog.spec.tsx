@@ -5,7 +5,7 @@
  * fullscreen, keyboard resize, animation classes, theme override and the pure resize helpers.
  */
 import React, { useState } from "react";
-import { fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
 import { RgxServicesProvider } from "../../../src/lib/services/RgxContext";
 import { RgxTranslateService } from "../../../src/lib/services/RgxTranslateService";
 import { I18nLoader } from "../../../src/lib/i18n/Loader";
@@ -39,6 +39,47 @@ function renderDialog(props: DecafDialogProps = {}) {
   );
   const result = render(wrap(base));
   return { ...result, translate, rerender: (next: DecafDialogProps) => result.rerender(wrap(next)) };
+}
+
+function stubLayout(
+  run: () => void,
+  dialogSize = { width: 512, height: 208 },
+  viewport = { width: 1280, height: 800 }
+): void {
+  const originalRect = HTMLElement.prototype.getBoundingClientRect;
+  const originalWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
+  const originalHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight");
+  HTMLElement.prototype.getBoundingClientRect = function mockedRect() {
+    const isDialog = this.getAttribute("role") === "dialog";
+    const width = isDialog ? dialogSize.width : viewport.width;
+    const height = isDialog ? dialogSize.height : viewport.height;
+    return {
+      x: 0,
+      y: 0,
+      top: 0,
+      left: 0,
+      right: width,
+      bottom: height,
+      width,
+      height,
+      toJSON: () => ({}),
+    } as DOMRect;
+  };
+  Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+    configurable: true,
+    get: () => viewport.width,
+  });
+  Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+    configurable: true,
+    get: () => viewport.height,
+  });
+  try {
+    run();
+  } finally {
+    HTMLElement.prototype.getBoundingClientRect = originalRect;
+    if (originalWidth) Object.defineProperty(HTMLElement.prototype, "clientWidth", originalWidth);
+    if (originalHeight) Object.defineProperty(HTMLElement.prototype, "clientHeight", originalHeight);
+  }
 }
 
 function StatefulDialog(props: DecafDialogProps) {
@@ -284,14 +325,102 @@ describe("DecafDialog", () => {
   });
 
   it("resizes the dialog from the keyboard handle", () => {
-    const { container } = renderDialog({ resizable: true });
-    const handle = container.querySelector(
-      '[data-testid="dialog-resize-handle"]'
-    ) as HTMLElement;
-    const before = handle.getAttribute("aria-valuenow");
-    fireEvent.keyDown(handle, { key: "ArrowRight" });
-    const dialog = container.querySelector('[role="dialog"]') as HTMLElement;
-    expect(dialog.style.width).toBeTruthy();
-    expect(handle.getAttribute("aria-valuenow")).not.toBe(before);
+    stubLayout(() => {
+      const { container } = renderDialog({ resizable: true });
+      const handle = container.querySelector(
+        '[data-testid="dialog-resize-handle"]'
+      ) as HTMLElement;
+      const before = handle.getAttribute("aria-valuenow");
+      fireEvent.keyDown(handle, { key: "ArrowRight" });
+      const dialog = container.querySelector('[role="dialog"]') as HTMLElement;
+      expect(dialog.style.width).toBeTruthy();
+      expect(handle.getAttribute("aria-valuenow")).not.toBe(before);
+      expect(handle.getAttribute("aria-valuenow")).toBe("528");
+    });
+  });
+
+  it("keeps open-dialog state and focus across a parent re-render with inline callbacks", () => {
+    const Parent = ({ tick }: { tick: number }) => {
+      void tick;
+      const [open, setOpen] = useState(true);
+      return (
+        <RgxServicesProvider translateService={new RgxTranslateService("en", "en")}>
+          <DecafDialog
+            open={open}
+            onOpenChange={(value) => setOpen(value)}
+            onClose={() => undefined}
+            fullscreenToggle
+            footer={<button type="button">Footer action</button>}
+          >
+            <p>Body</p>
+          </DecafDialog>
+        </RgxServicesProvider>
+      );
+    };
+    const view = render(<Parent tick={0} />);
+    const toggle = view.container.querySelector('button[aria-label="Expand"]') as HTMLButtonElement;
+    fireEvent.click(toggle);
+    expect(view.container.querySelector('[role="dialog"]')?.className).toContain("h-dvh");
+    const footerButton = view.container.querySelector("footer button") as HTMLButtonElement;
+    footerButton.focus();
+    expect(document.activeElement).toBe(footerButton);
+    view.rerender(<Parent tick={1} />);
+    expect(view.container.querySelector('[role="dialog"]')?.className).toContain("h-dvh");
+    expect(document.activeElement).toBe(footerButton);
+  });
+
+  it("holds the leaving overlay with the slow reverse animation classes until the leave ends", () => {
+    jest.useFakeTimers();
+    const original = Element.prototype.getAnimations;
+    Object.defineProperty(Element.prototype, "getAnimations", {
+      configurable: true,
+      value: () => [],
+    });
+    try {
+      const Parent = () => {
+        const [open, setOpen] = useState(true);
+        return (
+          <RgxServicesProvider translateService={new RgxTranslateService("en", "en")}>
+            <DecafDialog open={open} onOpenChange={setOpen} title="Leaving">
+              <p>Body</p>
+            </DecafDialog>
+          </RgxServicesProvider>
+        );
+      };
+      const view = render(<Parent />);
+      const close = view.container.querySelector('button[aria-label="Close"]') as HTMLButtonElement;
+      fireEvent.click(close);
+      const overlay = view.container.querySelector('[popover="manual"]') as HTMLElement;
+      expect(overlay).toBeTruthy();
+      expect(overlay.className).toContain("dcf-animation-slow");
+      expect(overlay.className).toContain("dcf-animation-reverse");
+      expect(overlay.style.pointerEvents).toBe("none");
+      act(() => {
+        jest.advanceTimersByTime(250);
+      });
+      expect(view.container.querySelector('[popover="manual"]')).toBeNull();
+    } finally {
+      Object.defineProperty(Element.prototype, "getAnimations", {
+        configurable: true,
+        value: original,
+      });
+      jest.useRealTimers();
+    }
+  });
+
+  it("measures the dialog when it opens so the resize handle announces the real size", () => {
+    stubLayout(() => {
+      const { container } = renderDialog({ resizable: true });
+      const handle = container.querySelector('[data-testid="dialog-resize-handle"]') as HTMLElement;
+      expect(handle.getAttribute("aria-valuenow")).toBe("512");
+      expect(handle.getAttribute("aria-valuemin")).toBe("320");
+      expect(handle.getAttribute("aria-valuemax")).toBe("1280");
+    });
+  });
+
+  it("exposes the Angular header button testids", () => {
+    const { container } = renderDialog({ fullscreenToggle: true });
+    expect(container.querySelector('[data-testid="dialog-close"]')).toBeTruthy();
+    expect(container.querySelector('[data-testid="dialog-fullscreen"]')).toBeTruthy();
   });
 });
