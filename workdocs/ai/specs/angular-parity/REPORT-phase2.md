@@ -81,3 +81,115 @@ would commit a red tree).
 | `npm run dev` (needed for H1/Phase 2 browser checks) | FAIL — Vite/esbuild missing exports (see Evidence) |
 
 STATUS: BLOCKED - pre-existing @decaf-ts/ui-decorators 1.8.3-2 install is incompatible with the pinned @decaf-ts root dependencies (decoration 1.0.0, decorator-validation 1.26.1, core 1.1.0, db-decorators 1.0.0, logging 1.0.0); Jest and the demo cannot load the package and a further install is forbidden
+
+## RUN2 (after the orchestrator dependency install)
+
+The blocker above was fixed by the orchestrator: `@decaf-ts/core` 1.1.3-1, `db-decorators` 1.0.3-0,
+`decoration` 1.0.1-0, `decorator-validation` 1.26.3-1, `logging` 1.0.1-2, `ui-decorators` 1.8.3-2
+(`package.json` / `package-lock.json` committed with part B; for-react declares no
+`peerDependencies` for these packages).
+
+### A. Dashboard review fixes
+
+- **H1**: the React routed pages rendered `ion-content` without an `.ion-page` ancestor, so Ionic
+  measured `--offset-bottom` against `ion-app` (900px) instead of the 836px content box and added
+  64px. Wrapped routed pages in `IonPage` (`demo/components/PageShell.tsx`,
+  `demo/pages/LoginPage.tsx`, `demo/pages/ModelPage.tsx`, `src/lib/components/page/DecafPage.tsx`),
+  mirroring Angular's router-outlet `ion-page` host class. Measured in headless Chromium against
+  the reused for-angular on 8110: `--offset-bottom` is now `0px` on both apps at 1440 and 375
+  (1440: inner-scroll height 836, max scrollTop 171, last child bottom 606; 375: 748 / 866 / 781 —
+  identical values on both apps). Real wheel scroll to the bottom produces byte-identical content
+  screenshots (1440 and 375, light and dark); shots under `workdocs/ai/reports/dashboard-shots/`
+  (`run2-scrolled-{angular,react}-{1440,375}-{light,dark}.png`, ignored by git).
+- **M1**: scoped every selector in `src/lib/components/crud-form/crud-form.css` under
+  `.dcf-crud-form-component` (the React root that mirrors Angular's component-scoped host), so
+  the <=576px `dcf-buttons-grid` rules no longer reach `DecafModalConfirm`. Added a regression
+  assertion in `tests/unit/components/crud-form.spec.tsx` that every rule is scoped; the theme
+  stack was rebuilt (`src/assets/theme-stack.css`).
+- **L1**: `REPORT-dashboard.md` files-changed list now includes the report itself.
+
+### B. Phase 4 — consume `@decaf-ts/ui-decorators` (commit `cdf8352`)
+
+- Deleted `src/lib/engine/uidecorators/constants.ts`; `index.ts` re-exports `RouteKeys`,
+  `RouteActivationHandlerKeys`, `DEFAULT_INHERIT_KEYS` from the package.
+- `decorators.ts` now delegates to the package decorators with the React `RgxGuard` types;
+  `readers.ts` re-exports the package route readers and narrows the four guard slot readers;
+  `interfaces.ts` extends the package `IUiPageConfig` with the React page inputs/route keys and
+  keeps the React-narrowed `IUiGuardSlots`/`UiGuardFunction`/`UiGuardClass`; `types.ts` keeps
+  `UiPageProps` and re-exports `UiGuardHandler`/`UiGuardInheritance`/`UiGuardMetadata`.
+- `src/lib/engine/constants.ts` re-exports the package `ActionRoles` (removed the local copy).
+- `callback-registry.ts` keeps the local `CallbackRegistry` class and wraps the package
+  `resolveHandler` (non-function guard, rejects non-function members) and `resolveEvent` (keeps the
+  destroyed-session check on async factories; sync events still return synchronously).
+- Added `tests/unit/engine/contract/uidecorators-package-adoption-contract.spec.tsx` (7 cases:
+  cross-surface metadata reads, constant reference identity, `ActionRoles`, guards and the
+  destroyed-session check). Updated `src/lib/engine/uidecorators/README.md`. Public export names
+  unchanged; existing route/decorator contract specs pass unmodified.
+- `DECISION FLAGGED FOR REVIEW`: the local `IUiPageConfig` extends the package interface instead
+  of redefining it, because React's route transformation types `title`, `component`, `loadChildren`,
+  `redirectTo`, `isCrud` and `data` (the package declares them only through its index signature).
+- `DECISION FLAGGED FOR REVIEW`: the logging bump from 1.0.0 to 1.0.1-2 changed `Logger.for()` from
+  a memoized logger to a fresh child logger; two handler specs that spied on a specific child
+  logger instance now spy on `MiniLogger.prototype.{info,error}` (behaviour unchanged).
+- `DECISION FLAGGED FOR REVIEW`: `resolveEvent` wrapper awaits the pending factory promise before
+  delegating to the package callback so a destroyed session still resolves to `undefined` without
+  invoking the callback.
+
+### C. Phase 2 — components (partial)
+
+Ported / aligned in this run:
+
+- **skeleton** (`6ce7b9f`): new `DecafSkeleton` + `theme.ts` (byte-identical to for-angular,
+  parity asserted in the spec), story, README, spec (10 cases), i18n `component.skeleton.loading`
+  (en/pt), `ngx-decaf-skeleton` registration, barrel export. Registration table count updated
+  (69 entries: 16 field, 53 display) and the pinning specs updated.
+- **folder-input** (`91b0995`, `03e8142`): loading rows now render `DecafSkeleton` (same shapes,
+  widths and heights as for-angular); `skeletonIcon`/`skeletonBar` are deprecated optional theme
+  slots (removed from the default map), fixing the pre-existing
+  `form-elements-pickers-theme-parity` baseline failure; theme stack rebuilt.
+- **tab** (`8ef5bb8`): added the missing `ariaLabel` input (`aria-label` on the tablist, translated;
+  omitted renders none), README and spec updated.
+- **image** (`3b47f67`): added the missing `loading` input (`lazy` default, `eager` supported),
+  story/README/spec updated.
+
+What is left in C (not started, in plan order):
+
+- Missing components: `dialog` (component + layer stack + resize), `dialog-section`, `context-menu`
+  (+ i18n `component.dialog.*`, `component.context_menu.*`).
+- "differs" rows not yet done: icon C5 host colour (if still open), grid (`dcf-grid-title` rule),
+  badge (`handlers`/`events`), crud-field C5 host rule, crud-form `fieldOptions` + C6,
+  fieldset (scss + skeleton + `repository` input), file-upload (scss + skeleton), list (C6 +
+  skeleton), empty-state (skeleton + 9 scss declarations), folder-input done; imenu (C4 pane),
+  modal (`blank`/`panelBlank`/`panelBodyBlank` + footer `mt-8`), offcanvas (`maxHeight`/`offsetTop`
+  + closed state), progress (`refreshing` input — verified Angular template does not render it;
+  contract-only model input), loading (enter/leave animation classes).
+- "equal" checks not run: card/container/layout/col/flex/section/add-properties/alert, button CSS,
+  crud-wizard/renderer/dropdown, page, list-item, table/editable-table/filter/pagination/searchbar/
+  toast, form elements, checkbox/select, radio/multi-select, field error, header/shell/logo/toggles/
+  not-found, modal-confirm, spinner CSS.
+- Directive `animation` missing; `tooltip`, `visible-when`, `overlay-panel`, grid directives not
+  compared. Skipped per prompt: `virtual-for`, Dashboard/ModelBuilder location, `ascii*` entries,
+  removals; Phase 3 is out.
+- Browser comparison of the new `skeleton` story against the Angular story in light/dark was **not**
+  done (no shared storybook session was started); the theme deep-equal and React unit spec are the
+  proof recorded here. The dashboard/scroll checks were done in the browser (see A).
+
+### Gates (final run)
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | exit 0 |
+| `npx tsc --noEmit -p tsconfig.json` | exit 0 |
+| `npx tsc --noEmit -p tsconfig.demo.json` | exit 0 |
+| `npm run test:all` | exit 0 — 336/336 suites, 3574/3574 tests (after the last styles rebuild the affected specs: theme-stack, skeleton, folder-input, pickers theme parity → 36/36 pass) |
+| `npm run build:prod` | exit 0 (the first attempt failed on the non-optional `skeletonIcon`/`skeletonBar` interface; fixed and re-run) |
+| `npm run test:lib` | exit 0 — 15 esm, 14 cjs, 58 declared targets |
+| `npm run test:circular` | exit 0 |
+| `npm run check:theme-stack` | exit 0 |
+| `npm run check:theme-drift` | exit 0 |
+| `npx playwright test tests/playwright/parity-computed-styles.spec.ts` | 8/8 pass |
+
+No push, no release, no further install by this run; the only dev server started for verification
+(8111) was stopped; for-angular on 8110 was reused untouched. Screenshots stayed untracked.
+
+RUN2: DONE
