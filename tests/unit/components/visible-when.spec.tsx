@@ -326,6 +326,53 @@ describe("DecafVisibleWhen", () => {
     }
   });
 
+  it("follows an observable-like rule and unsubscribes on unmount", () => {
+    let emit: (value: boolean) => void = () => undefined;
+    const unsubscribe = jest.fn();
+    const observable = {
+      subscribe(observer: { next?: (value: boolean) => void }) {
+        emit = observer.next ?? (() => undefined);
+        return { unsubscribe };
+      },
+    };
+    const { container, unmount } = render(
+      withRules(
+        { default: () => observable },
+        <DecafVisibleWhen requires="items.read" else={<span>Denied</span>}>
+          <span>Allowed</span>
+        </DecafVisibleWhen>
+      )
+    );
+    expect(container.textContent).toBe("");
+    act(() => emit(true));
+    expect(container.textContent).toBe("Allowed");
+    act(() => emit(false));
+    expect(container.textContent).toBe("Denied");
+    unmount();
+    expect(unsubscribe).toHaveBeenCalledTimes(1);
+  });
+
+  it("hides children when an observable-like rule errors", () => {
+    let fail: (error: unknown) => void = () => undefined;
+    const observable = {
+      subscribe(observer: { error?: (error: unknown) => void }) {
+        fail = observer.error ?? (() => undefined);
+        return () => undefined;
+      },
+    };
+    const { container } = render(
+      withRules(
+        { default: () => observable },
+        <DecafVisibleWhen requires="items.read" else={<span>Denied</span>}>
+          <span>Allowed</span>
+        </DecafVisibleWhen>
+      )
+    );
+    expect(container.textContent).toBe("");
+    act(() => fail(new Error("policy failed")));
+    expect(container.textContent).toBe("Denied");
+  });
+
   it("renders on the server without window", () => {
     const win = (globalThis as unknown as { window?: unknown }).window;
     delete (globalThis as unknown as { window?: unknown }).window;

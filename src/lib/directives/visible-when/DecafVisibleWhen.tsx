@@ -10,7 +10,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { getLogger } from "../../for-react-common.js";
 import { DEFAULT_ACCESS_RULE, useRgxAccessRules } from "./config.js";
-import type { IRgxAccessContext } from "./config.js";
+import type { AccessRules, IRgxAccessContext, ObservableLike } from "./config.js";
 
 /**
  * @description Public props accepted by {@link DecafVisibleWhen}.
@@ -37,6 +37,15 @@ export interface DecafVisibleWhenProps {
 interface IEvaluation {
   sync: boolean | undefined;
   promise: Promise<boolean> | null;
+  observable: ObservableLike<boolean> | null;
+}
+
+function isObservableLike(value: unknown): value is ObservableLike<boolean> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as { subscribe?: unknown }).subscribe === "function"
+  );
 }
 
 interface ISettledDecision {
@@ -52,15 +61,20 @@ function sameDeps(left: unknown[], right: unknown[]): boolean {
 }
 
 function evaluateRule(
-  rules: Record<string, (ctx: IRgxAccessContext) => boolean | Promise<boolean>> | undefined,
+  rules: AccessRules | undefined,
   ruleName: string,
   context: IRgxAccessContext
 ): IEvaluation {
-  if (!rules) return { sync: true, promise: null };
+  if (!rules) return { sync: true, promise: null, observable: null };
   const candidate = rules[ruleName];
-  if (!candidate) return { sync: false, promise: null };
+  if (!candidate) return { sync: false, promise: null, observable: null };
   const result = candidate(context);
-  if (typeof result === "boolean") return { sync: result === true, promise: null };
+  if (typeof result === "boolean") {
+    return { sync: result === true, promise: null, observable: null };
+  }
+  if (isObservableLike(result)) {
+    return { sync: undefined, promise: null, observable: result };
+  }
   const promise = Promise.resolve(result);
   // Observe rejections immediately so no created Promise is ever left unhandled, even when
   // the effect never attaches its own handlers (unmount before commit or stale state).
@@ -68,17 +82,17 @@ function evaluateRule(
     () => undefined,
     () => undefined
   );
-  return { sync: undefined, promise };
+  return { sync: undefined, promise, observable: null };
 }
 
 /**
  * @description Renders its children only when the resolved access rule allows it.
  * @summary Without a rules provider the children always render. With a provider, the named rule
  * receives `{ requires, operation, route: undefined, data }` once per dependency identity;
- * only a boolean or resolved Promise value `=== true` allows the children, otherwise `else`
- * renders when given. Children are never mounted while denied (or pending a Promise); input or
- * rules changes re-evaluate and discard a late-resolved previous Promise; an unknown rule name
- * logs a warning and hides.
+ * boolean, Promise and Observable-like results are supported and only `true` allows the
+ * children, otherwise `else` renders when given. Children are never mounted while denied (or
+ * pending a Promise/Observable); input or rules changes unsubscribe/re-evaluate and discard a
+ * late-resolved previous result; an unknown rule name logs a warning and hides.
  * @param {DecafVisibleWhenProps} props - Requirement, rule and branch props.
  * @returns {React.ReactNode} The allowed children, the `else` branch or nothing.
  * @memberOf module:for-react
@@ -120,10 +134,28 @@ export function DecafVisibleWhen({
       );
       return;
     }
-    const promise = evaluation.promise;
-    if (!promise) return;
     let active = true;
     const currentDeps = [rules, ruleName, requires, operation, data];
+    if (evaluation.observable) {
+      const subscription = evaluation.observable.subscribe({
+        next: (value) => {
+          if (active) setSettled({ deps: currentDeps, value: value === true });
+        },
+        error: () => {
+          if (active) setSettled({ deps: currentDeps, value: false });
+        },
+      });
+      return () => {
+        active = false;
+        if (typeof subscription === "function") {
+          subscription();
+        } else if (subscription && typeof subscription.unsubscribe === "function") {
+          subscription.unsubscribe();
+        }
+      };
+    }
+    const promise = evaluation.promise;
+    if (!promise) return;
     promise.then(
       (value) => {
         if (active) setSettled({ deps: currentDeps, value: value === true });

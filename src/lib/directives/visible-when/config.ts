@@ -27,15 +27,34 @@ export interface IRgxAccessContext<R = unknown> {
 }
 
 /**
+ * @description Minimal subscription contract of an Observable-like rule result.
+ * @summary Matches RxJS `Observable<boolean>` structurally without adding rxjs as a React
+ * dependency: `subscribe` receives an observer object and returns a subscription with
+ * `unsubscribe` or a teardown function.
+ * @template T - Emitted value type.
+ * @interface ObservableLike
+ * @memberOf module:lib/directives/visible-when/config
+ */
+export interface ObservableLike<T> {
+  /** @description Subscribes to value, error and completion notifications. */
+  subscribe(observer: {
+    next?: (value: T) => void;
+    error?: (error: unknown) => void;
+    complete?: () => void;
+  }): { unsubscribe(): void } | (() => void) | void;
+}
+
+/**
  * @description A synchronous or asynchronous rule that decides whether an element is visible.
- * @summary Returns a boolean or a `Promise<boolean>`; only a resolved `true` allows the element.
+ * @summary Returns a boolean, a `Promise<boolean>` or an Observable-like stream of booleans;
+ * only values/decisions `=== true` allow the element.
  * @template R - Requirement value type.
  * @typeDef AccessRule
  * @memberOf module:lib/directives/visible-when/config
  */
 export type AccessRule<R = unknown> = (
   ctx: IRgxAccessContext<R>
-) => boolean | Promise<boolean>;
+) => boolean | Promise<boolean> | ObservableLike<boolean>;
 
 /**
  * @description Named access rules available to {@link DecafVisibleWhen}.

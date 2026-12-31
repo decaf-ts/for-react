@@ -57,3 +57,12 @@ Spec: `tests/unit/components/visible-when.spec.tsx`. Story: `DecafVisibleWhen.st
 ```bash
 NODE_ENV=test npx jest --watchman=false --verbose --runInBand tests/unit/components/visible-when.spec.tsx
 ```
+
+## Directive parity notes
+
+Rules may return a boolean, a `Promise<boolean>` or an Observable-like object (`subscribe` returning
+an unsubscribe function or `{ unsubscribe() }`); only values `=== true` allow the component and
+Observable subscriptions are torn down on input change/unmount. Unlike the Angular directive,
+`route` stays `undefined` in the rule context and there is no automatic fallback to a route's
+`requires` config key or `:operation` parameter yet (React Router provider integration is not
+implemented); pass `requires` and `operation` explicitly.
