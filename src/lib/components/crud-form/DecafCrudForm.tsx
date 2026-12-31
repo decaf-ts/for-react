@@ -98,6 +98,8 @@ export interface DecafCrudFormProps
   action?: string;
   /** @description Event-name to handler map dispatched in the submit payload. */
   handlers?: Record<string, UIFunctionLike>;
+  /** @description Handler-writable field-options registry keyed by field name; published in the render session globals when it changes. */
+  fieldOptions?: Record<string, CrudFormFieldOptions>;
   /** @description Configuration of the submit, clear, delete and secondary buttons. */
   buttons?: ICrudFormButtons;
   /** @description Shows the clear/back button on its own; default follows `buttons.clear`. */
@@ -194,6 +196,7 @@ export function DecafCrudForm(
     children,
     action,
     handlers: handlersProp,
+    fieldOptions,
     buttons,
     showCancelButton,
     helperText,
@@ -240,7 +243,9 @@ export function DecafCrudForm(
   }, [operation]);
 
   const storeRef = useRef<RgxFieldOptionsStore | null>(null);
-  if (!storeRef.current) storeRef.current = createRgxFieldOptionsStore();
+  if (!storeRef.current) {
+    storeRef.current = createRgxFieldOptionsStore(fieldOptions ?? {});
+  }
   const fieldOptionsStore = storeRef.current;
   useEffect(() => {
     const session = node?.session;
@@ -248,6 +253,18 @@ export function DecafCrudForm(
     const globals = (session.globals ??= {});
     globals["fieldOptionsRegistry"] = fieldOptionsStore;
   }, [node, fieldOptionsStore]);
+  useEffect(() => {
+    if (!fieldOptions) return;
+    const current = fieldOptionsStore.getSnapshot();
+    const keys = Object.keys(fieldOptions);
+    if (
+      keys.length === Object.keys(current).length &&
+      keys.every((key) => current[key] === fieldOptions[key])
+    ) {
+      return;
+    }
+    fieldOptionsStore.replace(fieldOptions);
+  }, [fieldOptions, fieldOptionsStore]);
 
   const form = useRgxForm({
     node,

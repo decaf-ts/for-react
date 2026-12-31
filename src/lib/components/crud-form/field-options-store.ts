@@ -51,6 +51,10 @@ export function createRgxFieldOptionsStore(
       snapshot = Object.freeze({ ...snapshot, [name]: options });
       notify();
     },
+    replace(options: Record<string, CrudFormFieldOptions>): void {
+      snapshot = Object.freeze({ ...options });
+      notify();
+    },
     reset(): void {
       if (Object.keys(snapshot).length === 0) return;
       snapshot = Object.freeze({});

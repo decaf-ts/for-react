@@ -36,6 +36,8 @@ export interface RgxFieldOptionsStore {
   getSnapshot(): Readonly<Record<string, CrudFormFieldOptions>>;
   /** @description Writes the options entry of one field name and notifies listeners. */
   set(name: string, options: CrudFormFieldOptions): void;
+  /** @description Replaces the whole registry snapshot and notifies listeners once. */
+  replace(options: Record<string, CrudFormFieldOptions>): void;
   /** @description Clears every entry and notifies listeners. */
   reset(): void;
 }

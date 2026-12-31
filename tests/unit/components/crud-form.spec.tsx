@@ -411,6 +411,24 @@ describe("DecafCrudForm", () => {
     expect(resetRef.current?.getDisabled("submit")).toBeUndefined();
   });
 
+  it("seeds and replaces the field options store from the fieldOptions prop", () => {
+    const { session, node } = buildFormNode();
+    const first = [{ value: "admin", text: "Admin" }];
+    const second = [{ value: "user", text: "User" }];
+    const { rerender } = renderForm({ node, fieldOptions: { role: first } });
+    const store = session.globals?.["fieldOptionsRegistry"] as {
+      getSnapshot(): Record<string, unknown>;
+    };
+    expect(store.getSnapshot()).toEqual({ role: first });
+
+    const stable = { role: first };
+    rerender({ node, fieldOptions: stable });
+    expect(store.getSnapshot()).toEqual({ role: first });
+
+    rerender({ node, fieldOptions: { role: second } });
+    expect(store.getSnapshot()).toEqual({ role: second });
+  });
+
   it("publishes the field options store and re-renders joined fields", async () => {
     const session = new RgxRenderSession(undefined, { globals: {} });
     const fieldNode = new RgxRenderNode({

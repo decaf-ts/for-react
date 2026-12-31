@@ -14,6 +14,7 @@ handlers, and exposes a `DecafCrudFormHandle` ref plus a field-options store pub
   operation="create"         // create | update | read | delete
   action="login"             // overrides submit label + event name
   handlers={handlers}        // event-name -> function or handler class
+  fieldOptions={registry}    // field name -> InputOption[] or resolver; synced to the store
   buttons={{ submit: { label }, clear: { text }, delete: { text, icon } }}
   showCancelButton
   helperText="component.crud_form.helper"
@@ -53,6 +54,9 @@ handlers, and exposes a `DecafCrudFormHandle` ref plus a field-options store pub
 - `gap` resolves through `resolveFormLayoutGap` (`input ?? modelProps.gap ?? medium`) and
   `FORM_LAYOUT_GRID_GAPS`; the own layout row gap comes from `layoutRowGap[gap]`. `flexMode`
   follows `input ?? modelProps.flexMode ?? false`.
+- `fieldOptions` seeds and replaces the field-options store entries whenever the prop changes;
+  omitted entries keep the store snapshot unchanged. The store stays published in
+  `node.session.globals.fieldOptionsRegistry` and is also writable through the ref.
 - `DecafCrudFormHandle`: `setDisabled`, `resetDisabled`, `getDisabled`, `setFieldOption`,
   `resetFieldOptions`.
 
