@@ -14,8 +14,9 @@
 }
 
 .dcf-grid > .dcf-grid-title > * {
+  /* No padding-left: the reference `grid.component.scss` rule is scoped to the Angular grid
+     component and does not reach the rendered title (computed padding-left is 0 there). */
   padding: unset;
-  padding-left: var(--dcf-padding-small, 0.5rem);
   margin: unset;
   font-size: var(--text-base) !important;
   font-weight: 600;

@@ -4,11 +4,8 @@
  * @summary Loads the same page on the for-react demo (baseURL, 8111) and the read-only
  * for-angular reference (FOR_ANGULAR_URL, default 8110) and compares computed font, colour,
  * padding, border, radius and geometry of header, menu row and icon, container, card, field,
- * label and button in light and dark at 1440px and 375px. Known differences outside
- * `plan.md` "Differences from the source" are limited to the documented exception list:
- * - submit button box at 375px: React renders the button as the root element while Angular
- *   wraps the inner `<button>` in the `ngx-decaf-button` host
- *   (TICKET-31-12-2026-01-mobile-submit-button-box-parity-with-for.md).
+ * label and button in light and dark at 1440px and 375px. Differences outside `plan.md`
+ * "Differences from the source" are not allowed.
  */
 import { expect, test, type Browser, type BrowserContext } from "@playwright/test";
 
@@ -32,9 +29,6 @@ const SELECTORS: Readonly<Record<string, string>> = {
   label: "label.dcf-label",
   button: "button[type=submit]",
 };
-
-/** Documented exception: React button root vs Angular `ngx-decaf-button` host at mobile. */
-const EXCEPTIONS = new Set(["375 button.box"]);
 
 async function grab(
   browser: Browser,
@@ -150,8 +144,6 @@ test.describe("computed style parity with for-angular", () => {
               continue;
             }
             for (const [property, value] of Object.entries(actual)) {
-              const exceptionKey = `${viewport.width} ${key}.${property}`;
-              if (EXCEPTIONS.has(exceptionKey)) continue;
               if (expected[property] !== value) {
                 differences.push(
                   `${key}.${property}: reference=${expected[property]} react=${value}`
@@ -160,13 +152,6 @@ test.describe("computed style parity with for-angular", () => {
             }
           }
           expect(differences).toEqual([]);
-          // The mobile exception must remain a box-only difference (same rendered height).
-          if (viewport.width === 375 && react["button"] && reference["button"]) {
-            const [rx, ry, rw, rh] = react["button"]["box"].split(",");
-            const [ax, ay, aw, ah] = reference["button"]["box"].split(",");
-            expect([ry, rh]).toEqual([ay, ah]);
-            expect([rx, rw]).not.toEqual([ax, aw]);
-          }
         });
       }
     }

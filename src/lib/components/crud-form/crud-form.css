@@ -38,8 +38,14 @@
     flex-direction: column-reverse;
   }
 
+  /* The wrapper div stands in for the Angular `ngx-decaf-button` host: full width, centered
+     content, while the inner button keeps its natural width (the reference inner button is
+     content-sized, not stretched). */
   .dcf-buttons-grid > div {
     width: 100% !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .dcf-buttons-grid .dcf-grid-small > div {
@@ -49,13 +55,14 @@
 
   .dcf-buttons-grid button,
   .dcf-buttons-grid ion-button {
-    width: 100%;
+    width: auto;
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
-  .dcf-buttons-grid button {
-    min-width: 100% !important;
+  .dcf-buttons-grid > button,
+  .dcf-buttons-grid > ion-button {
+    align-self: center;
   }
 }
