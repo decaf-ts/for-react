@@ -867,3 +867,62 @@ container in the read/loading branches (H1). Scope the rules per branch (or mark
 roots) and replace the stylesheet assertion with branch-level coverage.
 
 ROUND7: DONE
+
+# Round 8
+
+Date: 2026-12-31
+Scope: commits `7c8e356..6592bd4` on `DECAF-895_newForReact` (RUN9 in `REPORT-phase2.md`):
+fieldset branch scoping fix (`e176038`), theme-stack rebuild (`efbe2e8`) and the report
+(`6592bd4`). Reference: `../for-angular` at `74649d34`. Read-only review; browser checks against
+React Storybook 6008 (started and stopped for this review) and Angular 6007 (reused untouched) at
+1000 x 800, light and dark.
+
+## Round 7 finding — verified fixed
+
+- **H1 (fieldset read/loading branches).** `fieldset.css:12-36` now keys the loading rule on
+  `.dcf-fieldset-loading` and the read-item rules on `.dcf-fieldset-read-item` (plus its `label`
+  and `.dcf-accordion`), while the edit-branch rules stay under `.dcf-fieldset-component`
+  (`:55-115`). The spec replaces the blanket prefix assertion with branch-level selector and
+  declaration checks plus a read-branch `no .dcf-fieldset-component` assertion.
+- **Read-only (light and dark; `crud-fieldset--read-only` vs `for-angular-fieldset--read-only`).**
+  React computes `border: 1px solid oklch(0.872 0.01 258.338)`, radius `12px`, padding `12px`,
+  margin `8px 0 12px`, item 942 px with a 916 px full-width label; Angular computes the same
+  tokens (892/862 px; the width delta is the Angular story frame padding). Both keep
+  `.dcf-fieldset-content` as `overflow-x: visible; padding-inline-start: 0px`, and neither read
+  root carries `.dcf-fieldset-component`. Dark screenshots show the same bordered rounded read
+  boxes and white text; the card itself is `transparent` in both (the darker story backdrop is
+  the Angular story frame, not the card).
+- **Loading (light and dark; `crud-fieldset--default` with args
+  `{ operation: "read", refreshing: true }`).** React `.dcf-fieldset-loading` computes
+  `display: flex; justify-content: center; align-items: center; height: 50%`; the 384 x 58
+  three-line skeleton is centered at x=308 inside the 968 px box (187 px each side), light and
+  dark. Angular 6007 does not bind `[refreshing]`, so parity rests on the same rule in
+  `fieldset.component.scss` plus the React browser measurement.
+- **Edit/create regression check (light and dark; `crud-fieldset--default` vs
+  `for-angular-fieldset--default`).** Root class `dcf-fieldset-component create` in both;
+  `.dcf-fieldset-content` computes `overflow-x: clip; padding-inline-start: 4px` in both;
+  screenshots show the same row cards, action icons and add button.
+
+## Gates
+
+`npm run lint` 0; `npx tsc --noEmit -p tsconfig.json` 0; `tsconfig.demo.json` 0;
+`npm run test:all` 340/340 suites, 3651/3651 tests; `npm run build:prod` 0; `npm run test:lib` 0
+(15 esm, 14 cjs, 58 targets); `npm run test:circular` 0; `check:theme-stack` 0;
+`check:theme-drift` 0; `node scripts/build-theme-stack.mjs --check` 0. Only the fieldset sheet,
+its spec, the rebuilt theme stack and the report changed; no screenshots or skill folders
+committed.
+
+## Notes
+
+- The multi-input leak fix from RUN8 is untouched by the per-branch scoping
+  (`.dcf-max-message-container` stays under `.dcf-fieldset-component`).
+- The `ReadOnly` and loading-branch browser checks from this round should be kept as the
+  regression gate for the fieldset sheet whenever its selectors change.
+
+## Round 8 verdict
+
+`APPROVED` — the Round 7 H1 regression is resolved: the read-only items, the loading container
+and the create/edit branch all compute the Angular values in light and dark, the spec now guards
+each branch instead of the blanket prefix, the theme stack is rebuilt and every gate is green.
+
+ROUND8: DONE
