@@ -1184,6 +1184,15 @@ describe("DecafFieldset", () => {
     );
     expect(fieldsetSheet).not.toMatch(/\.dcf-fieldset-loading\s*>\s*\[role="status"\]/);
     expect(fieldsetSheet).not.toContain("width: 30px");
+    const sheetWithoutComments = fieldsetSheet.replace(/\/\*[\s\S]*?\*\//g, "");
+    const selectors = Array.from(sheetWithoutComments.matchAll(/([^{}]+)\{/g))
+      .map((match) => match[1].trim())
+      .flatMap((selector) => selector.split(","))
+      .map((selector) => selector.trim());
+    expect(selectors.length).toBeGreaterThan(0);
+    for (const selector of selectors) {
+      expect(/^\.dcf-fieldset-component(?:[ .:\[]|$)/.test(selector)).toBe(true);
+    }
     expect(loading.container.querySelector(".dcf-card")).toBeNull();
     expect(loading.container.querySelector(".dcf-fieldset-read-item")).toBeNull();
     loading.unmount();
