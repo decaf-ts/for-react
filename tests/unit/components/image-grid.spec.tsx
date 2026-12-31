@@ -189,4 +189,19 @@ describe("DecafImageGrid", () => {
       container: result.container,
     });
   });
+
+  it("defaults the loading attribute to lazy on captioned and plain cells and forwards eager", () => {
+    const gridImages = [
+      { src: "https://example.com/a.jpg", alt: "A", caption: "Cap A" },
+      { src: "https://example.com/b.jpg", alt: "B" },
+    ];
+    const lazy = renderGrid({ images: gridImages });
+    for (const img of Array.from(lazy.container.querySelectorAll("img"))) {
+      expect(img.getAttribute("loading")).toBe("lazy");
+    }
+    const eager = renderGrid({ images: gridImages, loading: "eager" });
+    for (const img of Array.from(eager.container.querySelectorAll("img"))) {
+      expect(img.getAttribute("loading")).toBe("eager");
+    }
+  });
 });

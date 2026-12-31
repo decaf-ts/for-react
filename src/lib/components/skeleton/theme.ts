@@ -2,11 +2,11 @@
  * @module lib/components/skeleton/theme
  * @description Theme of the skeleton component.
  * @summary Holds the shape union, the default screen-reader label catalog key and the class map
- * consumed by {@link DcfSkeletonComponent} at `lib/components/skeleton`.
+ * consumed by {@link DecafSkeleton} at `lib/components/skeleton`.
  */
 
 /**
- * @description Shapes rendered by {@link DcfSkeletonComponent}.
+ * @description Shapes rendered by {@link DecafSkeleton}.
  * @summary `text` renders one or more text-line bars, `rect` a rounded rectangle block and
  * `circle` a round avatar placeholder. Sizes come from the `width`/`height` inputs or the
  * shape's default classes.
@@ -17,7 +17,7 @@ export type SkeletonShape = 'text' | 'rect' | 'circle';
 
 /**
  * @description i18n catalog key resolved as the default screen-reader loading label.
- * @summary Read through `NgxTranslateService` when the `label` input is unset, so the announced
+ * @summary Read through the React `useTranslate` hook when the `label` prop is unset, so the announced
  * text follows the active locale (`component.skeleton.loading`).
  * @const skeletonLoadingKey
  * @type {string}

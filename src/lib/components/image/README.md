@@ -35,6 +35,7 @@ for-angular image components carry no `@Dynamic()` and no `NgxMediaService`).
 <DecafImageGrid
   images={[{ src: "a.jpg", alt: "A" }, { src: "b.jpg", caption: "Caption B" }]}
   columns={2}                           // 1 | 2 | 3, default 2, unknown falls back to 2
+  loading="lazy"                        // 'lazy' (default) | 'eager' forwarded to every image
   className="extra-class"               // appended on the grid wrapper
   theme={{ image: "custom-class" }}
 />

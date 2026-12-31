@@ -45,6 +45,8 @@ export interface DecafImageGridProps {
   columns?: 1 | 2 | 3;
   /** @description Extra classes appended to the grid wrapper; default `''`. */
   className?: string;
+  /** @description Native `loading` attribute forwarded to every rendered `<img>`; default `lazy`. */
+  loading?: "eager" | "lazy";
   /** @description Optional locale identifier. */
   locale?: string;
   /** @description Optional generated unique id. */
@@ -73,6 +75,7 @@ export function DecafImageGrid({
   images,
   columns = 2,
   className = "",
+  loading = "lazy",
 }: DecafImageGridProps): React.ReactElement {
   const resolvedTheme = mergeTheme<IImageGridTheme>(imageGridTheme, theme);
   const columnsClass = GRID_COLUMNS[columns] ?? GRID_COLUMNS[2];
@@ -85,6 +88,7 @@ export function DecafImageGrid({
             <DecafImage
               src={image.src}
               alt={image.alt ?? ""}
+              loading={loading}
               className={resolvedTheme.image}
             />
             <figcaption className={resolvedTheme.figcaption}>
@@ -96,6 +100,7 @@ export function DecafImageGrid({
             <img
               src={safeImageSrc(image.src) ?? undefined}
               alt={image.alt ?? ""}
+              loading={loading}
               className={resolvedTheme.image}
             />
           </div>

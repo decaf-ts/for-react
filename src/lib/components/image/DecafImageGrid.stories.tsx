@@ -23,8 +23,14 @@ const meta = {
     images: GRID_IMAGES,
     columns: 2,
     className: "",
+    loading: "lazy",
   },
   argTypes: {
+    loading: {
+      control: "inline-radio",
+      options: ["lazy", "eager"],
+      description: "Native loading attribute forwarded to every rendered image",
+    },
     columns: {
       control: "inline-radio",
       options: [1, 2, 3],

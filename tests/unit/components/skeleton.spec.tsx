@@ -5,9 +5,11 @@
  * override, theme override, registration and theme parity with for-angular.
  */
 import React from "react";
-import { render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import { RgxServicesProvider } from "../../../src/lib/services/RgxContext";
 import { RgxTranslateService } from "../../../src/lib/services/RgxTranslateService";
+import { RgxMediaService } from "../../../src/lib/services/RgxMediaService";
+import { RgxStorage } from "../../../src/lib/storage/RgxStorage";
 import { I18nLoader } from "../../../src/lib/i18n/Loader";
 import { expectThemeOverrideRendered } from "../../../src/lib/shared/theme-testing";
 import { DecafSkeleton, type DecafSkeletonProps } from "../../../src/lib/components/skeleton/DecafSkeleton";
@@ -19,14 +21,34 @@ import {
 
 const originalCache = I18nLoader.cache;
 
-function renderSkeleton(props: DecafSkeletonProps = {}) {
+function memoryDriver(entries: Map<string, string>) {
+  return {
+    get: async (key: string) => entries.get(key) ?? null,
+    set: async (key: string, value: string) => {
+      entries.set(key, value);
+    },
+    remove: async (key: string) => {
+      entries.delete(key);
+    },
+    clear: async () => {
+      entries.clear();
+    },
+  };
+}
+
+function renderSkeleton(
+  props: DecafSkeletonProps = {},
+  media?: RgxMediaService
+) {
   const translate = new RgxTranslateService("en", "en");
-  const result = render(
-    <RgxServicesProvider translateService={translate}>
-      <DecafSkeleton {...props} />
+  const wrap = (next: DecafSkeletonProps) => (
+    <RgxServicesProvider translateService={translate} mediaService={media}>
+      <DecafSkeleton {...next} />
     </RgxServicesProvider>
   );
-  return { ...result, translate };
+  const result = render(wrap(props));
+  const rerender = (next: DecafSkeletonProps = {}) => result.rerender(wrap(next));
+  return { ...result, rerender, translate };
 }
 
 describe("DecafSkeleton", () => {
@@ -117,10 +139,30 @@ describe("DecafSkeleton", () => {
     expect(container.querySelector(".sr-only")?.textContent).toBe("Fetching...");
   });
 
-  it("applies the dark palette class and className on the wrapper", () => {
-    const { container } = renderSkeleton({ className: "w-64" });
-    const wrapper = container.querySelector('[role="status"]') as HTMLElement;
-    expect(wrapper.className).toContain("w-64");
+  it("applies the dark palette class and className on the wrapper", async () => {
+    await RgxStorage.initialize({ driver: memoryDriver(new Map()) });
+    const media = new RgxMediaService();
+    await media.initTheme();
+    try {
+      const { container, rerender } = renderSkeleton({ className: "w-64" }, media);
+      const wrapper = () => container.querySelector('[role="status"]') as HTMLElement;
+      expect(wrapper().className).toContain("w-64");
+      expect(wrapper().classList.contains("dcf-palette-dark")).toBe(false);
+
+      rerender({ className: "w-64", enableDarkMode: false });
+      await act(async () => {
+        await media.setColorScheme("dark");
+      });
+      expect(wrapper().classList.contains("dcf-palette-dark")).toBe(false);
+
+      rerender({ className: "w-64", enableDarkMode: true });
+      expect(wrapper().classList.contains("dcf-palette-dark")).toBe(true);
+    } finally {
+      await act(async () => {
+        await media.setColorScheme("light");
+      });
+      media.dispose();
+    }
   });
 
   it("renders a theme override", () => {
@@ -129,11 +171,7 @@ describe("DecafSkeleton", () => {
     expectThemeOverrideRendered({
       theme: skeletonTheme,
       container: view.container,
-      rerender: (theme) => view.rerender(
-        <RgxServicesProvider translateService={view.translate}>
-          <DecafSkeleton theme={theme} />
-        </RgxServicesProvider>
-      ),
+      rerender: (theme) => view.rerender({ theme }),
     });
   });
 });
