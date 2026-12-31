@@ -1178,6 +1178,12 @@ describe("DecafFieldset", () => {
     ].filter((element) => element.closest('[aria-hidden="true"]') === null);
     expect(exposedStatuses).toEqual([loadingContainer]);
     expect(loadingContainer.className).toContain("dcf-fieldset-loading");
+    const fieldsetSheet = fs.readFileSync(
+      path.join(process.cwd(), "src/lib/components/fieldset/fieldset.css"),
+      "utf8"
+    );
+    expect(fieldsetSheet).not.toMatch(/\.dcf-fieldset-loading\s*>\s*\[role="status"\]/);
+    expect(fieldsetSheet).not.toContain("width: 30px");
     expect(loading.container.querySelector(".dcf-card")).toBeNull();
     expect(loading.container.querySelector(".dcf-fieldset-read-item")).toBeNull();
     loading.unmount();

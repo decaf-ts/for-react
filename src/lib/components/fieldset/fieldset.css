@@ -11,10 +11,9 @@
   align-items: center;
 }
 
-.dcf-fieldset-loading > [role="status"] {
-  width: 30px;
-  height: 30px;
-}
+/* No `> [role="status"]` sizing rule: the current Angular template renders a
+   `<ngx-decaf-skeleton lines="3">` here, so the old 30px spinner sizing would collapse the
+   skeleton root (which also carries role="status") and contradict `w-full max-w-sm`. */
 
 .dcf-fieldset-read-item {
   border: 1px solid var(--dcf-color-gray-3);
