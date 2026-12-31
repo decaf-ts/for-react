@@ -193,3 +193,69 @@ No push, no release, no further install by this run; the only dev server started
 (8111) was stopped; for-angular on 8110 was reused untouched. Screenshots stayed untracked.
 
 RUN2: DONE
+
+## RUN3
+
+### Review-phase2 fixes (M1, L1, L2) — commit `275b4b9`
+
+- **M1**: `DecafImageGrid` now takes `loading?: "eager" | "lazy"` (default `lazy`) and forwards it
+  to every rendered `<img>` (both the captionless `<img>` and the captioned `DecafImage`), matching
+  `DcfImageGridComponent` (`../for-angular/.../image.component.ts:100`). Story, README and
+  `tests/unit/components/image-grid.spec.tsx` extended.
+- **L1**: `src/lib/components/skeleton/theme.ts` docs now name `DecafSkeleton` / the React
+  `useTranslate` hook; exported types and class strings untouched (for-angular parity still passes).
+- **L2**: skeleton spec "applies the dark palette class and className on the wrapper" now asserts
+  the `dcf-palette-dark` branch (light off, dark on, `enableDarkMode={false}` keeps it off) and
+  `className`.
+
+### Phase 2 continued — dialog family (`6c6576e`, `03e8142`-style stack rebuild `1908b84`)
+
+- **dialog** (`src/lib/components/dialog/`): ported `DecafDialog` with `theme.ts` (class strings
+  byte-identical to for-angular), `dialog-layer-stack.ts`, `dialog-resize.ts`, story, README and
+  `tests/unit/components/dialog.spec.tsx` (open/close, ARIA, slots, close button/Escape/mask,
+  `closeDisabled`, `closeOnEscape`, fullscreen reset, size presets, resize handle visibility and
+  keyboard resize, animation classes, backdrop blur, layer stack helpers, theme override).
+  `component.dialog.*` i18n keys added (en/pt) and `ngx-decaf-dialog` registered.
+- **dialog-section** (`src/lib/components/dialog-section/`): `DecafDialogSection` + theme, story,
+  README, `tests/unit/components/dialog-section.spec.tsx`; `ngx-decaf-dialog-section` registered.
+- Registration table updated (71 entries: 16 field, 55 display), theme-file count and rendering tag
+  pins updated.
+- Browser check: React Storybook started on 6008 for this run (stopped afterwards) and captured
+  `Overlays/Dialog` (Default, Resizable, Fullscreen Toggle, Headless, Blank Body, Dark Mode) and
+  `Overlays/Dialog Section` (Default, Dark Mode) in light and dark with no console errors; dialog
+  surface geometry/colours/radius and overlay blur/`slide-bottom` animation classes match the
+  for-angular theme values. The reused Angular Storybook on 6007 (pid 294666) has no dialog stories
+  (its index predates them), so the cross-app comparison for dialog was by identical theme/markup
+  and React Storybook, not a side-by-side Angular story capture.
+- `DECISION FLAGGED FOR REVIEW`: in React the leaving overlay is held for 250ms only when
+  `getAnimations` exists (jsdom closes at once, matching the Angular spec), and the overlay applies
+  the `dcf-animation-child-*` classes directly rather than through a shared animation directive
+  (the React animation directive is still a separate missing row).
+
+### What is left in Phase 2 (RUN3 stop point)
+
+Stopped at the component boundary before **context-menu** (not ported; `component.context_menu.*`
+i18n keys also still missing). Remaining after it: all other "differs" rows (grid, badge, crud-field,
+crud-form, fieldset, file-upload, list, empty-state, imenu, modal, offcanvas, progress, loading,
+icon C5), the "equal" checks, directive `animation`, and tooltip/visible-when/overlay-panel/grid
+directives; open questions 3-8 skipped; Phase 3 out.
+
+### Gates (RUN3 final)
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | exit 0 |
+| `npx tsc --noEmit -p tsconfig.json` | exit 0 |
+| `npx tsc --noEmit -p tsconfig.demo.json` | exit 0 |
+| `npm run test:all` | exit 0 — 338/338 suites, 3596/3596 tests |
+| `npm run build:prod` | exit 0 |
+| `npm run test:lib` | exit 0 — 15 esm, 14 cjs, 58 declared targets |
+| `npm run test:circular` | exit 0 |
+| `npm run check:theme-stack` | exit 0 |
+| `npm run check:theme-drift` | exit 0 |
+| `node scripts/build-theme-stack.mjs --check` | ok |
+
+No push, no install, no screenshots/skill folders committed; React Storybook 6008 was started and
+stopped by this run; Angular servers 8110/6007 were reused untouched.
+
+RUN3: DONE
