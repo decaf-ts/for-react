@@ -525,3 +525,131 @@ No push, no install, no screenshots/skill folders committed; no React Storybook 
 this run; Angular servers 8110/6007 reused untouched.
 
 RUN6: DONE
+
+## RUN7
+
+### Round 5 findings fixed (each with regression proof)
+
+- **M1 — fieldset loading skeleton collapsed to 30 x 30** (`db664fb`): removed the dead
+  `.dcf-fieldset-loading > [role="status"] { width: 30px; height: 30px }` rule from
+  `fieldset.css` (Angular's current template renders `ngx-decaf-skeleton`, so the rule only
+  matched the React skeleton root). Regression: `fieldset.spec.tsx` asserts the sheet has no
+  such selector or 30px width. Browser after rebuild (`crud-fieldset--default` args
+  `operation:read;refreshing:true`): skeleton computes `384 x 58` (`w-full max-w-sm`, three
+  lines); screenshots light/dark captured (`r6-fieldset-loading-react-*.png`). Angular 6007's
+  fieldset story template does not bind `[refreshing]`, so the Angular rendered proof remains its
+  current template/SCSS line (`ngx-decaf-skeleton [lines]="2"` in a `w-full max-w-sm` slot).
+- **M2 — loading leave animation never played** (`f93616d`): `DecafLoading` now switches backdrop
+  and card to `dcf-loading-backdrop-leave` / `dcf-loading-wrapper-leave` on dismissal when
+  `animated` is true and the Web Animations API is present, holds the overlay until the card's
+  `animationend` with a 250 ms fallback, and keeps immediate removal for `animated=false` or
+  environments without `getAnimations`. Regression: two new `loading.spec.tsx` cases
+  (animationend hold, fallback timer + animated false). Browser (`primitives-loading--backdrop-dismiss`):
+  click backdrop -> wrapper carries `dcf-loading-wrapper-leave`, backdrop carries
+  `dcf-loading-backdrop-leave`, overlay present at 20 ms and gone at 350 ms.
+- **M3 — `animationChild` had no animated child** (`bddb04c`): `DecafAnimation` now wraps a leaf
+  child in a host `div` when `animationChild` is set so the child is the animated direct child,
+  and keeps an element with element children as the host for scrim+surface usage; story `Child`
+  is named `Scrim and surface`, README documents the host rule, and two new spec cases cover the
+  leaf-wrapper and element-host DOM. Browser (`directives-animation--child`): leave mid-enter
+  host classes `dcf-animation-fade dcf-animation-medium dcf-animation-reverse
+  dcf-animation-child-scale` with `animation-name: dcf-fade` (`0.15s`, reverse) on the host and
+  `dcf-animation-scale` (reverse) on the target child; enter plays both at `0.25s` normal; target
+  unmounts after leave. Angular 6007 does not expose the animation story (storybook build lacks
+  it); the two `animation.scss` sheets are byte-identical and the React computed animations match
+  the shared CSS vocabulary.
+
+### Visual verification of RUN6 components (browser, light and dark, vs Angular 6007)
+
+- **Fieldset** (`crud-fieldset--read-only` vs `for-angular-fieldset--read-only`; dark via
+  `globals=colorScheme:dark` because Angular's dark story hung in the probe): card border
+  `oklch(0.928...)`, radius 8 px, padding 0; read-item border `oklch(0.872...)`, padding 12 px,
+  margin `8px 0 12px`; dark card border `oklch(0.373...)` and white text matched both. Screenshots
+  reviewed (`r6-fieldset-read-react-light.png`, `r6-fieldset-read-angular-light.png`,
+  `r6-fieldset-react-dark.png`, `r6-fieldset-read-angular-dark.png`).
+- **File upload** (`crud-file-upload--default` vs `for-angular-file-upload--default`, light and
+  dark): drop area border `1px dashed`, radius 12 px, padding 28 px, light bg `oklch(0.985...)`,
+  dark bg `oklch(0.21...)`, dark border `oklch(0.373...)`, button 113 x 36 and identical label/
+  icon/typography; screenshots reviewed (`r6-fileupload-*.png`). Read skeleton computes
+  `918 x 36` (two lines) matching the Angular template `ngx-decaf-skeleton [lines]="2"` (the
+  Angular story does not bind `refreshing`).
+- **Loading** (`primitives-loading--default` vs `for-angular-loading--default`, light and dark;
+  translucent too): card 213 x 72 at (394, 314), radius 6 px, padding 24 px, white/dark card and
+  text colors matched; translucent wrapper `rgba(255,255,255,0.8)` with
+  `saturate(1.8) blur(20px)` matched both; backdrop now visible as
+  `oklab(0.21 ... / 0.4)` after the fix below. Screenshots reviewed (`r6-loading-*.png`).
+  **Found and fixed (`e2b632a`)**: the backdrop class `bg-gray-900/40` was inside an interpolated
+  template literal and Tailwind never emitted it, leaving the React backdrop transparent; moved
+  to a static `BACKDROP_BASE` constant and rebuilt the theme stack (utility now present).
+- **Button** (`primitives-button--default/sizes/dark-mode` vs Angular): default button 78 x 36,
+  bg `rgb(91, 46, 204)`, white text, radius 8 px, padding `0 16px`, 14 px/500,
+  `text-transform: capitalize`, `inline-flex` identical; sizes small 57 x 28/12 px, default
+  82 x 36/14 px, large 85 x 48/16 px identical; dark mode fill order differs between stories but
+  matched color/fill styles. Screenshots reviewed (`r6-button-*.png`).
+- **Spinner** (`primitives-spinner--default/variants/dark-mode` vs Angular): status wrapper
+  24 x 24, primary color, svg `dcf-spinner-svg h-full w-full`, dots delays `0s/0.15s/0.3s`
+  identical; dark color identical. **Found and fixed (`b193dc6`)**: React wrapper inherited
+  `line-height: 24px` while Angular's host is 0; added the `dcf-spinner` root hook with
+  `line-height: 0` (browser now computes 0 px both). Screenshots reviewed
+  (`r6-spinner-react-light.png`, `r6-spinner-angular-light.png`).
+- **Animation** (`directives-animation--child`): browser computed-style probe for host/child
+  enter/leave (above); Angular 6007 has no animation story to screenshot; shared sheet parity
+  checked against `../for-angular/src/assets/theme/utils/animation.scss`.
+
+### "Equal" checks — browser pass and fixes
+
+Auto browser comparison ran over 24 equal-row story pairs at 1000 x 800 (`card, alert, table,
+toast, pagination, searchbar, filter, header, shell, input-field, checkbox, date-picker, radio,
+multi-select, select, field-error, page, crud-wizard, renderer, dropdown, list-item, logo,
+empty-state, badge`), matching computed styles of shared class tokens and inspecting screenshots
+on divergent findings. Story-frame wrappers and deliberate story-arg differences (React date
+picker default has a value/clear strip while Angular's default is empty; select default values;
+toast/wizard button wrapper hosts; table story frame) accounted for most token diffs; pagination,
+page and badge reported zero diffs. Real React-side overrides found and fixed:
+
+- **alert** (`fcc6403`): `alert.css` ported Angular's host `display: block` onto `.dcf-alert`,
+  which is the React root also carrying `dcf-alert flex ...`; it overrode flex and made the default
+  alert 134 px tall instead of Angular's 74 px. Removed the rule; browser now computes `flex`,
+  74 px high, matching Angular. Regression assertion added to `alert.spec.tsx`.
+- **empty-state** (`f46fe70`): `empty-state.css` ported host `display: block` onto
+  `.dcf-empty-state`, which is applied to the React Card root (`dcf-card ... flex flex-col`),
+  overriding flex-column. Removed `display: block` (kept `text-align: center`); browser now
+  computes `flex`/`column`. Angular 6007's empty-state story is the older build noted in Round 3
+  (icon-only card), so parity rests on current Angular template/theme plus the React browser
+  layout. Regression assertion added to `empty-state.spec.tsx`.
+- **menu/shell** (`a6725ca`): `menu.css` had `.dcf-menu-panel { display: block }` (Angular's sheet
+  only sets `contain: layout style` on that class), overriding the panel's theme `flex flex-col`;
+  removed `display: block`; browser shell now computes `.dcf-menu-panel` as `flex` like Angular.
+  Regression assertion added to `menu.spec.tsx`.
+- **icon** (`90fae60`): `button.dcf-icon-root { font: inherit }` reset `line-height: 0` back to
+  the parent's 24 px on React icon buttons (Angular's inner button inherits 0 from the host);
+  added `line-height: 0` after the shorthand; browser now computes 0 px. Regression assertion
+  added to `icon.spec.tsx`.
+- Theme stack rebuilt and committed (`5729b71`).
+
+No source change was needed for the remaining equal rows inspected this run; their divergence
+outputs were story-frame wrappers or story-args differences. Equal rows not exhaustively fixed
+this round (still open): the full per-variant visual sweep for form elements (date-picker with
+matching value/clear args, multi-select/select states), table dark/truncate, shell/header dark,
+and the directive source comparisons (`grid`, `overlay-panel`, `tooltip`, `visible-when`, where
+visible-when remains boolean/Promise only vs Angular Observable/route DI).
+
+### Gates (RUN7 final)
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | exit 0 |
+| `npx tsc --noEmit -p tsconfig.json` | exit 0 |
+| `npx tsc --noEmit -p tsconfig.demo.json` | exit 0 |
+| `npm run test:all` | exit 0 — 340/340 suites, 3649/3649 tests |
+| `npm run build:prod` | exit 0 (generated CSS committed in `5729b71`) |
+| `npm run test:lib` | exit 0 — 15 esm, 14 cjs, 58 declared targets |
+| `npm run test:circular` | exit 0 |
+| `npm run check:theme-stack` | exit 0 |
+| `npm run check:theme-drift` | exit 0 |
+| `node scripts/build-theme-stack.mjs --check` | exit 0 |
+
+No push, no install, no screenshots/skill folders committed; own React Storybook 6015 was
+started and stopped by this run; Angular servers 8110/6007 reused untouched.
+
+RUN7: DONE
