@@ -197,3 +197,58 @@ deferral, and clean up L1 while in there.
 CHANGES REQUESTED
 
 STATUS: DONE
+
+---
+
+## Round 2
+
+Fix commit reviewed: `b3473fd` (`DECAF-895: fix(theme): address the Phase 1 CSS and theme review`),
+the only commit after `c37721c`. Scope: the findings above plus regressions.
+
+### Verification run (HEAD `b3473fd`, clean tree)
+
+| Check | Result |
+| --- | --- |
+| `npm run lint` | pass — 0 errors, 0 warnings |
+| `npx tsc --noEmit -p tsconfig.json` / `-p tsconfig.demo.json` | pass |
+| `npm run test:all` | 333/334 suites, 3553/3554 tests. Only failure: `form-elements-pickers-theme-parity.spec.ts` (pre-existing external reference drift, Phase 2 folder-input row; unchanged by this round) |
+| `npm run build:prod` | pass; tree stays clean |
+| `npm run test:lib` | pass — 15 esm, 14 cjs, 58 targets |
+| `npm run test:circular` | pass |
+| `npm run check:theme-stack` / `npm run check:theme-drift` | exit 0 |
+| `node scripts/build-theme-stack.mjs --check` | exit 0 — all 9 entries and `src/assets/theme-stack.css` `ok` |
+| `node scripts/build-theme-stack.mjs --out <tmp>` | exit 0, tree clean (stable headers, no rewrite drift) |
+| `npx playwright test --config=./playwright.config.ts tests/playwright/parity-computed-styles.spec.ts` | 8 passed (6.9s), against the running for-angular on 8110 |
+| `tests/unit/styling/theme-stack.spec.ts`, `storybook-config.spec.ts`, `demo-shell.spec.tsx` | 25 passed |
+
+### Finding status
+
+| Finding | Status | Evidence |
+| --- | --- | --- |
+| H1 stack headers / `--check` / `--out` | **Fixed** | `scripts/build-theme-stack.mjs:73` and `:130` emit stable `${STACK_ENTRY_DIR}/${output}` headers from the manifest (`scripts/theme-stack-manifest.mjs:134`), for global and legacy parts (`:132` fixes the `.map(filePart)` index-as-header trap). `--check` exits 0; `--out <tmp>` leaves the tree clean; new `tests/unit/styling/theme-stack.spec.ts` pins both and asserts no temp path leaks. |
+| M1 Done-when proofs | **Addressed** | `tests/playwright/parity-computed-styles.spec.ts` compares both apps on `/login` and `/dashboard`, light/dark, 1440x900 and 375x812 (header, menu, menu row, icon, container, card, field, input, label, button; font, colour, background, padding, border, radius, box). 8/8 pass locally. The one residual difference (375px submit button box, React root button vs Angular `ngx-decaf-button` host) is isolated as `EXCEPTIONS = {"375 button.box"}`, asserted box-only (`y`/`height` equal, `x`/`width` differ), and owned by `workdocs/ai/artifacts/TICKET-31-12-2026-01-mobile-submit-button-box-parity-with-for.md`. Storybook and `lib/styles.css` consumer comparison stays a manual scratch probe recorded in the report (6/6 across Button, CrudField, Menu); committed coverage is the cross-app spec plus config/stack unit tests. |
+| M2 flatpickr omitted | **Fixed** | `scripts/theme-stack-manifest.mjs:104` adds `node_modules/flatpickr/dist/flatpickr.min.css` with `tool: "copy"` between `tailwind.css` and `app.css` (`:122`), matching `../for-angular/angular.json:83`. `demo/theme-stack/flatpickr.css` is byte-identical to the dependency; `src/assets/theme-stack.css` contains `.flatpickr-calendar`; `demo-shell.spec.tsx` order test updated. |
+| M3 lint errors | **Fixed** | Unused `Model` removed from `demo/models/CategoryModel.ts:10`; unused `cardStyle` removed from `tests/playwright/demo-layout.spec.ts:306`. `npm run lint` is clean. |
+| L1 layout READMEs | **Fixed** | `col/README.md:8-11`, `flex/README.md:10-11`, `grid/README.md:10-11` point to `src/assets/theme/utils/{width,visibility,flex,grid}.scss` in the shared stack; malformed sentences repaired. |
+| L2 temp Tailwind file | **Fixed** | `**/.theme-stack-tailwind.tmp.css` added to `.gitignore` and `.aiignore`; build removes the copy in `finally`; tree clean after `build:prod`. |
+| L3 Storybook dark race | **Fixed** | `.storybook/preview.ts:47` now calls `defaultMediaService.setColorScheme(theme)` (persist + apply under the service's revision guard); `storybook-config.spec.ts` asserts the wiring and the absence of direct `localStorage.setItem` / `classList.toggle`. Dropping the inline `root.style.colorScheme` is safe: `color-scheme` is declared per palette in `src/assets/theme/variables.scss:118,372` and `overrides/ionic.css:47,273`, matching Angular. |
+| N1 dead storyboard rule | **Fixed** | Rule and comment removed from `src/assets/theme/overrides/react.scss`; stack regenerated (diff removes the rule and the doc line). |
+| N2 list flake | Not touched (nit, pre-existing); passed in the full run this round. |
+
+### Regression check
+
+- New `@charset "UTF-8"` stripping in `scripts/build-theme-stack.mjs:179-187` applies to Sass outputs only;
+  `demo/theme-stack/{main,app,variables,ionic}.css` and the stack lose only the per-part
+  `@charset` line; `--check` and `build:prod` reproduce the committed bytes.
+- New `.storybook/preview-head.html` sets `globalThis.ENV` (mirrors `index.html`) so `@decaf-ts/logging`
+  resolves its browser environment in Storybook dev; no effect on the demo or the library.
+- New files: `tests/unit/styling/theme-stack.spec.ts` (spawns `--check`, ~2s), the Playwright spec
+  (skips in CI without `FOR_ANGULAR_URL`; local skip when the reference is unreachable),
+  `demo/theme-stack/flatpickr.css` (vendored copy), and the ticket. No secrets, screenshots or
+  skill folders; commit message has no attribution line.
+- No source behaviour changed outside the listed findings; the full suite, build, circular check,
+  theme checks and the Playwright spec are green.
+
+APPROVED
+
+ROUND2: DONE
