@@ -1,9 +1,12 @@
 # UI route decorators
 
-This folder records route declarations in the same metadata layout as `@decaf-ts/ui-decorators`.
-It has no Angular imports in its readers. Decorators are lowercase (`uiroutes`, `uipage`,
+This folder is a thin React-narrowing layer over `@decaf-ts/ui-decorators`, which owns the route
+metadata keys (`RouteKeys`, `RouteActivationHandlerKeys`, `DEFAULT_INHERIT_KEYS`), the
+`@uiroutes`/`@uipage`/`@uiguard` decorators and the route readers. The local files only narrow
+the guard handlers to the React `RgxGuard` callback and class types and extend `IUiPageConfig`
+with the React page input map. Decorators are lowercase (`uiroutes`, `uipage`,
 `uiguard`, `uicanactivate`, `uicanactivatechild`, `uicanmatch`, `uicandeactivate`); keys live in
-`RouteKeys` and `RouteActivationHandlerKeys`.
+`RouteKeys` and `RouteActivationHandlerKeys` (re-exported from the package).
 
 ## Usage
 
@@ -170,10 +173,15 @@ accumulate without replacing each other (`uiRouteDecorationOf(cls, property, key
 
 ## Files
 
-`constants.ts` owns `RouteKeys`, `RouteActivationHandlerKeys` and `DEFAULT_INHERIT_KEYS` (`ActionRoles`
-is reused from `src/lib/engine/constants.ts`); `decorators.ts` writes metadata;
-`readers.ts` reads route declarations; `interfaces.ts` defines route configuration and metadata
-interfaces; `types.ts` defines type aliases for route-page and guard metadata; `index.ts`
-exports the decorator surface. `src/lib/engine/routes.ts` consumes the metadata to produce
-`IRgxRouteObject[]` and `src/lib/engine/contract/ui-route-decorators.spec.tsx` and
-`src/lib/engine/routes.spec.tsx` verify metadata and generated route objects.
+`@decaf-ts/ui-decorators` owns `RouteKeys`, `RouteActivationHandlerKeys`, `DEFAULT_INHERIT_KEYS`,
+`ActionRoles`, the decorators and the route readers (`index.ts` re-exports the constants).
+`decorators.ts` wraps the package decorators with the React guard types; `readers.ts` re-exports
+the package route readers and narrows the four guard slot readers; `interfaces.ts` defines the
+React-narrowed `IUiGuardSlots`/`IUiPageConfig` and re-exports the package metadata interfaces;
+`types.ts` defines `UiPageProps` and re-exports the guard type aliases; `index.ts` exports the
+decorator surface. `src/lib/engine/constants.ts` re-exports the package `ActionRoles`, and
+`src/lib/engine/callback-registry.ts` wraps the package `resolveHandler`/`resolveEvent` with the
+non-function guard and the destroyed-session check. `src/lib/engine/routes.ts` consumes the
+metadata to produce `IRgxRouteObject[]`; `tests/unit/engine/contract/ui-route-decorators.spec.tsx`,
+`tests/unit/engine/contract/uidecorators-package-adoption-contract.spec.tsx` and
+`tests/unit/engine/routes.spec.tsx` verify metadata and generated route objects.

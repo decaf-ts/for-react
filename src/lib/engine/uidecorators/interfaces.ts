@@ -1,18 +1,28 @@
 /**
  * @module lib/engine/uidecorators/interfaces
- * @description Framework-agnostic interfaces for route decorator metadata.
- * @summary Defines page configuration, route collection metadata, guard callback
- * slots, and the resolved page entry shape consumed by the route readers.
- * @module lib/engine/uidecorators/interfaces
+ * @description React-narrowed interfaces for route decorator metadata.
+ * @summary Narrows the wide `@decaf-ts/ui-decorators` route guard slots to the React
+ * `RgxGuard` callback and class types this library accepts, and adds the React route keys
+ * (`title`, `component`, `loadChildren`, `redirectTo`, `isCrud`, `data`) to the package page
+ * configuration. `IUiRoutesMetadata`, `IUiPageEntry`, `IDcfUiRouteView` and the guard slot
+ * interface are the package's own.
  */
-import type { Constructor } from "@decaf-ts/decoration";
+import type {
+  IUiPageConfig as PackageIUiPageConfig,
+  IDcfUiRouteView,
+} from "@decaf-ts/ui-decorators";
 import type {
   GuardOutcome,
   IRgxGuardContext,
   RgxGuard,
 } from "../../guards/RgxGuard.js";
-import type { ModelLoader } from "../types.js";
 import type { UiPageProps } from "./types.js";
+
+export type {
+  IDcfUiRouteView,
+  IUiPageEntry,
+  IUiRoutesMetadata,
+} from "@decaf-ts/ui-decorators";
 
 /**
  * @description Functional guard accepted by a route guard slot.
@@ -59,49 +69,26 @@ export interface IUiGuardSlots {
 
 /**
  * @description Configuration accepted by the `@uipage` decorator.
- * @summary Describes route metadata consumed by the library. The route keys
- * and the access keys are copied to the route; any other unknown key is
- * accepted by the type but dropped.
+ * @summary Extends the `@decaf-ts/ui-decorators` page configuration with the React page input map
+ * and the React route keys (a direct page component, lazy children loader, tab title, redirect
+ * target, CRUD expansion switch and caller route data). The route keys and the access keys are
+ * copied to the route; any other unknown key is accepted by the type but dropped.
  * @template P - Page component shape used to type the page input map.
  * @interface IUiPageConfig
  * @memberOf module:lib/engine/uidecorators/interfaces
  */
-export interface IUiPageConfig<P = Record<string, unknown>> {
-  /** @description Route path associated with the decorated page. */
-  path?: string;
-  /** @description Model constructor, registered model name, or lazy model loader for CRUD. */
-  model?: string | Constructor<unknown> | ModelLoader;
+export interface IUiPageConfig<P = Record<string, unknown>>
+  extends PackageIUiPageConfig<P> {
   /** @description Optional page component inputs and model configuration. */
   page?: UiPageProps<P>;
-  /** @description CRUD operation selected for the page route. */
-  operation?: string;
-  /** @description Model identifier read from the route when resolving the record. */
-  modelId?: string;
-  /** @description Event handlers keyed by the event names consumed by the page. */
-  handlers?: Record<string, unknown>;
-  /** @description Whether the generated route displays the shell menu; deepest defined route value wins. */
-  showMenu?: boolean;
-  /** @description Whether the generated route displays the shell header, independent of `showMenu`; defaults to true and deepest defined route value wins. */
-  showHeader?: boolean;
-  /** @description Page title declared for the route. */
-  title?: string;
-  /** @description Menu metadata passed through to the generated route. */
-  menu?: Record<string, unknown>;
-  /**
-   * @description List and CRUD renderer configurations for the model route.
-   * @summary Either `views.list`/`views.crud` or top-level `list`/`crud` shorthands
-   * may be used. When both forms configure one view, shorthand fields override
-   * matching nested fields and nested props merge key by key.
-   */
+  /** @description List and CRUD renderer configurations for the model route. */
   views?: IDcfUiRouteView;
   /** @description List view shorthand merged over `views.list` when both are declared. */
   list?: IDcfUiRouteView;
   /** @description CRUD view shorthand merged over `views.crud` when both are declared. */
   crud?: IDcfUiRouteView;
-  /** @description Child route configurations or a child route component constructor. */
-  children?: IUiPageConfig[] | Constructor<unknown>;
-  /** @description Optional lazy component loader forwarded to the host router. */
-  loadComponent?: () => unknown;
+  /** @description Page title declared for the route. */
+  title?: string;
   /** @description Direct page component rendered for the route. */
   component?: unknown;
   /** @description Lazy child route loader forwarded to the host router. */
@@ -112,69 +99,4 @@ export interface IUiPageConfig<P = Record<string, unknown>> {
   isCrud?: boolean;
   /** @description Caller-provided route data merged underneath generated keys. */
   data?: Record<string, unknown>;
-  /**
-   * @description CRUD operations the route blocks.
-   * @summary Tolerated here; `@uiguard` is the recommended place for access rules
-   * and wins over this value.
-   */
-  blockOperations?: unknown;
-  /** @description Access requirement read by the app guard; prefer `@uiguard`, which wins. */
-  requires?: unknown;
-  /** @description Roles read by the app guard; prefer `@uiguard`, which wins. */
-  roles?: unknown;
-  /** @description Namespaces read by the app guard; prefer `@uiguard`, which wins. */
-  namespaces?: unknown;
-  /** @description Additional keys; only the reserved route keys are copied to the route. */
-  [key: string]: unknown;
-}
-
-/**
- * @description View configuration for list or CRUD rendering on a route.
- * @summary Selects the renderer tag, model source and renderer props/globals.
- * @interface IDcfUiRouteView
- * @memberOf module:lib/engine/uidecorators/interfaces
- */
-export interface IDcfUiRouteView {
-  /** @description Renderer tag used to materialize the route view, when explicitly selected. */
-  tag?: string;
-  /** @description Model source accepted in route configuration. */
-  model?: string | Constructor<unknown> | unknown;
-  /** @description Properties passed to the selected renderer. */
-  props?: Record<string, unknown>;
-  /** @description Global input values for the selected renderer. */
-  globals?: Record<string, unknown>;
-  /** @description Renderer configuration used for list operations. */
-  list?: IDcfUiRouteView;
-  /** @description Renderer configuration used for CRUD operations. */
-  crud?: IDcfUiRouteView;
-}
-
-/**
- * @description Metadata recorded by the `@uiroutes()` decorator.
- * @summary Identifies the decorated route collection and optional properties used
- * to configure it.
- * @interface IUiRoutesMetadata
- * @memberOf module:lib/engine/uidecorators/interfaces
- */
-export interface IUiRoutesMetadata {
-  /** @description Name identifying the route collection. */
-  name: string;
-  /** @description Optional properties associated with the route collection. */
-  props?: Record<string, unknown>;
-}
-
-/**
- * @description Resolved metadata for one decorated page field.
- * @summary Preserves the declaration-order field name, decorator configuration
- * and reflected design type so the route reader can build page definitions.
- * @interface IUiPageEntry
- * @memberOf module:lib/engine/uidecorators/interfaces
- */
-export interface IUiPageEntry {
-  /** @description Decorated field name on the owning class. */
-  prop: string;
-  /** @description Configuration captured from the field's page decorator. */
-  config: IUiPageConfig;
-  /** @description Field `design:type`: the page class, `Object` for type-only imports, or undefined. */
-  type: unknown;
 }

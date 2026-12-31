@@ -1,5 +1,4 @@
 import { UIKeys } from "@decaf-ts/ui-decorators";
-import { OperationKeys } from "@decaf-ts/db-decorators";
 import { VALIDATION_PARENT_KEY } from "@decaf-ts/decorator-validation";
 import type { IListEmptyOptions } from "./interfaces.js";
 
@@ -132,23 +131,12 @@ export const DefaultListEmptyOptions: IListEmptyOptions = {
 
 /**
  * @description Semantic roles assigned to action buttons and modal actions.
- * @summary Classifies each action (cancel, confirm, submit, clear, close, back)
- * plus the CRUD operation keys (create, read, update, delete) so styling and
- * behaviour can be applied by role rather than by label.
+ * @summary Re-exported from `@decaf-ts/ui-decorators`, which owns the canonical
+ * mapping of cancel, confirm, submit, clear, close, back and the CRUD operation
+ * keys so styling and behaviour follow a role rather than a label.
  * @memberOf module:for-react
  */
-export const ActionRoles = {
-  cancel: "cancel",
-  confirm: "confirm",
-  submit: "submit",
-  clear: "clear",
-  close: "close",
-  back: "back",
-  [OperationKeys.CREATE]: OperationKeys.CREATE,
-  [OperationKeys.READ]: OperationKeys.READ,
-  [OperationKeys.UPDATE]: OperationKeys.UPDATE,
-  [OperationKeys.DELETE]: OperationKeys.DELETE,
-} as const;
+export { ActionRoles } from "@decaf-ts/ui-decorators";
 
 /**
  * @description Translation keys mapped from HTTP error codes.

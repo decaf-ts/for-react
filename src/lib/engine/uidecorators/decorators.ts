@@ -1,40 +1,41 @@
 /**
  * @module lib/engine/uidecorators/decorators
- * @description Decorators that record route declarations and guard callbacks.
- * @summary Exposes `@uiroutes`, `@uipage`, and `@uiguard`, plus slot-specific
- * guard decorators. `@uiguard(config?, inheritKeys?, handler?)` accepts a bare
- * handler function or guard class as `canActivate` or an `IUiGuardSlots`
- * object; each slot decorator delegates to `@uiguard` with its selected slot.
+ * @description React-typed wrappers over the `@decaf-ts/ui-decorators` route and guard decorators.
+ * @summary Exposes `@uiroutes`, `@uipage`, and `@uiguard`, plus slot-specific guard decorators.
+ * The decorators are implemented by `@decaf-ts/ui-decorators`; these wrappers only narrow the
+ * guard callback and page component types for this library's consumers.
+ * `@uiguard(config?, inheritKeys?, handler?)` accepts a bare handler function or guard class as
+ * `canActivate` or an `IUiGuardSlots` object; each slot decorator delegates to `@uiguard` with its
+ * selected slot.
  */
-import { Decoration, Metadata, metadata, propMetadata } from "@decaf-ts/decoration";
-import { getUIAttributeKey } from "@decaf-ts/ui-decorators";
-import { RouteActivationHandlerKeys, RouteKeys } from "./constants.js";
+import {
+  uicanactivate as uidecoratorsUicanactivate,
+  uicanactivatechild as uidecoratorsUicanactivatechild,
+  uicandeactivate as uidecoratorsUicandeactivate,
+  uicanmatch as uidecoratorsUicanmatch,
+  uiguard as uidecoratorsUiguard,
+  uipage as uidecoratorsUipage,
+  uiroutes as uidecoratorsUiroutes,
+  type UIFunctionLike,
+} from "@decaf-ts/ui-decorators";
+import type { IUiGuardSlots, IUiPageConfig } from "./interfaces.js";
+import type { UiGuardInheritance } from "./types.js";
 import type {
-  IUiGuardSlots,
-  IUiPageConfig,
-  IUiRoutesMetadata,
   UiGuardClass,
   UiGuardFunction,
 } from "./interfaces.js";
-import type { UiGuardInheritance } from "./types.js";
 
 /**
  * @description Marks a class as a route table.
- * @summary Records the class name and optional properties for `toReactRoutes` to
- * recognize as a source of `@uipage` declarations.
+ * @summary Records the class name and optional properties for `toReactRoutes` to recognize as a
+ * source of `@uipage` declarations.
  * @param {Record<string, unknown>} [props] - Optional metadata associated with the route table.
  * @return {ClassDecorator} A class decorator that records route collection metadata.
  * @function uiroutes
  * @category Class Decorators
  */
 export function uiroutes(props?: Record<string, unknown>) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (original: any) => {
-    const meta: IUiRoutesMetadata = { name: original.name, props };
-    return metadata(Metadata.key(RouteKeys.REFLECT, RouteKeys.ROUTES), meta)(
-      original
-    );
-  };
+  return uidecoratorsUiroutes(props);
 }
 
 /**
@@ -48,25 +49,19 @@ export function uiroutes(props?: Record<string, unknown>) {
  * @category Property Decorators
  */
 export function uipage<P = Record<string, unknown>>(config: IUiPageConfig<P>) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (original: any, propertyKey?: any) =>
-    propMetadata(getUIAttributeKey(propertyKey, RouteKeys.PAGE), config)(
-      original,
-      propertyKey
-    );
+  return uidecoratorsUipage(config);
 }
 
 /**
- * @description Records route access keys, inheritance policy, and optional guard callbacks.
- * @summary The third argument accepts a bare function or guard class for
- * `canActivate` or an `IUiGuardSlots` object selecting one or more slots. Slot
- * decorators delegate to this decorator. When `config` is omitted, callback
- * metadata is recorded without guard configuration, allowing the slot decorators
- * to stack with `@uiguard(config)` on the same field.
+ * @description Records route access keys, inheritance policy, and optional React guard callbacks.
+ * @summary The third argument accepts a bare function or guard class for `canActivate` or an
+ * `IUiGuardSlots` object selecting one or more slots. Slot decorators delegate to this decorator.
+ * When `config` is omitted, callback metadata is recorded without guard configuration, allowing
+ * the slot decorators to stack with `@uiguard(config)` on the same field.
  * @template G - Shape of the application-specific access keys.
  * @param {G} [config] - Application access keys recorded on the route.
  * @param {UiGuardInheritance} [inheritKeys=true] - Inheritance mode for this route and descendants.
- * @param {UiGuardFunction | UiGuardClass<"canActivate"> | IUiGuardSlots} [handler={}] - Callback or guard class for `canActivate`, or callbacks keyed by guard slot.
+ * @param {UIFunctionLike | UiGuardFunction | UiGuardClass<"canActivate"> | IUiGuardSlots} [handler={}] - Callback or guard class for `canActivate`, or callbacks keyed by guard slot.
  * @return {PropertyDecorator} A property decorator that records guard settings and callbacks.
  * @function uiguard
  * @category Property Decorators
@@ -74,29 +69,13 @@ export function uipage<P = Record<string, unknown>>(config: IUiPageConfig<P>) {
 export function uiguard<G extends object = Record<string, unknown>>(
   config?: G,
   inheritKeys: UiGuardInheritance = true,
-  handler: UiGuardFunction | UiGuardClass<"canActivate"> | IUiGuardSlots = {}
+  handler:
+    | UIFunctionLike
+    | UiGuardFunction
+    | UiGuardClass<"canActivate">
+    | IUiGuardSlots = {}
 ) {
-  // A bare function or guard class fills `canActivate`; the object form selects other slots.
-  const handlerFn: IUiGuardSlots =
-    typeof handler === "function" ? { canActivate: handler } : handler;
-  function uiguard(config: G | undefined, inheritKeys: UiGuardInheritance, slots: IUiGuardSlots) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return (original: any, propertyKey?: any) => {
-      if (config)
-        propMetadata(
-          getUIAttributeKey(propertyKey, RouteKeys.GUARD),
-          { props: config, inheritKeys }
-        )(original, propertyKey);
-      for (const slot of Object.keys(slots) as (keyof IUiGuardSlots)[])
-        propMetadata(
-          getUIAttributeKey(propertyKey, RouteActivationHandlerKeys[slot]),
-          slots[slot]
-        )(original, propertyKey);
-    };
-  }
-  return Decoration.for(RouteKeys.GUARD)
-    .define({ decorator: uiguard, args: [config, inheritKeys, handlerFn] })
-    .apply();
+  return uidecoratorsUiguard(config, inheritKeys, handler as UIFunctionLike);
 }
 
 /**
@@ -107,8 +86,10 @@ export function uiguard<G extends object = Record<string, unknown>>(
  * @function uicanactivate
  * @category Property Decorators
  */
-export function uicanactivate(fn: UiGuardFunction | UiGuardClass<"canActivate">) {
-  return uiguard(undefined, true, { canActivate: fn });
+export function uicanactivate(
+  fn: UiGuardFunction | UiGuardClass<"canActivate">
+) {
+  return uidecoratorsUicanactivate(fn as UIFunctionLike);
 }
 
 /**
@@ -122,7 +103,7 @@ export function uicanactivate(fn: UiGuardFunction | UiGuardClass<"canActivate">)
 export function uicanactivatechild(
   fn: UiGuardFunction | UiGuardClass<"canActivateChild">
 ) {
-  return uiguard(undefined, true, { canActivateChild: fn });
+  return uidecoratorsUicanactivatechild(fn as UIFunctionLike);
 }
 
 /**
@@ -134,7 +115,7 @@ export function uicanactivatechild(
  * @category Property Decorators
  */
 export function uicanmatch(fn: UiGuardFunction | UiGuardClass<"canMatch">) {
-  return uiguard(undefined, true, { canMatch: fn });
+  return uidecoratorsUicanmatch(fn as UIFunctionLike);
 }
 
 /**
@@ -148,7 +129,5 @@ export function uicanmatch(fn: UiGuardFunction | UiGuardClass<"canMatch">) {
 export function uicandeactivate(
   fn: UiGuardFunction | UiGuardClass<"canDeactivate">
 ) {
-  return uiguard(undefined, true, {
-    canDeactivate: fn as IUiGuardSlots["canDeactivate"],
-  });
+  return uidecoratorsUicandeactivate(fn as UIFunctionLike);
 }

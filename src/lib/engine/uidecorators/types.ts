@@ -1,11 +1,17 @@
 /**
  * @module lib/engine/uidecorators/types
  * @description Type aliases used by route decorator metadata.
- * @summary Defines page input properties, guard inheritance modes and recorded
- * guard metadata. Interface declarations live in `interfaces.ts`.
+ * @summary Keeps the React-typed `UiPageProps` for this library's pages and
+ * re-exports the framework-neutral guard and model loader aliases from `@decaf-ts/ui-decorators`.
  */
 import type { Constructor } from "@decaf-ts/decoration";
-import type { ModelLoader } from "../types.js";
+import type { ModelLoader } from "@decaf-ts/ui-decorators";
+
+export type {
+  UiGuardHandler,
+  UiGuardInheritance,
+  UiGuardMetadata,
+} from "@decaf-ts/ui-decorators";
 
 /**
  * @description Input properties accepted by a decorated page route.
@@ -19,27 +25,4 @@ import type { ModelLoader } from "../types.js";
 export type UiPageProps<P = Record<string, unknown>> = Partial<P> & {
   model?: string | Constructor<unknown> | ModelLoader;
   [key: string]: unknown;
-};
-
-/**
- * @description Inheritance mode selected by the second `@uiguard` argument.
- * @summary Omitted means `true`; `true` inherits every eligible parent key. An
- * array adds named keys to the effective list and accumulates down the branch
- * unless an ancestor selected `true`. `false` resets the list before the route
- * receives parent keys and starts an empty list for descendants.
- * @typeDef UiGuardInheritance
- * @memberOf module:lib/engine/uidecorators/types
- */
-export type UiGuardInheritance = boolean | string[];
-
-/**
- * @description Metadata recorded for a configured route guard.
- * @summary Stores application keys in `props` with the selected inheritance
- * policy. Callback metadata is stored separately under keys from
- * `RouteActivationHandlerKeys`.
- * @typeDef UiGuardMetadata
- * @memberOf module:lib/engine/uidecorators/types
- */
-export type UiGuardMetadata = Record<"props", Record<string, unknown>> & {
-  inheritKeys: UiGuardInheritance;
 };

@@ -6,7 +6,8 @@
  * `handleClick`). Resolution is cached per key.
  */
 import {
-  isClassConstructor,
+  resolveEvent as packageResolveEvent,
+  resolveHandler as packageResolveHandler,
   type UIFunctionLike,
 } from "@decaf-ts/ui-decorators";
 import type { HandlerLike } from "./types.js";
@@ -28,9 +29,10 @@ export type CallbackResolver = (
 
 /**
  * @description Resolves a handler declaration.
- * @summary A handler class is instantiated and its member named like the key is used, falling
- * back to `handle`. Plain functions are kept as is. The callback stays unbound; callers bind it
- * to the node when invoking it.
+ * @summary Delegates to `@decaf-ts/ui-decorators` `resolveHandler`: a handler class is
+ * instantiated and its member named like the key is used, falling back to `handle`; plain
+ * functions are kept as is. Non-function declarations and non-function members resolve to
+ * `undefined`. The callback stays unbound; callers bind it to the node when invoking it.
  * @param {string} key - Handler key.
  * @param {HandlerLike} value - Handler declaration.
  * @return {UIFunctionLike | undefined} The resolved callback.
@@ -41,19 +43,18 @@ export function resolveHandler(
   value: HandlerLike
 ): UIFunctionLike | undefined {
   if (typeof value !== "function") return undefined;
-  if (!isClassConstructor<Record<string, UIFunctionLike | undefined>>(value as never)) {
-    return value as UIFunctionLike;
-  }
-  const instance = new (value as new () => Record<string, UIFunctionLike | undefined>)();
-  const member = key in instance ? instance[key] : instance["handle"];
-  return typeof member === "function" ? member : undefined;
+  const resolved = packageResolveHandler(key, value as UIFunctionLike);
+  return typeof resolved === "function" ? resolved : undefined;
 }
 
 /**
  * @description Resolves an event factory declaration.
- * @summary The factory is invoked once. A class result resolves to the member named like the
- * event key; a promise resolving to a class resolves the same way; any other result keeps the
- * original function so inline callbacks later receive the emitted arguments.
+ * @summary Delegates to `@decaf-ts/ui-decorators` `resolveEvent` (the factory is invoked once;
+ * a class result resolves to the member named like the event key; a promise resolving to a
+ * class resolves the same way; any other result keeps the original function). Non-function
+ * declarations resolve to `undefined`. The local wrapper keeps the React destroyed-session
+ * guard: an asynchronous event resolving after its session was destroyed resolves to
+ * `undefined` without invoking the callback.
  * @param {string} key - Event key.
  * @param {HandlerLike} value - Event factory declaration.
  * @return {UIFunctionLike | undefined} The resolved callback.
@@ -65,26 +66,31 @@ export function resolveEvent(
 ): UIFunctionLike | undefined {
   if (typeof value !== "function") return undefined;
   const factory = value as UIFunctionLike;
-  const evt = factory();
-  if (evt && typeof (evt as { then?: unknown }).then === "function") {
-    return async function resolvingEvent(
-      this: { session?: { destroyed?: boolean } } | undefined,
-      ...args: unknown[]
-    ): Promise<unknown> {
-      const resolved = await evt;
+  let pending: Promise<unknown> | undefined;
+  const trackedFactory = function (this: unknown, ...args: unknown[]) {
+    const evt = factory.apply(this, args);
+    if (evt && typeof (evt as { then?: unknown }).then === "function") {
+      pending = evt as Promise<unknown>;
+    }
+    return evt;
+  };
+  const resolved = packageResolveEvent(
+    key,
+    trackedFactory as UIFunctionLike
+  );
+  if (typeof resolved !== "function") return undefined;
+  return function sessionGuardedEvent(
+    this: { session?: { destroyed?: boolean } } | undefined,
+    ...args: unknown[]
+  ): unknown {
+    if (!pending) return resolved.apply(this, args);
+    const awaited = pending;
+    return (async () => {
+      await awaited;
       if (this?.session?.destroyed) return undefined;
-      if (isClassConstructor<Record<string, UIFunctionLike | undefined>>(resolved as never)) {
-        return new (resolved as new () => Record<string, UIFunctionLike | undefined>)()[key]?.apply(this, args);
-      }
-      return (
-        (typeof resolved === "function" ? resolved : factory) as UIFunctionLike
-      ).apply(this, args);
-    };
-  }
-  if (isClassConstructor<Record<string, UIFunctionLike | undefined>>(evt as never)) {
-    return new (evt as new () => Record<string, UIFunctionLike | undefined>)()[key];
-  }
-  return factory;
+      return resolved.apply(this, args);
+    })();
+  };
 }
 
 /**
