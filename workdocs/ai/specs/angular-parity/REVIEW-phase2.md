@@ -144,3 +144,172 @@ the skeleton/folder-input/tab changes are correct and verified (gates and visual
 counterpart declares and uses (M1). L1/L2 are document/test nits to clear in the same pass.
 
 STATUS: DONE
+
+# Round 2
+
+Date: 2026-12-31
+Scope: commits `275b4b9..35f4e27` on `DECAF-895_newForReact` (RUN3 in `REPORT-phase2.md`):
+round-1 fixes M1/L1/L2 and the `dialog` + `dialog-section` ports.
+
+## How verified
+
+- Code diff of every commit, compared against `../for-angular/src/lib/components/dialog/`
+  (`dialog.component.{ts,html}`, `theme.ts`, `dialog-layer-stack.ts`, `dialog-resize.ts`),
+  `dialog-section.component.{ts,html}`, `directives/animation/{animation.directive.ts,config.ts}`
+  and the Angular i18n catalogs.
+- React Storybook started on 6008 for this run (stopped afterwards), captured `Overlays/Dialog`
+  (Default, Large, Fullscreen Toggle, Resizable, Blank Body, Headless, Theme Override, Dark Mode)
+  and `Overlays/Dialog Section` (Default, Height Limit, Dark Mode) in light and dark, with
+  interaction probes (close button, Escape, reopen, fullscreen toggle, keyboard resize, Storybook
+  args update as parent re-render). Shots under
+  `/home/demerson/.claude/jobs/af59773c/tmp/evidence-r2/` (job temp dir, not committed). No console
+  errors.
+- Temporary Jest probes kept outside the repository (job temp dir) for the callback-identity and
+  focus behaviour; repository sources untouched.
+- Angular Storybook on 6007 (reused, untouched) has **0** dialog stories (stale index), so the
+  cross-app dialog comparison is by identical theme/markup plus React renders.
+- Gates re-run: `npm run lint` 0, `npx tsc --noEmit -p tsconfig.json` 0,
+  `npx tsc --noEmit -p tsconfig.demo.json` 0, `npm run test:all` 338/338 suites, 3596/3596 tests,
+  `npm run build:prod` 0, `npm run test:lib` 0 (15 esm, 14 cjs, 58 targets),
+  `npm run test:circular` 0, `npm run check:theme-stack` 0, `npm run check:theme-drift` 0,
+  `node scripts/build-theme-stack.mjs --check` ok.
+
+## Round-1 findings closed
+
+- **M1 (`DecafImageGrid` loading)** fixed in `275b4b9`: `loading?: "eager" | "lazy"` default `lazy`
+  on `DecafImageGridProps` (`DecafImageGrid.tsx:48-49,78`) forwarded to both the captioned
+  `DecafImage` and the plain `<img>`; test asserts lazy/eager on every `img` in both cell kinds;
+  story and README updated.
+- **L1 (skeleton theme docs)** fixed: `skeleton/theme.ts` now names `DecafSkeleton` and the React
+  `useTranslate` hook; exported types and class strings untouched (theme parity test still passes).
+- **L2 (skeleton dark test)** fixed: the test now drives a `RgxMediaService` and asserts the
+  `dcf-palette-dark` class is off in light, stays off with `enableDarkMode={false}` in dark, and is
+  on with `enableDarkMode={true}` in dark, plus `className`.
+
+## Verified as correct (dialog family)
+
+- **Theme parity.** `dialog/theme.ts` and `dialog-section/theme.ts` differ from the Angular
+  references only in JSDoc (class `DcfDialogComponent`/`DcfDialogSectionComponent` renamed to
+  `DecafDialog`/`DecafDialogSection`); every class string, size preset, height cap, `minSize`,
+  `resizeStep`/`resizeLargeStep` and `DIALOG_ANIMATIONS`/`DIALOG_DEFAULT_ANIMATION` is equal.
+  `dialog-layer-stack.ts` is byte-identical; `dialog-resize.ts` differs only in one JSDoc line.
+  Every utility token in both themes resolves to a rule in the compiled `src/assets/theme-stack.css`
+  (checked programmatically and by computed styles).
+- **API.** Prop names/defaults/unions mirror the Angular inputs (`size`, `bodySize`, `maxHeight`,
+  `headless`, `fullscreenToggle`, `resizable`, `backdropBlur`, `animation`, `shortcutModal`,
+  `closeLabel`, `closeOnEscape`, `closeDisabled`, `expandLabel`, `collapseLabel`, `title`,
+  `description`, `titleClassName`, `contentClassName`, `className`, `uid`, `theme`,
+  `enableDarkMode`); slots `titleIcon`/`actions`/`footer`/`children` replace the Angular content
+  projections, `closeEvent` becomes `onClose`, the `open` model becomes `open` + `onOpenChange`.
+  i18n keys `component.dialog.{close,expand,collapse,resize}` are byte-equal to Angular en/pt.
+  Registered `ngx-decaf-dialog` and `ngx-decaf-dialog-section` (71 entries: 16 field, 55 display;
+  `lib-close.spec.ts`, `rendering.spec.tsx`, theme-file count 67 updated). The registration helpers
+  are exported from the components barrel (additive).
+- **A11y.** `role="dialog"`, `aria-modal="true"`, `aria-label` = `title`, `aria-describedby` =
+  description id only when a description exists and not headless; close/expand buttons named via
+  `component.dialog.*` or labels with `aria-pressed` on the toggle; resize handle `role="separator"`
+  `tabindex=0` with `aria-valuenow/min/max/valuetext`; focus initial, Tab wrap and focus return
+  mirror Angular's `focusInitial`/`wrapFocus`/`handleClosed` logic. Verified in browser: focus lands
+  on the dialog, Escape and close button close and return focus to the opener, mask pointer-down
+  semantics, fullscreen toggle (`h-dvh`, overlay inset dropped, 1280x800) and ArrowRight resize
+  (512 -> 528, `aria-valuenow` 512 -> 528 after focus).
+- **Animation classes.** The overlay/child class strings match `DcfAnimationDirective` for
+  `[dcfAnimation]="'slide-bottom'"`, `animationSpeed="fast"`, `animationLeaveSpeed="slow"`,
+  `animationChild="slide-bottom|fade|scale"`: `dcf-animation-slide-bottom-small dcf-animation-fast`
+  / `dcf-animation-child-<preset>` with `-small` for slide presets, and the slow + reverse leave
+  list; classes are present in the rebuilt theme stack (`1908b84`).
+- **Visual (React Storybook, light and dark).** Overlay fills 1280x800, scrim
+  `oklab(0.21 … / 0.5)` = `bg-gray-900/50`, `backdrop-filter: blur(8px)`; surface light
+  `rgb(255,255,255)` / dark `oklch(0.278 …)` (gray-800) with text gray-100, radius 12px, border
+  gray-200/gray-700; `default` max-w-lg = 512px wide, `large` max-w-2xl = 672px; `blank` body
+  reaches the edges with padded header/footer (`[&>header]:p-5 [&>footer]:p-5`); `headless` renders
+  content alone (`overflow-auto`); resizable handle 24x24 at the bottom-end corner; dialog-section
+  wraps long paths (`overflow-x-hidden overflow-y-auto wrap-anywhere`) and scrolls under
+  `max-h-20`. Dark Mode and Dark stories match the light geometry with the dark tokens.
+
+## Findings
+
+### H1 (high) Parent re-render with inline `onClose`/`onOpenChange` resets the open dialog and steals focus
+
+`DecafDialog.tsx:295-299` makes `handleClose` depend on `onClose`/`onOpenChange` identities,
+`handleKeydown` depends on `handleClose` (`:350-390`), `cleanupClosed` depends on `handleKeydown`
+(`:416-432`), and the unmount effect runs `cleanupClosed()` on every identity change
+(`:491-496`). Any parent re-render that passes an inline callback (the normal
+`onClose={() => ...}` or `onOpenChange={(v) => setOpen(v)}`, including the component's own story
+`DecafDialog.stories.tsx:23`) re-runs that cleanup: it removes the document listeners, ends a
+resize drag, resets `fullscreen` and `draggedSize` to their initial values, removes the layer from
+the stack and moves focus to the opener; the open effect then re-runs (`:434-478`), re-pushes the
+layer and runs `focusInitial()`, moving focus from whatever was focused inside the dialog to the
+dialog.
+
+Proof (Storybook 6008, `overlays-dialog--fullscreen-toggle`): expand (fullscreen true), focus the
+footer `Cancel` button, then emit a args update (parent `DialogDemo` re-render, `onOpenChange` is
+the stable `setOpen`, only the inline `onClose` changes identity):
+
+```
+after expand          fullscreen true   active BUTTON (the toggle)
+footer focused        fullscreen true   active "Cancel" (footer button)
+after args update     fullscreen false  active role=dialog (focus moved back to the dialog)
+```
+
+Jest probe with the same structure: `fullscreen true -> false` on the parent re-render with inline
+`onClose`; with `useCallback`-stable callbacks `fullscreen` stays `true`. Angular keeps the state
+(signals/effects keyed on `open()`; a parent change never re-runs the open/close handlers). Fix:
+keep `onClose`/`onOpenChange` in refs (like `closeOnEscapeRef`/`closeDisabledRef`) so `handleClose`,
+`handleKeydown` and `cleanupClosed` are stable, or split the destruction cleanup from the
+open/close effect so an open dialog's cleanup only runs on unmount or `open` transitions.
+
+### M1 (medium) The dialog leave animation never plays
+
+`DecafDialog.tsx:571` returns `null` on the first render with `open=false` while `leaving` is still
+`false`; the close effect (`:460-469`) runs afterwards, when the overlay is already unmounted and
+`overlayRef.current` is `null`, so `setLeaving(true)` is never reached. Browser proof at 1280x800
+(`overlays-dialog--default`), sampling 0/30/100/200/300 ms after Escape and after the close button:
+`[role="dialog"]` count is 0 and the overlay is gone at 0 ms, with no `dcf-animation-*-slow` /
+`dcf-animation-reverse` leave classes ever applied. Angular keeps the element in the DOM until the
+leave animation ends (`animate.leave`, `slow` 0.25 s + reverse). This contradicts
+`dialog/README.md` ("leaves at `slow` speed with `dcf-animation-reverse`") and the flagged decision
+in `REPORT-phase2.md` ("the leaving overlay is held for 250ms only when `getAnimations` exists").
+Fix: keep the overlay mounted while leaving — drive `leaving` from the open transition before
+returning `null` (state/prev-open tracking in render) and clear it on the timer; the flag itself
+(hold only when `getAnimations` exists) is acceptable once implemented.
+
+### L1 (low) Resizable dialog aria values report the minimum size until the handle is focused
+
+Angular measures the dialog on open when `canResize()` (`dialog.component.ts:281-284`,
+`afterNextRender(measure)`); React only measures on handle focus/keyboard/drag, and `bounds` starts
+at `minSize` (`DecafDialog.tsx:252-255`). Browser proof on `overlays-dialog--resizable`: the dialog
+rect is 512 x 208.4 px while the handle reports `aria-valuenow="320"`; after focusing the handle the
+same node reports `aria-valuenow="512"`. Add an effect that measures after opening when `resizable`
+(and not headless/fullscreen/full) to match Angular.
+
+### L2 (low) Angular testids on the header buttons are missing
+
+`dialog.component.html:66,85` puts `data-testid="dialog-fullscreen"` and `data-testid="dialog-close"`
+on the two buttons; the React render omits them (`DecafDialog.tsx:650-685`) and `DecafButton` does
+not forward `data-testid` (`DecafButton.tsx` has no rest/top-level `data-testid`), and the README
+"Testids" list omits them. Tests select by aria-label instead. Either support and pass the
+attributes or record the divergence; low impact.
+
+### N1 (note) Flagged decision and dead code
+
+The flagged animation-class decision is accepted for the class naming and timing (exact match with
+the Angular directive, verified above); only the leave hold is wrong (M1). `DecafDialog.tsx:484-489`
+is a no-op effect (`void el`) and can be removed.
+
+### N2 (note) Cross-app visual limit
+
+Angular Storybook 6007 predates the dialog stories, so no side-by-side Angular capture exists; the
+visual verdict rests on byte-identical themes, the identical class/markup mapping checked line by
+line against `dialog.component.html`, and the React light/dark captures listed above.
+
+## Round 2 verdict
+
+`CHANGES REQUESTED` — the round-1 fixes (M1/L1/L2) and the dialog/dialog-section port are
+structurally faithful (theme, API, i18n, a11y, class mapping and light/dark rendering verified),
+but two runtime defects in `DecafDialog` block approval: an open dialog loses its state and focus
+on any parent re-render with inline callbacks (H1), and the exit animation never runs (M1, which
+also makes a flagged decision in the report false). L1/L2 are small parity nits to clear in the
+same pass.
+
+ROUND2: DONE
