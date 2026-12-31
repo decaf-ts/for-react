@@ -27,9 +27,12 @@ $dcf-grid-gutter-large-desktop: $dcf-spacement-large + $dcf-spacement-medium;
   margin: 0;
 }
 /*
- * Remove margin from the last-child
+ * Remove margin from the last-child.
+ * React renders the cell content without Angular's renderer/card-title host elements, so a
+ * direct heading (DecafCardTitle) would be matched here and lose its own margin utility;
+ * Angular resets only the host wrapper inside the cell and the heading keeps `mb-2`.
  */
-.dcf-grid > * > :last-child {
+.dcf-grid > * > :last-child:not([role="heading"]) {
   margin-bottom: 0;
 }
 /* Gutter

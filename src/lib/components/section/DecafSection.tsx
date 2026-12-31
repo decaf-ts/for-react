@@ -20,7 +20,11 @@ import {
 import { resolveModelProps } from "../crud-form/model-props.js";
 import { DecafLayout } from "../layout/DecafLayout.js";
 import type { SectionPadding } from "./theme.js";
-import { sectionTheme, type ISectionTheme } from "./theme.js";
+import {
+  sectionFlexReact,
+  sectionTheme,
+  type ISectionTheme,
+} from "./theme.js";
 
 /**
  * @description Public props accepted by {@link DecafSection}.
@@ -137,7 +141,11 @@ export function DecafSection(props: DecafSectionProps): React.ReactElement {
       : centered
         ? resolvedTheme.centered
         : "",
-    resolvedFlexMode ? resolvedTheme.flex : "",
+    resolvedFlexMode
+      ? resolvedTheme.flex === sectionTheme.flex
+        ? `${resolvedTheme.flex} ${sectionFlexReact}`
+        : resolvedTheme.flex
+      : "",
   ]
     .filter(Boolean)
     .join(" ");

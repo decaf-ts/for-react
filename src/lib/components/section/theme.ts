@@ -69,3 +69,15 @@ export const sectionTheme = {
   match: 'dcf-grid-match-item',
   flex: '[&>[class*=dcf-width-auto]]:w-auto! [&>ngx-decaf-col:not(:only-child)>ngx-decaf-renderer>ngx-decaf-card-title>*]:mb-0!',
 } as const satisfies ISectionTheme;
+
+/**
+ * @description React counterpart of the flex-mode card-title margin reset.
+ * @summary Angular matches `ngx-decaf-col > ngx-decaf-renderer > ngx-decaf-card-title > *`; React
+ * renders the column directly around the card title heading, so the equivalent selector targets
+ * a non-only column child heading. Kept beside {@link sectionTheme} so the Angular-derived class
+ * strings stay byte-identical to the reference.
+ * @const sectionFlexReact
+ * @type {string}
+ * @memberOf module:lib/components/section/theme
+ */
+export const sectionFlexReact = '[&>:not(:only-child)>[role=heading]]:mb-0!';

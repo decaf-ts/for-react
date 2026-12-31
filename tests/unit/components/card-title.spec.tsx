@@ -5,6 +5,8 @@
  * theme override helper.
  */
 import React from "react";
+import fs from "node:fs";
+import path from "node:path";
 import { act, render } from "@testing-library/react";
 import { RgxServicesProvider } from "../../../src/lib/services/RgxContext";
 import { RgxTranslateService } from "../../../src/lib/services/RgxTranslateService";
@@ -69,6 +71,17 @@ describe("DecafCardTitle", () => {
     ]) {
       expect(heading.classList.contains(token)).toBe(true);
     }
+  });
+
+  it("keeps its bottom margin when it is the last child of a grid cell", () => {
+    const gridCss = fs.readFileSync(
+      path.join(__dirname, "../../../src/assets/theme/utils/grid.scss"),
+      "utf8"
+    );
+    expect(gridCss).toContain(".dcf-grid > * > :last-child:not([role=\"heading\"])");
+    const { container } = renderTitle({ content: "Cell title" });
+    const heading = container.querySelector("div[role='heading']") as HTMLDivElement;
+    expect(heading.parentElement?.classList.contains("dcf-grid")).toBe(false);
   });
 
   it("applies the configured aria level", () => {

@@ -16,7 +16,10 @@ import {
   DecafSection,
   type DecafSectionProps,
 } from "../../../src/lib/components/section/DecafSection";
-import { sectionTheme } from "../../../src/lib/components/section/theme";
+import {
+  sectionFlexReact,
+  sectionTheme,
+} from "../../../src/lib/components/section/theme";
 
 const ROOT = path.join(__dirname, "../../..");
 
@@ -193,12 +196,17 @@ describe("DecafSection", () => {
     const flexGrid = flex.container.querySelector(".dcf-grid") as HTMLElement;
     expect(has(flexGrid, sectionTheme.flex)).toBe(true);
     expect(flexGrid.className).toContain("dcf-flex-mode");
+    expect(flexGrid.className).toContain(sectionFlexReact);
     expect(has(centeredGrid, sectionTheme.flex)).toBe(false);
+    expect(centeredGrid.className).not.toContain(sectionFlexReact);
 
     const gridMode = renderSection({ node, flexMode: false });
     expect(
       has(gridMode.container.querySelector(".dcf-grid") as HTMLElement, sectionTheme.flex)
     ).toBe(false);
+    expect(
+      (gridMode.container.querySelector(".dcf-grid") as HTMLElement).className
+    ).not.toContain(sectionFlexReact);
 
     const overridden = renderSection({
       node,
@@ -209,6 +217,7 @@ describe("DecafSection", () => {
     expect(overriddenGrid.classList.contains("flex-slot-a")).toBe(true);
     expect(overriddenGrid.classList.contains("flex-slot-b")).toBe(true);
     expect(has(overriddenGrid, sectionTheme.flex)).toBe(false);
+    expect(overriddenGrid.className).not.toContain(sectionFlexReact);
 
     const layoutModule = jest.requireActual(
       "../../../src/lib/components/layout/DecafLayout"

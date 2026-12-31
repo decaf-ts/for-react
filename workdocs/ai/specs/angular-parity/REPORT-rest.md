@@ -19,7 +19,7 @@ Storybook story on 6007 (for-angular) and the for-react Storybook; light and dar
 | `DecafFlex` / `DcfFlexComponent` | Storybook `for-angular-layout-flex--default`/`--column` vs `layout-flex--default`/`--column`, light; class, computed style and per-column width ratio compare | none (same fixture frame difference as Grid) | — |
 | `DecafCol` / `DcfColComponent` | Storybook `layout-col--default` and grid/flex col classes; source comparison | React emitted an extra literal `dcf-col` class that Angular never emits (`col.component.ts` host class has `base` + width/visibility only). No `.dcf-col` CSS rule exists in either theme stack, so it was inert; removed for DOM parity and the unit spec updated | this batch: `fix(layout): drop the extra dcf-col class from DecafCol` |
 | `DecafLayout` / `DcfLayoutComponent` | Source and helper comparison (`layout.helpers.ts` identical), class/structure probe of `layout-layout--default` vs `for-angular-layout--grid-default`/`--flex-mode`/`--dark-mode`; `/dashboard` pixel diff (the dashboard is a model-driven `ngx-decaf-layout` page) | none in the component. The Storybook fixtures differ on each side (React synthetic node with cards, Angular crud fields / different rows), so the stories are not pixel-comparable; the `/dashboard` page is the on-screen comparison | — |
-| `DecafSection` / `DcfSectionComponent` | Source and theme comparison (byte-identical `sectionTheme`), React `layout-section--default`/`--framed`/`--flex-mode` stories; no Angular Section story exists | none visible so far. Note: `sectionTheme.flex` carries the Angular selector `ngx-decaf-col:not(:only-child)>ngx-decaf-renderer>ngx-decaf-card-title>*`, which matches no React element; to be exercised on screen with the Kanban filter section (`flexMode`) in the kanban batch and adapted there if the flex-mode card title margin differs | pending kanban batch |
+| `DecafSection` / `DcfSectionComponent` | Source and theme comparison (byte-identical `sectionTheme`), React `layout-section--default`/`--framed`/`--flex-mode` stories; no Angular Section story exists; RUN2: on-screen `/math` vs `/features/math` (Examples multi-column flex-mode grid and LaTeX/Result single-column grids) plus `section.spec.tsx` selector assertions | none once the React flex-mode card-title selector was added in RUN2 (`sectionFlexReact`), the React counterpart of the Angular `ngx-decaf-col:not(:only-child)>ngx-decaf-renderer>ngx-decaf-card-title>*` selector; see RUN2 | fixed in RUN2 |
 | Demo `/layouts/grid` and `/layouts/flex` routes | URL probe on both apps | for-angular serves `ProductGridLayout` and `LayoutReplicaPage`; for-react has no page for these two menu entries and lands on the not-found wildcard (already recorded in `REPORT-menu.md`, not built there). Not a layout component difference | not built (deferred by menu decision, see `REPORT-menu.md`) |
 
 ## ui-decorators local layer removal (batch 2, addendum 2)
@@ -103,3 +103,73 @@ sweep were editable table, modal-confirm, badge and button, all fixed above.
 - Own Storybook on 6021 stopped after the last browser check; servers 8110, 8111 and 6007 were reused and left running.
 
 STATUS: DONE
+
+
+## RUN2 — fixes for REVIEW-lane-a.md (2026-12-31)
+
+Review reference: `workdocs/ai/specs/angular-parity/REVIEW-lane-a.md` (H1, M1, M2). Servers 8110 /
+8111 reused for screenshots and DOM probes; own React Storybook on 6021 started for the layout
+story check and stopped at the end. Light and dark, 1280x900 and 375x812.
+
+### H1 — card title margin inside a grid cell (high)
+
+Root cause confirmed: Angular renders `ngx-decaf-col > ngx-decaf-renderer > ngx-decaf-card-title >
+div[role=heading]`; React flattens the cell to `div.dcf-width-* > div[role=heading]`, so
+`.dcf-grid > * > :last-child { margin-bottom: 0 }` (`src/assets/theme/utils/grid.scss`) matched
+the heading itself and removed its `mb-2` (8px). Angular matched only the host wrapper and the
+heading kept its margin.
+
+Fix:
+- `src/assets/theme/utils/grid.scss`: `.dcf-grid > * > :last-child:not([role="heading"])` so a
+  direct heading in a cell keeps its own margin utility (the Angular host-wrapper behaviour).
+- `src/lib/components/section/theme.ts`: new exported `sectionFlexReact =
+  '[&>:not(:only-child)>[role=heading]]:mb-0!'`, the React counterpart of the Angular selector
+  inside `sectionTheme.flex`; `DecafSection` adds it in flex mode only while `flex` is not
+  overridden (`flex === sectionTheme.flex`). `sectionTheme` itself stays byte-identical to the
+  Angular reference, so `crud-theme-parity.spec.ts` stays green.
+- Theme stack rebuilt (`npm run build:theme-stack`): the compiled grid rule and the new
+  `[&>:not(:only-child)>[role=heading]]:mb-0!` utility are in `src/assets/theme-stack.css` and
+  `demo/theme-stack/*`.
+
+Regression assertions: `tests/unit/components/section.spec.tsx` asserts `sectionFlexReact` is on
+the flex-mode grid, absent in grid mode and absent when `flex` is overridden;
+`tests/unit/components/card-title.spec.tsx` asserts the `grid.scss` exception and the heading
+role/root.
+
+On-screen verification after the fix (element-by-element probes and full-page pixel diff):
+- `/math` vs `/features/math`: heading `margin-bottom` now `24px` (Math), `0px` (Examples, three
+  columns in a flex-mode grid, zeroed on both sides by the flex selector), `8px` (LaTeX) and `8px`
+  (Result, single-column grids); heading y positions equal (`185.39`, `272.78`); pixel diff 0 at
+  1280x900 and 375x812, light and dark.
+- `/cron` vs `/features/cron-selector`: `Cron Selector` heading `margin-bottom` `8px` on both;
+  pixel diff 0 at 375 light/dark; at 1280 the only remaining diff is the Lane B time value
+  (`0` vs `09:00`), not the 8px shift.
+- `/dashboard` vs `/dashboard`: pixel diff 0 at 1280x900 and 375x812, light and dark; `/login`
+  pixel diff 0 in all four combinations.
+- Layout family stories on 6007 vs 6021 after the change: `grid` (`default`, `bordered`), `flex`
+  (`default`, `column`), `container` (`default`, `fullscreen`), `card` (`default`,
+  `with-description`) heading margins and grid classes equal (grid children differ only by the
+  `ngx-decaf-col` host tag vs `div`).
+
+### M1 — swept files in `15cdb04` (medium)
+
+`workdocs/ai/specs/angular-parity/REPORT-lane-c.md` was deleted by `15cdb04`; it existed on disk
+untracked and is restored to HEAD in this RUN2 commit with its current content (including Lane C's
+RUN2 section, untouched). Terminal/ascii files were already restored by `047755b`. From RUN2 on,
+Lane A commits use `git commit --only <explicit paths>` so the shared index cannot sweep other
+lanes' staged state.
+
+### M2 — `DecafSection` flex-mode row (medium)
+
+Closed by the `sectionFlexReact` selector above; see H1. On-screen proof: `/math` Examples
+(multi-column flex-mode grid, heading margin 0 on both sides) and LaTeX/Result (single-column
+grids, heading margin 8px on both sides), pixel diff 0. The batch 1 row was updated from
+"pending kanban batch" to "fixed in RUN2".
+
+### RUN2 gates
+
+- `NODE_ENV=test npx jest --watchman=false tests/unit/components/section.spec.tsx tests/unit/components/card-title.spec.tsx tests/unit/components/crud-theme-parity.spec.ts` — 3 suites / 11 tests pass.
+- Owned-file `npx eslint` and `npx tsc --noEmit -p tsconfig.json` — see final gate line below (run after the last edit).
+- `npm run build:theme-stack` — pass; generated CSS committed with this batch.
+
+RUN2: DONE

@@ -5604,6 +5604,9 @@
   .\[\&\>\*\]\:min-h-0 > * {
     min-height: 0px;
   }
+  .\[\&\>\:not\(\:only-child\)\>\[role\=heading\]\]\:mb-0\! > :not(:only-child) > [role=heading] {
+    margin-bottom: 0px !important;
+  }
   .\[\&\>\[class\*\=dcf-width-auto\]\]\:w-auto\! > [class*=dcf-width-auto] {
     width: auto !important;
   }
