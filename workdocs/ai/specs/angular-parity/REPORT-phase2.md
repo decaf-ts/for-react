@@ -429,3 +429,99 @@ No push, no install, no screenshots/skill folders committed; React Storybook 601
 stopped by this run; Angular servers 8110/6007 reused untouched.
 
 RUN5: DONE
+
+## RUN6
+
+### Phase 2 continued — remaining "differs" rows
+
+- **fieldset** (`2922c32`): read-branch loading now renders the Angular status block
+  (`role="status" aria-busy="true"`, translated label) with a three-line `DecafSkeleton`
+  (`aria-hidden="true"`), removing `IonSpinner`; ported `fieldset.component.scss` into new
+  `fieldset.css` (loading container, read-item box, read label width, accordion margin,
+  create/empty button spacing, content overflow/padding, list/item/card states, reorder and
+  not-unique rules); README and spec updated with the single exposed status assertion.
+- **file-upload** (`a1f9f9c`): read branch renders `DecafSkeleton` (`lines={2}`) instead of
+  `IonSkeletonText`; ported `file-upload.component.scss` into new `file-upload.css` (label,
+  empty state, select button margin, error fade and icon, drop-area sizes, dark palette rules);
+  README and spec updated.
+- **loading** (`357a5e7`): ported `loading.component.scss` into new `loading.css` (fixed host,
+  `.dcf-loading-hidden`, translucent light/dark wrapper with `backdrop-filter`, enter/leave
+  keyframes for backdrop and wrapper); replaced the Tailwind transition classes with the Angular
+  enter animation classes (`dcf-loading-backdrop-enter`, `dcf-loading-wrapper-enter`), removed the
+  wrapper Tailwind blur classes and updated README/spec. React still unmounts on close without a
+  leave hold (matches the Angular jsdom fallback; the leave classes are in the sheet and the
+  Angular binding contract is recorded in the README).
+- **progress** (`96ade13`): added the contract-only `refreshing` model input (`refreshing?:
+  boolean`) kept for for-angular parity; confirmed the reference template does not render it.
+  README line and a spec proving it leaves the output unchanged.
+- **badge** (`bdc47e8`): added the contract-only `handlers` and `events` registries written by
+  the rendering engine; the reference template does not render or invoke them. README line and
+  spec proving the output is unchanged.
+- **crud-form** (`35ea282`): added the missing `fieldOptions` input (map keyed by field name,
+  seeds/replaces the field-options store via a new `replace` method and keeps publishing the store
+  in `node.session.globals.fieldOptionsRegistry`); README and spec added. C6 review of
+  `crud-form.css` found the scoped adaptation of the mobile `ngx-decaf-button` host wrapper already
+  present; no declaration drift left.
+- **animation directive** (`ad0b338`, after C3 already present): ported `config.ts` verbatim
+  (presets, sizes, speeds, directions, guards, `animationClasses`, `animationChildClasses`) and
+  added `DecafAnimation` component cloning the single child as host, merging enter/leave classes
+  and child preset classes, preserving child `className`/`onAnimationEnd`/ref, and holding the
+  host with leave classes while `show` turns false until `animationend` (immediate removal when
+  the Web Animations API is unavailable, matching the reference fallback). Added README, stories
+  (Default, Presets, Sizes, Speeds, Directions, LeaveSpeed, Child, Fallback, DarkMode), 10-case
+  spec and barrel exports.
+- Verified rows that were already ported by earlier theme work (no code change needed): **icon
+  C5** (`icon.css` has host/button/svg/rtl rules), **crud-field C5** (`crud-field.css` matches
+  `.dcf-crud-field`), **imenu C4** (`imenu.css` and `shell.css` carry the adapted
+  `ion-split-pane > ion-menu.dcf-imenu` pane geometry, including the collapsed rail and no-hover
+  margin rules), **grid** (`layout.css` already has the `.dcf-grid > .dcf-grid-title > *` rule
+  with the documented no-padding-left decision from the Angular computed check).
+
+### "Equal" checks started — button and spinner sheets
+
+- **button** (`68a197d`): ported the applicable `button.component.scss` rule into new
+  `button.css` (`dcf-button { text-transform: capitalize }`); Angular host `display` and
+  expand/wrapper `div` rules are carried by the theme `expand` slot and the React DOM has no
+  wrapper `div`. README and spec updated.
+- **spinner** (`2c56104`): ported `spinner.component.scss` into new `spinner.css`
+  (`.dcf-spinner-svg` block and `.dcf-spinner-dot:nth-of-type(n)` 0/150/300 ms delays), added the
+  `dcf-spinner-svg` class on the rendered svg, README and sheet assertions in the spec.
+- **alert**: existing `alert.css` already ports the host `display: block` and enter/leave
+  keyframes; no change needed.
+- Other directives compared at source level: `grid` constants/helpers/interfaces, `overlay-panel`
+  helpers, `tooltip` config/component and `visible-when` config/component are already present;
+  `visible-when` currently accepts boolean/Promise rules (Angular also accepts Observables and
+  supplies the route snapshot through DI — recorded as a residual React difference, not changed
+  in this run).
+
+### Browser checks and stop point
+
+No browser comparison was run in Round 6 (no own Storybook server was started); the fieldset,
+file-upload, loading, button, spinner and animation visuals were not visually verified in light
+and dark this round. Stop point is the component/directive boundary after `DecafAnimation` and
+the button/spinner sheets. Remaining "equal" rows not yet reviewed: card, container, layout, col,
+flex, section, add-properties, crud-wizard, renderer, dropdown/item, page, list-item,
+table/editable-table/filter/pagination/searchbar/toast, form elements, checkbox/select,
+radio/multi-select, field error, header/shell/logo/toggles/not-found, modal-confirm; remaining
+directive source comparisons (`grid`, `overlay-panel`, `tooltip`, `visible-when`) and open
+questions 3-8 skipped; Phase 3 out.
+
+### Gates (RUN6 final)
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | exit 0 |
+| `npx tsc --noEmit -p tsconfig.json` | exit 0 |
+| `npx tsc --noEmit -p tsconfig.demo.json` | exit 0 |
+| `npm run test:all` | exit 0 — 340/340 suites, 3642/3642 tests |
+| `npm run build:prod` | exit 0 (generated CSS committed in `b3c2e14`) |
+| `npm run test:lib` | exit 0 — 15 esm, 14 cjs, 58 declared targets |
+| `npm run test:circular` | exit 0 |
+| `npm run check:theme-stack` | exit 0 |
+| `npm run check:theme-drift` | exit 0 |
+| `node scripts/build-theme-stack.mjs --check` | exit 0 |
+
+No push, no install, no screenshots/skill folders committed; no React Storybook was started in
+this run; Angular servers 8110/6007 reused untouched.
+
+RUN6: DONE
