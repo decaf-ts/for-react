@@ -129,7 +129,7 @@ export function DecafHeader({
   return (
     <header
       id={uid || undefined}
-      className={`${resolvedTheme.header} ngx-decaf-header ${className}`.trim()}
+      className={`${resolvedTheme.header} ${className}`.trim()}
     >
       {showMenuButton ? (
         <DecafButton

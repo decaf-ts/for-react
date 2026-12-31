@@ -2,7 +2,7 @@ import { minlength, model, Model, password, required } from "@decaf-ts/decorator
 import type { ModelArg } from "@decaf-ts/decorator-validation";
 import { uielement, uimodel } from "@decaf-ts/ui-decorators";
 
-@uimodel("ngx-decaf-crud-form")
+@uimodel("ngx-decaf-crud-form", { buttons: { clear: false } })
 @model()
 export class LoginForm extends Model {
   @required()

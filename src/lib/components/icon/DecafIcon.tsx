@@ -39,7 +39,7 @@ export interface DecafIconProps {
   fill?: ElementFill;
   /** @description Corner shape of the fill container; only meaningful together with `fill`. */
   shape?: IconShape;
-  /** @description `small` (18), `large` (32), a pixel value or numeric string; default 24. */
+  /** @description `small` (18), `large` (32), a pixel value, a numeric string or a CSS length such as `1em`; default 24. */
   size?: IconSize;
   /** @description Stroke width for outline icons; default `1.5`. */
   stroke?: number;
@@ -59,20 +59,21 @@ export interface DecafIconProps {
 
 /**
  * @description Resolves the SVG size from the `size` prop.
- * @summary Maps `small` to 18 and `large` to 32, passes numbers and numeric strings through,
- * and defaults to 24 for anything else, including an unparsable string.
+ * @summary Maps `small` to 18 and `large` to 32, passes numbers and numeric strings through as
+ * numbers, forwards a non-numeric CSS length string (for example `1em`) unchanged so the icon
+ * follows the font size, and defaults to 24 for an empty value.
  * @param {IconSize | undefined} size - Requested icon size.
- * @return {number} The SVG width and height value in pixels.
+ * @return {number | string} The SVG width and height value in pixels or the raw CSS length.
  * @function resolveSvgSize
  * @memberOf module:for-react
  */
-function resolveSvgSize(size: IconSize | undefined): number {
+function resolveSvgSize(size: IconSize | undefined): number | string {
   if (typeof size === "number") return size;
   if (size === "small") return 18;
   if (size === "large") return 32;
   if (typeof size === "string" && `${size}`.trim() !== "") {
     const parsed = Number(size);
-    return Number.isNaN(parsed) ? 24 : parsed;
+    return Number.isNaN(parsed) ? size : parsed;
   }
   return 24;
 }
@@ -175,7 +176,7 @@ export function DecafIcon({
 
   if (button) {
     const classes = [
-      "inline-flex items-center justify-center",
+      "dcf-icon-root inline-flex items-center justify-center",
       className,
       buttonClasses,
       flipRtl ? "flip-rtl" : "",
@@ -196,7 +197,7 @@ export function DecafIcon({
   }
 
   const classes = [
-    "inline-flex items-center justify-center",
+    "dcf-icon-root inline-flex items-center justify-center",
     className,
     fillClasses,
     flipRtl ? "flip-rtl" : "",

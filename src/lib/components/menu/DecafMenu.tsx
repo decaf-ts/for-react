@@ -239,7 +239,7 @@ export function useDecafMenuController(
   const menuIdValue = menuId || instanceId;
 
   const resolvedTheme = mergeTheme<IMenuTheme>(menuTheme, theme);
-  const elementClass = `ngx-decaf-menu ${className}`.trim();
+  const elementClass = `dcf-menu ${className}`.trim();
   const panelClasses = `${resolvedTheme.panel} ${elementClass}`.trim();
 
   const [collapsedState, setCollapsedState] = useState<boolean>(

@@ -9,10 +9,6 @@ import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DecafFlex } from "./DecafFlex.js";
 import { DecafCol } from "../col/DecafCol.js";
-import "../flex.css";
-import "../grid.css";
-import "../width.css";
-import "../visibility.css";
 
 const meta = {
   title: "Layout/Flex",

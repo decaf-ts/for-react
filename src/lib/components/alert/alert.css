@@ -4,6 +4,11 @@
  * `.dcf-alert-leave` while closing, then unmounts on `animationend` or the 200 ms
  * fallback. Reduced-motion visitors get no animation.
  */
+/* Host `display: block` of the for-angular `alert.component.scss`. */
+.dcf-alert {
+  display: block;
+}
+
 @keyframes dcf-alert-in {
   from {
     opacity: 0;

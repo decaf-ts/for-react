@@ -331,7 +331,7 @@ describe("agent removal guard", () => {
     const main = read("demo/main.tsx");
     expect(main).not.toContain("src/agent/agent.css");
     expect(main).not.toContain("../src/charts/charts.css");
-    expect(main).toContain("./tailwind.css");
+    expect(main).toContain("../src/assets/theme-stack.css");
 
     const styles = read("demo/styles.css");
     expect(styles).not.toContain(".agent-demo");

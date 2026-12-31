@@ -79,15 +79,15 @@ describe("layout width resolvers (upstream contract)", () => {
 
 describe("layout width classes (width.css)", () => {
   const css = fs.readFileSync(
-    path.join(process.cwd(), "src/lib/components/layout/width.css"),
+    path.join(process.cwd(), "src/assets/theme/utils/width.scss"),
     "utf-8"
   );
   const media = css.split(/^(?=@media )/m);
   const blocks = [
-    ["@s", "480px"],
-    ["@m", "640px"],
-    ["@l", "992px"],
-    ["@xl", "1024px"],
+    ["@s", "$dcf-width-xs"],
+    ["@m", "$dcf-width-sm"],
+    ["@l", "$dcf-width-lg"],
+    ["@xl", "$dcf-width-xl"],
   ].map(([suffix, width]) => ({
     suffix,
     css: media.filter((chunk) => chunk.startsWith(`@media (min-width: ${width})`)).join(""),
@@ -111,7 +111,7 @@ describe("layout width classes (width.css)", () => {
 
   it("sizes every fraction up to six columns in width.css breakpoint blocks", () => {
     expect(css).not.toMatch(/:root\s*\{/);
-    expect(css).not.toContain("$dcf-");
+    expect(css).not.toMatch(/--dcf-color|--dcf-palette/);
     for (const fraction of fractions) {
       const [col, columns] = fraction.split("-").map(Number);
       const expected = (col / columns) * 100;

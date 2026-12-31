@@ -15,6 +15,7 @@
 
 .dcf-grid > .dcf-grid-title > * {
   padding: unset;
+  padding-left: var(--dcf-padding-small, 0.5rem);
   margin: unset;
   font-size: var(--text-base) !important;
   font-weight: 600;

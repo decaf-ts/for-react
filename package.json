@@ -207,7 +207,7 @@
     "build": "vite build",
     "build:demo": "vite build",
     "preview": "vite preview",
-    "build:prod": "npx build-scripts --prod --buildMode build && node scripts/fix-declaration-specifiers.mjs && node scripts/copy-json-assets.mjs && node scripts/build-lib-css.mjs && node scripts/bundle-styles.mjs && node scripts/patch-barcode-exports.mjs",
+    "build:prod": "npx build-scripts --prod --buildMode build && node scripts/fix-declaration-specifiers.mjs && node scripts/copy-json-assets.mjs && node scripts/build-lib-css.mjs && node scripts/build-theme-stack.mjs && node scripts/bundle-styles.mjs && node scripts/patch-barcode-exports.mjs",
     "build:icons": "node scripts/build-icons-sprites.mjs",
     "build:lib-css": "node scripts/build-lib-css.mjs",
     "sync:theme-stack": "node scripts/sync-theme-stack.mjs",

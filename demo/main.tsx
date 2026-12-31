@@ -1,14 +1,10 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import "./theme-stack/main.css";
-import "./tailwind.css";
-import "./theme-stack/app.css";
-import "./theme-stack/variables.css";
-import "../src/assets/theme/overrides/ionic.css";
-import "./theme-stack/apexcharts.css";
+import "../src/assets/theme-stack.css";
 import "./styles.css";
 import {
   I18nLoader,
+  provideDecafDarkMode,
   registerDefaultComponents,
   RgxI18nProvider,
   setupDecafIonic,
@@ -18,6 +14,7 @@ import { App } from "./App";
 
 setupDecafIonic();
 registerDefaultComponents();
+provideDecafDarkMode();
 
 const rootElement = document.getElementById("root");
 if (!rootElement) throw new Error("Root element #root not found");

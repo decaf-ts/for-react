@@ -205,7 +205,7 @@ export function DecafShell({
     (snapshot.operation === OperationKeys.READ && !snapshot.modelId);
 
   const splitPaneClasses = [
-    "ngx-decaf-shell",
+    "dcf-shell-pane",
     snapshot.collapsed ? "dcf-collapsed" : "",
     snapshot.fixed ? "dcf-fixed" : "",
     inset ? "dcf-shell-inset" : "",

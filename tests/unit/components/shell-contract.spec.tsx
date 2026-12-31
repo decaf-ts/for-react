@@ -416,7 +416,7 @@ describe("R15 route shell contract", () => {
         "dcf-header",
         "dcf-shell",
         "dcf-imenu",
-        "ngx-decaf-menu",
+        "dcf-menu",
         'aria-label="404"',
       ]) {
         expect([marker, markup.includes(marker)]).toEqual([marker, true]);

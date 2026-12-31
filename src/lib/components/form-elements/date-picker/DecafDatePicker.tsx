@@ -433,7 +433,7 @@ export function DecafDatePicker(
 
   if (isReadonlyBranch) {
     return (
-      <div className={resolvedTheme.readonlyGroup}>
+      <div className={`${resolvedTheme.readonlyGroup} dcf-date-picker-component`.trim()}>
         {label ? (
           <DecafLabel
             for={field.inputId}
@@ -448,9 +448,11 @@ export function DecafDatePicker(
     );
   }
 
-  const groupClass = field.resolvedFormGroup
-    ? resolvedTheme.group.form
-    : resolvedTheme.group.standalone;
+  const groupClass = `${
+    field.resolvedFormGroup
+      ? resolvedTheme.group.form
+      : resolvedTheme.group.standalone
+  } dcf-date-picker-component`.trim();
   const inputClass = [
     field.elementClass,
     resolvedTheme.control,

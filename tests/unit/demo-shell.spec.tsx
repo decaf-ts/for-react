@@ -180,6 +180,23 @@ describe("demo shell", () => {
       label: "menu.gantt",
       icon: "ti-chart-bar",
     });
+    expect(routeByPath("steps-form").menu).toEqual({
+      label: "menu.steps_form",
+      icon: "ti-list-numbers",
+    });
+    expect(routeByPath("fieldset").menu).toEqual({
+      label: "menu.fieldset",
+      icon: "ti-forms",
+    });
+    const sprite = read("src/assets/icons-sprites.svg");
+    for (const route of routes) {
+      const icon = route.menu?.icon as string | undefined;
+      if (!icon || !icon.startsWith("ti-")) continue;
+      expect([route.path, sprite.includes(`id="tabler-${icon.slice(3)}"`)]).toEqual([
+        route.path,
+        true,
+      ]);
+    }
     expect(routeByPath("login").data?.title).toBe("menu.login");
     expect(routeByPath("").element?.props).toEqual(
       expect.objectContaining({ replace: true, to: "/login" })
@@ -368,24 +385,17 @@ describe("demo shell", () => {
     );
   });
 
-  it("configures the Tailwind Vite plugin and the demo Tailwind entry", () => {
+  it("configures the Tailwind Vite plugin and loads the shared theme stack", () => {
     const viteConfig = read("vite.config.ts");
     expect(viteConfig).toContain('from "@tailwindcss/vite"');
     expect(viteConfig).toMatch(/plugins:\s*\[\s*tailwindcss\(\)/);
     expect(viteConfig).toContain("swc.vite(");
-    expect(read("demo/tailwind.css")).toBe(
-      '@import "../src/tailwind.css";\n@source "./**/*.{ts,tsx}";\n'
-    );
     const main = read("demo/main.tsx");
     for (const required of [
-      './theme-stack/main.css',
-      './tailwind.css',
-      './theme-stack/app.css',
-      './theme-stack/variables.css',
-      '../src/assets/theme/overrides/ionic.css',
-      './theme-stack/apexcharts.css',
+      '../src/assets/theme-stack.css',
       './styles.css',
       'setupDecafIonic',
+      'provideDecafDarkMode',
       'registerDefaultComponents',
       'RgxI18nProvider',
       'TranslationGate',
@@ -396,22 +406,16 @@ describe("demo shell", () => {
       '@ionic/react/css/core.css',
       '@ionic/react/css/normalize.css',
       '@ionic/react/css/typography.css',
+      './tailwind.css',
+      './theme-stack/main.css',
+      '../src/assets/theme/overrides/ionic.css',
     ]) {
       expect([droppedIonic, main.includes(droppedIonic)]).toEqual([
         droppedIonic,
         false,
       ]);
     }
-    expect(main.indexOf("./theme-stack/main.css")).toBeLessThan(
-      main.indexOf("./tailwind.css")
-    );
-    expect(main.indexOf("./tailwind.css")).toBeLessThan(
-      main.indexOf("./theme-stack/app.css")
-    );
-    expect(main.indexOf("./theme-stack/app.css")).toBeLessThan(
-      main.indexOf("../src/assets/theme/overrides/ionic.css")
-    );
-    expect(main.indexOf("../src/assets/theme/overrides/ionic.css")).toBeLessThan(
+    expect(main.indexOf("../src/assets/theme-stack.css")).toBeLessThan(
       main.indexOf("./styles.css")
     );
     expect(main.includes("./theme.css")).toBe(false);
@@ -490,40 +494,37 @@ describe("demo shell", () => {
     expect(pt["dashboard-builder"].title).toBeTruthy();
   });
 
-  it("imports Tailwind before Ionic so utilities beat preflight", () => {
-    const main = read("demo/main.tsx");
-    expect(main.indexOf("./theme-stack/main.css")).toBeLessThan(
-      main.indexOf("./tailwind.css")
-    );
-    expect(main.indexOf("./tailwind.css")).toBeLessThan(
-      main.indexOf("./theme-stack/app.css")
-    );
-    expect(main.indexOf("./theme-stack/app.css")).toBeLessThan(
-      main.indexOf("./theme-stack/variables.css")
-    );
-    expect(main.indexOf("./theme-stack/variables.css")).toBeLessThan(
-      main.indexOf("../src/assets/theme/overrides/ionic.css")
-    );
-    expect(main.indexOf("../src/assets/theme/overrides/ionic.css")).toBeLessThan(
-      main.indexOf("./theme-stack/apexcharts.css")
-    );
-    expect(main.indexOf("./theme-stack/apexcharts.css")).toBeLessThan(
-      main.indexOf("./styles.css")
-    );
-  });
-
-  it("imports the menu sheet and drops the outlet scroll workaround", () => {
+  it("orders the single compiled stack like the reference angular.json styles", () => {
+    const stack = read("src/assets/theme-stack.css");
+    const order = [
+      "demo/theme-stack/main.css",
+      "demo/theme-stack/tailwind.css",
+      "demo/theme-stack/app.css",
+      "demo/theme-stack/variables.css",
+      "demo/theme-stack/ionic.css",
+      "demo/theme-stack/apexcharts.css",
+      "demo/theme-stack/react.css",
+      "src/lib/components/imenu/imenu.css",
+    ];
+    let previous = -1;
+    for (const marker of order) {
+      const index = stack.indexOf(`/* ${marker} */`);
+      expect([marker, index]).toEqual([marker, expect.any(Number)]);
+      expect([marker, index > previous]).toEqual([marker, true]);
+      previous = index;
+    }
     const styles = read("demo/styles.css");
     for (const sheet of [
       "../src/lib/components/imenu/imenu.css",
       "../src/lib/components/menu/menu.css",
       "../src/lib/components/structure/shell/shell.css",
     ]) {
-      expect([sheet, styles.includes(`@import "${sheet}"`)]).toEqual([
-        sheet,
-        true,
-      ]);
+      expect(styles.includes(`@import "${sheet}"`)).toBe(false);
+      expect(stack).toContain(`/* ${sheet.slice(3)} */`);
     }
+    expect(styles).toContain(
+      '@import "../src/math/components/math-input/math-input.css";'
+    );
     expect(styles).not.toContain(".dcf-shell-content ion-router-outlet");
     expect(styles).not.toContain(".dcf-shell.menu-content");
   });

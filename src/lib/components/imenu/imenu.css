@@ -105,7 +105,7 @@ ion-menu.dcf-collapsed .dcf-menu-header {
  * React/DOM geometry parity with the for-angular Ionic overrides
  * (src/assets/theme/overrides/ionic.scss, ngx-decaf-imenu block). The Angular selectors key on
  * the `ngx-decaf-imenu` host element, which React does not render: in the React shell the
- * `ion-menu.dcf-imenu` is a direct child of `ion-split-pane.ngx-decaf-shell`. Without these
+ * `ion-menu.dcf-imenu` is a direct child of `ion-split-pane.dcf-shell-pane`. Without these
  * rules Ionic's shadow defaults win (28% width, 304px mobile drawer, label shown in the rail).
  */
 @media (min-width: 1200px) {

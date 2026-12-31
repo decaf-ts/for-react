@@ -117,7 +117,7 @@ export function DecafTextArea(props: DecafTextAreaProps): React.ReactElement {
   if (isReadonlyBranch) {
     return (
       <div
-        className={[resolvedTheme.readonlyGroup, darkClass]
+        className={[resolvedTheme.readonlyGroup, "dcf-text-area-component", darkClass]
           .filter(Boolean)
           .join(" ")
           .trim()}
@@ -145,9 +145,11 @@ export function DecafTextArea(props: DecafTextAreaProps): React.ReactElement {
     hasControl: Boolean(formControl),
     hasHelper: Boolean(hint || helperText),
   });
-  const groupClass = field.resolvedFormGroup
-    ? resolvedTheme.group.form
-    : resolvedTheme.group.standalone;
+  const groupClass = `${
+    field.resolvedFormGroup
+      ? resolvedTheme.group.form
+      : resolvedTheme.group.standalone
+  } dcf-text-area-component`.trim();
   const displayValue =
     currentValue === null || currentValue === undefined
       ? ""

@@ -1,0 +1,9 @@
+/*
+ * Host rule ported from the for-angular `crud-field.component.scss`: the field adapter fills its
+ * column and keeps the 2px horizontal inset around the wrapped control.
+ */
+.dcf-crud-field {
+  width: 100%;
+  display: block;
+  padding: 0px 2px;
+}

@@ -175,7 +175,7 @@ export function DecafEmptyState({
     onButton?.();
   };
 
-  const cardClassName = `${className} text-center`.trim();
+  const cardClassName = `${className} dcf-empty-state text-center`.trim();
 
   return (
     <>

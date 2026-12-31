@@ -9,4 +9,5 @@
 @source "./**/*.{html,ts,tsx}";
 @source "../src/**/*.{html,ts,tsx}";
 @source "../demo/**/*.{ts,tsx}";
+@source "../.storybook/**/*.{ts,tsx}";
 @source ".";

@@ -164,7 +164,9 @@ describe("R33 documentation consistency", () => {
   });
 
   it("archives the finished specs under history leaving the program folder", () => {
-    const features = readdirSync(join(root, "workdocs/ai/specs/features"));
+    const features = readdirSync(join(root, "workdocs/ai/specs/features")).filter(
+      (name) => !name.startsWith(".")
+    );
     const history = readdirSync(join(root, "workdocs/ai/specs/.history"));
 
     expect(features).toContain("for-react-new-pattern-program");
@@ -172,6 +174,7 @@ describe("R33 documentation consistency", () => {
       "for-react-new-pattern-program",
       "demo-and-release-close",
       "demo-parity",
+      "angular-parity",
     ];
     expect(features.every((name) => allowedFeatures.includes(name))).toBe(true);
 

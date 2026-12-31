@@ -56,24 +56,31 @@ describe("tailwind foundation", () => {
     const appEntry = read("src/tailwind.css");
 
     for (const entry of [libEntry, appEntry]) {
-      expect(entry).toContain('@import "tailwindcss";');
+      expect(entry).toContain('@import "tailwindcss"');
       expect(entry).toMatch(/@import "\.\/tailwind\.theme\.css"/);
       expect(entry).toContain(
         "@custom-variant dark (&:where(.dcf-palette-dark, .dcf-palette-dark *));"
       );
-      for (const excluded of [
-        "../**/*.stories.*",
-        "../tests",
-        "../demo",
-        "../workdocs",
-        "../scripts",
-      ]) {
-        expect(entry).toContain(`@source not "${excluded}";`);
-      }
     }
 
+    // The shipped utilities entry disables automatic project scanning and lists its sources.
+    expect(libEntry).toContain('@import "tailwindcss" source(none);');
+    expect(libEntry).toContain('@source "./**/*.{ts,tsx}";');
     expect(libEntry).toContain('@source "./lib/**/*.{ts,tsx}";');
-    expect(appEntry).toContain('@source "../src/**/*.{ts,tsx}";');
+    for (const excluded of [
+      "../**/*.stories.*",
+      "../tests",
+      "../demo",
+      "../workdocs",
+      "../scripts",
+    ]) {
+      expect(libEntry).toContain(`@source not "${excluded}";`);
+    }
+    // The mirrored app entry carries the adapted globs; the build injects `source(none)` when
+    // compiling the shared stack so repository docs never leak class candidates.
+    expect(appEntry).toContain('@source "../src/**/*.{html,ts,tsx}";');
+    expect(appEntry).toContain('@source "../demo/**/*.{ts,tsx}";');
+    expect(read("scripts/build-theme-stack.mjs")).toContain("source(none)");
   });
 
   it("compiles the dark variant to the palette class and never to prefers-color-scheme", () => {

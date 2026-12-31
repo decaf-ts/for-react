@@ -250,7 +250,7 @@ export function DecafRange(props: DecafRangeProps): React.ReactElement {
   };
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-1 dcf-range-component">
       {label ? (
         <label htmlFor={field.inputId} className={resolvedTheme.label}>
           {translate(label)}

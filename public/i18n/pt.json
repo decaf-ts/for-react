@@ -589,7 +589,8 @@
       "placeholder": "Introduza a sua palavra-passe"
     },
     "submit": "Entrar",
-    "success": "Sessão iniciada com sucesso"
+    "success": "Sessão iniciada com sucesso",
+    "invalid": "Nome de utilizador ou palavra-passe inválidos."
   },
   "dashboard-builder": {
     "title": "Construtor de Dashboard",

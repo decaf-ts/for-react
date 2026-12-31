@@ -1,46 +1,11 @@
-import React, { useState } from "react";
-import { DecafCard } from "../../src/lib";
+import React, { useMemo, useState } from "react";
+import { OperationKeys } from "@decaf-ts/db-decorators";
+import { DecafCard, DecafRenderer } from "../../src/lib";
 import { CardTitle } from "../components/CardTitle";
-import { DemoForm, DemoFormField } from "../components/DemoForm";
-import "../models/DemoModel";
-
-const fields: DemoFormField[] = [
-  { name: "id", label: "demo.id.label", type: "number", required: true },
-  { name: "name", label: "demo.name.label", required: true },
-  {
-    name: "gender",
-    label: "demo.gender.label",
-    type: "select",
-    required: true,
-    options: [
-      { text: "male", value: "male" },
-      { text: "female", value: "female" },
-    ],
-  },
-  {
-    name: "contact",
-    label: "demo.contact.label",
-    type: "select",
-    required: true,
-    options: [
-      { text: "morning", value: "morning" },
-      { text: "afternoon", value: "afternoon" },
-      { text: "evening", value: "evening" },
-      { text: "all", value: "all" },
-    ],
-  },
-  { name: "birthdate", label: "demo.birthdate.label", type: "date" },
-  { name: "email", label: "demo.email.label", type: "email" },
-  { name: "website", label: "demo.website.label", type: "url" },
-  {
-    name: "password",
-    label: "demo.password.label",
-    type: "password",
-  },
-  { name: "agree", label: "demo.agree.label", type: "checkbox" },
-];
+import { DemoModel } from "../models/DemoModel";
 
 export function CrudPage() {
+  const model = useMemo(() => new DemoModel(), []);
   const [submitted, setSubmitted] = useState<Record<string, unknown> | null>(
     null
   );
@@ -51,17 +16,16 @@ export function CrudPage() {
       <h2 id="crud-title" className="app-visually-hidden">
         CRUD form
       </h2>
-      <DemoForm
-          id="demo-crud-form"
-          fields={fields}
-          initialValues={{
-            id: 1,
-            name: "Demerson Carvalho",
-            gender: "male",
-          }}
-          submitLabel="common.submit"
-          onSubmit={(data) => setSubmitted(data)}
-        />
+      <DecafRenderer
+        model={model}
+        operation={OperationKeys.CREATE}
+        handlers={{
+          submit: (event: unknown) => {
+            const data = (event as { data?: unknown })?.data;
+            setSubmitted((data ?? {}) as Record<string, unknown>);
+          },
+        }}
+      />
       {submitted ? (
         <DecafCard title="crud.submitted" boxShadow="none">
           <pre className="app-json">{JSON.stringify(submitted, null, 2)}</pre>

@@ -1,26 +1,5 @@
-@import "../src/lib/components/layout/layout.css";
-@import "../src/lib/components/container/container.css";
-@import "../src/lib/components/page/page.css";
-@import "../src/lib/components/structure/shell/shell.css";
-@import "../src/lib/components/structure/header/header.css";
-@import "../src/lib/components/imenu/imenu.css";
-@import "../src/lib/components/menu/menu.css";
-@import "../src/lib/components/alert/alert.css";
-@import "../src/lib/components/dashboard/dashboard.component.css";
-@import "../src/lib/components/filter/filter.css";
-@import "../src/lib/components/list/list.css";
-@import "../src/lib/components/modal/modal.css";
-@import "../src/lib/components/offcanvas/offcanvas.css";
-@import "../src/lib/components/pagination/pagination.css";
-@import "../src/lib/components/searchbar/searchbar.css";
-@import "../src/lib/components/table/table.css";
-@import "../src/lib/components/crud-form/crud-form.css";
-@import "../src/lib/components/toast/toast.css";
-@import "../src/lib/components/form-elements/date-picker/date-picker.css";
-@import "../src/lib/components/form-elements/error-message/error-message.css";
-@import "../src/lib/components/form-elements/multi-input/multi-input.css";
-@import "../src/lib/components/form-elements/radio/radio.css";
-@import "../src/lib/components/form-elements/range/range.css";
+/* Component sheets ship in the shared theme stack (src/assets/theme-stack.css); only the math
+   entry sheet stays demo-local. */
 @import "../src/math/components/math-input/math-input.css";
 
 /*! @decaf-ts/for-react cron marker classes (utilities are compiled from src/cron):

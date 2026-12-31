@@ -946,7 +946,7 @@ export function DecafFolderInput(
 
   if (isReadonlyBranch) {
     return (
-      <div className={resolvedTheme.root} ref={rootRef}>
+      <div className={`${resolvedTheme.root} dcf-folder-input-component`.trim()} ref={rootRef}>
         <div className={resolvedTheme.readonlyGroup}>
           {label ? (
             <DecafLabel label={label} className={className} />
@@ -988,7 +988,7 @@ export function DecafFolderInput(
 
   return (
     <div
-      className={resolvedTheme.root}
+      className={`${resolvedTheme.root} dcf-folder-input-component`.trim()}
       ref={rootRef}
       onKeyDown={handleKeydown}
     >

@@ -154,7 +154,7 @@ export function DecafPasswordField(
   if (isReadonlyBranch) {
     return (
       <div
-        className={[resolvedTheme.readonlyGroup, darkClass]
+        className={[resolvedTheme.readonlyGroup, "dcf-password-field-component", darkClass]
           .filter(Boolean)
           .join(" ")
           .trim()}
@@ -190,9 +190,11 @@ export function DecafPasswordField(
     hasControl: Boolean(formControl),
     hasHelper: Boolean(hint || helperText),
   });
-  const groupClass = field.resolvedFormGroup
-    ? resolvedTheme.group.form
-    : resolvedTheme.group.standalone;
+  const groupClass = `${
+    field.resolvedFormGroup
+      ? resolvedTheme.group.form
+      : resolvedTheme.group.standalone
+  } dcf-password-field-component`.trim();
   const displayValue =
     currentValue === null || currentValue === undefined
       ? ""

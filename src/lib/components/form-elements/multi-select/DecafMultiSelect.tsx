@@ -252,7 +252,7 @@ export function DecafMultiSelect(
 
   if (isReadonlyBranch) {
     return (
-      <div className={resolvedTheme.readonlyGroup}>
+      <div className={`${resolvedTheme.readonlyGroup} dcf-multi-select-component`.trim()}>
         {label ? (
           <DecafLabel
             for={field.inputId}
@@ -338,7 +338,7 @@ export function DecafMultiSelect(
   };
 
   return (
-    <div className={resolvedTheme.row}>
+    <div className={`${resolvedTheme.row} dcf-multi-select-component`.trim()}>
       {label ? (
         <DecafLabel
           id={`${field.inputId}-label`}

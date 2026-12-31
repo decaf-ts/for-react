@@ -4,7 +4,7 @@
  * @summary The layout emits width fractions under the upstream contract (raw
  * `${col}-${colsLength}` in grid mode, row-weight fractions normalized `2-4`/`3-6` to `1-2` in
  * flex mode); the `dcf-width-*` utilities owning those fractions live in
- * `src/lib/components/layout/width.css`.
+ * `src/assets/theme/utils/width.scss`.
  */
 
 /**

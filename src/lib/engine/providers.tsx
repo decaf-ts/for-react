@@ -3,6 +3,11 @@ import { Adapter } from "@decaf-ts/core";
 import { Constructor } from "@decaf-ts/decoration";
 import type { Model } from "@decaf-ts/decorator-validation";
 import { getOnWindow, getWindowDocument, setOnWindow } from "../utils/helpers.js";
+import {
+  defaultMediaService,
+  RgxMediaService,
+  type WindowColorScheme,
+} from "../services/RgxMediaService.js";
 import { DB_ADAPTER_PROVIDER } from "../for-react-common.js";
 import { ReactEngineKeys } from "./constants.js";
 import type { DecafRepositoryAdapter, KeyValue } from "./types.js";
@@ -122,15 +127,19 @@ export function getTransactionHandlerClass():
 }
 
 /**
- * @description Enables the dark-mode styling hook on the host document.
- * @summary Adds the `has-dark-mode` class to the document element when a
- * document is available.
+ * @description Enables dark mode and initializes the active color scheme at application boot.
+ * @summary Mirrors the for-angular `provideDecafDarkMode`: marks dark mode as opted in, adds the
+ * `has-dark-mode` class to the document element when a document is available, and hydrates the
+ * shared {@link defaultMediaService} from storage, the explicit default or the OS preference.
+ * @param {WindowColorScheme} [defaultScheme] - Optional fallback scheme when no stored preference exists.
  * @returns {void}
  * @memberOf module:for-react
  */
-export function provideDecafDarkMode(): void {
+export function provideDecafDarkMode(defaultScheme?: WindowColorScheme): void {
+  RgxMediaService.allowDarkMode();
   const doc = getWindowDocument();
   doc?.documentElement?.classList?.add("has-dark-mode");
+  void defaultMediaService.initTheme(defaultScheme);
 }
 
 const RgxDbAdapterContext = createContext<{ flavour?: string }>({});

@@ -305,7 +305,7 @@ export function DecafMultiInput(
 
   if (isReadonlyBranch) {
     return (
-      <div className={resolvedTheme.readonlyGroup}>
+      <div className={`${resolvedTheme.readonlyGroup} dcf-multi-input-component`.trim()}>
         {label ? (
           <DecafLabel
             for={field.inputId}

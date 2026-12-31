@@ -297,7 +297,7 @@ describe("DecafShell", () => {
       "src/lib/components/structure/shell/DecafShell.tsx"
     );
     expect(/\bforwardRef\b/.test(componentSource)).toBe(false);
-    expect(componentSource).toContain("ngx-decaf-shell");
+    expect(componentSource).toContain("dcf-shell-pane");
 
     const menuService = new RgxMenuService();
     menuService.setRouteSnapshot({ data: { showMenu: false } });
@@ -334,7 +334,7 @@ describe("DecafShell", () => {
     expect(logo.querySelectorAll("img").length).toBeGreaterThanOrEqual(1);
 
     const header = container.querySelector(
-      "header.ngx-decaf-header"
+      "header.dcf-header"
     ) as HTMLElement;
     expect(header).toBeTruthy();
     expect(header.classList.contains("dcf-shell-header")).toBe(true);
@@ -540,7 +540,7 @@ describe("DecafShell", () => {
     const menuService = new RgxMenuService();
     const { container } = renderShell({}, { menuService });
     expect(container.querySelector("ion-menu")).toBeTruthy();
-    expect(container.querySelector(".ngx-decaf-header")).toBeTruthy();
+    expect(container.querySelector(".dcf-header")).toBeTruthy();
 
     act(() => {
       menuService.setRouteSnapshot({ data: { showMenu: false } });
@@ -549,7 +549,7 @@ describe("DecafShell", () => {
     const column = () =>
       container.querySelector(`#${SHELL_CONTENT_ID}`) as HTMLElement;
     expect(column().classList.contains("dcf-shell-full")).toBe(true);
-    expect(container.querySelector(".ngx-decaf-header")).toBeTruthy();
+    expect(container.querySelector(".dcf-header")).toBeTruthy();
 
     act(() => {
       menuService.setRouteSnapshot({
@@ -557,7 +557,7 @@ describe("DecafShell", () => {
       });
     });
     await waitFor(() => expect(container.querySelector("ion-menu")).toBeTruthy());
-    expect(container.querySelector(".ngx-decaf-header")).toBeNull();
+    expect(container.querySelector(".dcf-header")).toBeNull();
     expect(column().classList.contains("dcf-shell-full")).toBe(false);
   });
 
@@ -565,9 +565,9 @@ describe("DecafShell", () => {
     const menuService = new RgxMenuService();
     const { container } = renderShell({}, { menuService });
     const menuButton = () =>
-      container.querySelector(".ngx-decaf-header .dcf-header-menu-toggle");
+      container.querySelector(".dcf-header .dcf-header-menu-toggle");
     const backButton = () =>
-      container.querySelector(".ngx-decaf-header .dcf-header-back-button");
+      container.querySelector(".dcf-header .dcf-header-back-button");
     expect(menuButton()).toBeTruthy();
     expect(backButton()).toBeNull();
 

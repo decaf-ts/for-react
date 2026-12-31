@@ -152,7 +152,7 @@ describe("DecafHeader", () => {
       "src/lib/components/structure/header/DecafHeader.tsx"
     );
     expect(/\bforwardRef\b/.test(componentSource)).toBe(false);
-    expect(componentSource).toContain("ngx-decaf-header");
+    expect(componentSource).toContain("dcf-header");
 
     const { container, rerender } = renderHeader({
       title: "Page",
@@ -335,11 +335,11 @@ describe("DecafHeader", () => {
       uid: "header-root",
       showSearch: false,
     });
-    const root = container.querySelector("header.ngx-decaf-header") as HTMLElement;
+    const root = container.querySelector("header.dcf-header") as HTMLElement;
     expect(root).toBeTruthy();
     expect(root.id).toBe("header-root");
     expect(root.classList.contains("dcf-header")).toBe(true);
-    expect(root.classList.contains("ngx-decaf-header")).toBe(true);
+    expect(root.classList.contains("ngx-decaf-header")).toBe(false);
     expect(root.classList.contains("custom-header")).toBe(true);
   });
 });

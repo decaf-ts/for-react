@@ -7,7 +7,8 @@ the component internals.
 
 UIKit-style flex container: a single root element whose class list carries `dcf-flex` plus one
 `dcf-flex-*` modifier per configured input and an optional `dcf-grid-<gap>` class. The utility
-rules live in `src/lib/components/layout/flex.css` (ported from the for-angular
+rules live in the mirrored for-angular utilities under `src/assets/theme/utils/flex.scss`
+(compiled into the shared theme stack)
 `src/assets/theme/utils/flex.scss`).
 
 ## Consumer API
@@ -34,8 +35,8 @@ rules live in `src/lib/components/layout/flex.css` (ported from the for-angular
 ## Gotchas (do not regress)
 
 - Classes are the for-angular class contract byte for byte; only configured modifiers render.
-- `flex.css` never declares a `:root` palette; breakpoints are literals.
-- The story imports `flex.css` and the width utilities it renders; `scripts/bundle-styles.mjs`
+- `flex.scss` declares no palette of its own; breakpoints come from `variables.scss`.
+- The story uses the theme utility classes shipped in `src/assets/theme-stack.css`; `scripts/bundle-styles.mjs`
   concatenates every sheet into `lib/styles.css`.
 
 ## Testing

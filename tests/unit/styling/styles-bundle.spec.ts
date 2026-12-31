@@ -33,18 +33,15 @@ function writeFile(root: string, relativePath: string, contents: string): void {
   fs.writeFileSync(file, contents, "utf8");
 }
 
-function createWorkspace(options: { core?: boolean; ionic?: boolean } = {}) {
+function createWorkspace(options: { stack?: boolean } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dcf-styles-bundle-"));
   tempDirs.push(dir);
   fs.mkdirSync(path.join(dir, "lib"), { recursive: true });
-  if (options.core !== false) {
-    writeFile(dir, "src/assets/core.css", "/* core */\n.core-marker{}\n");
-  }
-  if (options.ionic !== false) {
+  if (options.stack !== false) {
     writeFile(
       dir,
-      "src/assets/theme/overrides/ionic.css",
-      "/* theme */\n.theme-marker{}\n"
+      "src/assets/theme-stack.css",
+      "/* stack */\n.core-marker{}\n.theme-marker{}\n.legacy-alpha{}\n.legacy-zeta{}\n"
     );
   }
   writeFile(dir, "src/assets/icons-sprites.svg", SPRITE_MARKUP);
@@ -95,7 +92,7 @@ describe("bundle-styles", () => {
     expect(fs.readFileSync(emitted, "utf8")).toBe(GRID_IMAGE_MARKUP);
   });
 
-  it("orders compiled core theme and legacy styles", () => {
+  it("writes the compiled theme stack as the root stylesheet", () => {
     const dir = createWorkspace();
     const result = runBundle(dir);
 
@@ -110,17 +107,13 @@ describe("bundle-styles", () => {
     expect(themeIndex).toBeGreaterThan(coreIndex);
     expect(alphaIndex).toBeGreaterThan(themeIndex);
     expect(zetaIndex).toBeGreaterThan(alphaIndex);
+    expect(styles).toContain("/* src/assets/theme-stack.css */");
   });
 
-  it("fails without the compiled inputs", () => {
-    const missingCore = createWorkspace({ core: false });
-    const coreResult = runBundle(missingCore);
-    expect(coreResult.status).toBe(1);
-    expect(fs.existsSync(path.join(missingCore, "lib/styles.css"))).toBe(false);
-
-    const missingTheme = createWorkspace({ ionic: false });
-    const themeResult = runBundle(missingTheme);
-    expect(themeResult.status).toBe(1);
-    expect(fs.existsSync(path.join(missingTheme, "lib/styles.css"))).toBe(false);
+  it("fails without the compiled theme stack", () => {
+    const missingStack = createWorkspace({ stack: false });
+    const stackResult = runBundle(missingStack);
+    expect(stackResult.status).toBe(1);
+    expect(fs.existsSync(path.join(missingStack, "lib/styles.css"))).toBe(false);
   });
 });

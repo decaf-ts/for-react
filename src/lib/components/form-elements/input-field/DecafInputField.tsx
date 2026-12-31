@@ -215,7 +215,7 @@ export function DecafInputField(props: DecafInputFieldProps): React.ReactElement
   if (isReadonlyBranch) {
     return (
       <div
-        className={[resolvedTheme.readonlyGroup, darkClass]
+        className={[resolvedTheme.readonlyGroup, "dcf-input-field-component", darkClass]
           .filter(Boolean)
           .join(" ")
           .trim()}
@@ -248,9 +248,11 @@ export function DecafInputField(props: DecafInputFieldProps): React.ReactElement
     controlClearable: resolvedTheme.controlClearable,
     darkClass,
   });
-  const groupClass = field.resolvedFormGroup
-    ? resolvedTheme.group.form
-    : resolvedTheme.group.standalone;
+  const groupClass = `${
+    field.resolvedFormGroup
+      ? resolvedTheme.group.form
+      : resolvedTheme.group.standalone
+  } dcf-input-field-component`.trim();
 
   const parseValue = (raw: string): unknown =>
     type === "number" ? (raw === "" ? null : +raw) : raw;

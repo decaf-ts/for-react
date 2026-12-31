@@ -97,16 +97,16 @@ describe("DecafFlex", () => {
 
   it("ships the ported flex utilities without a palette declaration", () => {
     const css = fs.readFileSync(
-      path.join(process.cwd(), "src/lib/components/layout/flex.css"),
+      path.join(process.cwd(), "src/assets/theme/utils/flex.scss"),
       "utf8"
     );
     expect(css).not.toMatch(/:root\s*\{/);
-    expect(css).not.toContain("$dcf-");
+    expect(css).not.toMatch(/--dcf-color|--dcf-palette/);
     expect(css).toContain(".dcf-flex {");
     expect(css).toContain(".dcf-flex-between");
     expect(css).toContain("justify-content: space-between");
     expect(css).toContain(".dcf-flex-middle");
-    expect(css).toContain("@media (min-width: 480px)");
-    expect(css).toContain("@media (min-width: 1536px)");
+    expect(css).toContain("@media (min-width: $dcf-width-xs)");
+    expect(css).toContain("@media (min-width: $dcf-width-2xl)");
   });
 });

@@ -2,30 +2,22 @@
 /**
  * @file Built stylesheet bundler.
  * @description Writes the published stylesheets after the package build. The
- * root `lib/styles.css` concatenates the compiled Tailwind core
- * (`src/assets/core.css`), the compiled Ionic overrides
- * (`src/assets/theme/overrides/ionic.css`) and the legacy `src/lib/**\/*.css`
- * component sheets sorted by path; the script also copies
+ * root `lib/styles.css` is the single compiled theme stack
+ * (`src/assets/theme-stack.css`: the ordered for-angular global layer,
+ * React-only overrides and every `src/lib/**\/*.css` component sheet) shared
+ * with the demo and Storybook; the script also copies
  * `src/assets/icons-sprites.svg` to `lib/assets/icons-sprites.svg` and
  * `src/assets/images/grid-image/` to `lib/assets/images/grid-image/`. Entry
  * bundles (`lib/<entry>/styles.css`) keep their legacy component sheets.
- * Exits 1 when the build directory, either compiled stylesheet or the icons
- * sprite is missing, without writing the affected output.
+ * Exits 1 when the build directory, the compiled stack or the icons sprite is
+ * missing, without writing the affected output.
  */
 import fs from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
 
-const COMPILED_CORE = path.join(root, "src", "assets", "core.css");
-const COMPILED_THEME = path.join(
-  root,
-  "src",
-  "assets",
-  "theme",
-  "overrides",
-  "ionic.css"
-);
+const COMPILED_STACK = path.join(root, "src", "assets", "theme-stack.css");
 const ICONS_SPRITE_SOURCE = path.join(root, "src", "assets", "icons-sprites.svg");
 const ICONS_SPRITE_OUTPUT = path.join(root, "lib", "assets", "icons-sprites.svg");
 const GRID_IMAGE_SOURCE = path.join(root, "src", "assets", "images", "grid-image");
@@ -65,35 +57,19 @@ function bundle(sourceRoot, outFile, header) {
 }
 
 function bundleRootStyles(outFile, header) {
-  const missing = [COMPILED_CORE, COMPILED_THEME].filter(
-    (file) => !fs.existsSync(file)
-  );
-  if (missing.length) {
+  if (!fs.existsSync(COMPILED_STACK)) {
     console.error(
-      `[bundle-styles] missing compiled stylesheet(s): ${missing
-        .map((file) => path.relative(root, file).split(path.sep).join("/"))
-        .join(", ")}; run build:lib-css first`
+      `[bundle-styles] missing compiled stylesheet: ${path.relative(root, COMPILED_STACK).split(path.sep).join("/")}; run build:theme-stack first`
     );
     process.exit(1);
   }
 
-  const legacyRoot = path.join(root, "src", "lib");
-  if (!fs.existsSync(legacyRoot)) {
-    console.error(`[bundle-styles] missing source directory: ${legacyRoot}`);
-    process.exit(1);
-  }
-  const legacy = walk(legacyRoot);
-  const parts = [
-    `/* ${header} (generated) */`,
-    filePart(COMPILED_CORE),
-    filePart(COMPILED_THEME),
-    ...legacy.map(filePart),
-  ];
+  const parts = [`/* ${header} (generated) */`, filePart(COMPILED_STACK)];
 
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, `${parts.join("\n")}\n`, "utf8");
   console.log(
-    `[bundle-styles] wrote ${path.relative(root, outFile)} from 2 compiled stylesheets and ${legacy.length} component stylesheets`
+    `[bundle-styles] wrote ${path.relative(root, outFile)} from the compiled theme stack`
   );
 }
 

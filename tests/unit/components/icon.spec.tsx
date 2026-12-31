@@ -101,7 +101,17 @@ describe("DecafIcon", () => {
     expect(svg.getAttribute("width")).toBe("36");
     expect(svg.getAttribute("height")).toBe("36");
 
+    rerender({ name: "home", size: "1em" });
+    expect(svg.getAttribute("width")).toBe("1em");
+    expect(svg.getAttribute("height")).toBe("1em");
+    expect(svg.style.width).toBe("1em");
+    expect(svg.style.height).toBe("1em");
+
     rerender({ name: "home", size: "huge" });
+    expect(svg.getAttribute("width")).toBe("huge");
+    expect(svg.getAttribute("height")).toBe("huge");
+
+    rerender({ name: "home", size: " " });
     expect(svg.getAttribute("width")).toBe("24");
     expect(svg.getAttribute("height")).toBe("24");
 

@@ -19,6 +19,20 @@
   max-height: calc(100vh - 200px);
 }
 
+/* confirm (non-alert): the close button sits over the dialog body, which carries its own
+   padding; the alert variant keeps the transparent header. */
+.dcf-modal-component.dcf-modal-confirm:not(.dcf-modal-alert) .dcf-modal-panel-header {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 10;
+  padding: 0;
+}
+
+.dcf-modal-component.dcf-modal-confirm:not(.dcf-modal-alert) .dcf-modal-panel-body {
+  padding: 0;
+}
+
 .dcf-modal-component.dcf-modal-select-interface .dcf-modal-panel {
   min-width: 300px;
   max-width: 500px;
@@ -64,4 +78,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* dcf-safe-parsed-image sizing restored from master (BUG-16-12-2026-01), adapted to the
+   de-Ionic markup: content mounts inside the `.dcf-modal-component` shell. */
+.dcf-modal-component .dcf-safe-parsed-image img {
+  width: 100%;
+  height: auto;
+  position: relative;
+  top: 1rem;
 }

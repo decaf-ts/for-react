@@ -67,6 +67,18 @@ ion-reorder-group {
   padding: 0.5rem 0;
 }
 
+/* Angular styles the pager buttons through the `ngx-decaf-button` host; React renders plain
+   pagination item divs, so the active state carries the same bold and underline. */
+.dcf-list-pager .dcf-pagination > * {
+  display: inline-flex;
+  min-width: var(--dcf-control-height);
+}
+
+.dcf-list-pager .dcf-pagination > .dcf-active {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 .dcf-list-pager .dcf-list-pager-ellipsis {
   color: var(--ion-color-medium);
   padding: 0 0.25rem;

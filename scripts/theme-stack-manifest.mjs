@@ -24,6 +24,7 @@ export const VERBATIM_PATHS = [
   "src/assets/theme/overrides/ionic.scss",
   "src/assets/theme/overrides/apexcharts.scss",
   "src/assets/theme/utils/a11y.scss",
+  "src/assets/theme/utils/animation.scss",
   "src/assets/theme/utils/builder-dashboard.scss",
   "src/assets/theme/utils/flex.scss",
   "src/assets/theme/utils/grid.scss",
@@ -46,7 +47,7 @@ export function adaptTailwindEntry(source) {
   const expected =
     '@source "./**/*.{html,ts}";\n@source "../src/**/*.{html,ts}";';
   const adapted =
-    '@source "./**/*.{html,ts,tsx}";\n@source "../src/**/*.{html,ts,tsx}";\n@source "../demo/**/*.{ts,tsx}";';
+    '@source "./**/*.{html,ts,tsx}";\n@source "../src/**/*.{html,ts,tsx}";\n@source "../demo/**/*.{ts,tsx}";\n@source "../.storybook/**/*.{ts,tsx}";';
   if (!source.includes(expected)) {
     throw new Error(
       "reference src/tailwind.css no longer matches the expected @source globs; update scripts/theme-stack-manifest.mjs"
@@ -91,18 +92,51 @@ export const ADAPTED_PATHS = [
 ];
 
 /**
- * Sass entry points compiled into the demo CSS folder, in reference `angular.json` order
- * (`main.scss` pulls `core.css`, `main.no-core.scss`, the theme utils and `variables.scss`).
- * @type {readonly {source: string, output: string}[]}
+ * Style entry points compiled once into the theme stack folder, in reference `angular.json`
+ * order (`main.scss` pulls `core.css`, `main.no-core.scss`, the theme utils and
+ * `variables.scss`). `react.scss` is React-only (no Angular reference) and `global.scss` is the
+ * consumer entry that re-exports `main.scss`.
+ * @type {readonly {source: string, output: string, tool: "sass" | "tailwindcss"}[]}
  */
 export const COMPILE_TARGETS = [
-  { source: "src/assets/main.scss", output: "main.css" },
-  { source: "src/app.scss", output: "app.css" },
-  { source: "src/assets/theme/variables.scss", output: "variables.css" },
-  { source: "src/assets/theme/overrides/ionic.scss", output: "ionic.css" },
-  { source: "src/assets/theme/overrides/apexcharts.scss", output: "apexcharts.css" },
-  { source: "src/global.scss", output: "global.css" },
+  { source: "src/assets/main.scss", output: "main.css", tool: "sass" },
+  { source: "src/tailwind.css", output: "tailwind.css", tool: "tailwindcss" },
+  { source: "src/app.scss", output: "app.css", tool: "sass" },
+  { source: "src/assets/theme/variables.scss", output: "variables.css", tool: "sass" },
+  { source: "src/assets/theme/overrides/ionic.scss", output: "ionic.css", tool: "sass" },
+  { source: "src/assets/theme/overrides/apexcharts.scss", output: "apexcharts.css", tool: "sass" },
+  { source: "src/assets/theme/overrides/react.scss", output: "react.css", tool: "sass" },
+  { source: "src/global.scss", output: "global.css", tool: "sass" },
 ];
+
+/**
+ * Ordered global layer of the single compiled stack. Angular `styles` order first (`main`,
+ * `tailwind`, `app`, `variables`, `ionic`, `apexcharts`), then the React-only overrides.
+ * @type {readonly string[]}
+ */
+export const STACK_GLOBAL_OUTPUTS = [
+  "main.css",
+  "tailwind.css",
+  "app.css",
+  "variables.css",
+  "ionic.css",
+  "apexcharts.css",
+  "react.css",
+];
+
+/**
+ * @description Compiled stack shared by the demo, Storybook and the published `lib/styles.css`.
+ * @summary Concatenates the ordered global layer and every component sheet under
+ * {@link LEGACY_STYLE_ROOT}, sorted by path.
+ * @type {string}
+ */
+export const STACK_OUTPUT = "src/assets/theme-stack.css";
+
+/**
+ * @description Folder whose `**\/*.css` component sheets are appended to the stack, sorted by path.
+ * @type {string}
+ */
+export const LEGACY_STYLE_ROOT = "src/lib";
 
 /**
  * @description Reads a `--flag value` or `--flag=value` option from argv.

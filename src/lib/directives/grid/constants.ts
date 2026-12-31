@@ -8,7 +8,7 @@
 
 /**
  * @description Base grid class, added by {@link useRgxGrid} to a host that matches the
- * `dcf-grid` attribute without carrying the class. `src/lib/components/layout/grid.css` supplies
+ * `dcf-grid` attribute without carrying the class. `src/assets/theme/utils/grid.scss` supplies
  * the flex layout through this class only; `classList.add` keeps a host that already has it
  * untouched.
  * @const GRID_CLASS
@@ -19,7 +19,7 @@ export const GRID_CLASS = "dcf-grid";
 
 /**
  * @description Class toggled on every direct child that is not in the first row. Consumed by
- * `src/lib/components/layout/grid.css` as the vertical gutter (`.dcf-grid > .dcf-grid-margin`).
+ * `src/assets/theme/utils/grid.scss` as the vertical gutter (`.dcf-grid > .dcf-grid-margin`).
  * @const GRID_MARGIN_CLASS
  * @type {string}
  * @memberOf module:lib/directives/grid/constants

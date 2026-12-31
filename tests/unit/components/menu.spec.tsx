@@ -261,7 +261,7 @@ describe("DecafMenu", () => {
 
     const componentSource = read("src/lib/components/menu/DecafMenu.tsx");
     expect(/\bforwardRef\b/.test(componentSource)).toBe(false);
-    expect(componentSource).toContain("ngx-decaf-menu");
+    expect(componentSource).toContain("dcf-menu");
     expect(componentSource).not.toMatch(/@ionic\/react/);
     expect(read("src/lib/components/menu/DecafMenuList.tsx")).toContain(
       "ngx-decaf-menu-list"

@@ -16,7 +16,7 @@ themed fill containers (`fill`/`shape`).
   name="home"                          // or legacy 'ti-home'; ti- prefix is stripped
   spritePath="assets/icons-sprites.svg"
   color="primary"                      // palette name or any CSS color
-  size="large"                         // 'small' (18) | 'large' (32) | number | numeric string; default 24
+  size="large"                         // 'small' (18) | 'large' (32) | number | pixel or CSS length string; default 24
   stroke={1.5}
   flipRtl={true}
   ariaLabel="Home"                     // decorative aria-hidden when empty

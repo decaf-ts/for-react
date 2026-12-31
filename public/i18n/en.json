@@ -589,7 +589,8 @@
       "placeholder": "Type your password"
     },
     "submit": "Sign in",
-    "success": "Signed in successfully"
+    "success": "Signed in successfully",
+    "invalid": "Invalid username or password."
   },
   "dashboard-builder": {
     "title": "Dashboard Builder",

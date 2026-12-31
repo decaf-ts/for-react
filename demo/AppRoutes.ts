@@ -54,7 +54,7 @@ export class AppRoutes {
     path: "fieldset",
     loadComponent: () =>
       import("./pages/FieldsetPage").then((m) => m.FieldsetPage),
-    menu: { label: "menu.fieldset", icon: "ti-layers" },
+    menu: { label: "menu.fieldset", icon: "ti-forms" },
     title: "menu.fieldset",
   })
   fieldset!: IDcfUiRouteConfig;
@@ -64,7 +64,7 @@ export class AppRoutes {
     path: "steps-form",
     loadComponent: () =>
       import("./pages/StepsFormPage").then((m) => m.StepsFormPage),
-    menu: { label: "menu.steps_form", icon: "ti-steps" },
+    menu: { label: "menu.steps_form", icon: "ti-list-numbers" },
     title: "menu.steps_form",
   })
   stepsForm!: IDcfUiRouteConfig;

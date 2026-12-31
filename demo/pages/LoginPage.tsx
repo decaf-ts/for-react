@@ -1,12 +1,28 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { IonContent } from "@ionic/react";
+import { OperationKeys } from "@decaf-ts/db-decorators";
 import { useNavigate } from "react-router-dom";
-import { DemoForm } from "../components/DemoForm";
+import { DecafRenderer } from "../../src/lib";
 import { LoginForm } from "../forms/LoginForm";
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const model = useMemo(() => new LoginForm(), []);
   const [message, setMessage] = useState<string | null>(null);
+
+  const handleLogin = (event: unknown): void => {
+    const data = ((event as { data?: Record<string, unknown> })?.data ??
+      {}) as Record<string, unknown>;
+    const username = String(data["username"] ?? "");
+    const password = String(data["password"] ?? "");
+    if (!username.trim() || !password.trim()) {
+      setMessage("login.invalid");
+      return;
+    }
+    (window as unknown as Record<string, unknown>).loggedUser = username;
+    setMessage("login.success");
+    navigate("/dashboard", { replace: true });
+  };
 
   return (
     <IonContent fullscreen data-testid="login-page">
@@ -23,33 +39,10 @@ export function LoginPage() {
             <h2 id="login-title" className="app-visually-hidden">
               {new LoginForm().constructor.name}
             </h2>
-            <DemoForm
-              id="login-form"
-              fields={[
-                {
-                  name: "username",
-                  label: "login.username.label",
-                  placeholder: "login.username.placeholder",
-                  required: true,
-                },
-                {
-                  name: "password",
-                  label: "login.password.label",
-                  placeholder: "login.password.placeholder",
-                  type: "password",
-                  required: true,
-                },
-              ]}
-              initialValues={{ username: "User", password: "Passd-123" }}
-              submitLabel="login.submit"
-              onSubmit={(data) => {
-                const user = String(data.username || "");
-                (window as unknown as Record<string, unknown>).loggedUser =
-                  user;
-                setMessage("login.success");
-                navigate("/dashboard", { replace: true });
-              }}
-              onCancel={() => setMessage(null)}
+            <DecafRenderer
+              model={model}
+              operation={OperationKeys.CREATE}
+              handlers={{ login: handleLogin }}
             />
             {message ? (
               <p role="status" aria-live="polite" className="app-status">

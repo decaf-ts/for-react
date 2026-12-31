@@ -3,15 +3,12 @@
  * @description Storybook stories for DecafGrid in the CSF3 meta pattern.
  * @summary Covers the default grid through Controls, the gap, match, divider, bordered and
  * childWidth modifiers, responsive columns, dark mode, theme override and the ported
- * `grid.css`/`width.css`/`visibility.css` utilities.
+ * theme utility classes compiled into the shared theme stack.
  */
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DecafGrid } from "./DecafGrid.js";
 import { DecafCol } from "../col/DecafCol.js";
-import "../grid.css";
-import "../width.css";
-import "../visibility.css";
 
 const meta = {
   title: "Layout/Grid",

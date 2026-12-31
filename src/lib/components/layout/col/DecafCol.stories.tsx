@@ -2,17 +2,12 @@
  * @module stories/col
  * @description Storybook stories for DecafCol in the CSF3 meta pattern.
  * @summary Covers the width aliases and fractions, named breakpoints, first, hidden, caller
- * classes, dark mode, theme override and the ported `width.css`, `visibility.css`, `grid.css`
- * and `flex.css` utilities.
+ * classes, dark mode, theme override and the ported theme utility classes (compiled into the shared theme stack).
  */
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DecafCol } from "./DecafCol.js";
 import { DecafGrid } from "../grid/DecafGrid.js";
-import "../width.css";
-import "../visibility.css";
-import "../grid.css";
-import "../flex.css";
 
 const meta = {
   title: "Layout/Col",

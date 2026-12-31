@@ -1,0 +1,32 @@
+/*
+ * Host and element rules ported from the for-angular `icon.component.scss`. React has no custom
+ * element host, so the rules key on the `dcf-icon-root` hook bound on the wrapper span and on the
+ * icon button. `button { color: inherit }` keeps the glyph in the surrounding text color (the
+ * Angular password-field eye is dark; without it the UA button color paints it purple).
+ */
+.dcf-icon-root {
+  display: inline-flex;
+  line-height: 0;
+}
+
+button.dcf-icon-root {
+  background: transparent;
+  text-decoration: none;
+  color: inherit;
+  font: inherit;
+}
+
+button.dcf-icon-root:disabled {
+  cursor: not-allowed;
+}
+
+.dcf-icon-root .tabler-icon {
+  display: inline-block;
+  vertical-align: -0.125em;
+  stroke: currentColor;
+  fill: none;
+}
+
+[dir="rtl"] .dcf-icon-root .flip-rtl {
+  transform: scaleX(-1);
+}

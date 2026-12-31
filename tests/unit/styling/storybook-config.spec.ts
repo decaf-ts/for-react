@@ -36,13 +36,16 @@ describe("storybook foundation", () => {
 
   it("preview imports the theme dark toolbar and Ionic setup", () => {
     const preview = read(".storybook/preview.ts");
-    const tailwindIndex = preview.indexOf('import "../src/tailwind.css";');
-    const ionicCssIndex = preview.indexOf(
+    const stackIndex = preview.indexOf(
+      'import "../src/assets/theme-stack.css";'
+    );
+    expect(stackIndex).toBeGreaterThanOrEqual(0);
+    expect(preview).not.toContain('import "../src/tailwind.css";');
+    expect(preview).not.toContain(
       'import "../src/assets/theme/overrides/ionic.css";'
     );
-    expect(tailwindIndex).toBeGreaterThanOrEqual(0);
-    expect(ionicCssIndex).toBeGreaterThan(tailwindIndex);
     expect(preview).toContain("setupDecafIonic()");
+    expect(preview).toContain("provideDecafDarkMode()");
     for (const marker of [
       "globalTypes",
       "colorScheme",

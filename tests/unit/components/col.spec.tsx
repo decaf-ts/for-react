@@ -54,7 +54,7 @@ describe("DecafCol", () => {
   it("emits no width class without a width", () => {
     const { container } = renderCol({ width: "" });
     const root = container.firstElementChild as HTMLElement;
-    expect(root.className).toBe(colTheme.base);
+    expect(root.className).toBe(`${colTheme.base} dcf-col`.trim());
     expect(root.classList.contains("dcf-width-1-2@m")).toBe(false);
     expect(Array.from(root.classList).some((name) => name.startsWith("dcf-width-"))).toBe(false);
   });
@@ -93,14 +93,14 @@ describe("DecafCol", () => {
 
   it("ships the ported visibility utilities without a palette declaration", () => {
     const css = fs.readFileSync(
-      path.join(process.cwd(), "src/lib/components/layout/visibility.css"),
+      path.join(process.cwd(), "src/assets/theme/utils/visibility.scss"),
       "utf8"
     );
     expect(css).not.toMatch(/:root\s*\{/);
-    expect(css).not.toContain("$dcf-");
+    expect(css).not.toMatch(/--dcf-color|--dcf-palette/);
     expect(css).toMatch(/\.dcf-hidden[\s\S]*display: none !important/);
     expect(css).toContain(".dcf-invisible");
-    expect(css).toContain("@media (min-width: 479px)");
-    expect(css).toContain("@media (max-width: 1536px)");
+    expect(css).toContain("@include hiddenOn($dcf-width-xs)");
+    expect(css).toContain("@include visibleOn($dcf-width-2xl)");
   });
 });

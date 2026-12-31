@@ -393,7 +393,7 @@ export function DecafSelect(props: DecafSelectProps): React.ReactElement {
         ? translate(rawLabel)
         : rawLabel || readonlyValue || "-";
     return (
-      <div className={resolvedTheme.readonlyGroup}>
+      <div className={`${resolvedTheme.readonlyGroup} dcf-select-component`.trim()}>
         {label ? (
           <DecafLabel
             for={field.inputId}
@@ -473,9 +473,9 @@ export function DecafSelect(props: DecafSelectProps): React.ReactElement {
     }
   };
 
-  const groupClass = field.resolvedFormGroup
-    ? resolvedTheme.formRow
-    : resolvedTheme.row;
+  const groupClass = `${
+    field.resolvedFormGroup ? resolvedTheme.formRow : resolvedTheme.row
+  } dcf-select-component`.trim();
 
   const clearStrip = showClear ? (
     <button

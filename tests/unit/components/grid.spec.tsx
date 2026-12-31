@@ -98,18 +98,18 @@ describe("DecafGrid", () => {
 
   it("ships the ported grid utilities without a palette declaration", () => {
     const css = fs.readFileSync(
-      path.join(process.cwd(), "src/lib/components/layout/grid.css"),
+      path.join(process.cwd(), "src/assets/theme/utils/grid.scss"),
       "utf8"
     );
     expect(css).not.toMatch(/:root\s*\{/);
-    expect(css).not.toContain("$dcf-");
+    expect(css).not.toMatch(/--dcf-color|--dcf-palette/);
     expect(css).toContain(".dcf-grid-margin");
     expect(css).toContain(".dcf-first-column");
     expect(css).toContain(".dcf-grid-match");
     expect(css).toContain(".dcf-grid-divider");
-    expect(css).toContain("@media (min-width: 1200px)");
-    expect(css).toContain("1.5rem");
-    expect(css).toContain("0.75rem");
-    expect(css).toContain("2rem");
+    expect(css).toContain("@media (min-width: $dcf-media-xl)");
+    expect(css).toContain("$dcf-spacement-medium");
+    expect(css).toContain("$dcf-spacement-small");
+    expect(css).toContain("$dcf-spacement-large");
   });
 });

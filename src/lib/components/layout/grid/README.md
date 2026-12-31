@@ -7,7 +7,8 @@ the component internals.
 
 UIKit-style grid container: a single root element whose class list carries the `dcf-grid`
 contract plus the gap, match, divider, bordered and child-width modifiers. The utility rules
-live in `src/lib/components/layout/grid.css` (ported from the for-angular
+live in the mirrored for-angular utilities under `src/assets/theme/utils/grid.scss`
+(compiled into the shared theme stack)
 `src/assets/theme/utils/grid.scss`).
 
 ## Consumer API
@@ -37,8 +38,8 @@ live in `src/lib/components/layout/grid.css` (ported from the for-angular
 ## Gotchas (do not regress)
 
 - Grid and flex classes are the for-angular class contract byte for byte; do not rename them.
-- `grid.css` never declares a `:root` palette; breakpoints are literals.
-- The story imports `grid.css` so Storybook loads the utilities; `scripts/bundle-styles.mjs`
+- `grid.scss` declares no palette of its own; breakpoints come from `variables.scss`.
+- The utilities reach Storybook and consumers through `src/assets/theme-stack.css`; `scripts/bundle-styles.mjs`
   concatenates the sheet into `lib/styles.css`.
 
 ## Testing
