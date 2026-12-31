@@ -94,7 +94,7 @@ export function AppMenuFooter(): React.ReactElement {
   const buttonTheme = collapsed
     ? footerButtonTheme(
         "h-(--dcf-control-height) w-(--dcf-control-height) p-0 text-sm",
-        "mx-auto flex w-(--dcf-control-height)"
+        "mx-auto flex"
       )
     : footerButtonTheme(
         "h-(--dcf-control-height) px-2.5 text-sm",

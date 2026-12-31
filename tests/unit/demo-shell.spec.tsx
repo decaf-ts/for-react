@@ -778,6 +778,30 @@ describe("demo shell", () => {
     view.unmount();
   });
 
+  it("keeps the collapsed footer logout button width token once", () => {
+    const menuService = new RgxMenuService();
+    menuService.setMenuState({ collapsed: true, fixed: false });
+    const view = render(
+      <RgxServicesProvider menuService={menuService}>
+        <MemoryRouter initialEntries={["/dashboard"]}>
+          <AppMenuFooter />
+        </MemoryRouter>
+      </RgxServicesProvider>
+    );
+    const button = view.container.querySelector(
+      ".dcf-app-menu-footer button"
+    ) as HTMLElement;
+    expect(button).toBeTruthy();
+    expect(
+      button.className.match(/w-\(--dcf-control-height\)/g) ?? []
+    ).toHaveLength(1);
+    expect(button.className).toContain("h-(--dcf-control-height)");
+    expect(button.className).toContain("mx-auto flex");
+    expect(button.getAttribute("aria-label")).toBe("Logout");
+    expect(button.textContent).toBe("");
+    view.unmount();
+  });
+
   it("adds the reference menu chrome labels to both catalogs", () => {
     const en = JSON.parse(read("public/i18n/en.json")) as Record<string, any>;
     const pt = JSON.parse(read("public/i18n/pt.json")) as Record<string, any>;
