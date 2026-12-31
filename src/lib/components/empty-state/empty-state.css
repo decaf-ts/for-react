@@ -3,8 +3,9 @@
  * no custom element host, so `:host` keys on the `.dcf-empty-state` card marker, the icon on
  * `.dcf-empty-state .dcf-icon-root`, and the action button wrapper on `.dcf-empty-state-action`.
  */
+/* Angular host `display: block` is omitted: the React root is the Card itself and
+   already carries the theme `flex flex-col` layout, which a display rule would override. */
 .dcf-empty-state {
-  display: block;
   text-align: center;
 }
 

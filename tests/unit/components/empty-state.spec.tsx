@@ -6,6 +6,8 @@
  * theme slots per size, the dark palette class and the theme override helper.
  */
 import React from "react";
+import fs from "node:fs";
+import path from "node:path";
 import { act, fireEvent, render } from "@testing-library/react";
 import { OperationKeys } from "@decaf-ts/db-decorators";
 import { RgxServicesProvider } from "../../../src/lib/services/RgxContext";
@@ -81,6 +83,13 @@ function renderEmptyState(
 }
 
 describe("DecafEmptyState", () => {
+  it("keeps the empty-state card flex layout free of the host display override", () => {
+    const css = fs.readFileSync(
+      path.join(process.cwd(), "src/lib/components/empty-state/empty-state.css"),
+      "utf8"
+    );
+    expect(css).not.toMatch(/\.dcf-empty-state\s*\{[^}]*display:\s*block/);
+  });
   beforeEach(() => {
     I18nLoader.enabled = true;
     I18nLoader.cache = {
