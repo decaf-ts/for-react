@@ -52,12 +52,13 @@ describe("storybook foundation", () => {
       "light",
       "dark",
       "dcf-palette-dark",
-      "document.documentElement",
-      "dcf-color-scheme",
-      "localStorage.setItem",
+      "defaultMediaService.setColorScheme(theme)",
     ]) {
       expect(preview).toContain(marker);
     }
+    // The toolbar no longer mutates storage and the palette class directly (boot race).
+    expect(preview).not.toContain("localStorage.setItem");
+    expect(preview).not.toContain("classList.toggle");
   });
 
   it("ships a smoke story for the theme tokens", () => {

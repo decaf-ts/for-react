@@ -96,11 +96,12 @@ export const ADAPTED_PATHS = [
  * order (`main.scss` pulls `core.css`, `main.no-core.scss`, the theme utils and
  * `variables.scss`). `react.scss` is React-only (no Angular reference) and `global.scss` is the
  * consumer entry that re-exports `main.scss`.
- * @type {readonly {source: string, output: string, tool: "sass" | "tailwindcss"}[]}
+ * @type {readonly {source: string, output: string, tool: "sass" | "tailwindcss" | "copy"}[]}
  */
 export const COMPILE_TARGETS = [
   { source: "src/assets/main.scss", output: "main.css", tool: "sass" },
   { source: "src/tailwind.css", output: "tailwind.css", tool: "tailwindcss" },
+  { source: "node_modules/flatpickr/dist/flatpickr.min.css", output: "flatpickr.css", tool: "copy" },
   { source: "src/app.scss", output: "app.css", tool: "sass" },
   { source: "src/assets/theme/variables.scss", output: "variables.css", tool: "sass" },
   { source: "src/assets/theme/overrides/ionic.scss", output: "ionic.css", tool: "sass" },
@@ -111,18 +112,26 @@ export const COMPILE_TARGETS = [
 
 /**
  * Ordered global layer of the single compiled stack. Angular `styles` order first (`main`,
- * `tailwind`, `app`, `variables`, `ionic`, `apexcharts`), then the React-only overrides.
+ * `tailwind`, `flatpickr`, `app`, `variables`, `ionic`, `apexcharts`; `gridstack` and
+ * `graph-theme` omitted), then the React-only overrides.
  * @type {readonly string[]}
  */
 export const STACK_GLOBAL_OUTPUTS = [
   "main.css",
   "tailwind.css",
+  "flatpickr.css",
   "app.css",
   "variables.css",
   "ionic.css",
   "apexcharts.css",
   "react.css",
 ];
+
+/**
+ * @description Folder holding the per-entry compiled CSS, relative to the repository root.
+ * @type {string}
+ */
+export const STACK_ENTRY_DIR = "demo/theme-stack";
 
 /**
  * @description Compiled stack shared by the demo, Storybook and the published `lib/styles.css`.

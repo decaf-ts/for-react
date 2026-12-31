@@ -7,8 +7,9 @@ the component internals.
 
 Layout column cell for `DecafGrid` and `DecafFlex` containers: a single root element carrying
 the width fraction at the breakpoint, the first-column and hidden helper classes and the caller
-classes. The width and visibility rules live in `src/lib/components/layout/width.css` and
-`src/lib/components/layout/visibility.css`.
+classes. The width and visibility rules live in the mirrored for-angular utilities under
+`src/assets/theme/utils/width.scss` and `src/assets/theme/utils/visibility.scss` (compiled into
+the shared theme stack).
 
 ## Consumer API
 

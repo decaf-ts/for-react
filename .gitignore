@@ -164,3 +164,5 @@ tests/resources/credentials.json
 # clean-room — contaminated side is never versioned (keep last: last rule wins)
 /workdocs/ai/clean-room/**/contaminated/**
 /workdocs/ai/clean-room/**/contaminated/
+# Build-time Tailwind entry copy (scripts/build-theme-stack.mjs)
+**/.theme-stack-tailwind.tmp.css

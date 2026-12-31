@@ -12,6 +12,7 @@ import "dhtmlx-gantt/codebase/dhtmlxgantt.css";
 import "../src/gantt/gantt.vendor.css";
 import { setupDecafIonic } from "../src/lib/shared/ionic";
 import { provideDecafDarkMode } from "../src/lib/engine/providers";
+import { defaultMediaService } from "../src/lib/services/RgxMediaService";
 import { I18nLoader } from "../src/lib/i18n/Loader";
 import en from "../src/lib/i18n/data/en.json";
 import pt from "../src/lib/i18n/data/pt.json";
@@ -40,10 +41,10 @@ const preview: Preview = {
   decorators: [
     (Story, context) => {
       const theme = context.globals["colorScheme"] === "dark" ? "dark" : "light";
-      localStorage.setItem("dcf-color-scheme", theme);
-      const root = document.documentElement;
-      root.classList.toggle("dcf-palette-dark", theme === "dark");
-      root.style.colorScheme = theme;
+      // Route the toolbar through the media service: it persists the choice and applies the
+      // palette class under the same revision guard as the boot hydration, so the async
+      // `initTheme` read cannot overwrite the toolbar selection.
+      void defaultMediaService.setColorScheme(theme);
       return Story();
     },
   ],

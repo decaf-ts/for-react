@@ -8,8 +8,7 @@ the component internals.
 UIKit-style flex container: a single root element whose class list carries `dcf-flex` plus one
 `dcf-flex-*` modifier per configured input and an optional `dcf-grid-<gap>` class. The utility
 rules live in the mirrored for-angular utilities under `src/assets/theme/utils/flex.scss`
-(compiled into the shared theme stack)
-`src/assets/theme/utils/flex.scss`).
+(compiled into the shared theme stack).
 
 ## Consumer API
 

@@ -76,3 +76,5 @@ workdocs/ai/reports/**/*.jpeg
 # clean-room — contaminated side is never read or indexed by agents
 **/workdocs/ai/clean-room/**/contaminated/
 **/workdocs/ai/clean-room/**/quarantine/
+# Build-time Tailwind entry copy (scripts/build-theme-stack.mjs)
+**/.theme-stack-tailwind.tmp.css

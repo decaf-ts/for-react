@@ -303,7 +303,6 @@ test.describe("demo layout parity", () => {
         ".dcf-login-page .dcf-card"
       ) as HTMLElement;
       const loginStyle = getComputedStyle(loginPage);
-      const cardStyle = getComputedStyle(card);
       return {
         paddingTop: loginStyle.paddingTop,
         minHeight: loginStyle.minHeight,

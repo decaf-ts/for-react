@@ -499,6 +499,7 @@ describe("demo shell", () => {
     const order = [
       "demo/theme-stack/main.css",
       "demo/theme-stack/tailwind.css",
+      "demo/theme-stack/flatpickr.css",
       "demo/theme-stack/app.css",
       "demo/theme-stack/variables.css",
       "demo/theme-stack/ionic.css",

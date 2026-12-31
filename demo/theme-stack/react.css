@@ -10,7 +10,6 @@
  * Covered rules:
  * - main.no-core.scss: field width (ngx-decaf-select ... ngx-decaf-range host block/width).
  * - global.scss: list empty-state card (ngx-decaf-list ngx-decaf-empty-state > *).
- * - app.scss: storyboard column width (.dcf-grid-collapse > ngx-decaf-col).
  * - overrides/ionic.scss: modal stage already keys on `.dcf-modal-component`, which React binds;
  *   the imenu pane rules are restated in src/lib/components/imenu/imenu.css (`ion-menu.dcf-imenu`
  *   inside `ion-split-pane.dcf-shell-pane`).
@@ -37,8 +36,4 @@
   border-radius: var(--dcf-border-radius) !important;
   box-shadow: var(--dcf-box-shadow-small) !important;
   border: 1px solid var(--dcf-color-gray-2) !important;
-}
-
-.dcf-storyboard-model-controls .dcf-grid-collapse > .dcf-col {
-  width: auto;
 }

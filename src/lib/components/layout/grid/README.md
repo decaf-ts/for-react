@@ -8,8 +8,7 @@ the component internals.
 UIKit-style grid container: a single root element whose class list carries the `dcf-grid`
 contract plus the gap, match, divider, bordered and child-width modifiers. The utility rules
 live in the mirrored for-angular utilities under `src/assets/theme/utils/grid.scss`
-(compiled into the shared theme stack)
-`src/assets/theme/utils/grid.scss`).
+(compiled into the shared theme stack).
 
 ## Consumer API
 

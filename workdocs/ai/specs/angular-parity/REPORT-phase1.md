@@ -70,3 +70,98 @@ DECISION FLAGGED FOR REVIEW: deleting the duplicate layout CSS sheets vs keeping
 DECISION FLAGGED FOR REVIEW: keeping the demo-only `body { background }` rule vs removing it to match Angular's transparent body — visually identical; left in `demo/styles.css`.
 
 STATUS: DONE
+
+---
+
+## Fix round 1
+
+Addressed the review findings H1, M1, M2, M3, L1, L2, L3 and N1.
+
+### H1 — stack headers and `--check`
+
+`scripts/build-theme-stack.mjs` now takes the stack entry directory from `STACK_ENTRY_DIR` in
+`scripts/theme-stack-manifest.mjs`, compiles headers relative to the repository for both global and
+legacy parts, fixes the legacy `.map((file) => filePart(file))` call, and strips the per-file
+`@charset "UTF-8";` that Sass emits (which otherwise sat mid-file in the concatenated stack).
+`--out` and `--check` produce byte-identical committed output. Added
+`tests/unit/styling/theme-stack.spec.ts` proving `node scripts/build-theme-stack.mjs --check`
+exits 0, the stack carries stable headers and flatpickr rules, and no temp path leaks in.
+
+### M1 — cross-app computed-style proof, Storybook and `lib/styles.css`
+
+- Added `tests/playwright/parity-computed-styles.spec.ts`: compares the for-react demo (8111)
+  against for-angular (8110) on `/login` and `/dashboard` at 1440x900 and 375x812, light and dark,
+  for header, menu, menu row and icon, container, card, field, input, label and button (font, size,
+  weight, colour, background, padding, border, radius, box). Result: 8 passed.
+- Partial proof: at 375px the submit button box differs (React root button full-width 306px/295px
+  vs Angular `ngx-decaf-button` host content-width inner button 71px/79px; y and height match,
+  other properties match). Recorded as the single spec exception `375 button.box` and as
+  `workdocs/ai/artifacts/TICKET-31-12-2026-01-mobile-submit-button-box-parity-with-for.md`.
+- Storybook: dev server started on 6008 (6006 was occupied by a pre-existing server for the stale
+  `storybook-static`). Two harness issues blocked Storybook dev and were fixed: the compiled stack
+  carried mid-file `@charset` (PostCSS/Vite error, fixed in the build script) and Storybook lacked
+  the demo's `globalThis.ENV` bootstrap for `@decaf-ts/logging` (added
+  `.storybook/preview-head.html`, mirroring `index.html`). Compared the Button, CrudField and Menu
+  stories against a consumer clone styled only by the rebuilt `lib/styles.css` in light and dark:
+  6/6 selectors match on all computed properties. The dark toolbar adds `dcf-palette-dark` to the
+  preview document. The consumer check is a manual Playwright probe (scratch, not committed);
+  committed coverage stays in the cross-app spec, `tests/unit/styling/storybook-config.spec.ts`
+  and `tests/unit/styling/theme-stack.spec.ts`.
+
+### M2 — flatpickr in reference order
+
+Added `node_modules/flatpickr/dist/flatpickr.min.css` -> `demo/theme-stack/flatpickr.css` (copy) to
+`COMPILE_TARGETS` and `STACK_GLOBAL_OUTPUTS` between `tailwind.css` and `app.css`, matching
+`angular.json`; regenerated the stack and updated `tests/unit/demo-shell.spec.tsx`.
+
+### M3 — lint
+
+Removed the unused `Model` import in `demo/models/CategoryModel.ts` and the unused `cardStyle`
+local in `tests/playwright/demo-layout.spec.ts`. `npm run lint` now reports 0 errors and 0
+warnings.
+
+### L1 — layout READMEs
+
+Corrected `src/lib/components/layout/col`, `flex` and `grid` READMEs to reference the compiled
+shared theme stack (`src/assets/theme/utils/width.scss`, `visibility.scss`) instead of the deleted
+component sheets.
+
+### L2 — temp Tailwind file ignored
+
+Added `**/.theme-stack-tailwind.tmp.css` to `.gitignore` and `.aiignore`; the build removes the
+temporary copy in a `finally` block and none remains in the tree.
+
+### L3 — Storybook dark race
+
+`.storybook/preview.ts` now applies the toolbar scheme through
+`defaultMediaService.setColorScheme(theme)` (no direct `localStorage`/`classList` toggle);
+`tests/unit/styling/storybook-config.spec.ts` asserts the new wiring. Verified live: light and dark
+toolbar values produce the matching `dcf-palette-dark` class.
+
+### N1 — dead storyboard rule
+
+Removed the unused `.dcf-storyboard-model-controls .dcf-grid-collapse > .dcf-col` rule and its
+comment from `src/assets/theme/overrides/react.scss`; regenerated the stack.
+
+## Gates (fix round 1)
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | pass — 0 errors, 0 warnings |
+| `npx tsc --noEmit -p tsconfig.json` | pass — 0 errors |
+| `npx tsc --noEmit -p tsconfig.demo.json` | pass — 0 errors |
+| `npm run test:all` | 333/334 suites, 3553/3554 tests pass. Only failure: `tests/unit/components/form-elements-pickers-theme-parity.spec.ts` (pre-existing reference drift, Phase 2 folder-input row; not in this scope) |
+| `npm run build:prod` | pass (builds `src/assets/theme-stack.css` and `lib/styles.css`) |
+| `npm run test:lib` | pass — 15 esm, 14 cjs, 58 declared targets; `root styles.css carries compiled theme` |
+| `npm run test:circular` | pass — no circular dependency |
+| `npm run check:theme-stack` | exit 0 (all sources ok) |
+| `npm run check:theme-drift` | exit 0 |
+| `node scripts/build-theme-stack.mjs --check` | exit 0 (all outputs and stack ok) |
+| `npx playwright test --config=./playwright.config.ts tests/playwright/parity-computed-styles.spec.ts` | 8 passed (6.5s) |
+| Storybook + `lib/styles.css` consumer probe | 6/6 OK across 3 stories x light/dark (manual, scratch) |
+
+Servers: for-angular 8110 and its Storybook 6007 were reused, not started; the pre-existing 6006
+static server was left untouched; the React Vite dev server (8111) and the Storybook dev server
+(6008) started for this round were stopped.
+
+FIX1: DONE
