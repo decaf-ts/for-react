@@ -480,6 +480,8 @@ describe("R32 terminal entry", () => {
   it("terminal adapter stylesheet carries the xterm import cursor rules and scoped selectors", () => {
     const css = read("src/terminal/terminal.css");
     expect(css.startsWith('@import "@xterm/xterm/css/xterm.css";')).toBe(true);
+    // The React root div carries the flex column theme; a display override here would break it.
+    expect(css).not.toMatch(/\[data-terminal-emulator\]\s*\{[^}]*display:\s*block/);
 
     const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, "");
     const withoutImport = withoutComments.replace(
