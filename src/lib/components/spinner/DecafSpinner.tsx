@@ -100,6 +100,7 @@ export function DecafSpinner({
     ? { width: pixelSize, height: pixelSize }
     : undefined;
   const elementClass = [
+    "dcf-spinner",
     resolvedTheme.base,
     resolvedTheme.color[color],
     sizeClasses,

@@ -81,6 +81,8 @@ describe("DecafSpinner", () => {
       path.join(process.cwd(), "src/lib/components/spinner/spinner.css"),
       "utf8"
     );
+    expect(css).toContain(".dcf-spinner {");
+    expect(css).toContain("line-height: 0;");
     expect(css).toContain(".dcf-spinner-svg");
     expect(css).toContain("display: block;");
     expect(css).toContain(".dcf-spinner-dot:nth-of-type(2)");
@@ -151,6 +153,7 @@ describe("DecafSpinner", () => {
   it("renders the crescent animation on the svg and a track circle with the accent arc", () => {
     const { container } = renderSpinner({ name: "crescent" });
     const svg = container.querySelector("svg") as SVGElement;
+    expect((container.firstElementChild as HTMLElement).classList.contains("dcf-spinner")).toBe(true);
     expect(svg.classList.contains("dcf-spinner-svg")).toBe(true);
     expect(svg.classList.contains(spinnerTheme.variants.crescent)).toBe(true);
     expect(classTokens(spinnerTheme.svg).every((token) => svg.classList.contains(token))).toBe(true);

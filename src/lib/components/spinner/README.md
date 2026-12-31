@@ -85,6 +85,7 @@ Nested maps merge one level (overriding one key keeps its siblings), and setting
 
 ## Stylesheet
 
-`spinner.css` ports the for-angular `spinner.component.scss`: `.dcf-spinner-svg` displays the
-svg as a block and `.dcf-spinner-dot:nth-of-type(n)` staggers the dots delays (0s, 150ms, 300ms).
-The svg carries `dcf-spinner-svg` alongside the theme `svg` slot.
+`spinner.css` ports the for-angular `spinner.component.scss`: `.dcf-spinner` sets `line-height: 0`,
+`.dcf-spinner-svg` displays the svg as a block and `.dcf-spinner-dot:nth-of-type(n)` staggers the
+dots delays (0s, 150ms, 300ms). The wrapper carries `dcf-spinner` and the svg carries
+`dcf-spinner-svg` alongside the theme slots.

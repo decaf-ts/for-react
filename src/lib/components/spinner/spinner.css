@@ -2,6 +2,11 @@
  * Rules ported from the for-angular `spinner.component.scss`: the svg fills its wrapper as a
  * block and the dots variant staggers its three circles.
  */
+/* Angular `:host` sets line-height 0 so the inline-flex status wrapper does not add a line box. */
+.dcf-spinner {
+  line-height: 0;
+}
+
 .dcf-spinner-svg {
   display: block;
 }
