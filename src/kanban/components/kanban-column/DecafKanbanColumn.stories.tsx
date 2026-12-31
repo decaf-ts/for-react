@@ -111,6 +111,13 @@ export const Templates: Story = {
 export const DarkMode: Story = {
   name: "Dark mode",
   args: { enableDarkMode: true },
+  decorators: [
+    (Story) => (
+      <div className="dcf-palette-dark">
+        <Story />
+      </div>
+    ),
+  ],
   render: (args) => <DecafKanbanColumn<Task> {...args} />,
 };
 

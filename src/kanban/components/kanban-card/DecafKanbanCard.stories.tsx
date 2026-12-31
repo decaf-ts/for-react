@@ -95,6 +95,13 @@ export const MoveActions: Story = {
 export const DarkMode: Story = {
   name: "Dark mode",
   args: { enableDarkMode: true },
+  decorators: [
+    (Story) => (
+      <div className="dcf-palette-dark">
+        <Story />
+      </div>
+    ),
+  ],
   render: (args) => <DecafKanbanCard<Task> {...args} />,
 };
 
