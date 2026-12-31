@@ -137,7 +137,7 @@ describe("R16 lib-close", () => {
       expect([removed, engineBarrel.includes(removed)]).toEqual([removed, false]);
     }
     for (const kept of [
-      'export * from "./uidecorators/index.js"',
+      'from "@decaf-ts/ui-decorators"',
       'export * from "./routes.js"',
       'export * from "../guards/index.js"',
     ]) {

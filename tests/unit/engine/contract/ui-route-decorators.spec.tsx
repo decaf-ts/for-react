@@ -25,11 +25,11 @@ import {
   uiRouteDecorationOf,
   uiRoutePropertiesOf,
   uiRoutesOf,
-} from '../../../../src/lib/engine/uidecorators';
+} from '../../../../src/lib/engine';
 import type {
   UiGuardClass,
   UiGuardFunction,
-} from '../../../../src/lib/engine/uidecorators/interfaces';
+} from '../../../../src/lib/guards/RgxGuard';
 
 /** @description Page component class used as a reflected field type. */
 class PageStub {}

@@ -21,6 +21,36 @@ export * from "./SessionRamAdapter.js";
 export * from "./helpers.js";
 export * from "./providers.js";
 export * from "./decorators.js";
-export * from "./uidecorators/index.js";
+export {
+  DEFAULT_INHERIT_KEYS,
+  RouteActivationHandlerKeys,
+  RouteKeys,
+  uicanactivate,
+  uicanactivatechild,
+  uicandeactivate,
+  uicanmatch,
+  uiguard,
+  uiCanActivateChildOf,
+  uiCanActivateOf,
+  uiCanDeactivateOf,
+  uiCanMatchOf,
+  uiGuardOf,
+  uipage,
+  uiPageOf,
+  uiPagesOf,
+  uiroutes,
+  uiRouteDecorationOf,
+  uiRoutePropertiesOf,
+  uiRoutesOf,
+  type IDcfUiRouteView,
+  type IUiGuardSlots,
+  type IUiPageConfig,
+  type IUiPageEntry,
+  type IUiRoutesMetadata,
+  type UiGuardHandler,
+  type UiGuardInheritance,
+  type UiGuardMetadata,
+  type UiPageProps,
+} from "@decaf-ts/ui-decorators";
 export * from "./routes.js";
 export * from "../guards/index.js";

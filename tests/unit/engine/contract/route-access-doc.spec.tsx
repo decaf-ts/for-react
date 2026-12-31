@@ -11,12 +11,12 @@ import { join } from "path";
 const skillFolder = join(process.cwd(), "workdocs/ai/skills/decaf-react-route-access");
 const hasSkill = existsSync(skillFolder);
 const readme = readFileSync(
-  join(process.cwd(), "src/lib/engine/uidecorators/README.md"),
+  join(process.cwd(), "src/lib/guards/README.md"),
   "utf8"
 );
 
 describe("route access documentation contract", () => {
-  it("documents the uiguard declaration contract slot decorators inheritance modes and blockOperations rules in the uidecorators README", () => {
+  it("documents the uiguard declaration contract slot decorators inheritance modes and blockOperations rules in the guards README", () => {
     expect(readme).toContain("`@uiguard(config?, inheritKeys?, handler?)`");
     expect(readme).toContain(
       "a bare function or guard class (recorded as `canActivate`)"

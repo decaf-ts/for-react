@@ -31,7 +31,7 @@ import {
   uiguard,
   uipage,
   uiroutes,
-} from "../../../src/lib/engine/uidecorators";
+} from "../../../src/lib/engine";
 import type { RgxGuardFn } from "../../../src/lib/guards/RgxGuard";
 
 /** @description CRUD model with both form and list decorations. */

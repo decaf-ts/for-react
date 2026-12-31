@@ -6,6 +6,7 @@
  * uses or requires this class and owns no access policy (no roles,
  * authentication, toasts or redirects).
  */
+import type { IUiGuardSlots } from "@decaf-ts/ui-decorators";
 import type { IRgxRouteObject } from "../engine/routes.js";
 import type { RgxServices } from "../services/RgxContext.js";
 
@@ -45,6 +46,31 @@ export interface IRgxGuardContext {
  * @memberOf module:lib/guards/RgxGuard
  */
 export type RgxGuardFn = (context: IRgxGuardContext) => GuardOutcome;
+
+/**
+ * @description Functional guard accepted by a route guard slot.
+ * @summary React-typed alias of {@link RgxGuardFn}; receives one {@link IRgxGuardContext} and
+ * returns whether the route may proceed, a redirect path or a promise of either. The
+ * framework-agnostic `@decaf-ts/ui-decorators` handler type (`UIFunctionLike`) does not carry the
+ * React guard context, so this React-only typing stays in the library.
+ * @typeDef UiGuardFunction
+ * @memberOf module:lib/guards/RgxGuard
+ */
+export type UiGuardFunction = RgxGuardFn;
+
+/**
+ * @description Guard class accepted by a route guard slot.
+ * @summary A class exposing the slot method on its prototype; it is instantiated with
+ * `new Guard()` per evaluation. React-typed against {@link RgxGuard}; the package
+ * `UiGuardHandler` only accepts a bare `Constructor<unknown>`.
+ * @template K - Guard slot name.
+ * @typeDef UiGuardClass
+ * @memberOf module:lib/guards/RgxGuard
+ */
+export type UiGuardClass<K extends keyof IUiGuardSlots> = new () => Pick<
+  RgxGuard,
+  K
+>;
 
 /**
  * @description Optional base class with the four route guard signatures.

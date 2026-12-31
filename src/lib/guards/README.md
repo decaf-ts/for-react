@@ -1,12 +1,14 @@
 # UI route decorators
 
-This folder is a thin React-narrowing layer over `@decaf-ts/ui-decorators`, which owns the route
-metadata keys (`RouteKeys`, `RouteActivationHandlerKeys`, `DEFAULT_INHERIT_KEYS`), the
-`@uiroutes`/`@uipage`/`@uiguard` decorators and the route readers. The local files only narrow
-the guard handlers to the React `RgxGuard` callback and class types and extend `IUiPageConfig`
-with the React page input map. Decorators are lowercase (`uiroutes`, `uipage`,
-`uiguard`, `uicanactivate`, `uicanactivatechild`, `uicanmatch`, `uicandeactivate`); keys live in
-`RouteKeys` and `RouteActivationHandlerKeys` (re-exported from the package).
+The route decorator surface is consumed directly from `@decaf-ts/ui-decorators`, which owns the
+route metadata keys (`RouteKeys`, `RouteActivationHandlerKeys`, `DEFAULT_INHERIT_KEYS`), the
+`@uiroutes`/`@uipage`/`@uiguard` decorators, the route readers and the route interfaces; there is
+no local decorator wrapper layer. The only React-only typing kept is the guard callback types
+(`UiGuardFunction`, `UiGuardClass`) in `RgxGuard.ts`, because the package handler type is
+framework-agnostic and does not carry the React `IRgxGuardContext`. Decorators are lowercase
+(`uiroutes`, `uipage`, `uiguard`, `uicanactivate`, `uicanactivatechild`, `uicanmatch`,
+`uicandeactivate`); keys live in `RouteKeys` and `RouteActivationHandlerKeys` (re-exported from
+the package).
 
 ## Usage
 
@@ -56,7 +58,8 @@ The optional third argument accepts a bare function or guard class (recorded as 
 `IUiGuardSlots` object with one or more guard callbacks or guard classes. A bare function or guard class as `canActivate` is
 shorthand for `{ canActivate: handler }`. A guard class needs the matching slot method (`canActivate`,
 `canActivateChild`, `canMatch` or `canDeactivate`) with a compatible signature; extending `RgxGuard`
-is optional but gives all four defaults. The interfaces are declared in `interfaces.ts`.
+is optional but gives all four defaults. The interfaces are declared in
+`@decaf-ts/ui-decorators` (`IUiGuardSlots`, `IUiPageConfig`, `UiGuardHandler`).
 
 The `inheritKeys` argument controls build-time inheritance:
 
@@ -174,12 +177,11 @@ accumulate without replacing each other (`uiRouteDecorationOf(cls, property, key
 ## Files
 
 `@decaf-ts/ui-decorators` owns `RouteKeys`, `RouteActivationHandlerKeys`, `DEFAULT_INHERIT_KEYS`,
-`ActionRoles`, the decorators and the route readers (`index.ts` re-exports the constants).
-`decorators.ts` wraps the package decorators with the React guard types; `readers.ts` re-exports
-the package route readers and narrows the four guard slot readers; `interfaces.ts` defines the
-React-narrowed `IUiGuardSlots`/`IUiPageConfig` and re-exports the package metadata interfaces;
-`types.ts` defines `UiPageProps` and re-exports the guard type aliases; `index.ts` exports the
-decorator surface. `src/lib/engine/constants.ts` re-exports the package `ActionRoles`, and
+`ActionRoles`, the decorators, the route readers and the route interfaces. `src/lib/engine/index.ts`
+re-exports the package decorators, readers, constants and types directly. `src/lib/guards/RgxGuard.ts`
+defines the React-only guard callback types `UiGuardFunction` and `UiGuardClass<K>` over
+`IRgxGuardContext` and re-exports them through the guards barrel.
+`src/lib/engine/constants.ts` re-exports the package `ActionRoles`, and
 `src/lib/engine/callback-registry.ts` wraps the package `resolveHandler`/`resolveEvent` with the
 non-function guard and the destroyed-session check. `src/lib/engine/routes.ts` consumes the
 metadata to produce `IRgxRouteObject[]`; `tests/unit/engine/contract/ui-route-decorators.spec.tsx`,

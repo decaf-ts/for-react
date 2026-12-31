@@ -16,11 +16,13 @@ import {
 } from "@decaf-ts/db-decorators";
 import type { Constructor } from "@decaf-ts/decoration";
 import type { Model } from "@decaf-ts/decorator-validation";
-import type { UIFunctionLike } from "@decaf-ts/ui-decorators";
+import type {
+  IDcfUiRouteView,
+  UIFunctionLike,
+} from "@decaf-ts/ui-decorators";
 import { isModelLoader } from "../engine/decorators.js";
 import { RgxRenderingEngine } from "../engine/RgxRenderingEngine.js";
 import type { KeyValue, ModelLoader } from "../engine/types.js";
-import type { IDcfUiRouteView } from "../engine/uidecorators/interfaces.js";
 import { CrudOperationRoles } from "../utils/constants.js";
 import { getComponentFinalTitle, getWindow } from "../utils/helpers.js";
 import { useRgxBase } from "./useRgxBase.js";

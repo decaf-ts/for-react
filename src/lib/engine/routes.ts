@@ -27,11 +27,9 @@ import { RgxRenderingEngine } from "./RgxRenderingEngine.js";
 import { isModelLoader } from "./decorators.js";
 import type {
   IDcfUiRouteView,
-  IUiPageConfig,
   IUiGuardSlots,
-} from "./uidecorators/interfaces.js";
-import type { KeyValue, ModelLoader } from "./types.js";
-import type { GuardOutcome, IRgxGuardContext, RgxGuardFn } from "../guards/RgxGuard.js";
+  IUiPageConfig,
+} from "@decaf-ts/ui-decorators";
 import {
   DEFAULT_INHERIT_KEYS,
   uiCanActivateChildOf,
@@ -41,7 +39,9 @@ import {
   uiGuardOf,
   uiPagesOf,
   uiRoutesOf,
-} from "./uidecorators/index.js";
+} from "@decaf-ts/ui-decorators";
+import type { KeyValue, ModelLoader } from "./types.js";
+import type { GuardOutcome, IRgxGuardContext, RgxGuardFn } from "../guards/RgxGuard.js";
 
 /**
  * @description Route configuration accepted by {@link toReactRoutes}.
