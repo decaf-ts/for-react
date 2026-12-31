@@ -259,3 +259,104 @@ No push, no install, no screenshots/skill folders committed; React Storybook 600
 stopped by this run; Angular servers 8110/6007 were reused untouched.
 
 RUN3: DONE
+
+## RUN4
+
+### Round 2 review fixes (H1, M1, L1, L2) — commit `10ede6b`
+
+Each fix has a regression test in `tests/unit/components/dialog.spec.tsx` that was run red before
+the fix and green after:
+
+- **H1** (high): `DecafDialog` now keeps `onClose` / `onOpenChange` in refs, so `handleClose` is
+  stable and a parent re-render with inline callbacks no longer resets fullscreen or moves focus
+  out of the footer. Test: "keeps open-dialog state and focus across a parent re-render with inline
+  callbacks".
+- **M1** (medium): the leaving overlay is now held mounted while the close transition plays
+  (`holdLeave` in the render path when animations are supported), so the `dcf-animation-slow
+  dcf-animation-reverse` classes and `pointer-events: none` actually reach the DOM before the leave
+  timer removes it. Test: "holds the leaving overlay with the slow reverse animation classes until
+  the leave ends" (stubs `getAnimations`, fake timers, checks classes/pointer events, then gone after
+  250 ms).
+- **L1** (low): the resize handle measures the dialog when it opens (and the `measure` callback is
+  stable through `boundsRef`; zero-layout measurements are ignored so jsdom keydown tests keep the
+  min-size bounds). Test: "measures the dialog when it opens so the resize handle announces the real
+  size" (512x208 dialog in 1280x800 viewport -> `aria-valuenow="512"`, min `320`, max `1280`); the
+  existing keyboard resize test now stubs layout and asserts 512 -> 528.
+- **L2** (low): `DecafButton` forwards `data-testid` on both `<button>` and `<a>`;
+  `DecafDialog` exposes `data-testid="dialog-fullscreen"` and `data-testid="dialog-close"`; the
+  dialog README testid list is updated. Test: "exposes the Angular header button testids".
+- **N1**: removed the dead `void el` effect that held the overlay ref.
+
+**Correction of the RUN3 flagged decision**: RUN3 reported that the leaving overlay was held for
+250 ms "only when `getAnimations` exists" as a deliberate choice. That was wrong in effect: the
+close effect looked for the overlay *after* the closed render had already unmounted it, so the leave
+animation never played in a real browser either. The fix above is the correct contract: while
+animations are supported the overlay stays mounted through the leave with the reverse classes and
+is removed when the timer ends; without `getAnimations` (jsdom, reduced-motion-less engines) it
+closes at once, which keeps the Angular spec behaviour. The `dcf-animation-child-*` classes are
+still applied directly by the dialog (the shared animation directive remains a separate row).
+
+### Phase 2 continued
+
+- **context-menu** (`2c6666c`): ported `DecafContextMenu` + `theme.ts` (class strings copied byte
+  for byte), story, README and `tests/unit/components/context-menu.spec.tsx` (24 cases: right-click
+  in/out, native opt-out, Shift+F10/ContextMenu, touch long press and cancellation, nested/disabled
+  areas, rows changing while open, pointer/keyboard submenus, search combobox/listbox, shortcuts,
+  projected row render prop, placement, transformed/zoomed ancestor markers and submenu boxes,
+  beside-anchor mode, focus return, unmount timer cleanup, two menus, theme slots/override,
+  registration). Added `component.context_menu.{label,search,empty}` en/pt from for-angular,
+  `ngx-decaf-context-menu` registration, barrel exports and pin updates (72 entries: 16 field, 56
+  display; 68 theme files). `DecafDropdown` gained an optional `role` prop (`menu` default,
+  `dialog` for the searchable listbox).
+- **Browser check (context-menu)**: React Storybook started on 6012 (own server, stopped after the
+  check); `Overlays/Context menu` States, Search and Dark mode captured at 900x600 and compared
+  with `For Angular/Context menu` States, Search and Dark mode on the reused 6007 Storybook: menu
+  sizes, row rhythm, icons, badges, active row, danger row, search field and light/dark tokens
+  match. The dark story decorator now toggles `dcf-palette-dark` on the document root (the palette
+  tokens only resolve there), matching the other overlay stories. Angular servers 8110/6007 were
+  reused untouched.
+- **empty-state** (`9b4030d`, surfaces contract test `4096a6a`): refreshing now renders the same
+  `role="status"` block with `aria-busy`, translated `sr-only` label and two-line `DecafSkeleton`
+  (`w-full max-w-xs`) as for-angular; ported the 9 host/icon/button/spinner-container declarations
+  into new `empty-state.css`; spec/story/README updated and the surfaces contract now expects the
+  skeleton pulse instead of `ion-spinner`. Browser: React Loading/default/dark captured; Angular
+  6007's empty-state stories appear to serve an older build (default shows only the icon, loading a
+  tiny indicator), so the cross-app proof for this row is the source markup/CSS and theme parity.
+- **list** (`8139ff0`): refreshing with no items now renders the for-angular status block
+  (`role="status" aria-live="polite" aria-busy="true"`, translated `sr-only` loading text) with one
+  `DecafSkeleton` row per `skeletonData` entry (circle avatar + two bars, the second
+  `dcf-list-skeleton-meta` 20%); removed the Ionic skeleton/thumbnail/label markup; spec and README
+  updated. Not separately visually captured in this run.
+- Theme stack rebuilt and committed (`1f7e9b7`, plus the earlier context-menu rebuild inside
+  `2c6666c`).
+
+### What is left in Phase 2 (RUN4 stop point)
+
+Stopped at the component boundary after `list`. Remaining "differs" rows: icon C5 review, grid
+(`dcf-grid-title` / C6), badge (`handlers`/`events` — React engine writes them as props like
+Angular), crud-field C5 host rule, crud-form (`fieldOptions` + C6), fieldset (scss + skeleton +
+`repository`), file-upload (scss + skeleton), folder-input done, imenu (C4 pane), modal
+(`blank`/`panelBlank`/`panelBodyBlank` + footer `mt-8`), offcanvas (`maxHeight`/`offsetTop` +
+closed state), progress (`refreshing`, contract-only), loading (enter/leave animations), icon C5;
+plus the "equal" checks, directive `animation`, and tooltip/visible-when/overlay-panel/grid
+directives; open questions 3-8 skipped; Phase 3 out.
+
+### Gates (RUN4 final)
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | exit 0 |
+| `npx tsc --noEmit -p tsconfig.json` | exit 0 |
+| `npx tsc --noEmit -p tsconfig.demo.json` | exit 0 |
+| `npm run test:all` | exit 0 — 339/339 suites, 3624/3624 tests |
+| `npm run build:prod` | exit 0 (regenerated CSS committed in `1f7e9b7`) |
+| `npm run test:lib` | exit 0 — 15 esm, 14 cjs, 58 declared targets |
+| `npm run test:circular` | exit 0 |
+| `npm run check:theme-stack` | exit 0 |
+| `npm run check:theme-drift` | exit 0 |
+| `node scripts/build-theme-stack.mjs --check` | exit 0 |
+
+No push, no install, no screenshots/skill folders committed; React Storybook 6012 was started and
+stopped by this run; Angular servers 8110/6007 reused untouched.
+
+RUN4: DONE
