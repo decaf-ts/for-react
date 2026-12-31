@@ -1191,7 +1191,7 @@ describe("DecafFieldset", () => {
       .map((selector) => selector.trim());
     expect(selectors.length).toBeGreaterThan(0);
     for (const selector of selectors) {
-      expect(/^\.dcf-fieldset-component(?:[ .:\[]|$)/.test(selector)).toBe(true);
+      expect(/^\.dcf-fieldset-component(?:[ .:[]|$)/.test(selector)).toBe(true);
     }
     expect(loading.container.querySelector(".dcf-card")).toBeNull();
     expect(loading.container.querySelector(".dcf-fieldset-read-item")).toBeNull();
