@@ -2,19 +2,21 @@
  * @module demo/AppRoutes
  * @description Demo application route declarations.
  * @summary Declares the for-react demo route table on the R15 route engine: a
- * `@uiroutes()` class whose `@uipage` fields declare the dashboard, every
- * entry showcase page, the login page with its hidden chrome flags, the
- * `/home` redirect and the `DecafNotFound` wildcard. Page components load
- * lazily through `loadComponent`; menu labels and icons drive the shell menu.
+ * `@uiroutes()` class whose `@uipage` fields route `''` to `/login`, serve the
+ * dashboard at `/dashboard`, declare every entry showcase page, the login page
+ * with its hidden chrome flags, the `/home` redirect to `/dashboard` and the
+ * `DecafNotFound` wildcard. Page components load lazily through `loadComponent`;
+ * menu labels and icons drive the shell menu catalog.
  */
 import type { IDcfUiRouteConfig } from "../src/lib";
 import { DecafNotFound, uipage, uiroutes } from "../src/lib";
 
 /**
  * @description Route table of the for-react demo application.
- * @summary One `@uipage` field per demo route, in menu order (dashboard first,
- * login last): the root dashboard at `''`, the entry pages, the `/home`
- * redirect to `/` and the `**` wildcard rendering `DecafNotFound`.
+ * @summary One `@uipage` field per demo route: the root `''` redirect to
+ * `/login`, the dashboard at `/dashboard`, the entry pages, the login page, the
+ * `/home` redirect to `/dashboard` and the `**` wildcard rendering
+ * `DecafNotFound` (matching `../for-angular/src/app/AppRoutes.ts:42-68`).
  * @class AppRoutes
  * @memberOf module:demo/AppRoutes
  * @example
@@ -24,9 +26,13 @@ import { DecafNotFound, uipage, uiroutes } from "../src/lib";
  */
 @uiroutes()
 export class AppRoutes {
-  /** @description Root dashboard route rendered at `/`. */
+  /** @description Root redirect to the login page. */
+  @uipage({ path: "", redirectTo: "/login", pathMatch: "full" })
+  root!: IDcfUiRouteConfig;
+
+  /** @description Dashboard route rendered at `/dashboard`. */
   @uipage({
-    path: "",
+    path: "dashboard",
     loadComponent: () =>
       import("./pages/DashboardPage").then((m) => m.DashboardPage),
     menu: { label: "menu.dashboard", icon: "ti-layout-dashboard" },
@@ -220,7 +226,7 @@ export class AppRoutes {
   login!: IDcfUiRouteConfig;
 
   /** @description Legacy `/home` path redirecting to the dashboard. */
-  @uipage({ path: "home", redirectTo: "/", title: "menu.dashboard" })
+  @uipage({ path: "home", redirectTo: "/dashboard", title: "menu.dashboard" })
   home!: IDcfUiRouteConfig;
 
   /** @description Wildcard route rendering the shared not-found page. */

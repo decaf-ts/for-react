@@ -1,10 +1,11 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import "@ionic/react/css/core.css";
-import "@ionic/react/css/normalize.css";
-import "@ionic/react/css/typography.css";
-import "../src/assets/theme/overrides/ionic.css";
+import "./theme-stack/main.css";
 import "./tailwind.css";
+import "./theme-stack/app.css";
+import "./theme-stack/variables.css";
+import "../src/assets/theme/overrides/ionic.css";
+import "./theme-stack/apexcharts.css";
 import "./styles.css";
 import {
   I18nLoader,

@@ -1,0 +1,527 @@
+
+=== DIRECTORY TREE (max depth 3, source files only) ===
+.agents
+.agents/skills
+.agents/skills/decaf-react-component
+.agents/skills/decaf-react-component/SKILL.md
+.ai-memory.toml
+.aiignore
+.artifacts
+.artifacts/.gitkeep
+.artifacts/.history
+.artifacts/.history/HANDOFF-28-12-2026-01-continue-the-for-react-rewrite.md
+.artifacts/.history/HANDOFF-30-12-2026-01-continue-the-for-react-rewrite-in-team-p.md
+.artifacts/HANDOFF-31-12-2026-01-demo-css-parity.md
+.claude
+.claude/skills
+.claude/skills/decaf-react-component
+.claude/skills/decaf-react-component/SKILL.md
+.claude/worktrees
+.codegraph
+.codegraph/.gitignore
+.codegraph/codegraph.db
+.codegraph/codegraph.db-shm
+.codegraph/codegraph.db-wal
+.codex
+.codex/AGENTS.md
+.codex/prompts
+.codex/prompts/bulk-docs.md
+.codex/prompts/bulk-tests.md
+.codex/prompts/class.md
+.codex/prompts/constant.md
+.codex/prompts/decorator.md
+.codex/prompts/doc.md
+.codex/prompts/file.md
+.codex/prompts/function.md
+.codex/prompts/interface.md
+.codex/prompts/module.md
+.codex/prompts/release-notes.md
+.codex/prompts/repo-setup.md
+.codex/prompts/update-readme.md
+.dockerignore
+.env
+.github
+.github/CODEOWNERS
+.github/FUNDING.yml
+.github/ISSUE_TEMPLATE
+.github/ISSUE_TEMPLATE/bug_report.md
+.github/ISSUE_TEMPLATE/feature_request.md
+.github/workflows
+.github/workflows/auto-merge-renovate.yml
+.github/workflows/bug-in-progress-workflow.yml
+.github/workflows/bug-pull-request-workflow.yml
+.github/workflows/codeql-analysis.yml
+.github/workflows/jest-coverage.yaml
+.github/workflows/nodejs-build-prod.yaml
+.github/workflows/pages.yaml
+.github/workflows/publish-on-release.yaml
+.github/workflows/release-on-merge-pr.yml
+.github/workflows/release-on-tag.yaml
+.github/workflows/renovate.yml
+.github/workflows/snyk-analysis.yaml
+.github/workflows/trivy-scan.yml
+.gitignore
+.graphifyignore
+.idea
+.idea/.gitignore
+.idea/codeStyles
+.idea/codeStyles/Project.xml
+.idea/codeStyles/codeStyleConfig.xml
+.idea/inspectionProfiles
+.idea/inspectionProfiles/Project_Default.xml
+.idea/jsLibraryMappings.xml
+.idea/jsLinters
+.idea/jsLinters/eslint.xml
+.idea/prettier.xml
+.idea/runConfigurations
+.idea/runConfigurations/All Tests.run.xml
+.idea/runConfigurations/All_Tests.xml
+.idea/runConfigurations/Bundling_Tests.run.xml
+.idea/runConfigurations/Integration_Tests.run.xml
+.idea/runConfigurations/Unit Tests.run.xml
+.idea/runConfigurations/build.run.xml
+.idea/runConfigurations/build_prod.run.xml
+.idea/runConfigurations/coverage.run.xml
+.idea/runConfigurations/docs.run.xml
+.idea/runConfigurations/drawings.run.xml
+.idea/runConfigurations/flash-forward.run.xml
+.idea/runConfigurations/lint-fix.run.xml
+.idea/runConfigurations/release.run.xml
+.idea/runConfigurations/sync_codex.xml
+.idea/runConfigurations/test_circular.run.xml
+.idea/runConfigurations/uml.run.xml
+.idea/runConfigurations/update-scripts.run.xml
+.idea/webResources.xml
+.npmignore
+.npmrc
+.npmtoken
+.playwright-mcp
+.playwright-mcp/.gitignore
+.playwright-mcp/console-2026-12-30T18-49-24-608Z.log
+.playwright-mcp/console-2026-12-30T18-49-33-005Z.log
+.playwright-mcp/console-2026-12-30T18-49-38-335Z.log
+.playwright-mcp/console-2026-12-30T18-49-55-788Z.log
+.playwright-mcp/console-2026-12-30T18-50-10-942Z.log
+.playwright-mcp/console-2026-12-30T18-50-15-455Z.log
+.playwright-mcp/console-2026-12-30T19-01-50-019Z.log
+.playwright-mcp/console-2026-12-30T19-01-56-991Z.log
+.playwright-mcp/console-2026-12-30T19-02-03-283Z.log
+.playwright-mcp/console-2026-12-30T19-02-09-935Z.log
+.playwright-mcp/console-2026-12-30T19-10-19-365Z.log
+.playwright-mcp/console-2026-12-30T19-11-06-172Z.log
+.playwright-mcp/console-2026-12-30T19-11-11-275Z.log
+.playwright-mcp/console-2026-12-30T19-13-38-286Z.log
+.playwright-mcp/console-2026-12-30T20-50-25-965Z.log
+.playwright-mcp/console-2026-12-30T21-14-20-550Z.log
+.playwright-mcp/console-2026-12-30T21-19-39-374Z.log
+.playwright-mcp/console-2026-12-30T21-22-18-366Z.log
+.playwright-mcp/console-2026-12-30T21-23-23-629Z.log
+.playwright-mcp/console-2026-12-30T21-23-44-537Z.log
+.playwright-mcp/console-2026-12-30T21-24-08-522Z.log
+.playwright-mcp/console-2026-12-30T21-25-31-463Z.log
+.playwright-mcp/console-2026-12-30T21-26-04-557Z.log
+.playwright-mcp/console-2026-12-30T21-31-48-381Z.log
+.playwright-mcp/console-2026-12-30T21-35-44-678Z.log
+.playwright-mcp/console-2026-12-30T21-38-04-538Z.log
+.playwright-mcp/console-2026-12-30T21-38-31-226Z.log
+.playwright-mcp/console-2026-12-30T21-38-41-559Z.log
+.playwright-mcp/console-2026-12-30T21-40-31-856Z.log
+.playwright-mcp/console-2026-12-31T09-28-39-709Z.log
+.playwright-mcp/console-2026-12-31T09-28-53-871Z.log
+.playwright-mcp/console-2026-12-31T09-29-07-215Z.log
+.playwright-mcp/console-2026-12-31T09-47-56-861Z.log
+.playwright-mcp/console-2026-12-31T09-49-01-315Z.log
+.playwright-mcp/console-2026-12-31T09-49-12-244Z.log
+.playwright-mcp/console-2026-12-31T09-49-35-929Z.log
+.playwright-mcp/console-2026-12-31T09-52-52-406Z.log
+.playwright-mcp/console-2026-12-31T09-55-49-425Z.log
+.playwright-mcp/console-2026-12-31T09-56-37-943Z.log
+.playwright-mcp/console-2026-12-31T09-56-42-182Z.log
+.playwright-mcp/console-2026-12-31T10-00-02-730Z.log
+.playwright-mcp/console-2026-12-31T10-15-21-747Z.log
+.playwright-mcp/console-2026-12-31T10-16-18-038Z.log
+.playwright-mcp/console-2026-12-31T10-16-27-598Z.log
+.playwright-mcp/console-2026-12-31T10-16-36-816Z.log
+.playwright-mcp/console-2026-12-31T10-16-39-853Z.log
+.playwright-mcp/console-2026-12-31T10-17-37-286Z.log
+.playwright-mcp/console-2026-12-31T10-17-47-157Z.log
+.playwright-mcp/console-2026-12-31T10-18-55-079Z.log
+.playwright-mcp/console-2026-12-31T10-19-25-764Z.log
+.playwright-mcp/console-2026-12-31T10-20-51-696Z.log
+.playwright-mcp/console-2026-12-31T10-25-59-536Z.log
+.playwright-mcp/console-2026-12-31T10-26-01-933Z.log
+.playwright-mcp/console-2026-12-31T10-36-30-546Z.log
+.playwright-mcp/console-2026-12-31T10-37-25-011Z.log
+.playwright-mcp/console-2026-12-31T10-37-33-873Z.log
+.playwright-mcp/console-2026-12-31T10-37-52-887Z.log
+.playwright-mcp/console-2026-12-31T10-38-26-832Z.log
+.playwright-mcp/page-2026-12-30T18-46-32-209Z.yml
+.playwright-mcp/page-2026-12-30T18-46-37-854Z.yml
+.playwright-mcp/page-2026-12-30T18-46-42-424Z.yml
+.playwright-mcp/page-2026-12-30T18-46-44-943Z.yml
+.playwright-mcp/page-2026-12-30T18-46-52-483Z.yml
+.playwright-mcp/page-2026-12-30T18-47-02-759Z.yml
+.playwright-mcp/page-2026-12-30T18-47-05-382Z.yml
+.playwright-mcp/page-2026-12-30T18-47-08-805Z.yml
+.playwright-mcp/page-2026-12-30T18-47-11-507Z.yml
+.playwright-mcp/page-2026-12-30T18-49-24-943Z.yml
+.playwright-mcp/page-2026-12-30T18-49-33-368Z.yml
+.playwright-mcp/page-2026-12-30T18-49-38-581Z.yml
+.playwright-mcp/page-2026-12-30T18-49-42-926Z.yml
+.playwright-mcp/page-2026-12-30T18-49-55-997Z.yml
+.playwright-mcp/page-2026-12-30T18-50-01-655Z.yml
+.playwright-mcp/page-2026-12-30T18-50-11-161Z.yml
+.playwright-mcp/page-2026-12-30T18-50-15-704Z.yml
+.playwright-mcp/page-2026-12-30T19-01-50-213Z.yml
+.playwright-mcp/page-2026-12-30T19-01-57-161Z.yml
+.playwright-mcp/page-2026-12-30T19-02-03-425Z.yml
+.playwright-mcp/page-2026-12-30T19-02-10-084Z.yml
+.playwright-mcp/page-2026-12-30T19-10-19-388Z.yml
+.playwright-mcp/page-2026-12-30T19-10-32-233Z.yml
+.playwright-mcp/page-2026-12-30T19-10-40-294Z.yml
+.playwright-mcp/page-2026-12-30T19-10-43-219Z.yml
+.playwright-mcp/page-2026-12-30T19-10-45-804Z.yml
+.playwright-mcp/page-2026-12-30T19-10-48-636Z.yml
+.playwright-mcp/page-2026-12-30T19-10-55-430Z.yml
+.playwright-mcp/page-2026-12-30T19-10-58-816Z.yml
+.playwright-mcp/page-2026-12-30T19-11-02-607Z.yml
+.playwright-mcp/page-2026-12-30T19-11-06-309Z.yml
+.playwright-mcp/page-2026-12-30T19-11-11-425Z.yml
+.playwright-mcp/page-2026-12-30T19-11-15-799Z.yml
+.playwright-mcp/page-2026-12-30T19-13-01-773Z.yml
+.playwright-mcp/page-2026-12-30T19-13-04-762Z.yml
+.playwright-mcp/page-2026-12-30T19-13-08-512Z.yml
+.playwright-mcp/page-2026-12-30T19-13-11-131Z.yml
+.playwright-mcp/page-2026-12-30T19-13-13-295Z.yml
+.playwright-mcp/page-2026-12-30T19-13-15-040Z.yml
+.playwright-mcp/page-2026-12-30T19-13-19-045Z.yml
+.playwright-mcp/page-2026-12-30T19-13-21-537Z.yml
+.playwright-mcp/page-2026-12-30T19-13-23-236Z.yml
+.playwright-mcp/page-2026-12-30T19-13-25-956Z.yml
+.playwright-mcp/page-2026-12-30T19-13-29-715Z.yml
+.playwright-mcp/page-2026-12-30T19-13-32-462Z.yml
+
+=== STACK DETECTION (manifest files) ===
+
+--- package-lock.json ---
+{
+  "name": "@decaf-ts/for-react",
+  "version": "0.0.1",
+  "lockfileVersion": 3,
+  "requires": true,
+  "packages": {
+    "": {
+      "name": "@decaf-ts/for-react",
+      "version": "0.0.1",
+      "license": "MPL-2.0",
+      "dependencies": {
+        "@ai-sdk/react": "^4.0.181",
+        "@decaf-ts/core": "^1.0.0",
+        "@decaf-ts/db-decorators": "^1.0.0",
+        "@decaf-ts/decoration": "^1.0.0",
+        "@decaf-ts/decorator-validation": "^1.26.1",
+        "@decaf-ts/for-http": "^1.0.0",
+        "@decaf-ts/injectable-decorators": "^1.23.0",
+        "@decaf-ts/logging": "^1.0.0",
+        "@decaf-ts/styles": "^1.0.0",
+        "@decaf-ts/transactional-decorators": "^1.0.0",
+        "@decaf-ts/ui-decorators": "^1.8.2",
+        "@dnd-kit/core": "6.3.1",
+        "@dnd-kit/sortable": "10.0.0",
+        "@tabler/icons-sprite": "^3.47.0",
+        "@xyflow/react": "^13.0.2",
+        "ai": "^7.0.177",
+        "dhtmlx-gantt": "^10.0.0",
+        "flatpickr": "^4.6.13",
+        "zustand": "^5.1.0"
+      },
+      "devDependencies": {
+        "@bwip-js/browser": "^4.11.4",
+        "@codemirror/autocomplete": "^6.20.3",
+        "@codemirror/commands": "^6.11.1",
+        "@codemirror/lang-javascript": "^6.2.5",
+        "@codemirror/language": "^6.13.1",
+        "@codemirror/lint": "^6.9.7",
+        "@codemirror/state": "^6.7.6",
+        "@codemirror/theme-one-dark": "^6.1.3",
+        "@codemirror/view": "^6.43.14",
+        "@cortex-js/compute-engine": "^0.147.0",
+        "@date-fns/tz": "^1.5.0",
+        "@decaf-ts/as-graph": "^0.12.0",
+        "@decaf-ts/utils": "^2.3.0",
+        "@eslint/js": "^8.57.1",
+        "@faker-js/faker": "^10.6.0",
+        "@ionic/react": "^9.1.2",
+        "@ionic/react-router": "^9.1.2",
+        "@playwright/test": "^1.65.1",
+        "@storybook/addon-a11y": "^10.6.9",
+        "@storybook/addon-docs": "^10.6.9",
+        "@storybook/react-vite": "^10.6.9",
+        "@swc/core": "^1.16.22",
+        "@tailwindcss/cli": "^4.3.5",
+        "@tailwindcss/vite": "^4.3.5",
+        "@testing-library/dom": "^10.4.1",
+        "@testing-library/jest-dom": "^6.9.1",
+        "@testing-library/react": "^16.3.0",
+        "@testing-library/user-event": "^14.6.1",
+        "@types/jest": "^30.0.0",
+        "@types/node": "^24.0.0",
+        "@types/react": "^19.2.6",
+        "@types/react-dom": "^19.2.3",
+        "cronstrue": "^3.43.0",
+        "date-fns": "^4.1.0",
+        "echarts": "^6.1.0",
+        "elkjs": "^0.12.1",
+        "eslint": "8.57.1",
+        "eslint-config-prettier": "^9.1.2",
+        "eslint-plugin-storybook": "^10.6.9",
+        "globals": "^15.15.0",
+        "jest": "^30.5.2",
+        "jest-environment-jsdom": "^30.5.2",
+        "jest-html-reporters": "^3.1.7",
+        "jest-junit": "^17.0.0",
+        "mathlive": "^0.111.1",
+        "react": "^19.2.0",
+        "react-day-picker": "10.0.2",
+        "react-dom": "^19.2.0",
+
+[TRUNCATED] Showing first 80 of 17906 lines.
+--- package.json ---
+{
+  "name": "@decaf-ts/for-react",
+  "version": "0.0.1",
+  "description": "React rendering engine for the decaf-ts stack",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./lib/types/index.d.mts",
+        "default": "./lib/esm/index.js"
+      },
+      "require": {
+        "types": "./lib/types/index.d.cts",
+        "default": "./lib/cjs/index.cjs"
+      },
+      "default": "./lib/esm/index.js"
+    },
+    "./code-editor": {
+      "import": {
+        "types": "./lib/types/code-editor/index.d.mts",
+        "default": "./lib/esm/code-editor/index.js"
+      },
+      "require": {
+        "types": "./lib/types/code-editor/index.d.cts",
+        "default": "./lib/cjs/code-editor/index.cjs"
+      },
+      "default": "./lib/esm/code-editor/index.js"
+    },
+    "./gantt": {
+      "import": {
+        "types": "./lib/types/gantt/index.d.mts",
+        "default": "./lib/esm/gantt/index.js"
+      },
+      "require": {
+        "types": "./lib/types/gantt/index.d.cts",
+        "default": "./lib/cjs/gantt/index.cjs"
+      },
+      "default": "./lib/esm/gantt/index.js"
+    },
+    "./diagrams": {
+      "import": {
+        "types": "./lib/types/diagrams/index.d.mts",
+        "default": "./lib/esm/diagrams/index.js"
+      },
+      "require": {
+        "types": "./lib/types/diagrams/index.d.cts",
+        "default": "./lib/cjs/diagrams/index.cjs"
+      },
+      "default": "./lib/esm/diagrams/index.js"
+    },
+    "./barcode": {
+      "import": {
+        "types": "./lib/types/barcode/index.d.mts",
+        "default": "./lib/esm/barcode/index.js"
+      }
+    },
+    "./math": {
+      "import": {
+        "types": "./lib/types/math/index.d.mts",
+        "default": "./lib/esm/math/index.js"
+      },
+      "require": {
+        "types": "./lib/types/math/index.d.cts",
+        "default": "./lib/cjs/math/index.cjs"
+      },
+      "default": "./lib/esm/math/index.js"
+    },
+    "./math/styles.css": "./lib/math/styles.css",
+    "./cron": {
+      "import": {
+        "types": "./lib/types/cron/index.d.mts",
+        "default": "./lib/esm/cron/index.js"
+      },
+      "require": {
+        "types": "./lib/types/cron/index.d.cts",
+        "default": "./lib/cjs/cron/index.cjs"
+      },
+      "default": "./lib/esm/cron/index.js"
+    },
+    "./calendar": {
+
+[TRUNCATED] Showing first 80 of 446 lines.
+
+=== ENTRY POINTS ===
+Found: src/index.ts
+
+=== LINTING AND FORMATTING CONFIG ===
+Found: eslint.config.js
+Found: .prettierrc
+Found: tsconfig.json
+
+=== ENVIRONMENT VARIABLE TEMPLATES ===
+No .env.example or .env.template found. Identify required environment variables by searching the code and config for environment variable reads.
+
+=== TODO / FIXME / HACK (production code only, test dirs excluded) ===
+dist-demo/assets/index-D6AI5XBH.js:5671: // FIXME possibly set a timeout to clear it again on Android
+dist-demo/assets/index-D6AI5XBH.js:11852: // FIXME IE11 fallback, which doesn't support position: sticky,
+dist-demo/assets/index-DJIwMqjG.js:20275: // TODO this probably needs refining. under some compilation processes, the descriptor can exit on a prop
+dist-demo/assets/index-DJIwMqjG.js:23683: //TODO
+dist-demo/assets/index-DJIwMqjG.js:24924: const merged = result; // TODO: apply filtering
+dist-demo/assets/index-DJIwMqjG.js:25547: // TODO: CHeck why some are not iterable
+dist-demo/assets/index-DJIwMqjG.js:27831: // TODO: Check validateDecorators method partially working. Complete check pending.
+dist-demo/assets/index-DJIwMqjG.js:27882: const merged = result; // TODO: apply filtering
+dist-demo/assets/index-DJIwMqjG.js:32297: ? //TODO: review this
+dist-demo/assets/index-DJIwMqjG.js:42394: log, } = // TODO pass context along. it should go everywhere
+dist-demo/assets/index-DJIwMqjG.js:42664: // TODO movo to couchdb
+dist-demo/assets/index-DJIwMqjG.js:42698: const metadata = obj[PersistenceKeys.METADATA]; // TODO move to couchdb
+dist-demo/assets/index-DJIwMqjG.js:42720: // TODO move to couchdb
+dist-demo/assets/index-DJIwMqjG.js:47375: throw new UnsupportedError(// TODO just generate valid uuids/serials
+dist-demo/assets/index-DJIwMqjG.js:50424: * TODO(FW-7629): React 19 added full custom-element support and no longer
+dist-demo/assets/index-DJIwMqjG.js:50589: const createForwardRef = (ReactComponent, // TODO(FW-2959): type
+dist-demo/assets/index-DJIwMqjG.js:51617: // TODO(FW-2959): types
+dist-demo/assets/index-DJIwMqjG.js:51769: * TODO(ROU-11051)
+dist-demo/assets/index-DJIwMqjG.js:51820: // TODO(FW-2959): types
+dist-demo/assets/index-DJIwMqjG.js:52135: routeInfo: undefined, // TODO(FW-2959): type
+dist-demo/assets/index-DJIwMqjG.js:52266: * TODO FW-2797: Remove when all integrations have been
+dist-demo/assets/index-DJIwMqjG.js:52277: // TODO(FW-2959): types
+dist-demo/assets/index-DJIwMqjG.js:75938: // TODO: This could be cleaned up.  push/replace should probably just take
+dist-demo/assets/index-DJIwMqjG.js:76339: // TODO: Can this as be avoided?
+dist-demo/assets/index-DJIwMqjG.js:76715: // TODO: This error is probably because they somehow have 2 versions of the
+dist-demo/assets/index-DJIwMqjG.js:76733: // TODO: This error is probably because they somehow have 2 versions of the
+dist-demo/assets/index-DJIwMqjG.js:76756: // TODO: This error is probably because they somehow have 2 versions of the
+dist-demo/assets/index-DJIwMqjG.js:76834: // TODO: This error is probably because they somehow have 2 versions of the
+dist-demo/assets/index-DJIwMqjG.js:77304: // TODO: This error is probably because they somehow have 2 versions of
+dist-demo/assets/ChartsPage-C9IyPnEL.js:8934: // TODO: modDataCount should not updated if `appendData`, otherwise cause whole repaint.
+dist-demo/assets/ChartsPage-C9IyPnEL.js:9111: // TODO Text or image?
+dist-demo/assets/ChartsPage-C9IyPnEL.js:12484: // TODO: not store dataIndex on children.
+dist-demo/assets/ChartsPage-C9IyPnEL.js:14529: // TODO It's only for pictorial bar now.
+dist-demo/assets/ChartsPage-C9IyPnEL.js:14639: // TODO: TYPE AnimatableModel
+dist-demo/assets/ChartsPage-C9IyPnEL.js:14694: // TODO Also use fade out animation?
+dist-demo/assets/ChartsPage-C9IyPnEL.js:15548: // FIXME in node-canvas fontWeight is before fontStyle
+dist-demo/assets/ChartsPage-C9IyPnEL.js:15602: // TODO Performance improvement?
+dist-demo/assets/ChartsPage-C9IyPnEL.js:15609: // TODO Callback
+dist-demo/assets/ChartsPage-C9IyPnEL.js:15691: // TODO: TYPE strict key check?
+dist-demo/assets/ChartsPage-C9IyPnEL.js:15705: // FIXME:TS do not know how to make it works
+dist-demo/assets/ChartsPage-C9IyPnEL.js:15713: // TODO 'a.b.c' is deprecated
+dist-demo/assets/ChartsPage-C9IyPnEL.js:15749: // FIXME:TS check whether put this method here
+dist-demo/assets/ChartsPage-C9IyPnEL.js:17334: // FIXME: remove this approach?
+dist-demo/assets/ChartsPage-C9IyPnEL.js:17686: // TODO
+dist-demo/assets/ChartsPage-C9IyPnEL.js:17697: // ??? TODO give a better default series name rule?
+dist-demo/assets/ChartsPage-C9IyPnEL.js:17974: // TODO palettes must be in order
+dist-demo/assets/ChartsPage-C9IyPnEL.js:18531: // FIXME:TS as TimelineModel or quivlant interface
+dist-demo/assets/ChartsPage-C9IyPnEL.js:19078: // TODO: Type getCalculationInfo return more specific type?
+dist-demo/assets/ChartsPage-C9IyPnEL.js:22033: // FIXME: if the planner works on a filtered series, `pipelineContext` does not
+dist-demo/assets/ChartsPage-C9IyPnEL.js:22367: // TODO
+dist-demo/assets/ChartsPage-C9IyPnEL.js:22370: // TODO style callback
+dist-demo/assets/ChartsPage-C9IyPnEL.js:22379: // TODO series count changed.
+dist-demo/assets/ChartsPage-C9IyPnEL.js:22831: // FIXME:TS never used, so comment it
+dist-demo/assets/ChartsPage-C9IyPnEL.js:23843: // TODO Use function to build symbol path.
+dist-demo/assets/ChartsPage-C9IyPnEL.js:23955: // TODO Same width with lineStyle in LineView
+dist-demo/assets/ChartsPage-C9IyPnEL.js:23971: // TODO Support image object, DynamicImage.
+dist-demo/assets/ChartsPage-C9IyPnEL.js:23993: // TODO Should deprecate setColor
+dist-demo/assets/ChartsPage-C9IyPnEL.js:25714: // TODO
+dist-demo/assets/ChartsPage-C9IyPnEL.js:25761: // FIXME:TS
+dist-demo/assets/ChartsPage-C9IyPnEL.js:25864: // TODO If use a separate flag optionChanged in payload?
+
+=== GIT RECENT COMMITS (last 20) ===
+dddbcf4 DECAF-895: test(docs): resolve the archived R33 spec folder
+1300020 DECAF-895: docs(specs): close the for-react rewrite program archive
+e199c17 DECAF-895: feat(program): complete the for-react rewrite rows R13-R33
+d428392 DECAF-895: docs(handoff): hand off the for-react rewrite before R13 run A
+e12ad2c DECAF-895: docs(specs): plan the crud row (R13)
+4cc6fe0 DECAF-895: docs(specs): archive the renderer spec
+ab18c18 DECAF-895: docs(specs): record the R12 review evidence
+9188b34 DECAF-895: docs(renderer): fix renderer example and README wording
+e8b41a8 DECAF-895: docs(specs): correct the R12 update-read contract read count
+c178624 DECAF-895: docs(specs): record the R12 S3-S4 implementation report
+83f8b60 DECAF-895: test(renderer): update the surface and rendering guards
+3efd333 DECAF-895: feat(renderer): add the render-hook and update-read contracts
+dc58c85 DECAF-895: docs(specs): record the R12 S1-S2 implementation report
+b43d179 DECAF-895: feat(renderer): add the DecafRenderer component and stories
+6bef4d0 DECAF-895: feat(renderer): add the useRgxRenderable hook and fixtures
+34ddb84 DECAF-895: docs(specs): plan the renderer row (R12)
+4d823ce DECAF-895: docs(specs): archive the form elements pickers spec
+7507e58 DECAF-895: docs(specs): record the R11 review evidence
+5a3ffa8 DECAF-895: docs(specs): record the R11 S4-S5 implementation report
+9283939 DECAF-895: fix(form-elements): load picker stylesheets from the stories
+
+=== HIGH-CHURN FILES (last 90 days, top 20) ===
+  26 package.json
+  21 workdocs/ai/specs/features/for-react-new-pattern-program/roadmap.md
+  19 package-lock.json
+  17 README.md
+  17 workdocs/5-HowToUse.md
+  15 workdocs/ai/specs/features/for-react-new-pattern-program/inventory.md
+  14 demo/App.tsx
+  14 demo/constants.ts
+  14 demo/main.tsx
+  13 demo/styles.css
+  13 public/i18n/en.json
+  13 public/i18n/pt.json
+  13 scripts/bundle-styles.mjs
+  13 src/lib/engine/RgxRenderingEngine.tsx
+  11 tests/unit/surface.spec.ts
+  10 src/lib/components/index.ts
+  10 src/lib/components/register-defaults.ts
+   9 src/lib/engine/interfaces.ts
+   9 src/lib/hooks/index.ts
+   9 tests/unit/rendering.spec.tsx
+
+=== MONOREPO SIGNALS ===
+No monorepo signals detected.
+
+=== CODE METRICS ===
+Total files scanned: 6254
+Total lines of code: 770481
+
+Files by language:
+  Other: 4400
+  JavaScript: 861
+  TypeScript: 523
+  TypeScript/React: 470
+
+Top 10 largest files:
+.codegraph/codegraph.db: 83288.0KB
+dist-demo/assets/ChartsPage-C9IyPnEL.js.map: 19222.6KB
+dist-demo/assets/index-DJIwMqjG.js.map: 8773.0KB
+dist-demo/assets/ChartsPage-C9IyPnEL.js: 7982.5KB
+dist-demo/assets/bwip-js-bEQ7w32k.js.map: 5149.6KB
+dist-demo/assets/index-DJIwMqjG.js: 4900.6KB
+storybook-static/assets/iframe-CFCou7-6.js: 4079.6KB
+storybook-static/sb-manager/globals-runtime.js: 3232.6KB
+dist-demo/assets/bwip-js-bEQ7w32k.js: 2227.7KB
+storybook-static/assets/bwip-js-DIIPhYdd.js: 2227.7KB
+
+=== CI/CD PIPELINES ===
+CI/CD: GitHub Actions
+
+=== CONTAINERS & ORCHESTRATION ===
+Container: Docker found
+
+=== SECURITY & COMPLIANCE ===
+Security: snyk
+
+=== PERFORMANCE & TESTING ===
+No performance testing configs detected.
+
+=== SCAN COMPLETE ===

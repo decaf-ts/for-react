@@ -12,7 +12,14 @@ import { Children, isValidElement, type ReactElement } from "react";
 import fs from "node:fs";
 import path from "node:path";
 import { fireEvent, render, waitFor } from "@testing-library/react";
-import { MemoryRouter, Navigate, Route, useNavigate } from "react-router-dom";
+import {
+  MemoryRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import { IonApp, IonRouterOutlet } from "@ionic/react";
 import { IonReactRouter } from "@ionic/react-router";
 import {
@@ -21,6 +28,8 @@ import {
   ShellLogo,
   ShellMenu,
   ShellModel,
+  builMenu,
+  getRgxRenderingEngine,
   renderReactRoutes,
   toReactRoutes,
   type IRgxRouteObject,
@@ -29,9 +38,11 @@ import { RgxServicesProvider } from "../../src/lib/services/RgxContext";
 import { RgxMenuService } from "../../src/lib/services/RgxMenuService";
 import { I18nLoader } from "../../src/lib/i18n/Loader";
 import { SHELL_CONTENT_ID } from "../../src/lib/components/structure/shell/theme";
-import { App } from "../../demo/App";
+import { App, buildDemoMenuRoutes } from "../../demo/App";
 import { AppRoutes } from "../../demo/AppRoutes";
+import { AppMenuFooter } from "../../demo/components/AppMenuFooter";
 import { RouteSync } from "../../demo/components/RouteSync";
+import { DashboardLayout } from "../../demo/layouts/Dashboard";
 import * as constants from "../../demo/constants";
 import enDemo from "../../public/i18n/en.json";
 import ptDemo from "../../public/i18n/pt.json";
@@ -43,6 +54,7 @@ const routes = toReactRoutes(AppRoutes);
 
 const EXPECTED_PATHS = [
   "",
+  "dashboard",
   "login",
   "crud",
   "fieldset",
@@ -114,18 +126,19 @@ describe("demo shell", () => {
   });
 
   it("declares every demo route path plus the redirect and not-found route", () => {
-    expect(routes).toHaveLength(22);
+    expect(routes).toHaveLength(23);
     expect(routes.map((route) => route.path).sort()).toEqual(
       [...EXPECTED_PATHS].sort()
     );
     expect(routes.some((route) => route.path === "agent")).toBe(false);
+    expect(routeByPath("").element?.type).toBe(Navigate);
     expect(routeByPath("home").element?.type).toBe(Navigate);
     expect(routeByPath("**").element?.type).toBe(DecafNotFound);
   });
 
   it("transforms the demo route table with menu title and lazy elements", () => {
     for (const routePath of EXPECTED_PATHS.filter(
-      (entry) => entry !== "home" && entry !== "**"
+      (entry) => entry !== "" && entry !== "home" && entry !== "**"
     )) {
       const route = routeByPath(routePath);
       expect([routePath, typeof route.loadComponent]).toEqual([
@@ -150,7 +163,7 @@ describe("demo shell", () => {
         expect.any(String),
       ]);
     }
-    const dashboard = routeByPath("");
+    const dashboard = routeByPath("dashboard");
     expect(dashboard.menu).toEqual({
       label: "menu.dashboard",
       icon: "ti-layout-dashboard",
@@ -168,11 +181,14 @@ describe("demo shell", () => {
       icon: "ti-chart-bar",
     });
     expect(routeByPath("login").data?.title).toBe("menu.login");
+    expect(routeByPath("").element?.props).toEqual(
+      expect.objectContaining({ replace: true, to: "/login" })
+    );
     expect(routeByPath("home").element?.props).toEqual(
-      expect.objectContaining({ replace: true, to: "/" })
+      expect.objectContaining({ replace: true, to: "/dashboard" })
     );
     expect(routeByPath("**").data?.title).toBe("menu.not_found");
-    expect(renderReactRoutes(routes)).toHaveLength(22);
+    expect(renderReactRoutes(routes)).toHaveLength(23);
     expect(
       renderReactRoutes(routes).every((element) => element.type === Route)
     ).toBe(true);
@@ -235,13 +251,14 @@ describe("demo shell", () => {
     expect(model.menu).toBeInstanceOf(ShellMenu);
     expect(model.menu.hoverable).toBe(false);
     expect(model.logo).toBeInstanceOf(ShellLogo);
-    expect(model.logo.title).toBe("Decaf");
-    expect(model.logo.subtitle).toBe("for-react demo");
-    expect(shell?.props.routes).toBe(routeSync?.props.routes);
+    expect(model.logo.title).toBe("");
+    expect(model.logo.subtitle).toBe("");
+    expect(shell?.props.routes).toEqual(buildDemoMenuRoutes(routeSync!.props.routes));
+    expect(shell?.props.footer).toEqual(<AppMenuFooter />);
     const main = shell?.props.main as ReactElement;
     expect(main.type).toBe(IonRouterOutlet);
     const routeElements = Children.toArray(main.props.children) as ReactElement[];
-    expect(routeElements).toHaveLength(22);
+    expect(routeElements).toHaveLength(23);
     expect(routeElements.every((element) => element.type === Route)).toBe(true);
   });
 
@@ -257,7 +274,7 @@ describe("demo shell", () => {
       <RgxServicesProvider menuService={menuService}>
         <MemoryRouter initialEntries={["/login"]}>
           <RouteSync routes={routes} />
-          <DemoNavigator to="/" />
+          <DemoNavigator to="/dashboard" />
           <DecafShell model={model} routes={routes} main={<div>outlet</div>} />
         </MemoryRouter>
       </RgxServicesProvider>
@@ -276,7 +293,7 @@ describe("demo shell", () => {
     expect(titleSpy).toHaveBeenLastCalledWith("Login");
     expect(document.title).toBe("Login");
 
-    fireEvent.click(view.getByText("go:/"));
+    fireEvent.click(view.getByText("go:/dashboard"));
     await waitFor(() =>
       expect(menuService.getSnapshot().visible).toBe(true)
     );
@@ -315,7 +332,8 @@ describe("demo shell", () => {
     expect(constants.AIFeatures.CHAT).toBe("chat");
     const loginSource = read("demo/pages/LoginPage.tsx");
     expect(loginSource).not.toContain("components/Logo");
-    expect(loginSource).toContain("DecafLogo");
+    expect(loginSource).not.toContain("DecafLogo");
+    expect(loginSource).toContain("assets/images/decaf-logo.svg");
   });
 
   it("keeps every Playwright and integration demo path", () => {
@@ -360,11 +378,12 @@ describe("demo shell", () => {
     );
     const main = read("demo/main.tsx");
     for (const required of [
-      '@ionic/react/css/core.css',
-      '@ionic/react/css/normalize.css',
-      '@ionic/react/css/typography.css',
-      '../src/assets/theme/overrides/ionic.css',
+      './theme-stack/main.css',
       './tailwind.css',
+      './theme-stack/app.css',
+      './theme-stack/variables.css',
+      '../src/assets/theme/overrides/ionic.css',
+      './theme-stack/apexcharts.css',
       './styles.css',
       'setupDecafIonic',
       'registerDefaultComponents',
@@ -373,9 +392,29 @@ describe("demo shell", () => {
     ]) {
       expect([required, main.includes(required)]).toEqual([required, true]);
     }
+    for (const droppedIonic of [
+      '@ionic/react/css/core.css',
+      '@ionic/react/css/normalize.css',
+      '@ionic/react/css/typography.css',
+    ]) {
+      expect([droppedIonic, main.includes(droppedIonic)]).toEqual([
+        droppedIonic,
+        false,
+      ]);
+    }
+    expect(main.indexOf("./theme-stack/main.css")).toBeLessThan(
+      main.indexOf("./tailwind.css")
+    );
     expect(main.indexOf("./tailwind.css")).toBeLessThan(
+      main.indexOf("./theme-stack/app.css")
+    );
+    expect(main.indexOf("./theme-stack/app.css")).toBeLessThan(
+      main.indexOf("../src/assets/theme/overrides/ionic.css")
+    );
+    expect(main.indexOf("../src/assets/theme/overrides/ionic.css")).toBeLessThan(
       main.indexOf("./styles.css")
     );
+    expect(main.includes("./theme.css")).toBe(false);
     for (const dropped of [
       "@decaf-ts/styles",
       "dashboard.component.css",
@@ -449,6 +488,230 @@ describe("demo shell", () => {
     }
     expect(en["dashboard-builder"].title).toBeTruthy();
     expect(pt["dashboard-builder"].title).toBeTruthy();
+  });
+
+  it("imports Tailwind before Ionic so utilities beat preflight", () => {
+    const main = read("demo/main.tsx");
+    expect(main.indexOf("./theme-stack/main.css")).toBeLessThan(
+      main.indexOf("./tailwind.css")
+    );
+    expect(main.indexOf("./tailwind.css")).toBeLessThan(
+      main.indexOf("./theme-stack/app.css")
+    );
+    expect(main.indexOf("./theme-stack/app.css")).toBeLessThan(
+      main.indexOf("./theme-stack/variables.css")
+    );
+    expect(main.indexOf("./theme-stack/variables.css")).toBeLessThan(
+      main.indexOf("../src/assets/theme/overrides/ionic.css")
+    );
+    expect(main.indexOf("../src/assets/theme/overrides/ionic.css")).toBeLessThan(
+      main.indexOf("./theme-stack/apexcharts.css")
+    );
+    expect(main.indexOf("./theme-stack/apexcharts.css")).toBeLessThan(
+      main.indexOf("./styles.css")
+    );
+  });
+
+  it("imports the menu sheet and drops the outlet scroll workaround", () => {
+    const styles = read("demo/styles.css");
+    for (const sheet of [
+      "../src/lib/components/imenu/imenu.css",
+      "../src/lib/components/menu/menu.css",
+      "../src/lib/components/structure/shell/shell.css",
+    ]) {
+      expect([sheet, styles.includes(`@import "${sheet}"`)]).toEqual([
+        sheet,
+        true,
+      ]);
+    }
+    expect(styles).not.toContain(".dcf-shell-content ion-router-outlet");
+    expect(styles).not.toContain(".dcf-shell.menu-content");
+  });
+
+  it("ships the reference scrollbar and font rules", () => {
+    const theme = read("demo/theme-stack/main.css");
+    for (const fragment of [
+      "--dcf-scrollbar-size: 0.375rem",
+      "::-webkit-scrollbar",
+      "ion-content::part(scroll)",
+      "font-family: var(--dcf-default-dynamic-font)",
+    ]) {
+      expect([fragment, theme.includes(fragment)]).toEqual([fragment, true]);
+    }
+  });
+
+  it("declares the reference index.html mobile metadata and favicons", () => {
+    const html = read("index.html");
+    for (const fragment of [
+      'name="color-scheme" content="light dark"',
+      "viewport-fit=cover, width=device-width, initial-scale=1.0",
+      'name="format-detection" content="telephone=no"',
+      'name="msapplication-tap-highlight" content="no"',
+      'name="mobile-web-app-capable" content="yes"',
+      'name="apple-mobile-web-app-status-bar-style"',
+      "favicon.svg",
+      "favicon.png",
+    ]) {
+      expect([fragment, html.includes(fragment)]).toEqual([fragment, true]);
+    }
+  });
+
+  it("ships the decaf logo icon asset and drops the demo logo text override", () => {
+    expect(exists("public/assets/images/decaf-logo-icon.svg")).toBe(true);
+    const app = read("demo/App.tsx");
+    expect(app).not.toMatch(/logo:\s*new\s+ShellLogo/);
+    expect(app).toContain("new ShellMenu({ hoverable: false })");
+  });
+
+  it("matches the reference dashboard layout gaps titles and card options", () => {
+    const definition = getRgxRenderingEngine().getDecorators(
+      new DashboardLayout(),
+      {}
+    );
+    expect(definition.tag).toBe("ngx-decaf-layout");
+    expect(definition.props?.["gap"]).toBe("medium");
+    expect(definition.props?.["rows"]).toEqual([
+      "layouts.dashboard.first_title",
+      "layouts.dashboard.second_title",
+      "layouts.dashboard.third_title",
+    ]);
+    const children = definition.children ?? [];
+    expect(children.length).toBe(5);
+    expect(
+      children.map((item) => [item.props?.["col"], item.props?.["row"]])
+    ).toEqual([
+      ["full", 1],
+      [3, 2],
+      [1, 3],
+      [1, 3],
+      [1, 3],
+    ]);
+    const source = read("demo/layouts/Dashboard.ts");
+    expect(source).toContain("First component - full width");
+    expect(source).toContain("Using all layout columns");
+    expect(source).toContain("Segundo componente");
+    expect(source).toContain("Subtítulo do segundo componente");
+    expect(source).toContain("dcf-card-default");
+    expect(source).toContain("flexMode: true");
+    expect(source).toContain("card: \"default\"");
+    expect(source).toContain("operation: OperationKeys.CREATE");
+  });
+
+  it("redirects the root route to login and serves dashboard at /dashboard", () => {
+    const root = routeByPath("");
+    expect(root.element?.type).toBe(Navigate);
+    expect(root.element?.props).toEqual(
+      expect.objectContaining({ replace: true, to: "/login" })
+    );
+    const dashboard = routeByPath("dashboard");
+    expect(dashboard.menu).toEqual({
+      label: "menu.dashboard",
+      icon: "ti-layout-dashboard",
+    });
+    expect(typeof dashboard.loadComponent).toBe("function");
+    expect(routeByPath("home").element?.props).toEqual(
+      expect.objectContaining({ replace: true, to: "/dashboard" })
+    );
+    expect(routeByPath("login").data?.showMenu).toBe(false);
+    expect(routeByPath("login").data?.showHeader).toBe(false);
+    expect(routeByPath("**").element?.type).toBe(DecafNotFound);
+    expect(routes).toHaveLength(23);
+  });
+
+  it("builds the reference menu groups for the existing routes", async () => {
+    const items = await builMenu(buildDemoMenuRoutes(routes));
+    expect(items.map((item) => item.label)).toEqual([
+      "menu.dashboard",
+      "menu.features.label",
+      "menu.builders.label",
+      "menu.demos.label",
+    ]);
+    expect(items[0].url).toBe("/dashboard");
+    expect(
+      items[1].children?.map((item) => [item.label, item.url])
+    ).toEqual([
+      ["menu.steps_form", "/steps-form"],
+      ["menu.code_editor", "/code-editor"],
+      ["menu.barcode", "/barcode"],
+      ["menu.math", "/math"],
+      ["menu.cron", "/cron"],
+      ["menu.gantt", "/gantt"],
+      ["menu.calendar", "/calendar"],
+      ["menu.kanban", "/kanban"],
+      ["menu.scrum", "/scrum"],
+      ["menu.storyboard", "/storyboard"],
+      ["menu.charts", "/charts"],
+    ]);
+    expect(
+      items[2].children?.map((item) => [item.label, item.url])
+    ).toEqual([
+      ["menu.model_builder", "/model-builder"],
+      ["dashboard-builder.title", "/dashboard-builder"],
+    ]);
+    expect(
+      items[3].children?.map((item) => [item.label, item.url])
+    ).toEqual([
+      ["menu.crud", "/crud"],
+      ["menu.fieldset", "/fieldset"],
+      ["menu.list_model", "/list-model"],
+      ["menu.components", "/components"],
+    ]);
+  });
+
+  it("renders the menu footer logout that clears the logged user and navigates to login", async () => {
+    function LocationProbe(): React.ReactElement {
+      const location = useLocation();
+      return <span data-testid="location">{location.pathname}</span>;
+    }
+    (window as unknown as Record<string, unknown>).loggedUser = "User";
+    const menuService = new RgxMenuService();
+    const view = render(
+      <RgxServicesProvider menuService={menuService}>
+        <MemoryRouter initialEntries={["/dashboard"]}>
+          <Routes>
+            <Route
+              path="*"
+              element={
+                <>
+                  <AppMenuFooter />
+                  <LocationProbe />
+                </>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      </RgxServicesProvider>
+    );
+    const logout = view.getByRole("button", { name: "Logout" });
+    fireEvent.click(logout);
+    await waitFor(() =>
+      expect(view.getByTestId("location").textContent).toBe("/login")
+    );
+    expect(
+      (window as unknown as Record<string, unknown>).loggedUser
+    ).toBeUndefined();
+    view.unmount();
+  });
+
+  it("adds the reference menu chrome labels to both catalogs", () => {
+    const en = JSON.parse(read("public/i18n/en.json")) as Record<string, any>;
+    const pt = JSON.parse(read("public/i18n/pt.json")) as Record<string, any>;
+    expect(en.menu.collapse).toBe("Collapse sidebar");
+    expect(en.menu.fixed).toBe("Pin sidebar");
+    expect(en.menu.expand).toBe("Expand sidebar");
+    expect(en.menu.logout).toBe("Logout");
+    expect(en.menu.features.label).toBe("Features");
+    expect(en.menu.builders.label).toBe("Builders");
+    expect(en.menu.demos.label).toBe("Demos");
+    expect(pt.menu.collapse).toBe("Reduzir barra lateral");
+    expect(pt.menu.fixed).toBe("Fixar menu");
+    expect(pt.menu.expand).toBe("Expandir menu");
+    expect(pt.menu.logout).toBe("Sair");
+    expect(pt.menu.features.label).toBe("Recursos");
+    expect(pt.menu.builders.label).toBe("Construtores");
+    expect(pt.menu.demos.label).toBe("Demos");
+    expect(en.menu.login).toBeTruthy();
+    expect(pt.menu.login).toBeTruthy();
   });
 
   it("names the shell navigation and exposes the content target", async () => {

@@ -919,6 +919,18 @@ export function DecafFieldset(
     handleItemAction,
   }));
 
+  // The synthetic layout wrapper must keep the fieldset's paged-parent context: without
+  // page/childOf/pages, RenderTree's re-registration of the active page's children throws in
+  // RgxFormService.addControlFromProps inside a paged wizard. Copy the fieldset node's
+  // `page`/`childOf`/`pages` values (falling back to the fieldset prop and the session's
+  // ancestor `pages`) into the synthetic `ngx-decaf-layout` props.
+  const ownerChildOf =
+    (nodeProps["childOf"] as string | undefined) ?? childOf;
+  const ownerPage = (nodeProps["page"] as number | undefined) ?? 1;
+  const ownerPages =
+    (nodeProps["pages"] as number | undefined) ??
+    (engineRef.current.session.parentProps?.["pages"] as number | undefined);
+
   const activeDefinition = useMemo<ReactFieldDefinition | undefined>(() => {
     if (!state.activePage) return undefined;
     const pageProps = state.activePage as unknown as KeyValue;
@@ -933,6 +945,9 @@ export function DecafFieldset(
         operation,
         includeHidden,
         parentForm: state.group ?? parentForm,
+        childOf: ownerChildOf,
+        page: ownerPage,
+        ...(ownerPages !== undefined ? { pages: ownerPages } : {}),
         rows: layoutRows,
         cols: layoutCols,
         borders: (pageProps["borders"] as boolean) ?? false,
@@ -955,6 +970,9 @@ export function DecafFieldset(
     layoutCols,
     layoutBreakpoint,
     isModalChild,
+    ownerChildOf,
+    ownerPage,
+    ownerPages,
   ]);
 
   const readDefinitions = useMemo<ReactFieldDefinition[]>(

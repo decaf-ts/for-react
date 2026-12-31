@@ -1,0 +1,61 @@
+/* Structural rules of the crud form component, ported from the for-angular
+   crud-form.component.scss so the React form mirrors the reference geometry:
+   button-bar spacing, create/update top margin and the mobile column-reverse bar. */
+.dcf-buttons-grid {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: var(--dcf-margin-medium, 1.5rem);
+  margin-bottom: var(--dcf-margin, 1rem);
+}
+
+.dcf-buttons-grid.dcf-flex-right {
+  justify-content: flex-end;
+}
+
+.dcf-buttons-grid.dcf-flex-left {
+  justify-content: flex-start;
+}
+
+.dcf-form-grid {
+  width: 100%;
+}
+
+.dcf-form-grid.create,
+.dcf-form-grid.update {
+  margin-top: var(--dcf-margin-small, 0.5rem);
+}
+
+.dcf-form-grid .dcf-form-item {
+  margin-top: 0 !important;
+}
+
+.dcf-form-grid.read .dcf-form-item {
+  margin-bottom: var(--dcf-margin-small, 0.5rem);
+}
+
+@media (max-width: 576px) {
+  .dcf-buttons-grid {
+    flex-direction: column-reverse;
+  }
+
+  .dcf-buttons-grid > div {
+    width: 100% !important;
+  }
+
+  .dcf-buttons-grid .dcf-grid-small > div {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+  }
+
+  .dcf-buttons-grid button,
+  .dcf-buttons-grid ion-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dcf-buttons-grid button {
+    min-width: 100% !important;
+  }
+}

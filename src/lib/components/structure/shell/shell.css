@@ -108,3 +108,12 @@ ion-split-pane.dcf-shell-inset.split-pane-visible .dcf-shell-full {
     outline-offset: -1px;
   }
 }
+
+/* ShellMenu.hoverable false (dcf-imenu-no-hover): the menu stays in the flow, so the shell
+ * needs no collapsed-rail clearance next to it. React target: the ion-menu is a direct child
+ * of the split pane instead of Angular's ngx-decaf-imenu wrapper. */
+@media (min-width: 1200px) {
+  ion-split-pane:has(> ion-menu.dcf-imenu-no-hover) .dcf-shell {
+    margin-left: 0;
+  }
+}

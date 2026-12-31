@@ -10,40 +10,53 @@ import {
 import { CategoryModel } from "../models/CategoryModel";
 import { EmployeeModel } from "../models/EmployeeModel";
 
-@uilayout("ngx-decaf-layout", 3, [
-  "dashboard.first_line.title",
-  "dashboard.second_line.title",
-  "dashboard.third_line.title",
-])
+@uilayout(
+  "ngx-decaf-layout",
+  3,
+  [
+    "layouts.dashboard.first_title",
+    "layouts.dashboard.second_title",
+    "layouts.dashboard.third_title",
+  ],
+  {
+    // Spacing is declared by this grid (grid.scss contract): the medium gap gives the column gutter
+    // and the space between row grids; the row gap spaces the row title from its content.
+    gap: "medium",
+  }
+)
 @model()
 export class DashboardLayout extends Model {
   @required()
   @uielement("ngx-decaf-empty-state", {
-    title: "dashboard.main.title",
-    subtitle: "dashboard.main.subtitle",
+    title: "First component - full width",
+    subtitle: "Using all layout columns",
   })
   @uilayoutprop("full", 1)
   main!: string;
 
   @uilayoutprop(3, 2)
-  @uichild(EmployeeModel.name, "ngx-decaf-crud-form")
+  @uichild(EmployeeModel.name, "ngx-decaf-crud-form", {
+    card: "default",
+    flexMode: true,
+  })
   employee!: EmployeeModel;
 
   @required()
-  @uielement("ngx-decaf-empty-state", { match: true })
+  @uielement("ngx-decaf-empty-state", {})
   @uilayoutprop(1, 3)
   employeeRight!: string;
 
   @uilayoutprop(1, 3)
   @uichild(CategoryModel.name, "ngx-decaf-crud-form", {
+    card: "default",
     operation: OperationKeys.CREATE,
   })
   category!: CategoryModel;
 
   @required()
   @uielement("ngx-decaf-empty-state", {
-    title: "dashboard.second.title",
-    subtitle: "dashboard.second.subtitle",
+    title: "Segundo componente",
+    subtitle: "Subtítulo do segundo componente",
     className: "dcf-card-default",
   })
   @uilayoutprop(1, 3)

@@ -313,6 +313,37 @@ describe("DecafIMenu", () => {
     media.restore();
   });
 
+  it("ships React structural geometry for desktop rail hover and mobile drawer", () => {
+    const css = read("src/lib/components/imenu/imenu.css").replace(
+      /\/\*[\s\S]*?\*\//g,
+      ""
+    );
+    expect(css).not.toContain("ngx-decaf-imenu");
+    expect(css).not.toContain("ngx-decaf-icon");
+    expect(css).not.toContain(".split-pane-main");
+    for (const fragment of [
+      "ion-menu.dcf-imenu",
+      "ion-menu.dcf-imenu.dcf-collapsed",
+      "ion-menu.dcf-imenu.dcf-fixed",
+      "ion-menu.dcf-imenu.dcf-imenu-no-hover",
+      "position: relative",
+      "inset: auto",
+      "--dcf-sidebar-width-expanded",
+      "width: var(--dcf-sidebar-width);",
+      "--dcf-sidebar-width-mobile",
+      "@media (min-width: 1200px)",
+      "@media (max-width: 1199.98px)",
+    ]) {
+      expect([fragment, css.includes(fragment)]).toEqual([fragment, true]);
+    }
+    expect(css).toContain("width: 100%;");
+    expect(css).toContain("max-width: 100%;");
+    const shellCss = read("src/lib/components/structure/shell/shell.css");
+    expect(shellCss).toContain("ion-menu.dcf-imenu-no-hover");
+    expect(shellCss).toContain("margin-left: 0;");
+    expect(shellCss).toContain("margin-left: var(--dcf-sidebar-width);");
+  });
+
   it("binds the IonMenu shell to content id menu id type side swipe and disabled", () => {
     const media = installMatchMedia(false);
     const { container } = renderIMenu({

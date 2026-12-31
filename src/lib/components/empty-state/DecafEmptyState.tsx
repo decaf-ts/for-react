@@ -180,7 +180,7 @@ export function DecafEmptyState({
   return (
     <>
       <div
-        className={`${resolvedTheme.spinnerContainer} flex justify-center empty:min-h-8`}
+        className={`${resolvedTheme.spinnerContainer} flex justify-center${refreshing ? " min-h-8" : ""}`}
         role="status"
         aria-busy={refreshing}
         aria-label={loadingLabel}

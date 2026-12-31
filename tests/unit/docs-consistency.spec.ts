@@ -168,7 +168,11 @@ describe("R33 documentation consistency", () => {
     const history = readdirSync(join(root, "workdocs/ai/specs/.history"));
 
     expect(features).toContain("for-react-new-pattern-program");
-    const allowedFeatures = ["for-react-new-pattern-program", "demo-and-release-close"];
+    const allowedFeatures = [
+      "for-react-new-pattern-program",
+      "demo-and-release-close",
+      "demo-parity",
+    ];
     expect(features.every((name) => allowedFeatures.includes(name))).toBe(true);
 
     const archived = [

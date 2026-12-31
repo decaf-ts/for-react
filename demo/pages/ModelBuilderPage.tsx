@@ -15,13 +15,11 @@ export function ModelBuilderPage() {
       <h2 id="model-builder-title" className="app-visually-hidden">
         Model builder
       </h2>
-      <DecafCard boxShadow="default">
-        <RgxModelBuilder
-          preview
-          onBuild={(built) => setDefinition(built)}
-          onChange={(changed) => setDefinition(changed)}
-        />
-      </DecafCard>
+      <RgxModelBuilder
+        preview
+        onBuild={(built) => setDefinition(built)}
+        onChange={(changed) => setDefinition(changed)}
+      />
       {definition ? (
         <DecafCard title="model_builder.definition" boxShadow="none">
           <pre className="app-json">{JSON.stringify(definition, null, 2)}</pre>

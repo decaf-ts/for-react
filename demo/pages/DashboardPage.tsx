@@ -1,21 +1,22 @@
 import React, { useMemo } from "react";
 import { OperationKeys } from "@decaf-ts/db-decorators";
-import { DecafRenderer } from "../../src/lib";
-import { CardTitle } from "../components/CardTitle";
+import { DecafCardTitle, DecafRenderer, useTranslate } from "../../src/lib";
 import { DashboardLayout } from "../layouts/Dashboard";
 import "../models/EmployeeModel";
 import "../models/CategoryModel";
 
 export function DashboardPage() {
+  const translate = useTranslate();
   const model = useMemo(() => new DashboardLayout(), []);
   return (
-    <section className="app-page" aria-labelledby="dashboard-title">
-      <CardTitle
-        title="dashboard.title"
-        subtitle="dashboard.subtitle"
+    <>
+      <DecafCardTitle
+        className="dcf-card-title mb-6"
+        content="menu.dashboard"
+        translatable
       />
       <h2 id="dashboard-title" className="app-visually-hidden">
-        Dashboard
+        {translate("menu.dashboard")}
       </h2>
       <div className="app-dashboard-layout">
         <DecafRenderer
@@ -23,6 +24,6 @@ export function DashboardPage() {
           globals={{ operation: OperationKeys.CREATE }}
         />
       </div>
-    </section>
+    </>
   );
 }

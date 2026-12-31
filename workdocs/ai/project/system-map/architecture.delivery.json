@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "a9210bd2-4807-4f26-9ecb-2bbef06768df",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/home/demerson/development/pdm/decaf/decaf-ts/for-react/workdocs/ai/project/system-map/architecture.json",
+  "output": "/home/demerson/development/pdm/decaf/decaf-ts/for-react/workdocs/ai/project/system-map/architecture.html",
+  "specification": {
+    "sha256": "bc557890540b46536674d43b3e9e60f55978f7771ae5eae5528e2889d7b3620b",
+    "bytes": 8007
+  },
+  "artifact": {
+    "sha256": "c527f15b23a60801074903b930a8b75d815b3a017b2b0f88623ec8dcaf8e0210",
+    "bytes": 969771
+  }
+}

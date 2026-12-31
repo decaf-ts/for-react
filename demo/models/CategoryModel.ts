@@ -1,92 +1,96 @@
-import { index, pk } from "@decaf-ts/core";
-import { OperationKeys, readonly, timestamp } from "@decaf-ts/db-decorators";
-import { Model, model, required } from "@decaf-ts/decorator-validation";
-import type { ModelArg } from "@decaf-ts/decorator-validation";
+/**
+ * @module app/models/CategoryModel
+ * @description Ported CategoryModel definition.
+ * @summary Upstream model representing a category with list and form UI decorators,
+ * validation rules, and primary key definition.
+ */
+
+import { index, pk } from '@decaf-ts/core';
+import { OperationKeys, readonly } from '@decaf-ts/db-decorators';
+import { Model, model, type ModelArg, required } from '@decaf-ts/decorator-validation';
 import {
   hideOn,
   HTML5InputTypes,
   uielement,
+  uilayout,
   uilayoutprop,
   uilistmodel,
   uilistprop,
-  uimodel,
-} from "@decaf-ts/ui-decorators";
+  UIMediaBreakPoints,
+} from '@decaf-ts/ui-decorators';
+import { AppBaseModel } from './BaseModel';
 
-@uilistmodel("ngx-decaf-list-item", { icon: "ti-cup" })
-@uimodel("ngx-decaf-crud-form")
+export const CATEGORY_PERIOD_OPTIONS = [
+  { text: 'category.period.options.all', value: 'all' },
+  { text: 'category.period.options.fifteen', value: 'fifteen' },
+  { text: 'category.period.options.month', value: 'month' },
+  { text: 'category.period.options.year', value: 'year' },
+];
+
+/**
+ * @class CategoryModel
+ * @extends Model
+ * @description Category domain model ported from upstream for-angular.
+ * @memberOf module:app/models/CategoryModel
+ */
+@uilistmodel('ngx-decaf-list-item', { icon: 'ti-cup' })
+@uilayout('ngx-decaf-crud-form', true, 1, {
+  borders: false,
+  gap: UIMediaBreakPoints.XLARGE,
+})
 @model()
-export class CategoryModel extends Model {
-  @pk({ type: "Number" })
+export class CategoryModel extends AppBaseModel {
+  /**
+   * @description Numeric primary key; list uid; hidden on CREATE.
+   */
+  @pk({ type: Number })
   @hideOn(OperationKeys.CREATE)
-  @uilistprop("uid")
-  @uielement("ngx-decaf-crud-field", {
-    label: "category.id.label",
-    placeholder: "category.id.placeholder",
-    readonly: true,
-  })
+  @uilistprop('uid')
   @readonly()
+  @uielement('ngx-decaf-crud-field', {
+    label: 'category.id.label',
+    placeholder: 'category.id.placeholder',
+  })
   id!: number;
 
-  @uielement("ngx-decaf-crud-field", {
-    label: "category.name.label",
-    placeholder: "category.name.placeholder",
-  })
-  @uilistprop("title")
-  @uilayoutprop(1, 2)
+  /**
+   * @description Required name; list title.
+   */
   @required()
+  @uielement('ngx-decaf-crud-field', {
+    label: 'category.name.label',
+    placeholder: 'category.name.placeholder',
+  })
+  @uilistprop('title')
   name!: string;
 
+  /**
+   * @description Period radio selection defaulting to `all`.
+   */
   @required()
-  @uielement("ngx-decaf-crud-field", {
-    label: "category.period.label",
+  @uilayoutprop('expand')
+  @uielement('ngx-decaf-crud-field', {
+    label: 'category.period.label',
     type: HTML5InputTypes.RADIO,
-    translatable: false,
-    justify: "start",
-    labelPlacement: "end",
-    options: [
-      { text: "All", value: "all" },
-      { text: "15 days", value: "fifteen" },
-      { text: "30 days", value: "month" },
-      { text: "Year", value: "year" },
-    ],
+    translatable: true,
+    justify: 'start',
+    labelPlacement: 'end',
+    options: CATEGORY_PERIOD_OPTIONS,
   })
   sets?: string;
 
-  @required()
-  @uielement("ngx-decaf-crud-field", {
-    label: "category.period.label",
-    type: HTML5InputTypes.SELECT,
-    translatable: false,
-    options: [
-      { text: "All", value: "all" },
-      { text: "15 days", value: "fifteen" },
-      { text: "30 days", value: "month" },
-      { text: "Year", value: "year" },
-    ],
+  /**
+   * @description Optional description textarea; list description.
+   */
+  @uielement('ngx-decaf-crud-field', {
+    label: 'category.description.label',
+    placeholder: 'category.description.placeholder',
+    type: 'textarea',
   })
-  sets2?: string;
-
-  @required()
-  @uielement("ngx-decaf-crud-field", {
-    label: "category.description.label",
-    placeholder: "category.description.placeholder",
-    type: "textarea",
-  })
-  @uilistprop("description")
+  @uilistprop('description')
   @index()
-  @uilayoutprop(1, 2)
+  @uilayoutprop(2, 3)
   description!: string;
-
-  @required()
-  @uielement("ngx-decaf-crud-field", {
-    label: "category.created.label",
-    placeholder: "category.created.placeholder",
-    type: "textarea",
-  })
-  @uilistprop("info")
-  @timestamp([OperationKeys.CREATE])
-  @hideOn(OperationKeys.CREATE)
-  createdAt!: Date;
 
   constructor(args: ModelArg<CategoryModel> = {}) {
     super(args);

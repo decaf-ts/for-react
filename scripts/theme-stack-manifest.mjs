@@ -1,0 +1,118 @@
+/**
+ * @module for-react/scripts/theme-stack-manifest
+ * @description Single source of truth for the for-angular demo style stack mirrored into this
+ * repository and compiled for the Vite demo.
+ * @summary Lists the source files copied byte-for-byte from `../for-angular`, the two files adapted
+ * for the React host, and the Sass entry points compiled into `demo/theme-stack/`. The sync,
+ * check and build scripts import this manifest so the three commands always agree on the stack.
+ */
+
+/** Default reference checkout directory relative to the repository root. */
+export const DEFAULT_SOURCE = "../for-angular";
+
+/**
+ * Source files copied byte-for-byte from the reference checkout.
+ * @type {readonly string[]}
+ */
+export const VERBATIM_PATHS = [
+  "src/assets/main.scss",
+  "src/assets/main.no-core.scss",
+  "src/global.scss",
+  "src/tailwind.theme.css",
+  "src/assets/theme/breakpoints.scss",
+  "src/assets/theme/variables.scss",
+  "src/assets/theme/overrides/ionic.scss",
+  "src/assets/theme/overrides/apexcharts.scss",
+  "src/assets/theme/utils/a11y.scss",
+  "src/assets/theme/utils/builder-dashboard.scss",
+  "src/assets/theme/utils/flex.scss",
+  "src/assets/theme/utils/grid.scss",
+  "src/assets/theme/utils/math-keyboard.scss",
+  "src/assets/theme/utils/tooltip.scss",
+  "src/assets/theme/utils/visibility.scss",
+  "src/assets/theme/utils/width.scss",
+];
+
+/**
+ * @description Adapts the reference Tailwind entry to the React demo source tree.
+ * @summary Keeps the reference file verbatim except for the `@source` scan globs, which also cover
+ * `.tsx` files and the `demo/` folder.
+ * @param {string} source - Reference `src/tailwind.css` content.
+ * @return {string} The React-adapted Tailwind entry.
+ * @throws {Error} When the reference source globs are missing (the reference file changed and the
+ * adaptation needs review).
+ */
+export function adaptTailwindEntry(source) {
+  const expected =
+    '@source "./**/*.{html,ts}";\n@source "../src/**/*.{html,ts}";';
+  const adapted =
+    '@source "./**/*.{html,ts,tsx}";\n@source "../src/**/*.{html,ts,tsx}";\n@source "../demo/**/*.{ts,tsx}";';
+  if (!source.includes(expected)) {
+    throw new Error(
+      "reference src/tailwind.css no longer matches the expected @source globs; update scripts/theme-stack-manifest.mjs"
+    );
+  }
+  return source.replace(expected, adapted);
+}
+
+/**
+ * @description Adapts the reference app stylesheet to the React repository.
+ * @summary Drops the `graph-theme` use line because the React repository does not ship
+ * `src/diagrams/assets/theme/graph-theme.scss`; every other rule stays byte-identical.
+ * @param {string} source - Reference `src/app.scss` content.
+ * @return {string} The React-adapted app stylesheet.
+ * @throws {Error} When the reference graph-theme use line is missing.
+ */
+export function adaptAppScss(source) {
+  const graphUse = '@use "./diagrams/assets/theme/graph-theme";\n';
+  if (!source.includes(graphUse)) {
+    throw new Error(
+      "reference src/app.scss no longer contains the expected graph-theme @use; update scripts/theme-stack-manifest.mjs"
+    );
+  }
+  return source.replace(graphUse, "");
+}
+
+/**
+ * Reference files that require a documented host adaptation before being mirrored.
+ * @type {readonly {path: string, description: string, adapt: (source: string) => string}[]}
+ */
+export const ADAPTED_PATHS = [
+  {
+    path: "src/tailwind.css",
+    description: "React source globs (.tsx plus demo/)",
+    adapt: adaptTailwindEntry,
+  },
+  {
+    path: "src/app.scss",
+    description: "drops the unavailable graph-theme @use",
+    adapt: adaptAppScss,
+  },
+];
+
+/**
+ * Sass entry points compiled into the demo CSS folder, in reference `angular.json` order
+ * (`main.scss` pulls `core.css`, `main.no-core.scss`, the theme utils and `variables.scss`).
+ * @type {readonly {source: string, output: string}[]}
+ */
+export const COMPILE_TARGETS = [
+  { source: "src/assets/main.scss", output: "main.css" },
+  { source: "src/app.scss", output: "app.css" },
+  { source: "src/assets/theme/variables.scss", output: "variables.css" },
+  { source: "src/assets/theme/overrides/ionic.scss", output: "ionic.css" },
+  { source: "src/assets/theme/overrides/apexcharts.scss", output: "apexcharts.css" },
+  { source: "src/global.scss", output: "global.css" },
+];
+
+/**
+ * @description Reads a `--flag value` or `--flag=value` option from argv.
+ * @param {string[]} argv - Process arguments (without node and script).
+ * @param {string} flag - Option name including the leading dashes.
+ * @return {string | undefined} The supplied value, or undefined.
+ */
+export function readOption(argv, flag) {
+  const index = argv.indexOf(flag);
+  if (index !== -1) return argv[index + 1];
+  const inline = argv.find((arg) => arg.startsWith(`${flag}=`));
+  return inline ? inline.slice(flag.length + 1) : undefined;
+}

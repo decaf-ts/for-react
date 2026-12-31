@@ -1,62 +1,37 @@
+@import "../src/lib/components/layout/layout.css";
+@import "../src/lib/components/container/container.css";
+@import "../src/lib/components/page/page.css";
 @import "../src/lib/components/structure/shell/shell.css";
 @import "../src/lib/components/structure/header/header.css";
+@import "../src/lib/components/imenu/imenu.css";
 @import "../src/lib/components/menu/menu.css";
+@import "../src/lib/components/alert/alert.css";
+@import "../src/lib/components/dashboard/dashboard.component.css";
+@import "../src/lib/components/filter/filter.css";
+@import "../src/lib/components/list/list.css";
+@import "../src/lib/components/modal/modal.css";
+@import "../src/lib/components/offcanvas/offcanvas.css";
+@import "../src/lib/components/pagination/pagination.css";
+@import "../src/lib/components/searchbar/searchbar.css";
+@import "../src/lib/components/table/table.css";
+@import "../src/lib/components/crud-form/crud-form.css";
+@import "../src/lib/components/toast/toast.css";
+@import "../src/lib/components/form-elements/date-picker/date-picker.css";
+@import "../src/lib/components/form-elements/error-message/error-message.css";
+@import "../src/lib/components/form-elements/multi-input/multi-input.css";
+@import "../src/lib/components/form-elements/radio/radio.css";
+@import "../src/lib/components/form-elements/range/range.css";
+@import "../src/math/components/math-input/math-input.css";
 
 /*! @decaf-ts/for-react cron marker classes (utilities are compiled from src/cron):
     .dcf-cron-selector-field, .dcf-cron-selector-clear, .dcf-cron-selector-toggle */
 
-/* The demo pages are plain sections, not IonPage/IonContent; let the shell's outlet
-   scroll the active page inside the fixed shell content column. */
-.dcf-shell-content ion-router-outlet {
-  overflow-y: auto;
-  /* Ionic's layout containment makes the outlet a containing block for fixed
-     portals (dnd-kit DragOverlay); demo pages are plain sections, not IonPage. */
-  contain: none;
-}
-
-/* Ionic's .menu-content transform makes the shell a containing block for
-   fixed-position portals (dnd-kit DragOverlay, fixed dropdowns); keep them
-   positioned against the viewport. */
-.dcf-shell.menu-content {
-  transform: none;
-}
-
 :root {
   color-scheme: light;
-  --app-bg: #f6f7f9;
-  --app-surface: #ffffff;
-  --app-text: #1b1d21;
-  --app-muted: #5a616b;
-  --app-border: #dfe3e8;
-  --app-accent: #1f6feb;
-  --app-accent-strong: #1a66d6;
-  --app-accent-text: #ffffff;
-  --app-danger: #b42318;
-  --app-sidebar: #101828;
-  --app-sidebar-text: #e6e9ef;
-  --app-focus: #7aa7ff;
 }
 
 :root.dcf-palette-dark {
   color-scheme: dark;
-  --app-bg: #0e1116;
-  --app-surface: #171b22;
-  --app-text: #eef1f5;
-  --app-muted: #a6afbb;
-  --app-border: #2b323c;
-  --app-accent: #6ea8fe;
-  --app-accent-strong: #6ea8fe;
-  --app-accent-text: #0b0d10;
-  --app-danger: #ff8a93;
-  --app-sidebar: #05070a;
-  --app-sidebar-text: #d7dde6;
-  --app-focus: #9dc0ff;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
 }
 
 html,
@@ -66,27 +41,25 @@ body,
 }
 
 body {
-  margin: 0;
-  background: var(--app-bg);
-  color: var(--app-text);
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-  line-height: 1.5;
+  background: var(--dcf-background-color);
 }
 
-a {
-  color: var(--app-accent);
-}
-
-button,
-select,
-input,
-textarea {
-  font: inherit;
-}
-
-:focus-visible {
-  outline: 3px solid var(--app-focus);
-  outline-offset: 2px;
+/* Demo-only page palette aliases, scoped to the legacy demo page roots so the global
+   :root token surface stays identical to the reference theme stack. */
+.app-page,
+.dcf-login-page {
+  --app-bg: var(--dcf-background-color);
+  --app-surface: var(--dcf-card-background);
+  --app-text: var(--dcf-text-color);
+  --app-muted: var(--dcf-color-text-muted, var(--dcf-color-medium));
+  --app-border: var(--dcf-border-color);
+  --app-accent: var(--dcf-color-primary);
+  --app-accent-strong: var(--dcf-color-primary-shade);
+  --app-accent-text: var(--dcf-color-primary-contrast);
+  --app-danger: var(--dcf-color-danger);
+  --app-sidebar: var(--dcf-color-gray-9);
+  --app-sidebar-text: var(--dcf-color-gray-1);
+  --app-focus: var(--dcf-color-primary);
 }
 
 .app-visually-hidden {
@@ -289,14 +262,45 @@ textarea {
   gap: 0.5rem;
 }
 
-.app-login {
-  max-width: 32rem;
-  margin: 0 auto;
-}
-
-.app-login-logo {
+.dcf-model-page {
   display: flex;
   justify-content: center;
+  padding: 1.5rem 1rem;
+}
+
+.dcf-model-page .dcf-page-container {
+  width: 100%;
+  max-width: 56rem;
+}
+
+.dcf-login-page {
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding-top: 15vh;
+}
+
+.dcf-login-page #dcf-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2rem;
+}
+
+.dcf-login-page #dcf-logo img {
+  max-width: 310px;
+  min-width: 220px;
+  height: auto;
+}
+
+.dcf-login-page .dcf-card-container {
+  width: 100%;
+  max-width: 95vw;
+}
+
+@media (min-width: 420px) {
+  .dcf-login-page .dcf-card-container {
+    max-width: 400px;
+  }
 }
 
 .dcf-list-item {

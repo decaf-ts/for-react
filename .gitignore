@@ -31,3 +31,136 @@
 /playwright-report/
 # Storybook build output
 /storybook-static
+/.agents
+# ============================================================
+# Preserve managed AI project state — MUST come before any broad ignore
+/workdocs/ai/*
+!/workdocs/ai/project/
+!/workdocs/ai/agents/
+!/workdocs/ai/skills/
+!/workdocs/ai/rules/
+!/workdocs/ai/specs/
+!/workdocs/ai/analisys/
+!/workdocs/ai/artifacts/
+!/workdocs/ai/tasks/
+# Orchestrated flow: dispatch prompts live in the spec folder or the task folder, never versioned, never deleted
+# (placed after the negations above; last rule wins)
+workdocs/ai/**/IMPLEMENTER-PROMPT.md
+workdocs/ai/**/REVIEWER-PROMPT.md
+# Ignore Recursivo
+**/.llm-wiki/**
+**/.graphify-out
+**/graphify-out/*
+!**/graphify-out/graph.json
+!**/graphify-out/GRAPH_REPORT.md
+**/.agents
+**/.claude
+**/.openclaude
+**/.aimemory
+**/.ai-memory.toml
+**/.codex
+**/.omo
+**/.opencode
+**/.cursor
+**/.tlc
+**/.antigravity
+**/.mcp.json
+**/.sktai
+**/.zcode
+mailpit.md
+# skt-teams skill: per-machine team files; per-session state lives in the repository
+**/workdocs/ai/sessions/
+**/skt-teams/references/harness.json
+**/skt-teams/references/teams.json
+# Playwright
+**/.playwright
+**/.playwright-cli
+**/.playwright-mcp
+# Arquivos de ambiente
+.env.*
+!.env-sample
+!.env-template
+!.env.example
+**/*bkp*
+**/*copy*
+**/*_old*
+# Flow folders and artifacts are named after their slug: a slug holding "copy", "bkp" or "_old"
+# must stay tracked (placed after the three rules above; last rule wins)
+!workdocs/ai/**/*bkp*
+!workdocs/ai/**/*copy*
+!workdocs/ai/**/*_old*
+# Chaves e certificados
+**/.env
+**/.envrc
+**/*.key
+**/*.pem
+**/*.cert
+**/*.crt
+**/*.p12
+**/*.pfx
+**/id_rsa*
+**/id_ed25519*
+**/*.ppk
+# Tokens e credenciais
+**/.npmtoken
+**/.token
+**/.npmrc
+**/auth.json
+**/credentials.json
+**/service-account*.json
+**/.htpasswd
+**/.netrc
+# Cloud e deploy
+**/kubeconfig*
+# Banco de dados e dumps
+**/*.sql
+**/*.dump
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+!**/migrations/**/*.sql
+!**/seeds/**/*.sql
+# Node / Angular / Ionic
+**/node_modules/
+**/dist/
+# Angular / Ionic metadata
+# Keystores Android (assinatura de app)
+**/__pycache__
+# Docker
+docker-compose.override.yml
+# Logs e debug
+**/*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+# Report proof screenshots (workdocs/ai/reports/<task>-shots/) are never committed
+workdocs/ai/reports/**/*.png
+workdocs/ai/reports/**/*.jpg
+workdocs/ai/reports/**/*.jpeg
+# OS e editores
+**/.DS_Store
+**/.DS_Store?
+**/._*
+**/Thumbs.db
+**/ehthumbs.db
+**/Desktop.ini
+# IDEs
+**/.idea/
+**/.vscode/
+**/*.sublime-project
+**/*.sublime-workspace
+**/*.swp
+**/*.swo
+**/*~
+# Misc
+**/*.bak
+**/*.tmp
+**/*.temp
+tests/resources/credentials.json
+**/test-results
+**/workdocs/reports/evidences
+**/playwright-report
+# clean-room — contaminated side is never versioned (keep last: last rule wins)
+/workdocs/ai/clean-room/**/contaminated/**
+/workdocs/ai/clean-room/**/contaminated/

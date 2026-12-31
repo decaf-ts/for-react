@@ -202,7 +202,7 @@ describe("DecafEmptyState", () => {
     const status = container.querySelector('[role="status"]') as HTMLElement;
     for (const token of [
       ...classTokens(emptyStateTheme.spinnerContainer),
-      ...classTokens("flex justify-center empty:min-h-8"),
+      ...classTokens("flex justify-center min-h-8"),
     ]) {
       expect([token, status.classList.contains(token)]).toEqual([token, true]);
     }
@@ -213,6 +213,7 @@ describe("DecafEmptyState", () => {
     for (const token of classTokens(emptyStateTheme.spinnerContainer)) {
       expect(idle.classList.contains(token)).toBe(true);
     }
+    expect(idle.classList.contains("min-h-8")).toBe(false);
     expect(container.querySelector(".dcf-card")).toBeTruthy();
   });
 

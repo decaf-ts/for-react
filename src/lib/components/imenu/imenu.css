@@ -4,8 +4,8 @@
  * colours come from Tailwind/theme tokens and no hex/rgb literals live here.
  */
 .dcf-imenu {
-  display: block;
-  /* Same token as the panel; override --dcf-sidebar-width-expanded on :root or above the split pane. */
+  /* Same token as the panel; override --dcf-sidebar-width-expanded on :root or above the split pane.
+     Do not set display here: the Ionic :host toggles display none/block with the open state. */
   --width: var(--dcf-sidebar-width-expanded);
 }
 
@@ -99,4 +99,219 @@ ion-split-pane.dcf-shell-inset.split-pane-visible .dcf-menu-panel {
    replacing the open padding. */
 ion-menu.dcf-collapsed .dcf-menu-header {
   padding-inline: 0;
+}
+
+/*
+ * React/DOM geometry parity with the for-angular Ionic overrides
+ * (src/assets/theme/overrides/ionic.scss, ngx-decaf-imenu block). The Angular selectors key on
+ * the `ngx-decaf-imenu` host element, which React does not render: in the React shell the
+ * `ion-menu.dcf-imenu` is a direct child of `ion-split-pane.ngx-decaf-shell`. Without these
+ * rules Ionic's shadow defaults win (28% width, 304px mobile drawer, label shown in the rail).
+ */
+@media (min-width: 1200px) {
+  ion-split-pane > ion-menu.dcf-imenu {
+    display: block !important;
+    position: fixed;
+    flex: 0 0 auto;
+    inset: 0 auto 0 0;
+    z-index: 1001;
+    min-width: 0;
+    max-width: none;
+    --width: var(--dcf-sidebar-width-expanded);
+    width: var(--dcf-sidebar-width-expanded);
+    height: 100%;
+    overflow: hidden;
+    transition:
+      width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      margin 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed {
+    width: var(--dcf-sidebar-width);
+    min-width: 0;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-fixed {
+    position: relative;
+    inset: auto;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu .dcf-menu-header {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu .dcf-menu-header.dcf-menu-header-inline {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu .dcf-menu-header.dcf-menu-header-inline .dcf-menu-header-brand {
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu .dcf-menu-header.dcf-menu-header-inline .dcf-menu-collapse-label {
+    display: none !important;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu .dcf-menu-header.dcf-menu-header-inline .dcf-menu-collapse-button {
+    min-width: var(--dcf-control-height);
+    min-height: var(--dcf-control-height);
+    justify-content: center;
+    transition:
+      opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      background-color 150ms ease-in-out,
+      color 150ms ease-in-out;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-header-brand,
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed [menuHeader] {
+    width: 100%;
+    justify-content: center;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-collapse-button {
+    width: 100%;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-child-group {
+    display: grid !important;
+    grid-template-rows: 1fr !important;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed ul.ml-4 {
+    margin-left: 0 !important;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed ul.ml-4 ul.ml-4 {
+    display: none !important;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-nav,
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-footer {
+    --dcf-scrollbar-size: 0.25rem;
+    scrollbar-gutter: stable both-edges;
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-nav,
+    ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-footer {
+      scrollbar-width: none;
+    }
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-leaf-label,
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-dropdown-label,
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-chevron,
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-collapse-label {
+    display: none !important;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-leaf-link,
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-dropdown-button,
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-collapse-button {
+    justify-content: center;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu:not(.dcf-collapsed) .dcf-menu-leaf-label,
+  ion-split-pane > ion-menu.dcf-imenu:not(.dcf-collapsed) .dcf-menu-dropdown-label,
+  ion-split-pane > ion-menu.dcf-imenu:not(.dcf-collapsed) .dcf-menu-collapse-label {
+    display: inline;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu:not(.dcf-collapsed) .dcf-menu-chevron {
+    display: inline-block;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu:not(.dcf-collapsed) .dcf-menu-leaf-link,
+  ion-split-pane > ion-menu.dcf-imenu:not(.dcf-collapsed) .dcf-menu-dropdown-button {
+    justify-content: flex-start;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-fixed .dcf-menu-collapse-button .dcf-icon,
+  ion-split-pane > ion-menu.dcf-imenu.dcf-fixed .dcf-menu-collapse-button svg {
+    transform: rotate(-90deg);
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-header.dcf-menu-header-inline {
+    position: relative;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-header.dcf-menu-header-inline .dcf-menu-header-brand {
+    width: 100%;
+    justify-content: center;
+    transition: opacity 150ms ease-in-out;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-header.dcf-menu-header-inline .dcf-menu-collapse-button {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: auto;
+    opacity: 0;
+    z-index: 1;
+    transition:
+      opacity 150ms ease-in-out,
+      background-color 150ms ease-in-out,
+      color 150ms ease-in-out;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-header.dcf-menu-header-inline .dcf-menu-collapse-button:focus-visible {
+    opacity: 1;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-header.dcf-menu-header-inline:has(.dcf-menu-collapse-button:focus-visible) .dcf-menu-header-brand {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-imenu-no-hover {
+    position: relative;
+    inset: auto;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-imenu-no-hover .dcf-menu-collapse-button svg {
+    transform: none;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-imenu-no-hover.dcf-collapsed .dcf-menu-collapse-button svg {
+    transform: rotate(180deg);
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-imenu-no-hover.dcf-collapsed .dcf-menu-header.dcf-menu-header-inline .dcf-menu-collapse-button:hover {
+    opacity: 1;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-imenu-no-hover.dcf-collapsed .dcf-menu-header.dcf-menu-header-inline:has(.dcf-menu-collapse-button:hover) .dcf-menu-header-brand {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 1199.98px) {
+  ion-split-pane > ion-menu.dcf-imenu {
+    --width: var(--dcf-sidebar-width-mobile);
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu aside {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+@media (min-width: 1200px) and (hover: none) {
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-header.dcf-menu-header-inline .dcf-menu-collapse-button {
+    opacity: 1;
+  }
+
+  ion-split-pane > ion-menu.dcf-imenu.dcf-collapsed .dcf-menu-header.dcf-menu-header-inline .dcf-menu-header-brand {
+    opacity: 0;
+    pointer-events: none;
+  }
 }

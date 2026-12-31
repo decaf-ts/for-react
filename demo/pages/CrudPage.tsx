@@ -51,8 +51,7 @@ export function CrudPage() {
       <h2 id="crud-title" className="app-visually-hidden">
         CRUD form
       </h2>
-      <DecafCard boxShadow="default">
-        <DemoForm
+      <DemoForm
           id="demo-crud-form"
           fields={fields}
           initialValues={{
@@ -63,7 +62,6 @@ export function CrudPage() {
           submitLabel="common.submit"
           onSubmit={(data) => setSubmitted(data)}
         />
-      </DecafCard>
       {submitted ? (
         <DecafCard title="crud.submitted" boxShadow="none">
           <pre className="app-json">{JSON.stringify(submitted, null, 2)}</pre>

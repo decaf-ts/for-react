@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { DecafCard, DecafEmptyState } from "../../src/lib";
+import { DecafEmptyState } from "../../src/lib";
 import { CardTitle } from "../components/CardTitle";
 import { ExpiryDateField } from "../components/ExpiryDateField";
 import { ProductItem, ProductItemValue } from "../components/ProductItem";
@@ -80,9 +80,7 @@ export function ComponentsPage() {
           )}
         </>
       ) : (
-        <DecafCard boxShadow="default">
-          <ExpiryDateField />
-        </DecafCard>
+        <ExpiryDateField />
       )}
     </section>
   );

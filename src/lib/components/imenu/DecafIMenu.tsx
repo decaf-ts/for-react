@@ -285,6 +285,27 @@ export function DecafIMenu({
     };
   }, [clearPointerInteraction]);
 
+  // Mobile drawer backdrop: Ionic's shadow backdrop retargets clicks to the host and
+  // ignores taps while the drawer transition is still running, so listen at the document
+  // in the capture phase over the composed path and close the drawer explicitly.
+  useEffect(() => {
+    const handleBackdropClick = (event: MouseEvent): void => {
+      const path = event.composedPath();
+      const isBackdrop = path.some(
+        (node) =>
+          node instanceof HTMLElement &&
+          node.tagName === "ION-BACKDROP" &&
+          node.classList.contains("menu-backdrop")
+      );
+      if (!isBackdrop) return;
+      const api = apiRef.current;
+      if (!api || api.matchingValue()) return;
+      void menuController.close(propsRef.current.menuId || api.instanceId);
+    };
+    document.addEventListener("click", handleBackdropClick, true);
+    return () => document.removeEventListener("click", handleBackdropClick, true);
+  }, []);
+
   // Desktop pane mode: open in place at/above the breakpoint, close below it.
   useEffect(() => {
     const id = propsRef.current.menuId || controller.instanceId;

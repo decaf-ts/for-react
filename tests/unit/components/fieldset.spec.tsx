@@ -10,7 +10,22 @@ import fs from "node:fs";
 import path from "node:path";
 import * as ts from "typescript";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
-import type { IDecafModal } from "@decaf-ts/ui-decorators";
+import { OperationKeys } from "@decaf-ts/db-decorators";
+import {
+  Model,
+  model,
+  required,
+  type ModelArg,
+} from "@decaf-ts/decorator-validation";
+import {
+  uichild,
+  uielement,
+  uilayoutprop,
+  uipageprop,
+  uimodel,
+  uisteppedmodel,
+  type IDecafModal,
+} from "@decaf-ts/ui-decorators";
 import { RgxServicesProvider } from "../../../src/lib/services/RgxContext";
 import { RgxTranslateService } from "../../../src/lib/services/RgxTranslateService";
 import { I18nLoader } from "../../../src/lib/i18n/Loader";
@@ -27,6 +42,8 @@ import { RgxRenderNode, RgxRenderSession } from "../../../src/lib/engine/render-
 import type { KeyValue } from "../../../src/lib/engine/types";
 import { expectThemeOverrideRendered } from "../../../src/lib/shared/theme-testing";
 import { DecafLayout } from "../../../src/lib/components/layout/DecafLayout";
+import { DecafRenderer } from "../../../src/lib/components/renderer/DecafRenderer";
+import { registerDefaultComponents } from "../../../src/lib/components/register-defaults";
 import * as modalHelpers from "../../../src/lib/components/modal/modal.helpers";
 import {
   DecafFieldset,
@@ -101,6 +118,61 @@ function latestProbe(name: string): Record<string, unknown> | undefined {
     if (probeRecords[i]["name"] === name) return probeRecords[i];
   }
   return undefined;
+}
+
+/** @description Layout probe capturing the active definition props passed to the layout. */
+let layoutRecords: KeyValue[] = [];
+
+/** @description Layout probe component recording its props for propagation assertions. */
+function LayoutProbe(props: KeyValue): React.ReactElement {
+  layoutRecords.push(props);
+  return <div data-testid="fieldset-layout-probe" />;
+}
+
+/** @description Nested child model rendered inside the paged wizard fieldset. */
+@uimodel("", {})
+@model()
+class WizardNestedModel extends Model {
+  /** @description Nested child name. */
+  @required()
+  @uielement("ngx-decaf-crud-field", { label: "nested.name.label" })
+  name!: string;
+
+  constructor(args: ModelArg<WizardNestedModel> = {}) {
+    super(args);
+  }
+}
+
+/** @description Three-page wizard parent holding a nested fieldset on page one. */
+@uisteppedmodel(
+  "ngx-decaf-crud-wizard",
+  [
+    { title: "step.one", description: "step.one.description" },
+    { title: "step.two", description: "step.two.description" },
+    { title: "step.three", description: "step.three.description" },
+  ],
+  true,
+  { cols: 2, rows: 2 }
+)
+@uimodel("", {})
+@model()
+class PagedFieldsetWizardModel extends Model {
+  /** @description Nested model rendered as a fieldset on page one. */
+  @uilayoutprop(2, 1)
+  @uipageprop(1)
+  @uichild(WizardNestedModel.name, "ngx-decaf-fieldset", { borders: true })
+  category!: WizardNestedModel;
+
+  /** @description Plain field on page two. */
+  @required()
+  @uielement("ngx-decaf-crud-field", { label: "wizard.name.label" })
+  @uipageprop(2)
+  @uilayoutprop(1)
+  name!: string;
+
+  constructor(args: ModelArg<PagedFieldsetWizardModel> = {}) {
+    super(args);
+  }
 }
 
 function buildNode(
@@ -1359,5 +1431,71 @@ describe("DecafFieldset", () => {
       rerender: (theme) => loadingThemed.rerender({ ...loadingProps, theme }),
     });
     loadingThemed.unmount();
+  });
+
+  it("propagates page childOf and pages into a nested fieldset active layout", async () => {
+    layoutRecords = [];
+    RgxComponentRegistry.registerStrict(
+      "ngx-decaf-layout",
+      LayoutProbe as unknown as React.ComponentType,
+      { kind: "display", override: true }
+    );
+    try {
+      const root = new RgxFormGroup({
+        category: new RgxFormGroup({ name: new RgxFormControl("") }),
+      });
+      const node = buildNode([{ name: "name" }], {
+        page: 1,
+        childOf: "category",
+        pages: 3,
+      }).node;
+      const view = renderFieldset({
+        operation: "create",
+        parentForm: root,
+        childOf: "category",
+        multiple: false,
+        node,
+      });
+      await waitFor(() => expect(layoutRecords.length).toBeGreaterThan(0));
+      const active = layoutRecords[layoutRecords.length - 1];
+      expect(active["page"]).toBe(1);
+      expect(active["childOf"]).toBe("category");
+      expect(active["pages"]).toBe(3);
+      view.unmount();
+    } finally {
+      RgxComponentRegistry.registerStrict(
+        "ngx-decaf-layout",
+        DecafLayout as unknown as React.ComponentType,
+        { kind: "display", override: true }
+      );
+    }
+  });
+
+  it("registers a nested fieldset page control in the page group without throwing", async () => {
+    registerDefaultComponents();
+    const addSpy = jest.spyOn(RgxFormService, "addControlFromProps");
+    const translate = new RgxTranslateService("en", "en");
+    const view = render(
+      <RgxServicesProvider translateService={translate}>
+        <DecafRenderer
+          model={new PagedFieldsetWizardModel()}
+          globals={{ operation: OperationKeys.CREATE }}
+        />
+      </RgxServicesProvider>
+    );
+    await waitFor(() =>
+      expect(
+        view.container.querySelector('[data-testid="fieldset-form-area"]')
+      ).toBeTruthy()
+    );
+    expect(view.container.textContent).toContain("nested.name.label");
+    const nestedRegistration = addSpy.mock.calls.find(
+      ([, props, parentProps]) =>
+        String(props?.["name"] ?? "") === "name" &&
+        Number(parentProps?.["pages"]) === 3 &&
+        Number(props?.["page"] ?? parentProps?.["page"]) === 1
+    );
+    expect(nestedRegistration).toBeDefined();
+    view.unmount();
   });
 });

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { DecafCard, DecafList } from "../../src/lib";
+import { DecafList } from "../../src/lib";
 import { CardTitle } from "../components/CardTitle";
 import { AIModel, AIVendorModel } from "../models/AIVendorModel";
 
@@ -52,8 +52,7 @@ export function ListModelPage() {
       <h2 id="list-model-title" className="app-visually-hidden">
         Model lists
       </h2>
-      <DecafCard boxShadow="default">
-        <DecafList
+      <DecafList
           type={type}
           model={model}
           data={type === "infinite" ? vendorData : modelData}
@@ -63,7 +62,6 @@ export function ListModelPage() {
           showRefresher={false}
           showSearchbar={false}
         />
-      </DecafCard>
     </section>
   );
 }

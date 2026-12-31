@@ -12,7 +12,7 @@ dynamic rendering as `ngx-decaf-empty-state`.
 
 The spinner wrapper is a `role="status"` live region that stays mounted with a translated
 label; `aria-busy` follows `refreshing`, the wrapper renders no height while idle
-(`empty:min-h-8`), and the Ionic spinner renders only while `refreshing`.
+(reserving `2rem` height only while refreshing), and the Ionic spinner renders only while `refreshing`.
 
 ## Consumer API
 

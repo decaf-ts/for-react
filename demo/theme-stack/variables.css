@@ -1,0 +1,326 @@
+@charset "UTF-8";
+/**
+ * @module assets/theme/breakpoints
+ * @description Breakpoint-only token partial for library component stylesheets.
+ * @summary Components compiled with `ViewEncapsulation.None` emit their stylesheets into the
+ * consumer document, so those stylesheets must never `@use` the full theme
+ * (`src/assets/theme/variables.scss`): Sass would inline its `:root { --dcf-*: ... }` palette
+ * block after the consumer's own palette, where the same `:root` specificity wins by document
+ * order and silently reverts every consumer palette override. This partial carries only the
+ * SCSS breakpoint variables component media queries need — it emits zero CSS. Values mirror
+ * `variables.scss`, which stays the single source of truth.
+ */
+/**
+ * Decaf Design Tokens
+ * Core brand colors, typography, layout tokens, and Tailwind grayscale mappings.
+ */
+/* ==========================================================================
+   Typography Tokens
+   ========================================================================== */
+/* ==========================================================================
+   Brand / Semantic Colors
+   ========================================================================== */
+/* ==========================================================================
+   Neutrals (Light, Medium, Dark)
+   ========================================================================== */
+/* ==========================================================================
+   Contrast Base Tokens
+   ========================================================================== */
+/* ==========================================================================
+   Layout Tokens
+   ========================================================================== */
+/* collapsed side menu rail */
+/* side menu drawer below 1200px */
+/* Spacement Tokens */
+/* p-4 */
+/* p-2 */
+/* p-3 */
+/* p-6 */
+/* p-8 */
+/* p-12 */
+/* p-12 */
+/* ==========================================================================
+   :root Custom Properties & Grayscale Mapping
+   ========================================================================== */
+:root {
+  /* Native controls (autofill, scrollbars, pickers) follow the app palette, not the OS */
+  color-scheme: light;
+  /* Control height and base font size: the library-wide sizing tokens.
+     Override --dcf-control-height on :root or any ancestor (controls read it directly);
+     override --dcf-font-size on :root (the --text-* steps below compute it at :root, so a
+     scoped font change overrides --text-* on that scope instead).
+     Components derive every control and sub-element size from --dcf-control-height as a fraction
+     (e.g. calc(var(--dcf-control-height) * 5 / 9)) and the text beside a control as
+     calc(var(--dcf-control-height) * 7 / 18); never a fixed px control size. Touch minimums use the
+     single token --dcf-size-touch below as a floor (max(...)), never as a proportional size. */
+  --dcf-control-height: 2.25rem; /* 36px */
+  --dcf-font-size: 0.875rem; /* 14px */
+  /* Tailwind text scale derived from the base size. Unlayered, so it wins over the @layer theme
+     defaults; a consumer @theme override of --text-* loses to these declarations. */
+  --text-xs: calc(var(--dcf-font-size) - 0.125rem); /* 12px */
+  --text-sm: var(--dcf-font-size); /* 14px */
+  --text-base: calc(var(--dcf-font-size) + 0.125rem); /* 16px */
+  --text-lg: calc(var(--dcf-font-size) + 0.1875rem); /* 17px */
+  --text-xl: calc(var(--dcf-font-size) + 0.4375rem); /* 21px */
+  /* Typography */
+  --dcf-size-touch: 42px;
+  --dcf-default-dynamic-font: Inter, sans-serif;
+  --dcf-font-family-base: var(--dcf-default-dynamic-font);
+  /* Contrast Base Tokens */
+  --dcf-color-contrast-white: #ffffff;
+  --dcf-color-contrast-white-rgb: 255, 255, 255;
+  --dcf-color-contrast-black: #000000;
+  --dcf-color-contrast-black-rgb: 0, 0, 0;
+  /* Brand / Semantic Colors */
+  --dcf-color-primary: #5b2ecc;
+  --dcf-color-primary-shade: #4c25b8;
+  --dcf-color-primary-tint: #f0eaff;
+  --dcf-color-primary-rgb: 91, 46, 204;
+  --dcf-color-primary-contrast: var(--dcf-color-contrast-white);
+  --dcf-color-primary-contrast-rgb: var(--dcf-color-contrast-white-rgb);
+  --dcf-color-secondary: #2563eb;
+  --dcf-color-secondary-shade: #1d4ed8;
+  --dcf-color-secondary-tint: #dbeafe;
+  --dcf-color-secondary-rgb: 37, 99, 235;
+  --dcf-color-secondary-contrast: var(--dcf-color-contrast-white);
+  --dcf-color-secondary-contrast-rgb: var(--dcf-color-contrast-white-rgb);
+  --dcf-color-tertiary: #0891b2;
+  --dcf-color-tertiary-shade: #0e7490;
+  --dcf-color-tertiary-tint: #cffafe;
+  --dcf-color-tertiary-rgb: 8, 145, 178;
+  --dcf-color-tertiary-contrast: var(--dcf-color-contrast-white);
+  --dcf-color-tertiary-contrast-rgb: var(--dcf-color-contrast-white-rgb);
+  --dcf-color-success: #00bfa5;
+  --dcf-color-success-shade: #009e89;
+  --dcf-color-success-tint: #d9f8f3;
+  --dcf-color-success-rgb: 0, 191, 165;
+  --dcf-color-success-contrast: var(--dcf-color-contrast-white);
+  --dcf-color-success-contrast-rgb: var(--dcf-color-contrast-white-rgb);
+  --dcf-color-warning: #ffa420;
+  --dcf-color-warning-shade: #e28600;
+  --dcf-color-warning-tint: #fff1d6;
+  --dcf-color-warning-rgb: 255, 164, 32;
+  --dcf-color-warning-contrast: var(--dcf-color-contrast-black);
+  --dcf-color-warning-contrast-rgb: var(--dcf-color-contrast-black-rgb);
+  --dcf-color-danger: #dc2626;
+  --dcf-color-danger-shade: #b91c1c;
+  --dcf-color-danger-tint: #fee2e2;
+  --dcf-color-danger-rgb: 220, 38, 38;
+  --dcf-color-danger-contrast: var(--dcf-color-contrast-white);
+  --dcf-color-danger-contrast-rgb: var(--dcf-color-contrast-white-rgb);
+  --dcf-color-info: #2563eb;
+  --dcf-color-info-shade: #1d4ed8;
+  --dcf-color-info-tint: #dbeafe;
+  --dcf-color-info-rgb: 37, 99, 235;
+  --dcf-color-info-contrast: var(--dcf-color-contrast-white);
+  --dcf-color-info-contrast-rgb: var(--dcf-color-contrast-white-rgb);
+  /* Neutrals */
+  --dcf-color-light: #f5f5f5;
+  --dcf-color-light-rgb: 242, 244, 247;
+  --dcf-color-light-contrast: #000000;
+  --dcf-color-light-contrast-rgb: 0, 0, 0;
+  --dcf-color-light-shade: #d5d7da;
+  --dcf-color-light-tint: #f9fafb;
+  --dcf-color-medium: #535862;
+  --dcf-color-medium-rgb: 102, 112, 133;
+  --dcf-color-medium-contrast: #000000;
+  --dcf-color-medium-contrast-rgb: 0, 0, 0;
+  --dcf-color-medium-shade: #475467;
+  --dcf-color-medium-tint: #98a2b3;
+  --dcf-color-dark: #182230;
+  --dcf-color-dark-rgb: 24, 34, 48;
+  --dcf-color-dark-contrast: #ffffff;
+  --dcf-color-dark-contrast-rgb: 255, 255, 255;
+  --dcf-color-dark-shade: #101828;
+  --dcf-color-dark-tint: #414651;
+  /* Grayscale Compatibility mapped to Tailwind native grayscale */
+  --dcf-color-gray-0: var(--color-gray-50);
+  --dcf-color-gray-1: var(--color-gray-100);
+  --dcf-color-gray-2: var(--color-gray-200);
+  --dcf-color-gray-3: var(--color-gray-300);
+  --dcf-color-gray-4: var(--color-gray-400);
+  --dcf-color-gray-5: var(--color-gray-500);
+  --dcf-color-gray-6: var(--color-gray-600);
+  --dcf-color-gray-7: var(--color-gray-700);
+  --dcf-color-gray-8: var(--color-gray-800);
+  --dcf-color-gray-9: var(--color-gray-900);
+  --dcf-color-gray-10: var(--color-gray-950);
+  /* Layout Tokens */
+  --dcf-sidebar-width: 48px;
+  --dcf-sidebar-width-expanded: 240px;
+  --dcf-sidebar-width-mobile: 288px;
+  --dcf-sidebar-width-min: 220px;
+  /* Shell inset mode: gap, radius and frame colour of the inset page panel. Override on
+     :root (or above the split pane); the frame sits one palette step darker than the page in
+     light and darker than the panel in dark. */
+  --dcf-shell-inset-gap: 0.5rem;
+  --dcf-shell-inset-radius: 0.5rem;
+  --dcf-shell-inset-frame-color: var(--dcf-color-gray-0);
+  --dcf-navbar-height: 56px;
+  --dcf-page-padding-x: 40px;
+  --dcf-page-padding-y: 32px;
+  --dcf-media-xs: 480px;
+  --dcf-media-sm: 640px;
+  --dcf-media-md: 992px;
+  --dcf-media-lg: 1024px;
+  --dcf-media-xl: 1200px;
+  --dcf-media-2xl: 1536px;
+  /* Spacing Tokens — wired to the $dcf-spacement scale (lines 119-125) */
+  --dcf-padding-xsmall: 0.5rem;
+  --dcf-padding-small: 0.75rem;
+  --dcf-padding: 1rem;
+  --dcf-padding-medium: 1.5rem;
+  --dcf-padding-large: 2rem;
+  --dcf-padding-xlarge: 3rem;
+  --dcf-margin-xsmall: 0.5rem;
+  --dcf-margin-small: 0.75rem;
+  --dcf-margin: 1rem;
+  --dcf-margin-medium: 1.5rem;
+  --dcf-margin-large: 2rem;
+  --dcf-margin-xlarge: 3rem;
+  --dcf-spacement-xsmall: 0.5rem;
+  --dcf-spacement-small: 0.75rem;
+  --dcf-spacement-medium: 1.5rem;
+  --dcf-spacement-large: 2rem;
+  --dcf-spacement-xlarge: 3rem;
+  --dcf-spacement-2xlarge: 5rem;
+  --dcf-spacement: 1rem;
+  /* Step Colors in Light Mode (Mapped to Grayscale Tokens) */
+  --dcf-color-step-50: var(--dcf-color-gray-0);
+  --dcf-color-step-100: var(--dcf-color-gray-1);
+  --dcf-color-step-150: var(--dcf-color-gray-1);
+  --dcf-color-step-200: var(--dcf-color-gray-2);
+  --dcf-color-step-250: var(--dcf-color-gray-2);
+  --dcf-color-step-300: var(--dcf-color-gray-3);
+  --dcf-color-step-350: var(--dcf-color-gray-3);
+  --dcf-color-step-400: var(--dcf-color-gray-4);
+  --dcf-color-step-450: var(--dcf-color-gray-4);
+  --dcf-color-step-500: var(--dcf-color-gray-5);
+  --dcf-color-step-550: var(--dcf-color-gray-5);
+  --dcf-color-step-600: var(--dcf-color-gray-6);
+  --dcf-color-step-650: var(--dcf-color-gray-6);
+  --dcf-color-step-700: var(--dcf-color-gray-7);
+  --dcf-color-step-750: var(--dcf-color-gray-7);
+  --dcf-color-step-800: var(--dcf-color-gray-8);
+  --dcf-color-step-850: var(--dcf-color-gray-8);
+  --dcf-color-step-900: var(--dcf-color-gray-9);
+  --dcf-color-step-950: var(--dcf-color-gray-10);
+  /* Light Mode Surface Tokens */
+  --dcf-content-background: transparent;
+  --dcf-background-color: white;
+  --dcf-background-color-rgb: 255, 255, 255;
+  --dcf-text-color: var(--dcf-color-gray-9);
+  --dcf-text-color-rgb: 17, 24, 39;
+  --dcf-border-color: var(--dcf-color-gray-2);
+  --dcf-card-background: var(--dcf-color-gray-0);
+  --dcf-item-background: var(--dcf-color-gray-0);
+  --dcf-toolbar-background: var(--dcf-color-gray-0);
+  --dcf-tab-bar-background: var(--dcf-color-gray-0);
+  --dcf-input-fill-background: var(--dcf-color-step-100);
+  /* Decaf Surface & Component Aliases */
+  --dcf-color-surface: var(--dcf-card-background);
+  --dcf-color-surface-rgb: var(--dcf-background-color-rgb);
+  --dcf-color-outline: var(--dcf-border-color);
+  --dcf-color-neutral: var(--dcf-color-medium);
+  --dcf-color-neutral-shade: var(--dcf-color-medium-shade);
+  --dcf-color-text-primary: var(--dcf-text-color);
+  --dcf-color-text-primary-rgb: var(--dcf-text-color-rgb);
+  --dcf-color-text-disabled: var(--dcf-color-medium-tint);
+  /* Menu and row surfaces: muted text, the row under the pointer and danger text. Light values;
+     the dark palette below redeclares all three. Names follow the graph tokens
+     (--gx-text-muted, --gx-node-surface-hover, --gx-danger-fg, --dcf-color-danger-text). */
+  --dcf-color-text-muted: var(--dcf-color-medium);
+  --dcf-color-surface-hover: color-mix(
+    in srgb,
+    var(--dcf-color-text-primary) 6%,
+    var(--dcf-color-surface)
+  );
+  --dcf-color-danger-text: #a61e2c;
+  --dcf-radius-sm: 0.5rem;
+  --dcf-radius-md: 0.75rem;
+  --dcf-focus-ring: 0 0 0 3px rgba(var(--dcf-color-primary-rgb), 0.25);
+  --dcf-space-px: 1px;
+  --dcf-font-weight-medium: 500;
+  /* Tooltip surface: the light palette keeps the neutral gray-500 default; the dark palette
+     (below) derives the same variable from the page background mixed 30% lighter so the
+     balloon separates from any dark page colour. */
+  --dcf-tooltip-shade: 30%;
+  --dcf-tooltip-background: var(--dcf-color-gray-5);
+}
+
+/* Touch screens only (coarse primary pointer): larger targets, and 16px text so iOS does not zoom on focus.
+   A narrow window with a mouse or trackpad keeps the base 36px / 14px. */
+@media (pointer: coarse) {
+  :root {
+    --dcf-control-height: var(--dcf-size-touch, 44px); /* 42px: the single touch token */
+    --dcf-font-size: 1rem; /* 16px */
+  }
+}
+/* No autofill background: the browser's paint is delayed so the field keeps its own colors */
+input:-webkit-autofill,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  transition: background-color 0s 600000s, color 0s 600000s;
+}
+
+/* ==========================================================================
+   Decaf Dark Palette (.dcf-palette-dark, .dark, body.dark)
+   All values strictly mapped to Decaf and Tailwind design tokens.
+   ========================================================================== */
+.dcf-palette-dark,
+.dark,
+body.dark {
+  color-scheme: dark;
+  --dcf-content-background: transparent;
+  --dcf-input-fill-background: var(--dcf-color-step-100);
+  --dcf-text-color: var(--dcf-color-contrast-white);
+  --dcf-text-color-rgb: var(--dcf-color-contrast-white-rgb);
+  --dcf-background-color: var(--dcf-color-gray-9);
+  --dcf-background-color-rgb: 17, 24, 39;
+  --dcf-shell-inset-frame-color: var(--dcf-color-gray-10);
+  /* Page background mixed 30% lighter; the shade lives in :root. */
+  --dcf-tooltip-background: color-mix(
+    in oklch,
+    var(--dcf-background-color),
+    white var(--dcf-tooltip-shade)
+  );
+  --dcf-border-color: var(--dcf-color-gray-7);
+  /* Menu and row surfaces (see :root): muted text and danger text take the lifted steps that
+     keep 4.5:1 on the dark surface and on the pointer row; the pointer row mixes the text colour
+     into the surface like the light value. */
+  --dcf-color-text-muted: var(--dcf-color-medium-tint);
+  --dcf-color-surface-hover: color-mix(
+    in srgb,
+    var(--dcf-color-text-primary) 6%,
+    var(--dcf-color-surface)
+  );
+  --dcf-color-danger-text: color-mix(
+    in srgb,
+    var(--dcf-color-danger) 55%,
+    var(--dcf-color-contrast-white)
+  );
+  --dcf-card-background: var(--dcf-color-gray-8);
+  --dcf-item-background: var(--dcf-color-gray-8);
+  --dcf-toolbar-background: var(--dcf-color-gray-9);
+  --dcf-tab-bar-background: var(--dcf-color-gray-9);
+  /* Step Colors in Dark Mode mapped to Decaf/Tailwind Grayscale Tokens */
+  --dcf-color-step-50: var(--dcf-color-gray-9);
+  --dcf-color-step-100: var(--dcf-color-gray-8);
+  --dcf-color-step-150: var(--dcf-color-gray-8);
+  --dcf-color-step-200: var(--dcf-color-gray-7);
+  --dcf-color-step-250: var(--dcf-color-gray-7);
+  --dcf-color-step-300: var(--dcf-color-gray-6);
+  --dcf-color-step-350: var(--dcf-color-gray-6);
+  --dcf-color-step-400: var(--dcf-color-gray-5);
+  --dcf-color-step-450: var(--dcf-color-gray-5);
+  --dcf-color-step-500: var(--dcf-color-gray-4);
+  --dcf-color-step-550: var(--dcf-color-gray-4);
+  --dcf-color-step-600: var(--dcf-color-gray-3);
+  --dcf-color-step-650: var(--dcf-color-gray-3);
+  --dcf-color-step-700: var(--dcf-color-gray-2);
+  --dcf-color-step-750: var(--dcf-color-gray-2);
+  --dcf-color-step-800: var(--dcf-color-gray-1);
+  --dcf-color-step-850: var(--dcf-color-gray-1);
+  --dcf-color-step-900: var(--dcf-color-gray-0);
+  --dcf-color-step-950: var(--dcf-color-contrast-white);
+}
