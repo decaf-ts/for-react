@@ -28,6 +28,7 @@ for-angular image components carry no `@Dynamic()` and no `NgxMediaService`).
   width={320}                           // optional; without it the img is w-full
   className="extra-class"               // appended on the img
   caption="Figure 1"                    // default ''; non-empty wraps in <figure>
+  loading="lazy"                        // 'lazy' (default) | 'eager' native loading attribute
   theme={{ wrap: "custom-class" }}
 />
 

@@ -29,6 +29,8 @@ export interface DecafImageProps {
   width?: number | string;
   /** @description Optional caption rendered in a `<figcaption>`; empty renders no figure. */
   caption?: string;
+  /** @description Native `loading` attribute of the rendered `<img>`; default `lazy`. */
+  loading?: "eager" | "lazy";
   /** @description Optional locale identifier. */
   locale?: string;
   /** @description Optional generated unique id. */
@@ -56,6 +58,7 @@ export function DecafImage({
   className = "",
   width,
   caption = "",
+  loading = "lazy",
 }: DecafImageProps): React.ReactElement {
   const resolvedTheme = mergeTheme<IImageTheme>(imageTheme, theme);
   const safeSrc = safeImageSrc(src) ?? undefined;
@@ -65,6 +68,7 @@ export function DecafImage({
       src={safeSrc}
       alt={alt}
       width={width}
+      loading={loading}
       className={imageClass}
     />
   );

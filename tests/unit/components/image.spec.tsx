@@ -153,4 +153,11 @@ describe("DecafImage", () => {
       container: result.container,
     });
   });
+
+  it("defaults the native loading attribute to lazy and forwards eager", () => {
+    const lazy = renderImage({ src: "https://example.com/image.jpg" });
+    expect(lazy.container.querySelector("img")?.getAttribute("loading")).toBe("lazy");
+    const eager = renderImage({ src: "https://example.com/image.jpg", loading: "eager" });
+    expect(eager.container.querySelector("img")?.getAttribute("loading")).toBe("eager");
+  });
 });

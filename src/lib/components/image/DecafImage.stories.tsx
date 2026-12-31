@@ -20,6 +20,11 @@ const meta = {
     caption: "",
   },
   argTypes: {
+    loading: {
+      control: "inline-radio",
+      options: ["lazy", "eager"],
+      description: "Native loading attribute of the image",
+    },
     src: {
       control: "text",
       description: "Image URL (local placeholder assets under src/assets)",
@@ -63,6 +68,7 @@ export const Default: Story = {
 export const ExplicitWidth: Story = {
   name: "Explicit width",
   args: {
+    loading: "lazy",
     src: "/assets/images/grid-image/image-02.svg",
     alt: "Same placeholder at an explicit width",
     width: 320,
