@@ -194,8 +194,8 @@ describe("demo shell", () => {
       "dashboard-builder.title"
     );
     expect(routeByPath("gantt").menu).toEqual({
-      label: "menu.gantt",
-      icon: "ti-chart-bar",
+      label: "menu.features.gantt",
+      icon: "ti-chart-arrows",
     });
     expect(routeByPath("steps-form").menu).toEqual({
       label: "menu.steps_form",
@@ -478,7 +478,7 @@ describe("demo shell", () => {
     ]) {
       expect([kept, styles.includes(kept)]).toEqual([kept, true]);
     }
-    expect(read("demo/pages/GanttPage.tsx")).toContain("gantt-page__");
+    expect(read("demo/models/GanttPageModel.ts")).toContain("ngx-decaf-gantt");
   });
 
   it("updates the cron copy and the menu keys in both catalogs", () => {
