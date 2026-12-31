@@ -15,9 +15,10 @@ import {
   required,
   type ModelArg,
 } from "@decaf-ts/decorator-validation";
+import { MiniLogger } from "@decaf-ts/logging";
 import { uichild, type UIFunctionLike } from "@decaf-ts/ui-decorators";
 import { ComponentEventNames, ErrorCodesTranslationKeys } from "../../../src/lib/engine/constants";
-import { getLogger, getModelAndRepository } from "../../../src/lib/engine/helpers";
+import { getModelAndRepository } from "../../../src/lib/engine/helpers";
 import { provideDecafDbAdapter } from "../../../src/lib/engine/providers";
 import { RgxRenderNode, RgxRenderSession } from "../../../src/lib/engine/render-tree";
 import { SessionRamAdapter } from "../../../src/lib/engine/SessionRamAdapter";
@@ -372,7 +373,7 @@ describe("RgxTransactionHandler", () => {
     );
     expect(model).toMatchObject({ name: "changed" });
 
-    const loggedError = jest.spyOn(getLogger(host.node).for(host.node), "error");
+    const loggedError = jest.spyOn(MiniLogger.prototype, "error");
     const aborted = await handler.process(
       {
         ...event({ name: "hook failure" }),
@@ -387,6 +388,7 @@ describe("RgxTransactionHandler", () => {
     );
     expect(aborted).toMatchObject({ success: false, aborted: true, model: null });
     expect(loggedError).toHaveBeenCalledWith("before hook failed");
+    loggedError.mockRestore();
     expect(await repository.select().execute()).not.toContainEqual(
       expect.objectContaining({ name: "hook failure" })
     );

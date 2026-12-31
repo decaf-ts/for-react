@@ -5,6 +5,7 @@
 import React from "react";
 import { render } from "@testing-library/react";
 import { Model } from "@decaf-ts/decorator-validation";
+import { MiniLogger } from "@decaf-ts/logging";
 import { DecafEventHandler } from "@decaf-ts/ui-decorators";
 import { ErrorCodesTranslationKeys } from "../../../src/lib/engine/constants";
 import { RgxDbAdapterProvider } from "../../../src/lib/engine/providers";
@@ -103,9 +104,12 @@ describe("RgxEventHandler", () => {
   });
 
   it("logs custom events in handle and resolves the lifecycle hooks", async () => {
-    const logSpy = jest.spyOn(handler["log"].for(handler.handle), "info");
+    const logSpy = jest.spyOn(MiniLogger.prototype, "info");
     await handler.handle({ name: "custom" }, { key: "val" } as unknown as Model);
-    expect(logSpy).toHaveBeenCalled();
+    expect(logSpy).toHaveBeenCalledWith(
+      expect.stringContaining("Handle called with args:")
+    );
+    logSpy.mockRestore();
 
     await expect(handler.render()).resolves.toBeUndefined();
     await expect(handler.process()).resolves.toBeUndefined();
