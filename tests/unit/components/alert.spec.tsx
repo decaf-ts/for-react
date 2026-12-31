@@ -6,6 +6,8 @@
  * engine-materialized alert node contract.
  */
 import React from "react";
+import fs from "node:fs";
+import path from "node:path";
 import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import { model, Model, type ModelArg } from "@decaf-ts/decorator-validation";
 import { uielement, uilayout, uilayoutprop } from "@decaf-ts/ui-decorators";
@@ -110,6 +112,13 @@ function memoryDriver(entries: Map<string, string>) {
 }
 
 describe("DecafAlert", () => {
+  it("does not override the flex root layout with the Angular host display rule", () => {
+    const css = fs.readFileSync(
+      path.join(process.cwd(), "src/lib/components/alert/alert.css"),
+      "utf8"
+    );
+    expect(css).not.toMatch(/\.dcf-alert\s*\{[^}]*display:\s*block/);
+  });
   beforeEach(() => {
     I18nLoader.enabled = true;
     I18nLoader.cache = {

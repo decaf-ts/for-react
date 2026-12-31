@@ -2,12 +2,10 @@
  * Enter/leave transitions of the alert block, ported from the for-angular
  * `alert.component.scss`. `DecafAlert` adds `.dcf-alert-enter` while shown and
  * `.dcf-alert-leave` while closing, then unmounts on `animationend` or the 200 ms
- * fallback. Reduced-motion visitors get no animation.
+ * fallback. Reduced-motion visitors get no animation. The Angular host `display: block`
+ * rule is intentionally not ported: the React root itself carries the `dcf-alert flex`
+ * theme classes, so a display rule here would override the card flex layout.
  */
-/* Host `display: block` of the for-angular `alert.component.scss`. */
-.dcf-alert {
-  display: block;
-}
 
 @keyframes dcf-alert-in {
   from {
