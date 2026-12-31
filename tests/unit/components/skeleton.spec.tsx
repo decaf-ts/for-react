@@ -115,6 +115,16 @@ describe("DecafSkeleton", () => {
     ).toContain("w-full");
   });
 
+  it("forwards aria-hidden to the status wrapper", () => {
+    const { container } = renderSkeleton({ "aria-hidden": "true" });
+    const wrapper = container.querySelector('[role="status"]') as HTMLElement;
+    expect(wrapper.getAttribute("aria-hidden")).toBe("true");
+    const plain = renderSkeleton();
+    expect(
+      plain.container.querySelector('[role="status"]')?.getAttribute("aria-hidden")
+    ).toBeNull();
+  });
+
   it("normalizes numeric and string dimensions and drops blank values", () => {
     const { container } = renderSkeleton({ width: 120, height: "3rem" });
     const bar = container.querySelector("span[aria-hidden='true']") as HTMLElement;

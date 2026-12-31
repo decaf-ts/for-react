@@ -26,6 +26,8 @@ with the shared accessibility contract (`role="status"` wrapper with `aria-busy`
 - `width` / `height`: CSS length (`'60%'`) or pixel number (`48`); unset keeps the shape default.
 - `animated`: adds `animate-pulse motion-reduce:animate-none`; `false` drops both classes.
 - `label`: screen-reader text; defaults to the translated `component.skeleton.loading` key.
+- `aria-hidden`: forwarded to the status wrapper; pass `"true"` when a host live region already
+  announces the loading state (as `DecafEmptyState` and `DecafList` do).
 - `className`, `enableDarkMode` (default `true`), `locale`, `uid`, `theme`.
 
 ## Gotchas (do not regress)

@@ -47,7 +47,8 @@ label; `aria-busy` follows `refreshing`, the wrapper renders no height while idl
 
 ### Behavior contracts
 
-- While `refreshing` only the two-line skeleton (`w-full max-w-xs`) renders in the status region; the card is withheld.
+- While `refreshing` only the two-line skeleton (`w-full max-w-xs`, `aria-hidden="true"` so
+  the outer status region is the single exposed live region) renders; the card is withheld.
 - The card receives `title=""`, `description=""`, `enableDarkMode` forwarded and
   `className` equal to `className` plus `text-center`. Children render in order: icon
   (`mb-4 opacity-75`), title, subtitle and the action button inside a `mt-3` wrapper.

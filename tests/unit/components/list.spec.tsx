@@ -487,6 +487,10 @@ describe("DecafList", () => {
     expect(status.querySelectorAll(':scope > [aria-hidden="true"]')).toHaveLength(2);
     expect(status.querySelectorAll(".dcf-list-skeleton-meta")).toHaveLength(2);
     expect(status.querySelectorAll(".animate-pulse")).toHaveLength(6);
+    const exposedStatuses = Array.from(
+      loading.container.querySelectorAll('[role="status"]')
+    ).filter((element) => element.closest('[aria-hidden="true"]') === null);
+    expect(exposedStatuses).toEqual([status]);
     await act(async () => {
       resolvePage([{ id: 1, name: "Skeleton resolved row" }]);
       await Promise.resolve();

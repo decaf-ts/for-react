@@ -171,7 +171,12 @@ describe("DecafEmptyState", () => {
     expect(skeleton).not.toBeNull();
     expect(skeleton.className).toContain("w-full");
     expect(skeleton.className).toContain("max-w-xs");
+    expect(skeleton.getAttribute("aria-hidden")).toBe("true");
     expect(skeleton.querySelectorAll("span.animate-pulse")).toHaveLength(2);
+    const exposedStatuses = Array.from(
+      container.querySelectorAll('[role="status"]')
+    ).filter((element) => element.closest('[aria-hidden="true"]') === null);
+    expect(exposedStatuses).toEqual([status]);
     expect(container.querySelector(".dcf-card")).toBeNull();
 
     rerender({ refreshing: false, buttonText: "Continue", onButton });

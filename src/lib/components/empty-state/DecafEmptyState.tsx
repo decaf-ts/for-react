@@ -190,6 +190,7 @@ export function DecafEmptyState({
           <DecafSkeleton
             className="w-full max-w-xs"
             lines={2}
+            aria-hidden="true"
           />
         ) : null}
       </div>

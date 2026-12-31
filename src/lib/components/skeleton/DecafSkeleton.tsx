@@ -38,6 +38,8 @@ export interface DecafSkeletonProps {
   animated?: boolean;
   /** @description Screen-reader loading text; defaults to the translated catalog value. */
   label?: string;
+  /** @description Forwarded to the status wrapper so a host live region can hide the skeleton. */
+  "aria-hidden"?: boolean | "true" | "false";
   /** @description Optional locale identifier. */
   locale?: string;
   /** @description Optional generated unique id. */
@@ -86,6 +88,7 @@ export function DecafSkeleton({
   height,
   animated = true,
   label,
+  "aria-hidden": ariaHidden,
 }: DecafSkeletonProps): React.ReactElement {
   const translate = useTranslate();
   const { isDarkMode } = useRgxBase({ enableDarkMode });
@@ -124,6 +127,7 @@ export function DecafSkeleton({
       role="status"
       aria-live="polite"
       aria-busy="true"
+      aria-hidden={ariaHidden}
       className={elementClass}
     >
       {Array.from({ length: count }, (_, index) => (

@@ -211,6 +211,9 @@ describe("R07 surfaces contract", () => {
     expect(result.container.querySelector(".dcf-alert")).toBeTruthy();
     expect(result.container.querySelector('[role="status"]')).toBeTruthy();
     expect(result.container.querySelector(".animate-pulse")).toBeTruthy();
+    expect(
+      result.container.querySelector('[role="status"][aria-hidden="true"]')
+    ).toBeTruthy();
     expect(result.container.querySelectorAll("img").length).toBeGreaterThanOrEqual(8);
     result.unmount();
 
