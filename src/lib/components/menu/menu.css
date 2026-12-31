@@ -5,8 +5,9 @@
  * this sheet only carries the layout rules utilities cannot express cleanly and the
  * grid-template-rows fallback animation support for non-Tailwind contexts.
  */
+/* Angular's `.dcf-menu-panel` sheet only sets containment; the host `display: block` must
+   not override the theme panel's `flex flex-col` layout on the React root. */
 .dcf-menu-panel {
-  display: block;
   contain: layout style;
 }
 

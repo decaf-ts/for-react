@@ -257,6 +257,7 @@ describe("DecafMenu", () => {
     const stylesheet = read("src/lib/components/menu/menu.css");
     expect(stylesheet).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
     expect(stylesheet).toContain("dcf-menu-panel");
+    expect(stylesheet).not.toMatch(/\.dcf-menu-panel\s*\{[^}]*display:\s*block/);
     expect(stylesheet).toContain("grid-rows-");
 
     const componentSource = read("src/lib/components/menu/DecafMenu.tsx");
