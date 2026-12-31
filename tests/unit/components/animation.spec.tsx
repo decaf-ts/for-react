@@ -149,19 +149,53 @@ describe("animation config and DecafAnimation", () => {
     ).toBe("dcf-animation-fade dcf-animation-medium");
   });
 
-  it("clones the child as host with merged enter classes, child classes and className", () => {
+  it("clones a single child as host with merged enter classes and className", () => {
+    const { container } = render(
+      <DecafAnimation preset="slide-top" animationSpeed="fast" className="extra">
+        <div data-testid="target" className="box">Content</div>
+      </DecafAnimation>
+    );
+    const host = container.querySelector('[data-testid="target"]') as HTMLElement;
+    expect(container.firstElementChild).toBe(host);
+    expect(host.className).toContain("box");
+    expect(host.className).toContain("extra");
+    expect(host.className).toContain("dcf-animation-slide-top-small");
+    expect(host.className).toContain("dcf-animation-fast");
+  });
+
+  it("wraps a leaf child in a host so animationChild animates the child", () => {
     const { container } = render(
       <DecafAnimation preset="slide-top" animationSpeed="fast" animationChild="scale" className="extra">
         <div data-testid="target" className="box">Content</div>
       </DecafAnimation>
     );
-    const host = container.querySelector('[data-testid="target"]') as HTMLElement;
-    expect(host.className).toContain("box");
+    const host = container.firstElementChild as HTMLElement;
+    const target = container.querySelector('[data-testid="target"]') as HTMLElement;
+    expect(host).not.toBe(target);
+    expect(host.tagName).toBe("DIV");
+    expect(target.parentElement).toBe(host);
     expect(host.className).toContain("extra");
     expect(host.className).toContain("dcf-animation-slide-top-small");
     expect(host.className).toContain("dcf-animation-fast");
     expect(host.className).toContain("dcf-animation-child-scale");
+    expect(target.className).toBe("box");
+  });
+
+  it("uses an element with direct children as host for animationChild (scrim and surface)", () => {
+    const { container } = render(
+      <DecafAnimation preset="fade" animationChild="scale">
+        <div data-testid="host">
+          <section data-testid="surface">Content</section>
+        </div>
+      </DecafAnimation>
+    );
+    const host = container.querySelector('[data-testid="host"]') as HTMLElement;
+    const surface = container.querySelector('[data-testid="surface"]') as HTMLElement;
     expect(container.firstElementChild).toBe(host);
+    expect(surface.parentElement).toBe(host);
+    expect(host.className).toContain("dcf-animation-fade");
+    expect(host.className).toContain("dcf-animation-child-scale");
+    expect(surface.className).not.toContain("dcf-animation");
   });
 
   it("unmounts immediately on show false without Web Animations support", () => {

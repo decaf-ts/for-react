@@ -134,10 +134,12 @@ function assignRef<T>(ref: React.Ref<T> | undefined, value: T | null): void {
 
 /**
  * @description Wraps a single child element and animates it on enter and leave.
- * @summary Clones the child as the host, merges the resolved enter/leave `dcf-animation-*`
- * classes into its class list, and holds the host in the DOM while the leave animation plays
- * when `show` turns false. The preset and options are resolved on every render, so changing them
- * while the host stays mounted affects the next enter or leave.
+ * @summary Clones the child as the host (or wraps a leaf child in a `div` host when
+ * `animationChild` is set so the child is the animated direct child, matching Angular's
+ * `[class*="dcf-animation-child-"] > *` selector), merges the resolved enter/leave
+ * `dcf-animation-*` classes into the host class list, and holds the host in the DOM while the
+ * leave animation plays when `show` turns false. The preset and options are resolved on every
+ * render, so changing them while the host stays mounted affects the next enter or leave.
  * @param {DecafAnimationProps} props - Animation preset, options, presence and child props.
  * @returns {React.ReactElement | null} The cloned host element, or `null` while absent.
  * @memberOf module:for-react
@@ -193,6 +195,9 @@ export function DecafAnimation(props: DecafAnimationProps): React.ReactElement |
     hostRef.current = element;
     assignRef(childRefHolder.current, element);
   }, []);
+  const hostOnlyRef = useCallback((element: HTMLElement | null): void => {
+    hostRef.current = element;
+  }, []);
   const childAnimationEnd = child
     ? (child.props as { onAnimationEnd?: React.AnimationEventHandler<HTMLElement> })
         .onAnimationEnd
@@ -218,6 +223,23 @@ export function DecafAnimation(props: DecafAnimationProps): React.ReactElement |
   };
 
   if (child) {
+    const childElementChildren = React.Children.toArray(
+      (child.props as { children?: React.ReactNode }).children
+    );
+    const wrapsForChildAnimation =
+      isAnimationPreset(props.animationChild) &&
+      !childElementChildren.some((entry) => React.isValidElement(entry));
+    if (wrapsForChildAnimation) {
+      return (
+        <div
+          ref={hostOnlyRef}
+          className={mergeClasses(className, activeClasses)}
+          onAnimationEnd={handleAnimationEnd}
+        >
+          {child}
+        </div>
+      );
+    }
     const childClassName =
       typeof (child.props as { className?: unknown }).className === "string"
         ? ((child.props as { className: string }).className)
@@ -234,7 +256,7 @@ export function DecafAnimation(props: DecafAnimationProps): React.ReactElement |
 
   return (
     <span
-      ref={mergedRef}
+      ref={hostOnlyRef}
       className={mergeClasses(className, activeClasses)}
       onAnimationEnd={handleAnimationEnd}
     >

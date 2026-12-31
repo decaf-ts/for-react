@@ -158,8 +158,9 @@ export const LeaveSpeed: Story = {
   render: (args) => <ToggleDemo {...args} animationSpeed="fast" animationLeaveSpeed="slow" />,
 };
 
-/** @description Host preset with a direct-child surface preset. */
+/** @description Scrim host with a direct-child surface preset (Angular ScrimAndSurface). */
 export const Child: Story = {
+  name: "Scrim and surface",
   render: (args) => <ToggleDemo {...args} preset="fade" animationChild="scale" />,
 };
 

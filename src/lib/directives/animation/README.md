@@ -32,8 +32,11 @@ element as it enters and leaves, using the `dcf-animation-*` class vocabulary fr
   immediately, matching the reference fallback.
 - The preset and options are resolved on every render; changing them while the host stays
   mounted affects the next enter or leave.
-- A single child element is cloned as the host and keeps its own `className` and
-  `onAnimationEnd`. Without a single child element a `<span>` host wraps the children.
+- A single child element with element children is cloned as the host and keeps its own
+  `className` and `onAnimationEnd`; its direct children are the animated surfaces. A leaf
+  child (no element children) is wrapped in a `div` host when `animationChild` is set so the
+  child itself is the animated direct child. Without a single child element a `<span>` host
+  wraps the children. Without `animationChild` a single child is always cloned as the host.
 
 ## Configuration exports
 
