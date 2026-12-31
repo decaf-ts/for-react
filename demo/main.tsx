@@ -12,6 +12,7 @@ import {
   useI18nLoaded,
 } from "../src/lib";
 import { registerBarcodeComponents } from "../src/barcode";
+import { registerCodeEditorComponents } from "../src/code-editor";
 import { registerCronComponents } from "../src/cron";
 import { registerMathComponents } from "../src/math";
 import { App } from "./App";
@@ -22,6 +23,7 @@ registerDefaultComponents();
 registerMathComponents();
 registerBarcodeComponents();
 registerCronComponents();
+registerCodeEditorComponents();
 RgxRenderingEngine.registerComponent("app-cron-current", CronCurrentLine, {
   kind: "display",
 });

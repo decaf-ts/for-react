@@ -976,10 +976,10 @@ describe("DecafCodeEditor", () => {
   });
 
   it("updates the demo caller to DecafCodeEditor", () => {
-    for (const file of ["demo/pages/CodeEditorPage.tsx"]) {
+    for (const file of ["demo/models/CodeEditorPageModel.ts"]) {
       const source = read(file);
-      expect([file, source.includes("DecafCodeEditor")]).toEqual([file, true]);
-      const stripped = source.replace(/DecafCodeEditor/g, "");
+      expect([file, source.includes("ngx-decaf-code-editor")]).toEqual([file, true]);
+      const stripped = source.replace(/ngx-decaf-code-editor/g, "");
       expect([file, /\bCodeEditor\b/.test(stripped)]).toEqual([file, false]);
       expect([
         file,

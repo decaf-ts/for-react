@@ -121,10 +121,10 @@ export class AppRoutes {
   /** @description Code editor demo route. */
   @uipage({
     path: "code-editor",
-    loadComponent: () =>
-      import("./pages/CodeEditorPage").then((m) => m.CodeEditorPage),
+    model: () => import("./models/CodeEditorPageModel").then((m) => m.CodeEditorPageModel),
+    isCrud: false,
     menu: { label: "menu.code_editor", icon: "ti-code" },
-    title: "menu.code_editor",
+    title: "menu.features.codeEditor",
   })
   codeEditor!: IDcfUiRouteConfig;
 

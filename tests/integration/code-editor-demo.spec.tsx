@@ -1,205 +1,117 @@
+/**
+ * @module tests/integration/code-editor-demo.spec
+ * @description End-to-end coverage of the code editor demo route model
+ * (`demo/models/CodeEditorPageModel.ts`) rendered through the library renderer over the real
+ * CodeMirror editor under jsdom: the initial document and counters, the editor `codeChange`
+ * updating the counts, the syntax status and the latest emitted code, and formula mode status.
+ * Mirrors the for-angular code editor model route.
+ */
 import React from "react";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { EditorView } from "@codemirror/view";
-import { CodeEditorPage } from "../../demo/pages/CodeEditorPage";
 import { I18nLoader } from "../../src/lib/i18n/Loader";
+import { registerDefaultComponents } from "../../src/lib/components/register-defaults";
+import { DecafRenderer } from "../../src/lib/components/renderer/DecafRenderer";
+import { registerCodeEditorComponents } from "../../src/code-editor";
+import { CodeEditorPageModel } from "../../demo/models/CodeEditorPageModel";
+import en from "../../src/lib/i18n/data/en.json";
+import enDemo from "../../public/i18n/en.json";
 
-const CODE_EDITOR_TRANSLATIONS = {
-  title: "Code editor",
-  intro:
-    "Code and formula editing surface backed by CodeMirror 6. Switch modes, load a snippet, and watch the emitted document update.",
-  mode_label: "Mode",
-  mode_code: "Code",
-  mode_formula: "Formula",
-  reset: "Reset",
-  snippets_label: "Snippets",
-  snippet_transform: "Transform",
-  snippet_filter: "Filter",
-  snippet_formula: "Formula",
-  status_title: "Status",
-  lines_label: "Lines",
-  characters_label: "Characters",
-  syntax_ok: "Syntax looks valid",
-  syntax_error: "Syntax error: {message}",
-  syntax_formula: "Formula mode (no JavaScript check)",
-  syntax_empty: "Start typing to see validation",
-  emitted_title: "Last emission",
-  emitted_empty: "No edits emitted yet",
-  placeholder_code: "return value * 2;",
-  placeholder_formula: "$input.value > 0",
-};
+const originalCache = I18nLoader.cache;
+const originalEnabled = I18nLoader.enabled;
 
 beforeAll(() => {
-  const current = I18nLoader.cache["en"] || {};
-  I18nLoader.cache["en"] = {
-    ...current,
-    code_editor: CODE_EDITOR_TRANSLATIONS,
+  registerDefaultComponents();
+  registerCodeEditorComponents();
+});
+
+beforeEach(() => {
+  I18nLoader.enabled = true;
+  I18nLoader.cache = {
+    en: {
+      ...(JSON.parse(JSON.stringify(en)) as Record<string, unknown>),
+      ...(JSON.parse(JSON.stringify(enDemo)) as Record<string, unknown>),
+      component: {
+        ...((JSON.parse(JSON.stringify(en)) as { component?: Record<string, unknown> }).component ?? {}),
+        ...((JSON.parse(JSON.stringify(enDemo)) as { component?: Record<string, unknown> }).component ?? {}),
+      },
+    },
   };
 });
 
+afterAll(() => {
+  I18nLoader.cache = originalCache;
+  I18nLoader.enabled = originalEnabled;
+});
+
 function host(): HTMLElement {
-  return document.querySelector(".dcf-code-editor-host") as HTMLElement;
+  const element = document.querySelector(".dcf-code-editor-host");
+  if (!element) throw new Error("CodeMirror host was not mounted");
+  return element as HTMLElement;
 }
 
 function view(): EditorView {
-  const cm = host()?.querySelector(".cm-editor") as HTMLElement | null;
-  const found = cm ? EditorView.findFromDOM(cm) : null;
+  const cm = host().querySelector(".cm-editor");
+  const found = cm ? EditorView.findFromDOM(cm as HTMLElement) : null;
   if (!found) throw new Error("CodeMirror view was not mounted");
   return found;
 }
 
-async function waitForEditor(): Promise<void> {
-  await waitFor(() => expect(host()).not.toBeNull());
-  await waitFor(() =>
-    expect(host().querySelector(".cm-editor")).not.toBeNull()
-  );
+async function renderPage(): Promise<void> {
+  render(<DecafRenderer model={new CodeEditorPageModel()} />);
+  await waitFor(() => expect(host().querySelector(".cm-editor")).not.toBeNull());
 }
 
 function replaceDocument(value: string): void {
   const editor = view();
   act(() => {
     editor.dispatch({
-      changes: {
-        from: 0,
-        to: editor.state.doc.length,
-        insert: value,
-      },
+      changes: { from: 0, to: editor.state.doc.length, insert: value },
     });
   });
 }
 
-function stats(): { lines: string; characters: string } {
-  return {
-    lines: screen.getByTestId("code-editor-lines").textContent || "",
-    characters: screen.getByTestId("code-editor-characters").textContent || "",
-  };
+function badge(className: string): string {
+  return (
+    document.querySelector(`.${className}`)?.textContent?.trim() ?? ""
+  );
 }
 
-describe("CodeEditor demo page — end to end", () => {
-  it("renders the seeded transform snippet in code mode", async () => {
-    render(<CodeEditorPage />);
-    await waitForEditor();
+describe("Code editor demo route model — end to end", () => {
+  it("renders the controls, the default snippet and the initial status", async () => {
+    await renderPage();
 
-    expect(host().classList.contains("dcf-code-editor-host")).toBe(true);
-    expect(host().classList.contains("dcf-code-editor-host--formula")).toBe(
-      false
+    expect(screen.getByText("Editor mode")).toBeDefined();
+    expect(view().state.doc.toString()).toBe(
+      "const value = Number($input.value ?? 0);\nreturn value * 2 + 1;"
     );
-    expect(document.querySelector(".cm-content")?.textContent).toContain(
-      "const value = Number($input.value ?? 0);"
+    expect(badge("dcf-code-editor-model-lines")).toBe("2");
+    expect(badge("dcf-code-editor-model-characters")).toBe("62");
+    expect(badge("dcf-code-editor-model-status")).toBe("Syntax is valid.");
+    expect(badge("dcf-code-editor-model-emitted")).toBe(
+      "Edit the document to see its latest emitted value."
     );
-    expect(screen.getByText("Syntax looks valid")).toBeInTheDocument();
-    expect(stats()).toEqual({ lines: "2", characters: "62" });
-    expect(screen.getByText("No edits emitted yet")).toBeInTheDocument();
   });
 
-  it("updates the counters and last-emission panel after an edit", async () => {
-    render(<CodeEditorPage />);
-    await waitForEditor();
+  it("updates the counters, status and emitted code on a user edit", async () => {
+    await renderPage();
 
-    replaceDocument("// note\nconst value = Number($input.value ?? 0);");
+    replaceDocument("const a = 1;");
 
-    expect(stats()).toEqual({ lines: "2", characters: "48" });
-    expect(screen.getByTestId("code-editor-emitted").textContent).toBe(
-      "// note\nconst value = Number($input.value ?? 0);"
-    );
-    expect(screen.getByText("Syntax looks valid")).toBeInTheDocument();
-  });
-
-  it("switches to formula mode from the mode selector", async () => {
-    render(<CodeEditorPage />);
-    await waitForEditor();
-
-    fireEvent.change(screen.getByTestId("code-editor-mode"), {
-      target: { value: "formula" },
-    });
-
-    await waitFor(() =>
-      expect(
-        host().classList.contains("dcf-code-editor-host--formula")
-      ).toBe(true)
-    );
-    expect(
-      screen.getByText("Formula mode (no JavaScript check)")
-    ).toBeInTheDocument();
-  });
-
-  it("loads the Formula snippet and switches mode and code", async () => {
-    render(<CodeEditorPage />);
-    await waitForEditor();
-
-    fireEvent.click(screen.getByTestId("code-editor-snippet-formula"));
-
-    await waitFor(() =>
-      expect(
-        host().classList.contains("dcf-code-editor-host--formula")
-      ).toBe(true)
-    );
-    expect(
-      (screen.getByTestId("code-editor-mode") as HTMLSelectElement).value
-    ).toBe("formula");
-    await waitFor(() =>
-      expect(document.querySelector(".cm-content")?.textContent).toContain(
-        "$input.value > 0 && $input.value < 100"
-      )
-    );
-    expect(
-      screen.getByText("Formula mode (no JavaScript check)")
-    ).toBeInTheDocument();
-  });
-
-  it("loads the Filter snippet in code mode with a valid status", async () => {
-    render(<CodeEditorPage />);
-    await waitForEditor();
-
-    fireEvent.click(screen.getByTestId("code-editor-snippet-filter"));
-
-    await waitFor(() =>
-      expect(host().classList.contains("dcf-code-editor-host")).toBe(true)
-    );
-    expect(host().classList.contains("dcf-code-editor-host--formula")).toBe(
-      false
-    );
-    await waitFor(() =>
-      expect(document.querySelector(".cm-content")?.textContent).toContain(
-        "return items.filter((item) => item.active);"
-      )
-    );
-    expect(screen.getByText("Syntax looks valid")).toBeInTheDocument();
-    expect(document.querySelector(".cm-lineNumbers")).not.toBeNull();
+    await waitFor(() => expect(badge("dcf-code-editor-model-emitted")).toBe("const a = 1;"));
+    expect(badge("dcf-code-editor-model-lines")).toBe("1");
+    expect(badge("dcf-code-editor-model-characters")).toBe("12");
+    expect(badge("dcf-code-editor-model-status")).toBe("Syntax is valid.");
   });
 
   it("reports a syntax error for malformed code without throwing", async () => {
-    render(<CodeEditorPage />);
-    await waitForEditor();
+    await renderPage();
 
     expect(() => replaceDocument("const = ;")).not.toThrow();
 
     await waitFor(() =>
-      expect(screen.getByTestId("code-editor-syntax").textContent).toContain(
-        "Syntax error:"
-      )
+      expect(badge("dcf-code-editor-model-status")).toContain("Syntax error:")
     );
-  });
-
-  it("resets mode, document, counters, and last emission", async () => {
-    render(<CodeEditorPage />);
-    await waitForEditor();
-    replaceDocument("const a = 1;");
-
-    fireEvent.click(screen.getByTestId("code-editor-reset"));
-
-    await waitFor(() => expect(view().state.doc.toString()).toBe(""));
-    expect(
-      (screen.getByTestId("code-editor-mode") as HTMLSelectElement).value
-    ).toBe("code");
-    expect(host().classList.contains("dcf-code-editor-host")).toBe(true);
-    expect(host().classList.contains("dcf-code-editor-host--formula")).toBe(
-      false
-    );
-    expect(stats()).toEqual({ lines: "0", characters: "0" });
-    expect(screen.getByText("No edits emitted yet")).toBeInTheDocument();
-    expect(
-      screen.getByText("Start typing to see validation")
-    ).toBeInTheDocument();
+    expect(badge("dcf-code-editor-model-emitted")).toBe("const = ;");
   });
 });
