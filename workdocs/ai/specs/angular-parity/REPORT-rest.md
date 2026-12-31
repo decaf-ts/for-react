@@ -77,3 +77,29 @@ menu, shell, page, crud-field/form/wizard, fieldset, file-upload, empty-state, f
 date/time/multi-input/folder-input) are story fixture/frame differences (different args or
 wrapper markup on each side), not component mismatches; real component defects found in this
 sweep were editable table, modal-confirm, badge and button, all fixed above.
+
+### Components whose Angular Storybook entries are missing from 6007 (index stale) and remaining directives
+
+| Component | Compared (how) | Difference found | Fix commit |
+| --- | --- | --- | --- |
+| `DecafDialog` / `DcfDialogComponent` | Angular 6007 index has no `for-angular-dialog` entry (story file exists); compared by source/theme/template parity and React Storybook 6021 `overlays-dialog` stories (`default`, `dark-mode`, `large`, `fullscreen-toggle`, `resizable`, `blank-body`, `headless`) screenshotted at 1280 light/dark; `tests/unit/components/dialog.spec.tsx` passes | no difference found: theme class strings and template structure match the Angular component; the `dialog-layer-stack.ts` and `dialog-resize.ts` helpers are the same files | — |
+| `DecafDialogSection` / `DcfDialogSectionComponent` | Same stale index; source/theme/template parity plus `overlays-dialog-section` stories (`default`, `dark-mode`, `height-limit`) screenshotted at 1280 light/dark; `tests/unit/components/dialog-section.spec.tsx` passes | no difference found (the `default` fixture is a long unbroken path used to prove wrapping, matching the Angular story fixture) | — |
+| `DecafSkeleton` / `DcfSkeletonComponent` | Same stale index; source/theme/template parity plus `primitives-skeleton` stories (`default`, `shapes`, `static`, `circle`, `dark-mode`) screenshotted light/dark; `tests/unit/components/skeleton.spec.tsx` passes | no difference found | — |
+| `DecafDropdown` / `DcfDropdownComponent` | Stories `for-angular-dropdown--default`/`--dark-mode` vs `layout-dropdown--default`/`--dark-mode` and `dropdown-item--default`; class/computed-style subtree probe | none in the component. The Angular `default` story trigger is a `<span class="dropdown-toggle inline-block">` while the React story trigger is a `<button>` (story fixture; React adds its native focus/hover utilities); `dropdown-item--default` has the Angular panel closed (renders nothing) and the React story renders an item | — |
+| `DecafAnimation` directive (`src/lib/directives/animation`) | No Angular 6007 index entry; React `directives-animation` stories (`default`, `presets`, `sizes`, `speeds`, `directions`, `leave-speed`, `child`, `fallback`, `dark-mode`) render on 6021 without errors; `tests/unit/components/animation.spec.tsx` passes; source/theme comparison against `../for-angular/src/lib/directives/animation` | no difference found | — |
+| `DecafVisibleWhen` directive (`src/lib/directives/visible-when`) | React `layout-visible-when` stories (`allowed`, `denied`, `from-context`, `async-allowed`, `nested-providers`) render on 6021; source comparison against `../for-angular/src/lib/directives/visible-when` | no difference found | — |
+| `DecafGrid`, `DecafOverlayPanel`, `DecafTooltip` directives (`src/lib/directives/grid`, `overlay-panel`, `tooltip`) | React stories exist and render on 6021; source/theme comparison against the matching Angular directive folders (the Angular grid/tooltip behavior is covered by the Grid layout family, tooltip component and virtual-for rows above) | no difference found | — |
+
+## Final gates (Lane A)
+
+- `npx eslint` on every file changed in this lane — 0 issues.
+- `npx tsc --noEmit -p tsconfig.json` — pass.
+- `NODE_ENV=test npx jest` on the touched suites (badge, button, modal-confirm, modal-helpers, editable-table, table, col, dialog, dialog-section, skeleton, directives, engine, lib-close, terminal-question) — pass (56 suites / 500 tests before the terminal-question selector update; terminal-question 16/16 after).
+- `npm run test:all` — 357 passed suites / 4177 passed tests; 2 failing suites, both owned by other lanes' work in progress: `tests/unit/demo-shell.spec.tsx` (Lane B removed `demo/pages/GanttPage.tsx` and changed route titles without updating the shell spec) and `tests/unit/components/terminal-question.spec.tsx` (fixed here: selector now follows the badge wrapper `<div>`, committed `97cb50a`).
+- `npm run build:prod` — pass; `npm run test:lib` — pass (19 esm, 18 cjs and 74 declared targets verified).
+- `npm run test:circular` — pass (no circular dependency).
+- `npm run lint` — one error, outside this lane: `skills/decaf-react-ui/scripts/build.mjs:476` unused `sourceFile` (skills writer's scope; not touched).
+- `node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs` — pre-existing failure: 14 files owned by 0 rows (`context-menu`, `dialog`, `dialog-section`, `skeleton`); not touched.
+- Own Storybook on 6021 stopped after the last browser check; servers 8110, 8111 and 6007 were reused and left running.
+
+STATUS: DONE
