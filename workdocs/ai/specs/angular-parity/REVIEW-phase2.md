@@ -453,3 +453,106 @@ hidden from assistive technology, producing nested status live regions that Angu
 expose).
 
 ROUND3: DONE
+
+# Round 4
+
+Date: 2026-12-31
+Scope: commits `39e4b3f..1a1b0a7` on `DECAF-895_newForReact` (RUN5 in `REPORT-phase2.md`):
+round-3 fix (M1), `offcanvas` sizing/closed-state alignment, `modal` blank mode and footer
+spacing, theme stack rebuild, report.
+
+## How verified
+
+- Code diff of every commit, compared against `../for-angular` HEAD `74649d34`:
+  `modal/modal.component.{ts,html}`, `offcanvas/offcanvas.component.{ts,html}` and both
+  `theme.ts` files (string diff of `modal/theme.ts` empty; `offcanvas/theme.ts` differs only in
+  JSDoc lines the React file does not carry; class maps equal).
+- React Storybook started on 6008 for this run (stopped afterwards); Angular Storybook 6007
+  reused untouched. Shots under `/home/demerson/.claude/jobs/af59773c/tmp/evidence-r4/` (job
+  temp dir, not committed).
+- Browser probes: empty-state `Loading` status nodes; `Overlays/Modal` Blank (light and forced
+  dark) against `For Angular/Modal` Blank opened through its "Click to open" trigger (light and
+  forced dark); `Offcanvas` Size limits on both storybooks with panel geometry and computed
+  styles.
+- Gates re-run: `npm run lint` 0, `npx tsc --noEmit -p tsconfig.json` 0,
+  `npx tsc --noEmit -p tsconfig.demo.json` 0, `npm run test:all` exit 0 — 339/339 suites,
+  3621 passed + 9 skipped of 3630 (the 9 skipped are the scrum/kanban/storyboard packaging probes,
+  which skip until `lib/` is built; after `npm run build:prod` those three suites pass 12/12),
+  `npm run build:prod` 0, `npm run test:lib` 0 (15 esm, 14 cjs, 58 targets),
+  `npm run test:circular` 0, `npm run check:theme-stack` 0, `npm run check:theme-drift` 0,
+  `node scripts/build-theme-stack.mjs --check` ok.
+
+## Round-3 finding closed
+
+- **M1 (empty-state nested status regions)** fixed in `39e4b3f`: `DecafSkeleton` accepts
+  `aria-hidden` (`"boolean | 'true' | 'false'"`) and forwards it to its `role="status"` wrapper
+  (`DecafSkeleton.tsx:42,91,130`); empty-state passes `aria-hidden="true"` (`DecafEmptyState.tsx:193`)
+  and the list passes it on each of its three skeletons (`DecafList.tsx:534,536,539`). Browser
+  probe on `surfaces-empty-state--loading`:
+
+  ```
+  { cls: "dcf-spinner-container", aria-hidden: null,   hidden ancestor: false }
+  { cls: "flex flex-col gap-2 w-full max-w-xs", aria-hidden: "true", hidden ancestor: true }
+  ```
+
+  Only the outer host status region is exposed, as in the Angular template. Regression tests added
+  and stricter: `skeleton.spec` forwards `aria-hidden` and leaves it unset otherwise; `empty-state`
+  and `list` specs filter exposed `[role="status"]` and assert exactly the host region;
+  `surfaces-contract` asserts the hidden skeleton status. READMEs updated.
+
+## Verified as correct (offcanvas)
+
+- **Theme.** `offcanvasTheme` deep-equals the `74649d34` reference (parity spec now loads that
+  revision); the panel drops `transition-transform`, open states carry
+  `translate-x-0 transition-[translate,transform]`, closed states carry the translate plus
+  `invisible transition-[translate,transform,visibility]`, matching the Angular class strings.
+- **API and arithmetic.** `maxHeight` and `offsetTop` inputs/defaults match
+  `offcanvas.component.ts:157,167`; `sizingApplies = !fullscreen`; empty strings count as unset;
+  `maxHeight` alone caps at the value, `offsetTop` alone at `calc(100% - offsetTop)`, both at
+  `min(maxHeight, calc(100% - offsetTop))`, applied to `margin-top` and `max-height` on the panel
+  exactly like the Angular template bindings. Spec covers default, max only, offset only, both,
+  empty strings, fullscreen and the closed `invisible` class.
+- **Visual (side by side with Angular 6007 `Size limits`).** Panel rect 910,48 sized 290 x 560 on
+  both; `margin-top: 48px`; `max-height: min(560px, 100% - 48px)`; `transition-property:
+  translate, transform`; same white/dark surface and border classes. The compiled theme stack
+  contains `transition-[translate,transform]` / `transition-[translate,transform,visibility]` and
+  the rebuild check is clean.
+
+## Verified as correct (modal)
+
+- **Theme.** `modalTheme` and `modalConfirmTheme` deep-equal `74649d34`; new slots `centerBlank`,
+  `panelBlank`, `panelBodyBlank`; `modalConfirmTheme.buttonsGrid` is now `mt-8` (was `mt-4`).
+- **Blank mode.** `blank` input (default `false`) mapped line by line against
+  `modal.component.html`: host `dcf-modal-blank`; `centerBlank` stage;
+  `panelBlank` panel in place of `panel`; `lightBox && !blank` for `dcf-modal-panel-transparent`
+  and the Ionic header background; borderless header; floating header classes `absolute top-2
+  right-2 z-10 flex justify-between border-0! bg-transparent! p-0!` (the non-blank
+  `-top-[21px]` variant unchanged); chip title classes and close chip extra classes for
+  `lightBox || headerTransparent || blank`; `panelBodyBlank`; body `dcf-modal-body-center` and
+  `flex-1`; `iconColor` becomes `light` when `blank`. Spec covers all of them plus the return to
+  the normal panel when `blank` is `false`; story `Blank` added; README row added.
+- **Visual (React light and dark; Angular opened from its story trigger).** Both render a
+  full-viewport transparent panel (`rgba(0,0,0,0)`, radius 0, no shadow, no padding) with the
+  content centred (body `display: flex`, `flex: 1 1 0%`), the floating transparent header at
+  `top: 8px; right: 8px`, and a 36 x 36 close chip with 8 px radius and gray-200 background in
+  light mode; the React dark capture shows the dark chip/backdrop. Angular's Blank story also
+  paints its static preview card behind the opened modal and does not respond to a manual
+  `dcf-palette-dark` on `<html>` in this probe, so dark parity rests on the shared tokens/theme;
+  the opened modal geometry and header match.
+
+## Notes
+
+- `REPORT-phase2.md`'s RUN5 gate line records `3627/3627`; this review observed 3630 total
+  (`3621 passed, 9 skipped`) before the build and the 9 packaging probes passing after
+  `build:prod`. The difference is the build-order skip, not a test failure.
+- The Angular Blank story sets `borders` differently from the React story (`dcf-modal-no-borders`
+  present on the Angular host only); this is a story-args difference, and the component adds the
+  class from `!borders` in both implementations (covered by the modal spec).
+
+## Round 4 verdict
+
+`APPROVED` — the round-3 finding is fixed with browser proof and stricter specs; offcanvas and
+modal align with the current for-angular revision in theme, API, class mapping and rendered
+geometry (light and dark), and all gates pass.
+
+ROUND4: DONE
