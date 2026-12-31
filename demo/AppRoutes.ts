@@ -131,10 +131,10 @@ export class AppRoutes {
   /** @description Barcode demo route. */
   @uipage({
     path: "barcode",
-    loadComponent: () =>
-      import("./pages/BarcodePage").then((m) => m.BarcodePage),
+    model: () => import("./models/BarcodePageModel").then((m) => m.BarcodePageModel),
+    isCrud: false,
     menu: { label: "menu.barcode", icon: "ti-barcode" },
-    title: "menu.barcode",
+    title: "menu.features.barcode",
   })
   barcode!: IDcfUiRouteConfig;
 

@@ -10,12 +10,14 @@ import {
   setupDecafIonic,
   useI18nLoaded,
 } from "../src/lib";
+import { registerBarcodeComponents } from "../src/barcode";
 import { registerMathComponents } from "../src/math";
 import { App } from "./App";
 
 setupDecafIonic();
 registerDefaultComponents();
 registerMathComponents();
+registerBarcodeComponents();
 provideDecafDarkMode();
 
 const rootElement = document.getElementById("root");
