@@ -5,6 +5,8 @@
  * URL allowlisting, theme overrides and the for-angular icon spec parity cases.
  */
 import React from "react";
+import fs from "node:fs";
+import path from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { expectThemeOverrideRendered } from "../../../src/lib/shared/theme-testing";
 import type { ElementFill } from "../../../src/lib/shared/types";
@@ -34,6 +36,14 @@ function renderIcon(props: DecafIconProps = {}) {
 }
 
 describe("DecafIcon", () => {
+  it("keeps button.dcf-icon-root at line-height 0 after the font shorthand", () => {
+    const css = fs.readFileSync(
+      path.join(process.cwd(), "src/lib/components/icon/icon.css"),
+      "utf8"
+    );
+    expect(css).toMatch(/button\.dcf-icon-root\s*\{[^}]*font:\s*inherit;[^}]*line-height:\s*0;/);
+  });
+
   it("renders a Tabler sprite icon by name and hides it from assistive technology", () => {
     const { container } = renderIcon({ name: "home" });
     const svg = container.querySelector("svg") as SVGElement;

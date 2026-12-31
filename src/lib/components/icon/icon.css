@@ -14,6 +14,7 @@ button.dcf-icon-root {
   text-decoration: none;
   color: inherit;
   font: inherit;
+  line-height: 0;
 }
 
 button.dcf-icon-root:disabled {
