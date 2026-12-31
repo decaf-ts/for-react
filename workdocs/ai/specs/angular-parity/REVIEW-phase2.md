@@ -556,3 +556,122 @@ modal align with the current for-angular revision in theme, API, class mapping a
 geometry (light and dark), and all gates pass.
 
 ROUND4: DONE
+
+# Round 5
+
+Date: 2026-12-31
+Scope: commits `8cfd6ca..dcf6a65` on `DECAF-895_newForReact` (RUN6 in `REPORT-phase2.md`):
+fieldset sheet + loading skeleton (`2922c32`), file-upload sheet + skeleton (`a1f9f9c`), loading
+sheet + enter classes (`357a5e7`), progress `refreshing` (`96ade13`), badge `handlers`/`events`
+(`bdc47e8`), crud-form `fieldOptions` (`35ea282`), `DecafAnimation` directive (`ad0b338`), button
+sheet (`68a197d`), spinner sheet (`2c56104`), theme-stack rebuild (`b3c2e14`) and the report
+(`dcf6a65`). Reference: `../for-angular` at `74649d34`. Read-only review; browser checks against
+the React Storybook (port 6008, started and stopped for this review) and Angular 6007.
+
+## Findings
+
+### M1 (medium) Fieldset loading skeleton is collapsed to 30 x 30 px
+
+`fieldset.css:15-18` ports Angular's `.dcf-loading-container ion-spinner { width: 30px; height: 30px }`
+by translating `ion-spinner` into `> [role="status"]`. Angular's template now renders
+`<ngx-decaf-skeleton class="w-full max-w-sm" [lines]="3" />` (`fieldset.component.html:248-260`),
+so that rule is dead in Angular; in React the skeleton's own root carries `role="status"`
+(`DecafSkeleton.tsx:127`), so the unlayered sheet rule wins over the layered Tailwind
+`w-full max-w-sm` utilities and shrinks it. Browser proof (`crud-fieldset--default`, args
+`{ operation: "read", refreshing: true }`): the skeleton root has class `flex flex-col gap-2
+w-full max-w-sm`, computed `width: 30px; height: 30px; max-width: 384px`, bounding box 30 x 30,
+three lines 30 x 4.67 px. Angular renders the full `max-w-sm` skeleton. Fix: drop the
+`> [role="status"]` rule (or scope it so it never matches the skeleton), matching the current
+Angular rendering; the status/a11y markup itself matches (single exposed `role="status"` wrapper,
+`aria-hidden="true"` skeleton).
+
+### M2 (medium) Loading leave animation never plays
+
+`loading.css:76-84` defines `dcf-loading-backdrop-leave` and `dcf-loading-wrapper-leave`, and
+`loading.component.html` binds them through `[animate.leave]` on backdrop and wrapper (Angular
+holds removal until `animationend`, playing the 200 ms fade and scale-out). `DecafLoading.tsx`
+binds only `dcf-loading-backdrop-enter` / `dcf-loading-wrapper-enter` (`:24-26`, `:327`, `:360`) and
+returns `null` immediately when `isOpen` turns false; no `leave` token appears anywhere in the
+component (`grep -n leave DecafLoading.tsx` is empty). Dismissal is therefore instant in React and
+the leave keyframes are unreachable — the same defect class as the dialog M1 of Round 2. The RUN6
+note ("matches Angular jsdom fallback") is not a browser parity argument: Angular plays the leave
+animation in the browser. Fix: apply the leave classes on close and hold the overlay until
+`animationend` (or the Web Animations fallback), as the dialog now does.
+
+### M3 (medium) `DecafAnimation` `animationChild` targets the host instead of its children
+
+Angular applies `animationChild` classes to the host element so its `> *` direct children animate
+through `animation.scss:107-122` (`[class*="dcf-animation-child-"] > *`), e.g. the
+`ScrimAndSurface` story: scrim `fade`, inner `section` `scale`. React `DecafAnimation` clones the
+single child as the host itself and merges the host list with `animationChildClasses` into that
+same element's `className` (`DecafAnimation.tsx:104-108`, `:220-231`). Browser proof
+(`directives-animation--child`, preset `fade`, `animationChild="scale"`, sampled on leave and
+enter): host class list carries `dcf-animation-fade dcf-animation-medium
+dcf-animation-reverse dcf-animation-child-scale`; host plays only `dcf-fade`; descendants have no
+animation (`childAnims: []`) because the stylesheet requires the child class on a parent of the
+animated element. The story's `animationChild="scale"` therefore has no visible effect, and the
+host+child composition (Angular `ScrimAndSurface`) cannot be expressed with the single-child
+clone. Fix: apply the `dcf-animation-child-*` classes to a host that owns the animated children
+(a wrapper host rendered by `DecafAnimation`, or applying child classes to the cloned element's
+direct children), and add a scrim+surface story/spec matching Angular.
+
+## Verified as correct
+
+- **File-upload.** `file-upload.css` matches `file-upload.component.scss` rule for rule
+  (`ion-label`, `.dcf-file-empty`, `.dcf-button-select`, `.dcf-file-error` including
+  `fadeBottomSmallAnimation` — undefined in Angular too — `.dcf-error-message`, dark error color,
+  `.dcf-drop-area`/`.dcf-large`); the read skeleton is `DecafSkeleton lines={2}` inside
+  `emptyState`, matching `file-upload.component.html:262-271`; root carries
+  `decaf-file-component` (`DecafFileUpload.tsx:1113`).
+- **Fieldset sheet (rest).** Read item, open/empty add-button spacing, content clip, max-message,
+  grid min-height, not-unique icon, fields-list transparent `list-md` background/scroll and the
+  item-card hover/updating/not-unique/reorder-disabled states map one-to-one to the Angular SCSS.
+- **Progress / badge contract inputs.** Angular's `refreshing` (`progress.component.ts:144`) and
+  `handlers`/`events` (`badge.component.ts:90-93`) are declared but unused by their templates
+  (verified by grep); React declares them as contract-only props with output-equality specs.
+- **Crud-form `fieldOptions`.** Seeds the session store from the prop, publishes it in
+  `node.session.globals.fieldOptionsRegistry`, and replaces the snapshot on change; spec covers
+  seed, stable-reference no-op and replace. `replace` notifies once.
+- **Button / spinner sheets.** `button.css` `.dcf-button { text-transform: capitalize }` matches
+  `button.component.scss`; spinner `.dcf-spinner-svg { display: block }` and the three dot
+  `:nth-of-type` delays match `spinner.component.scss` (React also sets the same delays inline).
+- **Animation class mapping.** `config.ts` is byte-identical to Angular (JSDoc symbol name only);
+  `resolveAnimationClasses` matches the directive's fallback, leave-speed and directional rules
+  (`animation.spec` checks the resolved lists, leave hold, mid-enter reversal and child prop
+  preservation); enter/leave class application and `animationend` hold work in the browser for the
+  host preset.
+- **Theme stack.** Rebuild only removes now-unused Tailwind utilities (`bg-white/80`,
+  `backdrop-blur-xl`, `transition-[opacity,transform]`, dark `bg-gray-800/80`); the new sheets are
+  appended to `src/assets/theme-stack.css` and `build-theme-stack --check`, `check:theme-stack`
+  and `check:theme-drift` all pass.
+- **Hygiene.** No loosened assertions (replaced assertions check the new class contract),
+  no `ngx-decaf-*` CSS class, no screenshots or skills committed, public API only adds the
+  directive exports.
+
+## Gates
+
+`npm run lint` 0; `npx tsc --noEmit -p tsconfig.json` 0; `tsconfig.demo.json` 0;
+`npm run test:all` 340/340 suites, 3642/3642 tests; `npm run build:prod` 0; `npm run test:lib` 0
+(15 esm, 14 cjs, 58 targets); `npm run test:circular` 0; `check:theme-stack` 0;
+`check:theme-drift` 0; `node scripts/build-theme-stack.mjs --check` 0.
+
+## Notes
+
+- RUN6 ran no browser verification. This review's browser probes found M1 and M3 (and confirmed
+  M2 from source plus the absence of any leave binding); once fixed, the RUN7 report should include
+  light/dark evidence for fieldset loading, loading dismiss, and the animation scrim+surface.
+- `DecafLoading` root keeps the Tailwind layout utilities duplicated by `loading.css` (`fixed
+  inset-0 z-[40000] flex items-center justify-center outline-none`); harmless duplication.
+- `DecafCrudForm` keeps the previous options if `fieldOptions` changes from an object to
+  `undefined` (`if (!fieldOptions) return;`); Angular's model is typed as a record, so this is an
+  edge only.
+
+## Round 5 verdict
+
+`CHANGES REQUESTED` — the sheet ports (file-upload, fieldset except M1, button, spinner), the
+contract inputs (progress, badge), crud-form `fieldOptions`, the theme-stack rebuild and all gates
+are sound, but three runtime/visual parity defects remain: the fieldset loading skeleton collapses
+to 30 x 30 px (M1), loading never plays its leave animation (M2), and `DecafAnimation`'s
+`animationChild` class lands on the host with no child animated (M3).
+
+ROUND5: DONE
