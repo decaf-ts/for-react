@@ -164,10 +164,6 @@ export const folderInputTheme = {
   state:
     "flex flex-col items-center justify-center gap-2 px-3 py-3 text-center text-sm text-gray-500 dark:text-gray-400",
   skeletonRow: "flex min-h-(--dcf-control-height) items-center gap-2 px-3",
-  skeletonIcon:
-    "size-[calc(var(--dcf-control-height)*4/9)] shrink-0 animate-pulse rounded bg-gray-200 motion-reduce:animate-none dark:bg-gray-700",
-  skeletonBar:
-    "h-[calc(var(--dcf-control-height)*1/3)] w-32 max-w-[60%] animate-pulse rounded bg-gray-200 motion-reduce:animate-none dark:bg-gray-700",
   notice: "m-0 px-3 py-1 text-xs text-gray-500 dark:text-gray-400",
   footer:
     "flex flex-col gap-2 border-t border-gray-200 p-2 dark:border-gray-700",

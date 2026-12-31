@@ -17,6 +17,7 @@ import { resolveHandler } from "../../../engine/callback-registry.js";
 import type { HandlerLike } from "../../../engine/types.js";
 import type { IRgxNode } from "../../../engine/interfaces.js";
 import { DecafButton } from "../../button/DecafButton.js";
+import { DecafSkeleton } from "../../skeleton/DecafSkeleton.js";
 import { DecafIcon } from "../../icon/DecafIcon.js";
 import { DecafInputField } from "../input-field/DecafInputField.js";
 import { DecafLabel } from "../label/DecafLabel.js";
@@ -1157,8 +1158,17 @@ export function DecafFolderInput(
                     className={resolvedTheme.skeletonRow}
                     aria-hidden="true"
                   >
-                    <span className={resolvedTheme.skeletonIcon} />
-                    <span className={resolvedTheme.skeletonBar} />
+                    <DecafSkeleton
+                      shape="circle"
+                      width="calc(var(--dcf-control-height)*4/9)"
+                      height="calc(var(--dcf-control-height)*4/9)"
+                      className={resolvedTheme.skeletonIcon ?? ""}
+                    />
+                    <DecafSkeleton
+                      width="calc(var(--dcf-control-height)*4)"
+                      height="calc(var(--dcf-control-height)*1/3)"
+                      className={resolvedTheme.skeletonBar ?? ""}
+                    />
                   </div>
                 ))}
               </div>
