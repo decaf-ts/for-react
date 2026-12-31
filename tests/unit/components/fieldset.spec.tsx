@@ -1185,14 +1185,56 @@ describe("DecafFieldset", () => {
     expect(fieldsetSheet).not.toMatch(/\.dcf-fieldset-loading\s*>\s*\[role="status"\]/);
     expect(fieldsetSheet).not.toContain("width: 30px");
     const sheetWithoutComments = fieldsetSheet.replace(/\/\*[\s\S]*?\*\//g, "");
-    const selectors = Array.from(sheetWithoutComments.matchAll(/([^{}]+)\{/g))
-      .map((match) => match[1].trim())
-      .flatMap((selector) => selector.split(","))
-      .map((selector) => selector.trim());
+    const rules = new Map<string, string>();
+    for (const match of sheetWithoutComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      for (const selector of match[1].split(",").map((part) => part.trim())) {
+        rules.set(selector, match[2]);
+      }
+    }
+    const selectors = Array.from(rules.keys());
     expect(selectors.length).toBeGreaterThan(0);
     for (const selector of selectors) {
-      expect(/^\.dcf-fieldset-component(?:[ .:[]|$)/.test(selector)).toBe(true);
+      expect(
+        /^\.dcf-fieldset-component(?:[ .:[]|$)/.test(selector) ||
+          /^\.dcf-fieldset-(?:read-item|loading)(?:[ .:[]|$)/.test(selector)
+      ).toBe(true);
     }
+    expect(
+      selectors.some((selector) =>
+        /^\.dcf-fieldset-component\s+\.dcf-fieldset-(?:read-item|loading)/.test(
+          selector
+        )
+      )
+    ).toBe(false);
+    expect(
+      selectors.some((selector) => /^\.dcf-max-message-container(?:[ .:[]|$)/.test(selector))
+    ).toBe(false);
+    expect(rules.get(".dcf-fieldset-loading")).toMatch(/height:\s*50%/);
+    expect(rules.get(".dcf-fieldset-loading")).toMatch(/display:\s*flex/);
+    expect(rules.get(".dcf-fieldset-loading")).toMatch(
+      /justify-content:\s*center/
+    );
+    expect(rules.get(".dcf-fieldset-read-item")).toMatch(
+      /border:\s*1px solid var\(--dcf-color-gray-3\)/
+    );
+    expect(rules.get(".dcf-fieldset-read-item")).toMatch(
+      /border-radius:\s*0\.75rem/
+    );
+    expect(rules.get(".dcf-fieldset-read-item")).toMatch(
+      /padding:\s*var\(--dcf-padding-small\)/
+    );
+    expect(rules.get(".dcf-fieldset-read-item")).toMatch(
+      /margin-bottom:\s*var\(--dcf-margin-small\)\s*!important/
+    );
+    expect(rules.get(".dcf-fieldset-read-item label")).toMatch(
+      /width:\s*100%\s*!important/
+    );
+    expect(rules.get(".dcf-fieldset-read-item.dcf-accordion")).toMatch(
+      /margin-top:\s*0\.5rem/
+    );
+    expect(rules.get(".dcf-fieldset-component .dcf-fieldset-content")).toMatch(
+      /overflow-x:\s*clip/
+    );
     expect(loading.container.querySelector(".dcf-card")).toBeNull();
     expect(loading.container.querySelector(".dcf-fieldset-read-item")).toBeNull();
     loading.unmount();
@@ -1240,6 +1282,7 @@ describe("DecafFieldset", () => {
       "Ann",
       "Bob",
     ]);
+    expect(read.container.querySelector(".dcf-fieldset-component")).toBeNull();
     read.unmount();
 
     const included = renderFieldset({

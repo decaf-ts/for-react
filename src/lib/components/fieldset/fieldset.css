@@ -3,8 +3,14 @@
  * React DOM: the read-branch spinner wrapper carries `dcf-fieldset-loading`, Angular
  * `::ng-deep ion-label` maps to the read item `label`, and the reorderable card states key on the
  * same `dcf-*` hooks the React template renders.
+ *
+ * Angular scopes every rule by the component host attribute, so its rules reach all three
+ * branches. React has no host attribute: edit-branch rules key on `.dcf-fieldset-component`
+ * (present only on the edit root), while the read-item and loading rules key on the branch
+ * classes themselves (`dcf-fieldset-read-item`, `dcf-fieldset-loading`) so they reach the read
+ * and loading roots without applying the edit-only `.dcf-fieldset-content` clip to the read card.
  */
-.dcf-fieldset-component .dcf-fieldset-loading {
+.dcf-fieldset-loading {
   height: 50%;
   display: flex;
   justify-content: center;
@@ -15,18 +21,18 @@
    `<ngx-decaf-skeleton lines="3">` here, so the old 30px spinner sizing would collapse the
    skeleton root (which also carries role="status") and contradict `w-full max-w-sm`. */
 
-.dcf-fieldset-component .dcf-fieldset-read-item {
+.dcf-fieldset-read-item {
   border: 1px solid var(--dcf-color-gray-3);
   border-radius: 0.75rem;
   padding: var(--dcf-padding-small);
   margin-bottom: var(--dcf-margin-small) !important;
 }
 
-.dcf-fieldset-component .dcf-fieldset-read-item label {
+.dcf-fieldset-read-item label {
   width: 100% !important;
 }
 
-.dcf-fieldset-component .dcf-fieldset-read-item.dcf-accordion {
+.dcf-fieldset-read-item.dcf-accordion {
   margin-top: 0.5rem;
 }
 
