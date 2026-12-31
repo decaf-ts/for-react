@@ -690,4 +690,32 @@ describe("DecafEditableTable", () => {
     );
     hydrationView.unmount();
   });
+
+  it("applies the cell input class on a wrapper host and leaves the table sheet scoped to DecafTable", async () => {
+    const view = renderEditable({
+      columns: CHART_COLUMNS,
+      rows: INITIAL_ROWS,
+    });
+    await waitFor(() => expect(cellInputs(view.container).length).toBe(8));
+    const input = cellInputs(view.container)[0];
+    expect(input.className).not.toContain("w-32");
+    const host = input.closest("div.block.w-32");
+    expect(host).toBeTruthy();
+    expect(host?.tagName).toBe("DIV");
+
+    const css = read("src/lib/components/table/table.css")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .trim();
+    const selectors = css
+      .split("}")
+      .map((rule) => rule.split("{")[0].trim())
+      .filter(Boolean);
+    expect(selectors.length).toBeGreaterThan(0);
+    for (const selector of selectors) {
+      for (const part of selector.split(",")) {
+        expect(part.trim().startsWith(".dcf-table-component")).toBe(true);
+      }
+    }
+    view.unmount();
+  });
 });

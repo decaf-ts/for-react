@@ -200,7 +200,6 @@ export async function presentModalConfirm(
 ): Promise<IDecafModal | undefined> {
   return presentModal({
     tag: "ngx-decaf-modal-confirm",
-    headerTransparent: true,
     className: `dcf-modal-confirm dcf-${role}`,
     globals: Object.assign({}, { role }, props, { alert: false }),
   } as DecafModalProps);

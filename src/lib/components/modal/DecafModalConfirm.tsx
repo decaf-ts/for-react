@@ -16,6 +16,7 @@ import { CrudOperationRoles } from "../../utils/constants.js";
 import type { ElementColor } from "../../shared/types.js";
 import type { KeyValue } from "../../engine/types.js";
 import { DecafButton } from "../button/DecafButton.js";
+import { DecafInputField } from "../form-elements/input-field/DecafInputField.js";
 import { DecafIcon } from "../icon/DecafIcon.js";
 import { DecafModal, type DecafModalHandle, type DecafModalProps } from "./DecafModal.js";
 import type {
@@ -250,15 +251,19 @@ export function DecafModalConfirm(
               __html: sanitizeHtmlContent(codeMessage),
             }}
           />
-          <input
+          <DecafInputField
+            className={resolvedTheme.codeInput}
             type="text"
-            className={`${resolvedTheme.codeInput} w-full rounded-lg border border-gray-300 bg-transparent px-3 py-2 text-sm text-gray-900 focus:border-primary-500 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:text-white`}
-            aria-describedby={messageId}
-            aria-label={codeLabel}
-            autoComplete="one-time-code"
-            maxLength={confirmCode.length}
+            size="small"
+            name="confirmCode"
+            label={codeLabel}
+            ariaDescribedBy={messageId}
+            autocomplete="one-time-code"
+            maxlength={confirmCode.length}
             value={typedCode}
-            onChange={(event) => setTypedCode(event.target.value)}
+            onInput={(detail) =>
+              setTypedCode(String(detail?.value ?? ""))
+            }
           />
         </div>
       ) : null}
@@ -308,6 +313,15 @@ export function DecafModalConfirm(
   return (
     <DecafModal
       {...modalProps}
+      className={[
+        modalProps.className,
+        "dcf-modal-confirm",
+        alert ? "dcf-modal-alert" : "",
+        `dcf-${resolvedRole}`,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      headerTransparent={modalProps.headerTransparent ?? alert}
       title=""
       translatable={translatable}
       name={name}

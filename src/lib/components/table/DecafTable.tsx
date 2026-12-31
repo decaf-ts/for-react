@@ -412,7 +412,10 @@ export function DecafTable<M extends Model = Model>(
   };
 
   return (
-    <div id={uid} className={className || undefined}>
+    <div
+      id={uid}
+      className={["dcf-table-component", className].filter(Boolean).join(" ")}
+    >
       {showSearchbar ? (
         <div className={resolvedTheme.gridActions}>
           <DecafSearchbar

@@ -10,7 +10,6 @@ import type { Preview } from "@storybook/react-vite";
 import "../src/assets/theme-stack.css";
 import "dhtmlx-gantt/codebase/dhtmlxgantt.css";
 import "../src/gantt/gantt.vendor.css";
-import "../src/terminal/terminal.css";
 import { setupDecafIonic } from "../src/lib/shared/ionic";
 import { provideDecafDarkMode } from "../src/lib/engine/providers";
 import { defaultMediaService } from "../src/lib/services/RgxMediaService";

@@ -67,7 +67,7 @@ const meta = {
     ariaLabel: "",
     fontFamily: "",
     fontSize: undefined,
-    className: "",
+    className: "h-72 w-full",
     uid: "terminal-emulator-story",
     locale: "",
     refreshing: false,
@@ -115,15 +115,7 @@ type Story = StoryObj<typeof meta>;
  * @description The emulator driven by Controls; without the optional xterm peers the
  * translated unavailable status renders, which is a covered state.
  */
-const frame = (args: DecafTerminalEmulatorProps): React.ReactElement => (
-  <div className="h-72 w-full">
-    <DecafTerminalEmulator {...args} />
-  </div>
-);
-
-export const Default: Story = {
-  render: (args) => frame(args),
-};
+export const Default: Story = {};
 
 /**
  * @description Read-only terminal: stdin disabled and the component does not take focus.
@@ -131,7 +123,6 @@ export const Default: Story = {
 export const ReadOnly: Story = {
   name: "Read only",
   args: { writable: false },
-  render: (args) => frame(args),
 };
 
 /**
@@ -147,7 +138,6 @@ export const CustomLimits: Story = {
     fontFamily: "ui-monospace",
     fontSize: 15,
   },
-  render: (args) => frame(args),
 };
 
 /**
@@ -166,7 +156,6 @@ export const StreamedOutput: Story = {
 export const DarkMode: Story = {
   name: "Dark mode",
   args: { ariaLabel: "Build shell" },
-  render: (args) => frame(args),
   decorators: [
     (Story) => {
       React.useEffect(() => {

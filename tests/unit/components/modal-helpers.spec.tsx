@@ -132,7 +132,7 @@ describe("modal presentation helpers", () => {
     mountSpy.mockRestore();
   });
 
-  it("presentModalConfirm builds the confirm modal with transparent header and confirm classes", async () => {
+  it("presentModalConfirm builds the confirm modal with the confirm classes and no transparent header", async () => {
     let adapter: IDecafModal | undefined;
     await act(async () => {
       adapter = await presentModalConfirm(
@@ -146,7 +146,7 @@ describe("modal presentation helpers", () => {
     });
     expect(adapter).toBeDefined();
     expect(adapter!.tag).toBe("ngx-decaf-modal-confirm");
-    expect(adapter!.headerTransparent).toBe(true);
+    expect(adapter!.headerTransparent).not.toBe(true);
     expect(adapter!.globals?.["alert"]).toBe(false);
     expect(adapter!.globals?.["role"]).toBe("delete");
     expect(adapter!.globals?.["data"]).toEqual({

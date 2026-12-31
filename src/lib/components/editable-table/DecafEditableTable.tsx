@@ -663,24 +663,25 @@ export function DecafEditableTable<M extends Model = Model>(
                           >
                             {translate(columnLabel(column))} {rowIndex + 1}
                           </label>
-                          <DecafInputField
-                            className={cellInputClass(column)}
-                            name={column.key}
-                            type={column.type ?? "text"}
-                            size="small"
-                            required={column.required ?? required}
-                            readonly={readonly || column.readonly || false}
-                            disabled={disabled || column.disabled || false}
-                            placeholder={column.placeholder ?? ""}
-                            min={column.min ?? ""}
-                            max={column.max ?? ""}
-                            step={column.step}
-                            for={cellId(column, rowIndex)}
-                            value={cell?.value}
-                            onInput={(detail) =>
-                              handleCellInput(rowIndex, column, detail)
-                            }
-                          />
+                          <div className={cellInputClass(column)}>
+                            <DecafInputField
+                              name={column.key}
+                              type={column.type ?? "text"}
+                              size="small"
+                              required={column.required ?? required}
+                              readonly={readonly || column.readonly || false}
+                              disabled={disabled || column.disabled || false}
+                              placeholder={column.placeholder ?? ""}
+                              min={column.min ?? ""}
+                              max={column.max ?? ""}
+                              step={column.step}
+                              for={cellId(column, rowIndex)}
+                              value={cell?.value}
+                              onInput={(detail) =>
+                                handleCellInput(rowIndex, column, detail)
+                              }
+                            />
+                          </div>
                         </td>
                       );
                     })}

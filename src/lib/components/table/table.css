@@ -1,29 +1,35 @@
-.dcf-table-container {
+/*
+ * Rules ported from the Angular `table.component.scss`. Angular scopes them to the table
+ * component through view encapsulation; the React sheet is global, so every selector is scoped
+ * to `.dcf-table-component`, the marker class on the `DecafTable` root. Editable table cells
+ * keep their own theme padding and borders, matching Angular's component-scoped sheet.
+ */
+.dcf-table-component .dcf-table-container {
   overflow-x: auto;
 }
 
-.dcf-table {
+.dcf-table-component .dcf-table {
   width: 100%;
   border-collapse: collapse;
 }
 
-.dcf-table th,
-.dcf-table td {
+.dcf-table-component .dcf-table th,
+.dcf-table-component .dcf-table td {
   padding: 0.75rem;
   text-align: left;
   border-bottom: 1px solid var(--dcf-color-step-200);
 }
 
-.dcf-col-actions {
+.dcf-table-component .dcf-col-actions {
   white-space: nowrap;
 }
 
-.dcf-select-filter-container {
+.dcf-table-component .dcf-select-filter-container {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
-.dcf-table-pagination {
+.dcf-table-component .dcf-table-pagination {
   margin-top: 1rem;
 }

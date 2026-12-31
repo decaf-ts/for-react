@@ -380,6 +380,30 @@ describe("DecafModalConfirm", () => {
     expect(badge().classList.contains("bg-success-tint")).toBe(true);
   });
 
+  it("stamps the confirm host classes on the standalone modal shell", async () => {
+    const { ion, rerender } = renderConfirm({
+      uid: "confirm-host",
+      title: "Delete",
+      message: "Message",
+      role: "delete",
+    });
+    expect(ion().classList.contains("dcf-modal-confirm")).toBe(true);
+    expect(ion().classList.contains("dcf-delete")).toBe(true);
+    expect(ion().classList.contains("dcf-modal-alert")).toBe(false);
+
+    rerender({
+      uid: "confirm-host",
+      title: "Alert",
+      message: "Message",
+      alert: true,
+      buttonColor: "primary",
+    });
+    expect(ion().classList.contains("dcf-modal-confirm")).toBe(true);
+    expect(ion().classList.contains("dcf-modal-alert")).toBe(true);
+    expect(ion().classList.contains("dcf-delete")).toBe(true);
+    expect(ion().classList.contains("dcf-modal-header-transparent")).toBe(true);
+  });
+
   it("renders the plain and alert title layouts", async () => {
     const { mountBody, rerender } = renderConfirm({
       uid: "confirm-layout",
@@ -479,16 +503,18 @@ describe("DecafModalConfirm", () => {
     expect(input.getAttribute("type")).toBe("text");
     expect(input.getAttribute("autocomplete")).toBe("one-time-code");
     expect(input.getAttribute("maxlength")).toBe(String(code.length));
-    expect(input.getAttribute("aria-label")).toBe("Type confirm code");
+    const label = container.querySelector("label") as HTMLElement;
+    expect(label.textContent?.trim()).toBe("Type confirm code");
+    expect(label.getAttribute("for")).toBe(input.id);
     const codeInputTokens = classTokens(modalConfirmTheme.codeInput);
     for (const token of codeInputTokens) {
       expect(input.classList.contains(token)).toBe(true);
     }
 
     expect(confirmButton()?.disabled).toBe(true);
-    fireEvent.change(input, { target: { value: `${code}x` } });
+    fireEvent.input(input, { target: { value: `${code}x` } });
     expect(confirmButton()?.disabled).toBe(true);
-    fireEvent.change(input, { target: { value: code } });
+    fireEvent.input(input, { target: { value: code } });
     expect(confirmButton()?.disabled).toBe(false);
   });
 

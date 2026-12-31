@@ -968,4 +968,25 @@ describe("DecafTable", () => {
     expect(emptyView.container.querySelector("[onerror]")).toBeNull();
     emptyView.unmount();
   });
+
+  it("marks the table root so the ported sheet stays scoped to DecafTable", async () => {
+    const view = renderTable({
+      data: [{ id: 1, name: "Strict item" }],
+      customSource: true,
+      mapper: SIMPLE_MAPPER,
+      pk: "id",
+      allowOperations: false,
+    });
+    await waitFor(() =>
+      expect(view.container.querySelectorAll("tbody tr").length).toBe(1)
+    );
+    const root = view.container.firstElementChild as HTMLElement;
+    expect(root.classList.contains("dcf-table-component")).toBe(true);
+    expect(
+      read("src/lib/components/table/table.css").includes(
+        ".dcf-table-component .dcf-table td"
+      )
+    ).toBe(true);
+    view.unmount();
+  });
 });
