@@ -98,4 +98,39 @@ describe("Barcode demo route model — end to end", () => {
     await waitFor(() => expect(previewMarkup()).toBe(""));
     expect(screen.queryByText(/characters encoded/)).toBeNull();
   });
+
+  it("restores the payload, symbology, scale and preview from the Reset button", async () => {
+    renderPage();
+    await waitForSvg();
+    const initial = previewMarkup();
+
+    fireEvent.change(screen.getByLabelText("Payload"), {
+      target: { value: "HELLO" },
+    });
+    fireEvent.click(screen.getByRole("combobox", { name: "Symbology" }));
+    fireEvent.click(screen.getByRole("option", { name: "qrcode" }));
+    const scale = screen.getByLabelText("Scale") as HTMLInputElement;
+    fireEvent.input(scale, { target: { value: "7" } });
+    fireEvent.change(scale, { target: { value: "7" } });
+
+    await waitFor(() =>
+      expect(screen.getByLabelText("Payload")).toHaveProperty("value", "HELLO")
+    );
+    expect(scale.value).toBe("7");
+
+    fireEvent.click(screen.getByRole("button", { name: /reset/i }));
+
+    await waitFor(() =>
+      expect(screen.getByLabelText("Payload")).toHaveProperty(
+        "value",
+        "DECAF-1234-5678"
+      )
+    );
+    expect(scale.value).toBe("4");
+    expect(
+      screen.getByRole("combobox", { name: "Symbology" }).textContent
+    ).toContain("datamatrix");
+    expect(screen.getByText("15 characters encoded")).toBeDefined();
+    await waitFor(() => expect(previewMarkup()).toBe(initial));
+  });
 });

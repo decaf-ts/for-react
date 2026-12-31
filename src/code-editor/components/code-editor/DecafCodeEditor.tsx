@@ -256,6 +256,7 @@ export function DecafCodeEditor(
 
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<CodeMirrorView | null>(null);
+  const applyingCodeRef = useRef(false);
   const cmRef = useRef<CodeMirrorModules | null>(null);
   const modeCompartmentRef = useRef<CodeMirrorCompartment | null>(null);
   const ariaLabelCompartmentRef = useRef<CodeMirrorCompartment | null>(null);
@@ -338,7 +339,7 @@ export function DecafCodeEditor(
         modeCompartment.of(modeExtensions(cm, latest.mode)),
         themeCompartment.of(themeExtensions(cm)),
         cm.EditorView.updateListener.of((update) => {
-          if (!update.docChanged) return;
+          if (!update.docChanged || applyingCodeRef.current) return;
           const value = update.state.doc.toString();
           latestRef.current.onCodeChange?.(value);
           latestRef.current.node?.emit("codeChange", value);
@@ -367,7 +368,12 @@ export function DecafCodeEditor(
     if (!view) return;
     const current = view.state.doc.toString();
     if (current === code) return;
-    view.dispatch({ changes: { from: 0, to: current.length, insert: code } });
+    applyingCodeRef.current = true;
+    try {
+      view.dispatch({ changes: { from: 0, to: current.length, insert: code } });
+    } finally {
+      applyingCodeRef.current = false;
+    }
   }, [code]);
 
   useEffect(() => {

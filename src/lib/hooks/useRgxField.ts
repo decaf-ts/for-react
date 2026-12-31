@@ -48,6 +48,8 @@ export interface IRgxFormFieldOptions {
   for?: string;
   uid?: string;
   type?: string;
+  /** @description Incoming value prop; a change performed outside the field (for example `node.setInput("value", ...)`) is applied to the field and its control. */
+  value?: unknown;
   className?: string;
   disabled?: boolean;
   readonly?: boolean;
@@ -156,6 +158,7 @@ export function useRgxField(
     for: forId,
     uid,
     type = "text",
+    value: incomingValue,
     className,
     disabled = false,
     readonly = false,
@@ -239,6 +242,16 @@ export function useRgxField(
       setLocalValue(snapshot.value);
     }
   }, [control, snapshot.value]);
+  const incomingValueRef = useRef(incomingValue);
+  useEffect(() => {
+    if (Object.is(incomingValueRef.current, incomingValue)) return;
+    incomingValueRef.current = incomingValue;
+    setLocalValue(incomingValue);
+    if (control && !Object.is(control.value, incomingValue)) {
+      control.setValue(incomingValue);
+      control.updateValueAndValidity();
+    }
+  }, [control, incomingValue]);
 
   const getValue = (): unknown => {
     const value =

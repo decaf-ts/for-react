@@ -133,7 +133,7 @@ export class AppRoutes {
     path: "barcode",
     model: () => import("./models/BarcodePageModel").then((m) => m.BarcodePageModel),
     isCrud: false,
-    menu: { label: "menu.barcode", icon: "ti-barcode" },
+    menu: { label: "menu.features.barcode", icon: "ti-file-barcode" },
     title: "menu.features.barcode",
   })
   barcode!: IDcfUiRouteConfig;
@@ -153,7 +153,7 @@ export class AppRoutes {
     path: "cron",
     model: () => import("./models/CronSelectorPageModel").then((m) => m.CronSelectorPageModel),
     isCrud: false,
-    menu: { label: "menu.cron", icon: "ti-clock" },
+    menu: { label: "menu.features.cronSelector", icon: "ti-clock-cog" },
     title: "",
   })
   cron!: IDcfUiRouteConfig;

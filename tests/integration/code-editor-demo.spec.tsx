@@ -7,7 +7,7 @@
  * Mirrors the for-angular code editor model route.
  */
 import React from "react";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { EditorView } from "@codemirror/view";
 import { I18nLoader } from "../../src/lib/i18n/Loader";
 import { registerDefaultComponents } from "../../src/lib/components/register-defaults";
@@ -113,5 +113,54 @@ describe("Code editor demo route model — end to end", () => {
       expect(badge("dcf-code-editor-model-status")).toContain("Syntax error:")
     );
     expect(badge("dcf-code-editor-model-emitted")).toBe("const = ;");
+  });
+
+  it("switches to Formula and Clear editor restores Code mode, the document and the emitted placeholder", async () => {
+    await renderPage();
+    const modeSelect = screen.getByRole("combobox", { name: "Editor mode" });
+
+    fireEvent.click(modeSelect);
+    fireEvent.click(screen.getByRole("option", { name: "Formula" }));
+    await waitFor(() =>
+      expect(badge("dcf-code-editor-model-status")).toBe(
+        "Formula mode is active."
+      )
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /clear editor/i }));
+
+    await waitFor(() => expect(view().state.doc.toString()).toBe(""));
+    await waitFor(() =>
+      expect(screen.getByRole("combobox", { name: "Editor mode" }).textContent).toContain(
+        "Code"
+      )
+    );
+    expect(badge("dcf-code-editor-model-status")).toBe(
+      "Enter code to check its syntax."
+    );
+    expect(badge("dcf-code-editor-model-emitted")).toBe(
+      "Edit the document to see its latest emitted value."
+    );
+  });
+
+  it("loads a snippet without reporting it as the latest emitted code", async () => {
+    await renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: /range formula/i }));
+
+    await waitFor(() =>
+      expect(view().state.doc.toString()).toBe(
+        "$input.value > 0 && $input.value < 100"
+      )
+    );
+    expect(
+      screen.getByRole("combobox", { name: "Editor mode" }).textContent
+    ).toContain("Formula");
+    expect(badge("dcf-code-editor-model-status")).toBe(
+      "Formula mode is active."
+    );
+    expect(badge("dcf-code-editor-model-emitted")).toBe(
+      "Edit the document to see its latest emitted value."
+    );
   });
 });
