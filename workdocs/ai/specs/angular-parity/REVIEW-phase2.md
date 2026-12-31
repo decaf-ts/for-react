@@ -762,3 +762,108 @@ scale on enter/leave), the equal-check layout fixes (alert, empty-state, menu, s
 loading backdrop) compute the Angular values, the theme stack is rebuilt and every gate is green.
 
 ROUND6: DONE
+
+# Round 7
+
+Date: 2026-12-31
+Scope: commits `1d69a90..9d2a550` on `DECAF-895_newForReact` (RUN8 in `REPORT-phase2.md`):
+fieldset sheet scoping (`cea77ee`), regex cleanup (`2729b98`), visible-when observable rules
+(`d05391c`), theme-stack rebuild (`6d5c4bf`) and the report (`9d2a550`). Reference:
+`../for-angular` at `74649d34`. Read-only review; browser checks against React Storybook 6008 and
+React demo 8111 (both started and stopped for this review) and Angular 6007 / 8110 (reused
+untouched).
+
+## Findings
+
+### H1 (high) Fieldset scoping breaks the read and loading branches
+
+`cea77ee` prefixed every selector in `fieldset.css` with `.dcf-fieldset-component`
+(`fieldset.css:7,18,24,28,47,55,59,63,66,73,80,85,89,93,97,101,105,109`), but that class exists
+only on the edit-branch root (`DecafFieldset.tsx:1056-1089`, `resolvedTheme.component`). The read
+branch returns a `DecafCard` (`DecafFieldset.tsx:1332-1372`) and the loading branch returns the
+`dcf-loading-container dcf-fieldset-loading` div (`DecafFieldset.tsx:1315-1330`); neither carries
+the marker, nor does any ancestor. In Angular the SCSS is component-scoped by the host attribute,
+so its rules apply in every branch regardless of which root element renders.
+
+Browser proof at 1000 x 800:
+- **Read-only** (`crud-fieldset--read-only` vs `for-angular-fieldset--read-only`): React
+  `.dcf-fieldset-read-item` computes `border: 0px solid`, `border-radius: 0px`, `padding: 0px`,
+  `margin: 0px`; Angular computes `border: 1px solid oklch(0.872 0.01 258.338)`, radius `12px`,
+  padding `12px`, margin `8px 0px 12px`. The screenshots show the React read items as bare text
+  inside the outer card while Angular renders each item in its bordered rounded box. The label
+  width rule and the `dcf-accordion` top margin are lost with the same cause.
+- **Loading** (`crud-fieldset--default` args `{ operation: "read", refreshing: true }`): React
+  container computes `display: block; height: 58px` and the 384 x 58 skeleton sits at x=16 (left
+  aligned); the flex centering and `height: 50%` from `.dcf-fieldset-component .dcf-fieldset-loading`
+  no longer match. Angular's `.dcf-loading-container` keeps `display: flex; height: 50%;
+  justify-content: center; align-items: center` (its compiled selector is scoped by the host
+  attribute, not by a branch-only class).
+
+The new stylesheet assertion (`fieldset.spec.tsx:1187-1195`) enforces the prefix on every
+selector, so it locks the regression in. Fix: scope each rule to a marker that exists in the
+branch it targets — the edit-branch rules stay under `.dcf-fieldset-component`, the read-item
+rules key on `.dcf-fieldset-read-item` (or add the marker class to the read root/card), and the
+loading rule keys on `.dcf-fieldset-loading`; alternatively render the same
+`.dcf-fieldset-component` root in all three branches. Note the Angular read branch does not
+apply the `.dcf-fieldset-content` clip (`overflow-x` computes `visible`, `padding-inline: 0px`
+on both apps), so adding the marker to the read card would newly apply a rule Angular does not;
+verify each branch in the browser after the fix. Replace the "every selector starts with
+`.dcf-fieldset-component`" assertion with per-branch coverage that fails if read items or the
+loading container lose their computed styles.
+
+## Verified as correct
+
+- **Fieldset leak fix intent (`cea77ee`).** Multi-input dark (`form-elements-multi-input--dark-mode`
+  vs `for-angular-form-elements-multi-input--dark-mode`) now computes `.dcf-max-message-container`
+  `padding: 4px 0px 0px; margin: 0px` in both apps (the leaked fieldset padding/margin is gone).
+  `2729b98` only drops the redundant regex escape and lint is clean.
+- **Visible-when observable rules (`d05391c`).** `AccessRule` accepts the structural
+  `ObservableLike<boolean>` (`subscribe(observer)` returning `{ unsubscribe() }`, a teardown
+  function or `void`); `evaluateRule` classifies sync, Promise and observable results without
+  adding rxjs; the effect subscribes, settles on `next`/`error`, and unsubscribes on input
+  change/unmount; tests cover follow-on-next, error-hides and unmount teardown, and the README
+  documents the residual route context (`route` stays `undefined`, no route `requires`/`:operation`
+  fallback or `paramMap` re-evaluation). That residual is the documented React limitation; the
+  observable support itself matches Angular's `isObservable` handling (only `=== true` allows,
+  no view created while pending).
+- **/dashboard light and dark (React 8111 vs Angular 8110, 1280 x 800, after all RUN8 commits).**
+  Light: header rect `[240, 0, 1040, 64]` white with `1px solid oklch(0.928 0.006 264.531)`
+  border; menu rect `[0, 0, 240, 800]` with the same token colors and right border; main
+  `[240, 64, 1040, 736]` transparent; `Switch to dark mode` present on both. Dark (clicked the
+  toggle): `dcf-palette-dark` on `<html>` in both; header `oklch(0.21 0.034 264.665)` white text
+  with `1px solid oklch(0.278 0.033 256.848)` border; menu rect and border identical, white text;
+  `--dcf-text-color: #ffffff`; toggle switches to `Switch to light mode`. Screenshots reviewed
+  side by side: identical composition, spacing, cards, form row and radio group. Differences are
+  the known demo menu catalogue, the duplicate `Dashboard` title text in React, and React's
+  opaque body background (white in light and dark in dark; Angular's body is transparent with the
+  surface from Ionic containers) — visually identical.
+- **Table dark/truncate, header/shell dark, grid/overlay-panel/tooltip comparisons.** No code
+  changed for these in RUN8; the report's recorded residuals (story-frame color inheritance,
+  shared sheet parity) are consistent with the sources.
+
+## Gates
+
+`npm run lint` 0; `npx tsc --noEmit -p tsconfig.json` 0; `tsconfig.demo.json` 0;
+`npm run test:all` 340/340 suites, 3651/3651 tests; `npm run build:prod` 0; `npm run test:lib` 0
+(15 esm, 14 cjs, 58 targets); `npm run test:circular` 0; `check:theme-stack` 0;
+`check:theme-drift` 0; `node scripts/build-theme-stack.mjs --check` 0. Only expected
+source/test/theme/report paths changed; no screenshots or skill folders committed.
+
+## Notes
+
+- The RUN8 per-variant sweep compared selectors and computed styles across stories but did not
+  re-open the read-only fieldset, so H1 slipped through. After the fix, include the
+  `ReadOnly` fieldset and the loading branch (args `operation: read, refreshing: true`) in the
+  browser verification, light and dark.
+- The `/dashboard` residual in the report mentions only the dark body background; React's body
+  is also opaque white in light mode. Cosmetic, no change needed.
+
+## Round 7 verdict
+
+`CHANGES REQUESTED` — visible-when observable support, the multi-input leak fix and the
+`/dashboard` light/dark parity check all hold, and every gate is green, but `cea77ee`'s blanket
+`.dcf-fieldset-component` prefix removes the styled read items and collapses the loading
+container in the read/loading branches (H1). Scope the rules per branch (or mark all branches'
+roots) and replace the stylesheet assertion with branch-level coverage.
+
+ROUND7: DONE
