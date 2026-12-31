@@ -7,7 +7,7 @@
  * every routed page's content.
  */
 import React from "react";
-import { IonContent } from "@ionic/react";
+import { IonContent, IonPage } from "@ionic/react";
 import { DecafCard, DecafContainer } from "../../src/lib";
 import type { CardSize } from "../../src/lib/components/card/theme";
 import type { ContainerSizes } from "../../src/lib/components/container/theme";
@@ -45,15 +45,17 @@ export function PageShell({
   children,
 }: PageShellProps): React.ReactElement {
   return (
-    <IonContent fullscreen>
-      <div data-testid="decaf-page" className="dcf-page min-h-full w-full">
-        <DecafContainer
-          size={"default" as ContainerSizes}
-          verticalPadding="small"
-        >
-          <DecafCard size={card}>{children}</DecafCard>
-        </DecafContainer>
-      </div>
-    </IonContent>
+    <IonPage>
+      <IonContent fullscreen>
+        <div data-testid="decaf-page" className="dcf-page min-h-full w-full">
+          <DecafContainer
+            size={"default" as ContainerSizes}
+            verticalPadding="small"
+          >
+            <DecafCard size={card}>{children}</DecafCard>
+          </DecafContainer>
+        </div>
+      </IonContent>
+    </IonPage>
   );
 }

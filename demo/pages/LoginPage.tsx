@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { IonContent } from "@ionic/react";
+import { IonContent, IonPage } from "@ionic/react";
 import { OperationKeys } from "@decaf-ts/db-decorators";
 import { useNavigate } from "react-router-dom";
 import { DecafRenderer } from "../../src/lib";
@@ -25,33 +25,35 @@ export function LoginPage() {
   };
 
   return (
-    <IonContent fullscreen data-testid="login-page">
-      <div className="dcf-login-page">
-        <div className="dcf-card-container">
-          <div className="dcf-card bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 p-6">
-            <div id="dcf-logo">
-              <img
-                src="/assets/images/decaf-logo.svg"
-                alt="Decaf Logo"
-                width={220}
+    <IonPage>
+      <IonContent fullscreen data-testid="login-page">
+        <div className="dcf-login-page">
+          <div className="dcf-card-container">
+            <div className="dcf-card bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 p-6">
+              <div id="dcf-logo">
+                <img
+                  src="/assets/images/decaf-logo.svg"
+                  alt="Decaf Logo"
+                  width={220}
+                />
+              </div>
+              <h2 id="login-title" className="app-visually-hidden">
+                {new LoginForm().constructor.name}
+              </h2>
+              <DecafRenderer
+                model={model}
+                operation={OperationKeys.CREATE}
+                handlers={{ login: handleLogin }}
               />
+              {message ? (
+                <p role="status" aria-live="polite" className="app-status">
+                  {message}
+                </p>
+              ) : null}
             </div>
-            <h2 id="login-title" className="app-visually-hidden">
-              {new LoginForm().constructor.name}
-            </h2>
-            <DecafRenderer
-              model={model}
-              operation={OperationKeys.CREATE}
-              handlers={{ login: handleLogin }}
-            />
-            {message ? (
-              <p role="status" aria-live="polite" className="app-status">
-                {message}
-              </p>
-            ) : null}
           </div>
         </div>
-      </div>
-    </IonContent>
+      </IonContent>
+    </IonPage>
   );
 }

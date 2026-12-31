@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { IonContent } from "@ionic/react";
+import { IonContent, IonPage } from "@ionic/react";
 import { OperationKeys } from "@decaf-ts/db-decorators";
 import { Model } from "@decaf-ts/decorator-validation";
 import { DecafCard, DecafRenderer, useTranslate } from "../../src/lib";
@@ -61,54 +61,56 @@ export function ModelPage() {
   const model = useMemo(() => buildInstance(modelName), [modelName]);
 
   return (
-    <IonContent data-testid="model-page">
-      <div className="dcf-model-page">
-        <div className="dcf-page-container">
-          <DecafCard>
-            <div className="flex justify-between items-center pb-4 border-b border-gray-200 dark:border-gray-700">
-              <h1
-                id="model-title"
-                className="text-2xl font-bold text-gray-900 dark:text-white"
-              >
-                {translate("model.title")}
-              </h1>
-            </div>
-            <div className="app-toolbar mt-6">
-              <label htmlFor="model-select">Model</label>
-              <select
-                id="model-select"
-                value={modelName}
-                onChange={(event) =>
-                  setModelName(event.target.value as ModelName)
-                }
-              >
-                {modelOptions.map((option) => (
-                  <option key={option.name} value={option.name}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <label htmlFor="operation-select">Operation</label>
-              <select
-                id="operation-select"
-                value={operation}
-                onChange={(event) =>
-                  setOperation(event.target.value as OperationKeys)
-                }
-              >
-                {operations.map((op) => (
-                  <option key={op} value={op}>
-                    {op}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="mt-6">
-              <DecafRenderer model={model} globals={{ operation }} />
-            </div>
-          </DecafCard>
+    <IonPage>
+      <IonContent data-testid="model-page">
+        <div className="dcf-model-page">
+          <div className="dcf-page-container">
+            <DecafCard>
+              <div className="flex justify-between items-center pb-4 border-b border-gray-200 dark:border-gray-700">
+                <h1
+                  id="model-title"
+                  className="text-2xl font-bold text-gray-900 dark:text-white"
+                >
+                  {translate("model.title")}
+                </h1>
+              </div>
+              <div className="app-toolbar mt-6">
+                <label htmlFor="model-select">Model</label>
+                <select
+                  id="model-select"
+                  value={modelName}
+                  onChange={(event) =>
+                    setModelName(event.target.value as ModelName)
+                  }
+                >
+                  {modelOptions.map((option) => (
+                    <option key={option.name} value={option.name}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <label htmlFor="operation-select">Operation</label>
+                <select
+                  id="operation-select"
+                  value={operation}
+                  onChange={(event) =>
+                    setOperation(event.target.value as OperationKeys)
+                  }
+                >
+                  {operations.map((op) => (
+                    <option key={op} value={op}>
+                      {op}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="mt-6">
+                <DecafRenderer model={model} globals={{ operation }} />
+              </div>
+            </DecafCard>
+          </div>
         </div>
-      </div>
-    </IonContent>
+      </IonContent>
+    </IonPage>
   );
 }

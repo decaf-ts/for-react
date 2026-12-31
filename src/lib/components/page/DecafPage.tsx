@@ -8,7 +8,7 @@
  * {@link DecafCardTitle} and the single root renderer.
  */
 import React from "react";
-import { IonContent } from "@ionic/react";
+import { IonContent, IonPage } from "@ionic/react";
 import type { CrudOperations, PrimaryKeyType } from "@decaf-ts/db-decorators";
 import type { Model } from "@decaf-ts/decorator-validation";
 import type { UIFunctionLike } from "@decaf-ts/ui-decorators";
@@ -145,38 +145,39 @@ export function DecafPage({
   const isFullscreen = fullscreen ?? false;
   const containerSize = size ?? (ElementSizes.expand as ContainerSizes);
   const cardSize = card ?? (ElementSizes.default as CardSize);
-  const rendererOperation = (page.currentOperation || page.resolvedOperation) as
-    | CrudOperations
-    | "";
+  const rendererOperation = (page.currentOperation ||
+    page.resolvedOperation) as CrudOperations | "";
   return (
-    <IonContent fullscreen>
-      <div data-testid="decaf-page" id={uid} className={resolvedTheme.root}>
-        <DecafContainer
-          size={containerSize}
-          fullscreen={isFullscreen}
-          className={className}
-        >
-          <DecafCard size={cardSize}>
-            {!isFullscreen && title ? (
-              <DecafCardTitle
-                className="mb-6"
-                content={page.finalTitle}
-                translatable={translatable}
+    <IonPage>
+      <IonContent fullscreen>
+        <div data-testid="decaf-page" id={uid} className={resolvedTheme.root}>
+          <DecafContainer
+            size={containerSize}
+            fullscreen={isFullscreen}
+            className={className}
+          >
+            <DecafCard size={cardSize}>
+              {!isFullscreen && title ? (
+                <DecafCardTitle
+                  className="mb-6"
+                  content={page.finalTitle}
+                  translatable={translatable}
+                />
+              ) : null}
+              <DecafRenderer
+                tag={page.view.tag}
+                model={page.view.model as Model | string | undefined}
+                operation={rendererOperation}
+                modelId={page.modelId as PrimaryKeyType}
+                globals={page.view.globals ?? {}}
+                props={props}
+                handlers={handlers}
+                onListen={onListen}
               />
-            ) : null}
-            <DecafRenderer
-              tag={page.view.tag}
-              model={page.view.model as Model | string | undefined}
-              operation={rendererOperation}
-              modelId={page.modelId as PrimaryKeyType}
-              globals={page.view.globals ?? {}}
-              props={props}
-              handlers={handlers}
-              onListen={onListen}
-            />
-          </DecafCard>
-        </DecafContainer>
-      </div>
-    </IonContent>
+            </DecafCard>
+          </DecafContainer>
+        </div>
+      </IonContent>
+    </IonPage>
   );
 }

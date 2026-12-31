@@ -57,5 +57,6 @@ Final pixel diff (for-angular vs for-react):
 - `src/assets/theme-stack.css` — rebuilt by `npm run build:theme-stack`
 - `tests/playwright/parity-computed-styles.spec.ts` — exception removed
 - `workdocs/ai/artifacts/.history/TICKET-31-12-2026-01-mobile-submit-button-box-parity-with-for.md` — ticket closed
+- `workdocs/ai/specs/angular-parity/REPORT-dashboard.md` — this report
 
 STATUS: DONE

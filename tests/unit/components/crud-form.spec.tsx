@@ -554,4 +554,17 @@ describe("DecafCrudForm", () => {
       rerender: (theme) => themed.rerender({ ...base, theme }),
     });
   });
+
+  it("scopes every crud-form.css selector to the component root so modal-confirm keeps Angular geometry", () => {
+    const css = read("src/lib/components/crud-form/crud-form.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const selectors = Array.from(css.matchAll(/([^{}]+)\{/g))
+      .map((match) => match[1].trim())
+      .filter((selector) => !selector.startsWith("@media"))
+      .flatMap((selector) => selector.split(","))
+      .map((selector) => selector.trim());
+    expect(selectors.length).toBeGreaterThan(0);
+    for (const selector of selectors) {
+      expect(selector.startsWith(".dcf-crud-form-component ")).toBe(true);
+    }
+  });
 });
