@@ -210,7 +210,7 @@ describe("R07 surfaces contract", () => {
     expect(result.container.querySelector(".dcf-container")).toBeTruthy();
     expect(result.container.querySelector(".dcf-alert")).toBeTruthy();
     expect(result.container.querySelector('[role="status"]')).toBeTruthy();
-    expect(result.container.querySelector("ion-spinner")).toBeTruthy();
+    expect(result.container.querySelector(".animate-pulse")).toBeTruthy();
     expect(result.container.querySelectorAll("img").length).toBeGreaterThanOrEqual(8);
     result.unmount();
 
@@ -221,7 +221,7 @@ describe("R07 surfaces contract", () => {
       expect(html).toContain("dcf-card");
       expect(html).toContain("dcf-container");
       expect(html).toContain("dcf-alert");
-      expect(html).toContain("ion-spinner");
+      expect(html).toContain("animate-pulse");
       expect(html).toContain("assets/images/grid-image/image-01.svg");
     } finally {
       (globalThis as unknown as { window?: unknown }).window = win;
