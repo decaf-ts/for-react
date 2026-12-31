@@ -55,7 +55,9 @@ registry.
   scroll (`IonInfiniteScroll`, hidden while searching) and removes the control at the end.
 - **Pull-to-refresh resets accumulation** (`currentPage` -> 1, `items` -> []) before the forced
   refetch and completes the refresher after 200 ms.
-- **States**: refreshing with no items -> `skeletonData` placeholder rows (two by default);
+- **States**: refreshing with no items -> a `role="status"` region with `aria-busy="true"`, an
+  `sr-only` loading text and one `DecafSkeleton` row per `skeletonData` entry (two by default:
+  circle avatar plus two text bars, the second `20%` wide with `dcf-list-skeleton-meta`);
   searching with no match -> `data-testid="list-search-empty"` block whose subtitle interpolates
   the escaped search term as inert text over the catalog `{0}` placeholder; empty repository ->
   `data-testid="list-empty"` block with icon (`ti-` prefix stripped), translated title/subtitle

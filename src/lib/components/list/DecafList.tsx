@@ -16,13 +16,9 @@ import type { UIFunctionLike } from "@decaf-ts/ui-decorators";
 import {
   IonInfiniteScroll,
   IonInfiniteScrollContent,
-  IonItem,
-  IonLabel,
   IonList,
   IonRefresher,
   IonRefresherContent,
-  IonSkeletonText,
-  IonThumbnail,
 } from "@ionic/react";
 import type {
   IonInfiniteScrollCustomEvent,
@@ -57,6 +53,7 @@ import { DecafIcon } from "../icon/DecafIcon.js";
 import { DecafPagination } from "../pagination/DecafPagination.js";
 import { DecafRenderer } from "../renderer/DecafRenderer.js";
 import { DecafSearchbar } from "../searchbar/DecafSearchbar.js";
+import { DecafSkeleton } from "../skeleton/DecafSkeleton.js";
 import type { IListTheme } from "./theme.js";
 import { listTheme } from "./theme.js";
 
@@ -524,19 +521,24 @@ export function DecafList({
           ) : null}
         </>
       ) : api.refreshing ? (
-        Array.from(skeletonData).map((_entry, index) => (
-          <IonItem key={`dcf-list-skeleton-${index}`}>
-            <IonThumbnail slot="start">
-              <IonSkeletonText animated />
-            </IonThumbnail>
-            <IonLabel>
-              <IonSkeletonText animated />
-              <span className="dcf-list-skeleton-meta">
-                <IonSkeletonText animated />
-              </span>
-            </IonLabel>
-          </IonItem>
-        ))
+        <div role="status" aria-live="polite" aria-busy="true">
+          <span className="sr-only">
+            {base.translateKey(`${locale}.loading`)}
+          </span>
+          {Array.from(skeletonData).map((_entry, index) => (
+            <div
+              key={`dcf-list-skeleton-${index}`}
+              className="flex items-center gap-3 px-3 py-2"
+              aria-hidden="true"
+            >
+              <DecafSkeleton shape="circle" />
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <DecafSkeleton />
+                <DecafSkeleton className="dcf-list-skeleton-meta" />
+              </div>
+            </div>
+          ))}
+        </div>
       ) : api.searching ? (
         <div className="dcf-list-empty" data-testid="list-search-empty">
           <DecafIcon className="dcf-list-empty-icon" name="search" />

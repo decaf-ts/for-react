@@ -476,20 +476,25 @@ describe("DecafList", () => {
     });
     await waitFor(() =>
       expect(
-        loading.container.querySelectorAll("ion-skeleton-text").length
+        loading.container.querySelectorAll(".animate-pulse").length
       ).toBeGreaterThan(0)
     );
-    expect(loading.container.querySelectorAll("ion-item")).toHaveLength(2);
-    expect(loading.container.querySelectorAll("ion-thumbnail")).toHaveLength(2);
-    expect(loading.container.querySelectorAll("ion-label")).toHaveLength(2);
+    const status = loading.container.querySelector(
+      '[role="status"][aria-live="polite"][aria-busy="true"]'
+    ) as HTMLElement;
+    expect(status).toBeTruthy();
+    expect(status.querySelector(".sr-only")?.textContent?.trim()).toBeTruthy();
+    expect(status.querySelectorAll(':scope > [aria-hidden="true"]')).toHaveLength(2);
+    expect(status.querySelectorAll(".dcf-list-skeleton-meta")).toHaveLength(2);
+    expect(status.querySelectorAll(".animate-pulse")).toHaveLength(6);
     await act(async () => {
       resolvePage([{ id: 1, name: "Skeleton resolved row" }]);
       await Promise.resolve();
     });
     await waitFor(() =>
-      expect(
-        loading.container.querySelectorAll("ion-skeleton-text").length
-      ).toBe(0)
+      expect(loading.container.querySelectorAll(".animate-pulse").length).toBe(
+        0
+      )
     );
     expect(loading.container.textContent).toContain("Skeleton resolved row");
     loading.unmount();
