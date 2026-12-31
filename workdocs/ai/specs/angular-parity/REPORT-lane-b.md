@@ -114,3 +114,32 @@ route, lint/type-check.
 - `git status` still shows other lanes' files (`demo/pages/ModelBuilderPage.tsx`, `tests/unit/demo-shell.spec.tsx`, `tests/unit/terminal-entry.spec.tsx`, `.storybook/preview.ts`, terminal files, skill folders) and generated theme-stack changes; none were committed by lane B.
 
 RUN2: PARTIAL - remaining: charts page model/handler conversion and entry-level Apex/curve-editor tag parity (blocked: for-react has no apexcharts dependency and src/charts has no Apex chart components or registered ngx-decaf-curve-editor tag; old demo/pages/ChartsPage.tsx left in place), plus the Lane A blockers (DecafButton node click wiring, DecafBadge className wrapper, DecafSelect clear icon, DecafRange base styling) and the gantt vendor differences (@worktile/gantt vs dhtmlx-gantt timeline header labels and bar label overflow).
+
+## Run 3 — review findings
+
+Fixed every finding in `REVIEW-lane-b.md` except the apexcharts-blocked charts work (left out
+per instruction; nothing installed).
+
+| Finding | Fix | Commit |
+| --- | --- | --- |
+| H1 (high) programmatic field writes ignored | `useRgxField` now accepts the incoming `value` prop and, when it changes externally (for example `node.setInput("value", ...)` from a handler), syncs both its local value and the bound form control. Covers textarea, select, range, input, math input and every other consumer of the hook | `6386bea` |
+| M1 (medium) code-editor examples recorded as emitted code | `DecafCodeEditor` skips emitting `codeChange` while applying an external `code` prop change (the update listener checks `applyingCodeRef` around the prop-sync dispatch) | `6386bea` |
+| L1 (low) missing math route spec | `tests/integration/math-demo.spec.tsx` added: initial input/buttons/badges, Clear clears math-field and badges, Quadratic example applies to field and badges, input event updates LaTeX and Result | `6386bea` |
+| L2 (low) barcode/cron menu metadata | `demo/AppRoutes.ts` barcode menu uses `menu.features.barcode` / `ti-file-barcode` and cron uses `menu.features.cronSelector` / `ti-clock-cog`, matching Angular | `6386bea` |
+| H1 interaction coverage | Barcode spec adds Reset restoring payload, symbology (`datamatrix`), scale (`4`), count and preview SVG; code-editor spec adds Formula -> Clear editor restoring `Code` mode, empty document and emitted placeholder, plus a snippet click leaving `LATEST EMITTED CODE` at the placeholder | `6386bea` |
+| Gantt demo-shell assertions | `tests/unit/demo-shell.spec.tsx` updated for the gantt model route menu (`menu.features.gantt` / `ti-chart-arrows`) and the removed `GanttPage.tsx` (now asserts `demo/models/GanttPageModel.ts` carries `ngx-decaf-gantt`) | `3e98a3a` |
+
+Gates run in run 3:
+
+- Lane B integration specs (`math`, `barcode`, `cron`, `code-editor`, `calendar`, `gantt`) —
+  6 suites, math 4 / barcode 5 / cron 3 / code-editor 5 / calendar 5 / gantt 4 tests, all pass.
+- Related unit suites: `tests/unit/hooks`, `crud-field-provider-sync`, `form-validation-parity`,
+  `input-field`, `select`, `range`, `text-area`, `math-input`, `code-editor`,
+  `code-editor-theme-parity` — 23 suites, 278 tests pass.
+- `tests/unit/demo-shell.spec.tsx` — 22/22 pass.
+- `npx eslint` on the changed files — no issues; `npx tsc --noEmit -p tsconfig.json` — pass.
+
+Excluded: charts conversion and the Apex family / `ngx-decaf-curve-editor` tag work remain
+blocked on the missing `apexcharts` dependency (owner install; no dependency changes made).
+
+RUN3: DONE
