@@ -1,0 +1,146 @@
+# Review: for-react dashboard fixes, ui-decorators adoption, first component batch
+
+Date: 2026-12-31
+Reviewer: independent review, read-only on sources
+Range: `0cb9cb1..be9e329` on `DECAF-895_newForReact`, against
+`workdocs/ai/specs/angular-parity/{plan.md,REPORT-phase2.md,REVIEW-dashboard.md}`
+
+## How verified
+
+- for-angular reused untouched on 8110 (app) and 6007 (Storybook). for-react Vite started on 8111
+  (`npm run dev -- --host localhost --port 8111 --strictPort`) and Storybook on 6008 for this run;
+  both stopped afterwards.
+- Playwright/Chromium captures of `/dashboard` on both apps at 1440x900 (light and dark) and
+  375x812 (light): geometry dump before and after a real `mouse.wheel` scroll, plus screenshots.
+  Shots under `/home/demerson/.claude/jobs/af59773c/tmp/evidence/` (job temp dir, not committed).
+- Storybook captures in light and dark: `Primitives/Skeleton` (default, shapes, circle, dark mode),
+  folder-input `Loading` on both sides, `Tab` default/dark both sides, `Image` default/dark both
+  sides. Computed style/geometry dump of every skeleton shape.
+- Code diff of every commit in the range (`git show`), plus `git diff 0cb9cb1..HEAD -- tests/`.
+- Gates re-run by this review: `npm run lint` exit 0, `npx tsc --noEmit -p tsconfig.json` exit 0,
+  `npm run test:all` exit 0 (336/336 suites, 3574/3574 tests), `npm run build:prod` exit 0,
+  `npm run test:lib` exit 0 (15 esm, 14 cjs, 58 declared targets), `npm run test:circular` exit 0,
+  `npm run check:theme-stack` exit 0, `npm run check:theme-drift` exit 0,
+  `node scripts/build-theme-stack.mjs --check` ok,
+  `npx playwright test tests/playwright/parity-computed-styles.spec.ts` 8/8 pass.
+
+## Verified as correct
+
+- **H1 (dashboard scroll) fixed.** Both apps now measure the same `ion-content` geometry; after a
+  real wheel scroll to the bottom the last content child sits inside the viewport:
+
+  ```
+  1440 light/dark  angular: --offset-bottom 0px, inner-scroll 836, lastBottom 1070.8 -> 899.8 (viewport 900)
+                   react:   --offset-bottom 0px, inner-scroll 836, lastBottom 1070.8 -> 899.8 (viewport 900)
+  375  light       angular: --offset-bottom 0px, inner-scroll 748, lastBottom 1678.2 -> 812.2 (viewport 812)
+                   react:   --offset-bottom 0px, inner-scroll 748, lastBottom 1678.2 -> 812.2 (viewport 812)
+  ```
+
+  Same values on the 8111 demo (wrapped in `IonPage` by `demo/components/PageShell.tsx`,
+  `LoginPage`, `ModelPage` and `src/lib/components/page/DecafPage.tsx`).
+- **M1 (crud-form mobile CSS) fixed.** Every selector in
+  `src/lib/components/crud-form/crud-form.css:4-68` is scoped under `.dcf-crud-form-component`
+  and the regression assertion in `tests/unit/components/crud-form.spec.tsx:558-569` enforces it.
+  At 375px on `/crud`: root `dcf-crud-form-component` present, grid inside it, `flex-direction:
+  column-reverse`, buttons Back 65.1x36 and Create 78.6x36 (unchanged from the reference
+  geometry). `DecafModalConfirm` uses `dcf-buttons-grid` (`modal/theme.ts:155`) and is not inside
+  `.dcf-crud-form-component`, so the mobile rules no longer reach it.
+- **Phase 4 (`cdf8352`) adoption.** No local declaration of a replaced symbol left: `RouteKeys`,
+  `RouteActivationHandlerKeys`, `DEFAULT_INHERIT_KEYS` are re-exported from the package by
+  reference (`uidecorators/index.ts:8-12`), `ActionRoles` re-exported
+  (`engine/constants.ts:139`), decorators delegate, readers re-export the package readers and
+  narrow only the four guard slots, `interfaces.ts`/`types.ts` re-export the package metadata
+  types. The exported names of the folder match the pre-change surface (checked per file at
+  `0cb9cb1` vs HEAD), plus the additive `UiGuardHandler` type. `IUiPageConfig` extends the package
+  interface (`interfaces.ts:69-76`); the package interface carries every field the local copy had,
+  so the extension is sound (flagged decision accepted). `resolveHandler`/`resolveEvent` keep the
+  non-function guard and the destroyed-session check; the package `resolveEvent` awaits the same
+  pending promise before the wrapper applies the callback, so behaviour is unchanged (flagged
+  decision accepted). New contract spec (`uidecorators-package-adoption-contract.spec.tsx`, 7
+  cases) proves cross-surface metadata reads, constant identity, `ActionRoles` and the
+  destroyed-session check.
+- **Dependencies consistent.** `package.json` ranges (`core ^1.1.3-1`, `db-decorators ^1.0.3-0`,
+  `decoration ^1.0.1-0`, `decorator-validation ^1.26.3-0`, `logging ^1.0.1-2`,
+  `ui-decorators ^1.8.3-2`) resolve in `package-lock.json` and `node_modules` to 1.1.3-1, 1.0.3-0,
+  1.0.1-0, 1.26.3-1, 1.0.1-2, 1.8.3-2. `npm ls` reports no invalid/missing entries (only the two
+  optional `@zxing/*`). The lock diff also prunes the stale extraneous `@ai-sdk/*`/`ai` entries
+  (`npm ls` clean, consistent with `CONTEXT.md` open question 2).
+- **Logging child-logger test change (flagged decision).** `c6b0e20` replaces the spy on one
+  logger instance with `MiniLogger.prototype.info/error` and keeps the assertions (event handler
+  now asserts the message text `Handle called with args:`; transaction handler keeps
+  `calledWith("before hook failed")`), each with `mockRestore()`. No assertion was loosened.
+- **Skeleton (`6ce7b9f`).** `skeletonTheme` is byte-identical to for-angular
+  (`diff for-angular/.../skeleton/theme.ts src/lib/components/skeleton/theme.ts` empty); template
+  structure matches `skeleton.component.html`; registered `ngx-decaf-skeleton` (69 entries: 16
+  field, 53 display, `lib-close.spec.ts` and `rendering.spec.tsx` updated); i18n
+  `component.skeleton.loading` en/pt; 10 spec cases. Rendered in Storybook light and dark: text
+  14px height, rect 96px, circle 72px (and 48px via props), radii 4px / 6px / full, fill
+  `gray-200` light and `gray-700` dark, `animation: pulse` (absent when `animated={false}`).
+- **Folder-input (`91b0995`, `03e8142`).** Loading rows render `DecafSkeleton` with Angular's exact
+  inline sizes (`circle 4/9`, `bar 4 * 1/3`): measured 16x16 circle and 144x12 bar, full/4px radius,
+  light `gray-200` and dark `gray-700` fill, 3 rows centred. `skeletonIcon`/`skeletonBar` removed
+  from the default map and kept as optional deprecated slots; the theme now equals the Angular
+  reference (`form-elements-pickers-theme-parity.spec.ts` unmodified and passing). Theme stack
+  rebuilt (`demo/theme-stack/tailwind.css`, `src/assets/theme-stack.css`, `core.css`); the new
+  utilities (`size-[calc(...*2)]`, `h-[calc(...*7/18)]`) are present in `src/assets/theme-stack.css`.
+- **Tab (`8ef5bb8`).** `ariaLabel` added and translated, omitted when unset
+  (`DecafTab.tsx:191`); matches Angular `[attr.aria-label]="(ariaLabel() | translate) || null"`
+  (`for-angular/.../tab.component.html:5`). Unit test covers both set and unset. Default story
+  matches Angular light and dark.
+- **Image (`3b47f67`).** `loading?: "eager" | "lazy"` default `lazy`, forwarded to the native
+  `<img>`, matching Angular `DcfImageComponent` (`image.component.ts:55`, `image.component.html:8,26`).
+  Story/README/spec updated; default image story matches Angular light and dark.
+- No `ngx-decaf-*` CSS class added in any new or changed sheet; no screenshot, evidence PNG or
+  skill folder is committed in the range (`git diff 0cb9cb1..HEAD --name-only`).
+
+## Findings
+
+### M1 (medium) `DecafImageGrid` is still missing the `loading` input the Angular grid has
+
+`for-angular/src/lib/components/image/image.component.ts:100` declares
+`loading = input<'eager' | 'lazy'>('lazy')` on `DcfImageGridComponent` (the port of
+`DecafImageGrid`), and `image-grid.component.html` applies `[attr.loading]="loading()"` to the
+bare `<img>` and forwards `[loading]="loading()"` to `ngx-decaf-image`. React
+`src/lib/components/image/DecafImageGrid.tsx:45-64,79-108` has no `loading` prop, does not pass
+one to `DecafImage` and renders the captionless `<img>` without a `loading` attribute. The plan row
+("image, responsive-image, two/three-column grids") pointed only at `image.component.ts:55`; line
+100 is the second component on the same row and `REPORT-phase2.md` lists the `image` row as done.
+`responsive-image`, `two-column-image-grid` and `three-column-image-grid` have no `loading` input
+in Angular (checked), so the gap is only `DecafImageGrid`. Fix: add
+`loading?: "eager" | "lazy"` (default `lazy`) to `DecafImageGridProps`, forward it to the
+captioned `DecafImage` and to the captionless `<img>`, and extend `tests/unit/components/image.spec.tsx`,
+the story and the README.
+
+### L1 (low) Skeleton theme JSDoc names Angular symbols
+
+`src/lib/components/skeleton/theme.ts:5,9,20` refers to `{@link DcfSkeletonComponent}` and
+`NgxTranslateService` (copied from the reference). The React theme should name `DecafSkeleton` and
+the React translate hook. Class strings and exported types must stay identical to the reference.
+
+### L2 (low) Skeleton spec test name overstates what it asserts
+
+`tests/unit/components/skeleton.spec.tsx` "applies the dark palette class and className on the
+wrapper" only asserts `className` contains `w-64`; the dark palette class branch is not asserted.
+Add a dark-context assertion (or rename the test).
+
+### N1 (note) Angular Storybook on 6007 is stale for the skeleton
+
+The reused Angular Storybook started 2026-12-30 07:45, before `8c5c89e4` (skeleton adoption,
+2026-12-31 10:29), so its folder-input `Loading` story still renders the old rounded-square
+placeholder and lists no skeleton story. Current for-angular source renders `ngx-decaf-skeleton`
+with `rounded-full` (theme byte-identical to React), which is what React now renders. The visual
+difference against 6007 is staleness, not a React defect; standalone skeleton shapes were verified
+in the React Storybook light and dark against the identical Angular theme/markup.
+
+### N2 (note) Report wording
+
+`REPORT-phase2.md` says the `image` row is done; after M1 is fixed that statement is accurate.
+
+## Verdict
+
+`CHANGES REQUESTED` — H1/M1 dashboard fixes, the ui-decorators adoption, dependency alignment and
+the skeleton/folder-input/tab changes are correct and verified (gates and visuals included). The
+`image` row is incomplete: `DecafImageGrid` still lacks the `loading` input that its Angular
+counterpart declares and uses (M1). L1/L2 are document/test nits to clear in the same pass.
+
+STATUS: DONE
