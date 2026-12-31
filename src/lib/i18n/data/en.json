@@ -207,6 +207,12 @@
     "processing": "Processing {0}..."
   },
   "component": {
+    "dialog": {
+      "close": "Close",
+      "expand": "Expand",
+      "collapse": "Collapse",
+      "resize": "Resize"
+    },
     "skeleton": {
       "loading": "Loading..."
     },

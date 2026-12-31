@@ -207,6 +207,12 @@
     "processing": "A processar {0}..."
   },
   "component": {
+    "dialog": {
+      "close": "Fechar",
+      "expand": "Expandir",
+      "collapse": "Reduzir",
+      "resize": "Redimensionar"
+    },
     "skeleton": {
       "loading": "Carregando..."
     },

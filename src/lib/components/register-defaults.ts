@@ -15,6 +15,8 @@ import { DecafCrudField } from "./crud-field/DecafCrudField.js";
 import { DecafCrudForm } from "./crud-form/DecafCrudForm.js";
 import { DecafCrudWizard } from "./crud-wizard/DecafCrudWizard.js";
 import { RgxDashboard } from "./dashboard/RgxDashboard.js";
+import { DecafDialog } from "./dialog/DecafDialog.js";
+import { DecafDialogSection } from "./dialog-section/DecafDialogSection.js";
 import { DecafEmptyState } from "./empty-state/DecafEmptyState.js";
 import { DecafFieldset } from "./fieldset/DecafFieldset.js";
 import { DecafFileUpload } from "./file-upload/DecafFileUpload.js";
@@ -74,9 +76,9 @@ import { DecafNotFound } from "./utils/not-found/DecafNotFound.js";
 
 /**
  * @description Registers the library's built-in components with the rendering engine.
- * @summary Registers the 69 entries of the typed default component table through the strict
+ * @summary Registers the 71 entries of the typed default component table through the strict
  * `RgxRenderingEngine.registerComponent(tag, component, { kind })` API with explicit kinds
- * (16 `field` and 53 `display`: `ngx-decaf-image*`, `ngx-decaf-dropdown*`, `ngx-decaf-tooltip`
+ * (16 `field` and 55 `display`: `ngx-decaf-image*`, `ngx-decaf-dropdown*`, `ngx-decaf-tooltip`
  * and `ngx-decaf-visible-when` stay unregistered). Registering the same component again is a
  * no-op, so repeated calls and calls after `RgxComponentRegistry.clear()` restore every entry.
  * A different component already registered under a default tag is refused by the strict
@@ -101,6 +103,8 @@ export function registerDefaultComponents(): void {
     ["ngx-decaf-crud-form", DecafCrudForm, "display"],
     ["ngx-decaf-crud-wizard", DecafCrudWizard, "display"],
     ["ngx-decaf-dashboard", RgxDashboard, "display"],
+    ["ngx-decaf-dialog", DecafDialog, "display"],
+    ["ngx-decaf-dialog-section", DecafDialogSection, "display"],
     ["ngx-decaf-empty-state", DecafEmptyState, "display"],
     ["ngx-decaf-fieldset", DecafFieldset, "display"],
     ["ngx-decaf-file-upload", DecafFileUpload, "field"],
