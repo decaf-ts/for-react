@@ -207,3 +207,116 @@ visible layout differences remain on the charts and dashboard screens (M2–M4),
 are not documented (M6).
 
 STATUS: DONE
+
+## Round 2
+
+Date: 2027-01-01
+Reviewer: independent review, clean context
+Commit reviewed (`DECAF-895_newForReact`): `d5182cc` (incremental diff `41fe07f..d5182cc`) against
+the round 1 findings above and `../for-angular` (read-only). Round 1 report section read:
+`workdocs/ai/specs/angular-parity/REPORT-charts-dashboard.md` ("Round 1").
+
+### How verified
+
+- Diff read: `src/charts/chart-options.ts`, `src/charts/chart.types.ts`,
+  `src/charts/echarts-theme.ts`, `src/charts/curve-editor-theme.ts`,
+  `src/charts/components/{BaseChart,CurveEditor,theme}.tsx`, `src/charts/public-api.ts`,
+  `src/builders/dashboard/DecafBuilderDashboard.tsx`, `demo/components/ChartCurveControls.tsx`,
+  `demo/theme-stack/*`, `src/assets/*`, `src/charts/README.md`, the new ticket, and the added
+  tests. Mechanical check: `resolveEChartColorToken` and `curveEditorTheme` match the Angular
+  sources; `applyChartPalette` and `ensureContrast` in `BaseChart.tsx:227-342` match Angular
+  `chart.component.ts:435-530`; `chart-options.ts` constants/helpers (`TITLE_TOP = 4`,
+  `LEGEND_TOP_UNDER_TITLE = 28`, `GRID_TOP_WITH_TITLE = 76`, `GRID_BOTTOM = 48`,
+  `AXIS_NAME_GAP = 30`, `horizontalNamedAxis`, `chartLegend(config, true)` for line) match
+  `../for-angular/src/charts/components/echarts/chart-options.ts`.
+- Browser side by side via Playwright (Chromium): for-react `8111` (owner's server, untouched) and
+  for-angular `8110` (started with `npm start` because 8110 did not answer; stopped afterwards,
+  8110 closed and 8111 still 200). `/charts` vs `/features/charts` and `/dashboard-builder` vs
+  `/builders/dashboard`, 1280x1200 and 375x900, light and dark, plus 3600-tall and 5200-tall
+  captures for the Apex sections and the curve editor. Console errors 0 and page errors 0 on all
+  16 captures. Screenshots kept in the job temp dir, not committed.
+- DOM measurement on both servers: palette buttons, palette toggle, curve controls row.
+- Gates re-run (exact results in "Gates"); Playwright 5 specs 14/14.
+
+### Findings re-checked
+
+- **H1 fixed**: option offsets and axis-name placement ported. On screen the ECharts `category`
+  x-axis name is centred below the tick labels at 1280 (light and dark) and matches Angular;
+  `chart-options.spec.ts:95-196` asserts `title.top: 4`, `legend.top: 28/24`,
+  `selectedMode: true`, `grid.top: 76/24`, `grid.bottom: 48`, `nameLocation: "middle"`,
+  `nameGap: 30`.
+- **H2 fixed**: `echarts-theme.ts` (`resolveEChartColorToken`, OKLCH→hex) + `applyChartPalette`
+  ported; `BaseChart` builds the palette option and the accessible contract. On screen the line
+  series is the primary purple in light and the dashed purple on the dark chart surface with
+  themed axes/split lines in dark, matching Angular at 1280 and 375. The figure keeps
+  `role="img"`, `aria-label`, `aria-details` to the capped (`CHART_TABLE_ROW_LIMIT = 200`)
+  captioned table, the polite status region and `DecafEmptyState`; `base-chart.spec.tsx` and
+  `charts-a11y` (axe 100% raw/scoped) cover them.
+- **M1 fixed**: `CURVE_COLOUR` removed; `curveEditorTheme` chains resolved per palette through
+  `resolveEChartColorToken`. On screen the curve and handle strokes are purple in light and dark,
+  matching Angular (`react-charts-bottom.png` vs `angular-charts-bottom.png`).
+- **M2 fixed**: measured at 1280 and 375 on both servers — palette buttons 92x36 (Card) and
+  141x36 (Empty state) in React and Angular alike (was 206px full width). Root fix: `w-fit` on
+  the palette drag wrapper (`DecafBuilderDashboard.tsx:1399`), theme stack regenerated with
+  `.w-fit` (`demo/theme-stack/{global,main}.css`).
+- **M3 fixed**: measured palette settings toggle 24x28 at x=432, y=113 (1280) and x=167, y=113
+  (375) in both apps — next to the "Components" heading. Root fix: `inline-flex` wrapper
+  (`DecafBuilderDashboard.tsx:1307`).
+- **M4 fixed**: measured 1280 curve controls on one row — 224x62 / 507x62 / 105x36 in React and
+  Angular alike; at 375 both stack select 224x62, input 245x62, badge 105x36. Root fix: width
+  wrappers around `DecafSelect` / `DecafInputField` (`demo/components/ChartCurveControls.tsx:57-77`).
+  Visual match confirmed in the 5200-tall captures.
+- **M5 fixed (ticket opened)**: `workdocs/ai/artifacts/TICKET-01-01-2027-01-check-program-mjs-baseline-unowned-files.md`
+  is committed in `d5182cc`, carries the reproduction command (exit 1, 306 `owned by 0 rows`),
+  the observed categories, the suggested fix and the resolution/move-to-`.history` rule; the
+  gate stays red on the untouched baseline (exit 1, 306 lines, unchanged) and is now owned.
+- **M6 fixed**: `src/charts/README.md:23-37,340-378` now states apexcharts is a proprietary
+  dual-license model, not OSI-approved, and summarizes the Community revenue threshold
+  (USD 1M from 2027-02-01, USD 2M until then), the Commercial tiers, the OEM/redistribution
+  condition and the open-source exemption, pointing at the package `LICENSE.md`; no legal
+  opinion claimed.
+- **L1 fixed (uncommitted by instruction)**: `skills/decaf-react-ui/` regenerated — `INDEX.md`
+  now lists `DecafBuilderDashboard` (line 118) and all ten `Apex*` components (lines 137-146) plus
+  the updated ECharts not-for hints; `api.json` and `components/` updated. The `skills/` tree
+  stays untracked as in the previous rounds.
+- **N1–N4**: unchanged as reported; they remain notes only (submit payload `component` name,
+  non-submit `listenEvent` forwarding, `export`-before-decorator formatting, pre-existing
+  `CurveEditor` `forwardRef`).
+
+### New code check
+
+- No new test removed or weakened: new `base-chart.spec.tsx` cases cover the aria-details link,
+  table updates, empty state, 200-row truncation, forced-colors decals, dark 3:1 contrast with
+  patterned series and reduced motion; `curve-editor.spec.tsx` and `chart-options.spec.ts` add
+  palette and offset assertions; export-count assertions moved 108 -> 115 with the new public
+  symbols (`chartTheme`, `curveEditorTheme`, `resolveEChartColorToken`, token chains,
+  `CHART_SERIES_SYMBOLS`).
+- No new `any`/`@ts-ignore`/`eslint-disable`, no unsafe HTML, no hardcoded palette hex in the
+  chart path (colours come from token chains; the `#ffffff` handle fill is gone).
+- `git status`: only the pre-existing `AGENTS.md` and
+  `workdocs/ai/skills/decaf-react-component/SKILL.md` modifications plus the untracked `skills/`
+  remain outside the commit.
+
+### Gates (re-run)
+
+| Gate | Result |
+| --- | --- |
+| `npm run lint` | exit 0 |
+| `npx tsc --noEmit -p tsconfig.json` | exit 0 |
+| `npm run typecheck` (lib + demo) | exit 0 |
+| `npm run test:all` | exit 0 — 367 suites passed, 4288 passed, 26 skipped, 4314 total |
+| `npm run build:prod` | exit 0 |
+| `npm run test:lib` | exit 0 — 19 esm, 18 cjs and 74 declared targets verified |
+| `npm run test:circular` | exit 0 — no circular dependency |
+| `node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs` | exit 1 — 306 `owned by 0 rows`, owned by `TICKET-01-01-2027-01` (M5) |
+| Playwright (`charts-demo`, `charts-curve-editor`, `charts-a11y`, `dashboard-builder`, `dashboard-builder-a11y` against 8111) | 14 passed |
+
+### Verdict (Round 2)
+
+`APPROVED` — every round 1 finding is fixed and verified on screen in light and dark at 1280 and
+375 (ECharts palette/axis/accessible contract, curve editor colours and single-row controls,
+dashboard palette button width and toggle placement), the `check-program.mjs` baseline red is
+owned by a committed ticket, the apexcharts license terms are documented, the consumer skill
+catalog is regenerated, and all gates except the ticketed pre-existing baseline are green.
+
+STATUS: ROUND2 DONE
