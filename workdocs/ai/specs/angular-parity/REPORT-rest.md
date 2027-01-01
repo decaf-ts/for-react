@@ -232,3 +232,57 @@ The RUN2 bullet now points to the real result: `npx tsc --noEmit -p tsconfig.jso
 - Demo servers 8110 / 8111 reused and left running; no Storybook started in RUN3.
 
 RUN3: DONE
+
+## RUN4 — closing pass (2026-12-31)
+
+### 1. `tests/unit/components/radio.spec.tsx` failure
+
+Root cause: `useRgxField` treated the removal of the `value` prop (rerender without `value` while
+attaching `formControl`) as an external write of `undefined` and overwrote the control's value
+(`"basic"` became `undefined`), so the single radio branch emitted `value: undefined`. The hook now
+tracks whether the options object carries a `value` prop (`hasOwnProperty`); when the prop is
+removed it keeps the control value, while an unbound field (no control) still falls back to the
+undefined local value required by the multi-input read branch. Commits `3788af8` and `c5db36a`
+(the second also covers the multi-input regression found by the full suite);
+`tests/unit/hooks/useRgxField.spec.tsx` asserts both branches.
+
+### 2. Lint failure in `skills/decaf-react-ui/scripts/build.mjs`
+
+`objectKind(callNode, sourceFile)` did not use `sourceFile`; the parameter and its call-site
+argument were removed. `npm run lint` exits 0. The `skills/` directory and this fix are left
+uncommitted as instructed.
+
+### 3. Git status classification (56 tracked entries after the parallel lanes)
+
+Every tracked entry was compared by blob hash across `HEAD`, the index and the working tree:
+
+| Group | Count | Entries | Resolution |
+| --- | --- | --- | --- |
+| Stale index only (worktree == HEAD, index differed) | 30 | `.storybook/preview.ts`, `demo/main.tsx`, `demo/pages/ModelBuilderPage.tsx`, `eslint.config.js`, `package.json`, `public/i18n/{en,pt}.json`, `src/builders/{index.ts,public-api.ts,model/DecafModelBuilder.stories.tsx,model/model-builder-context.ts,model/model-builder.helpers.ts,model/theme.ts}`, `src/terminal/terminal.css`, `src/terminal/components/terminal-emulator/DecafTerminalEmulator.stories.tsx`, `tests/unit/terminal-entry.spec.tsx`, 14 `tests/unit/ascii-kit/kit/**` specs | The index carried an old staged revert (removed the `./builders` export/registration/i18n/eslint block/ascii-kit specs and restored the legacy `RgxModelBuilder` page). The working tree still had the current HEAD content; re-staged the worktree content with `git add <paths>` (no reset/checkout/restore/stash). |
+| Real worktree change, index differed or absent | 18 | `README.md`, `workdocs/5-HowToUse.md`, `src/builders/{README.md,model/DecafModelBuilder.tsx,model/README.md,register-builders.ts}`, `src/lib/components/model-builder/RgxModelBuilder.tsx` (legacy compat), `src/lib/components/{index.ts,register-defaults.ts}`, `scripts/test-lib.mjs`, `tests/unit/{components.spec.tsx,lib-close.spec.ts,builders/model-builder.spec.tsx,rgx-model-builder.spec.tsx,docs-consistency.spec.ts}`, `tests/unit/ascii-kit/kit/{image,index}.spec.ts`, `demo/{App.tsx,AppRoutes.ts}`, `tests/unit/demo-shell.spec.tsx`, `src/assets/core.css`, `workdocs/ai/specs/features/for-react-new-pattern-program/roadmap.md`, `AGENTS.md`, `workdocs/ai/skills/decaf-react-component/SKILL.md` | Committed as real work: builders follow-up `29de078`, ascii parity/route `2726113`, regenerated `core.css` `a604740`; `AGENTS.md` and the tracked skills `SKILL.md` were left uncommitted with the rest of the skills work. |
+| Staged and worktree same real change | 8 | `scripts/test-lib.mjs`, `src/lib/components/{index.ts,register-defaults.ts}`, `tests/unit/{components.spec.tsx,lib-close.spec.ts,rendering.spec.tsx,rgx-model-builder.spec.tsx,surface.spec.ts}` | Committed with the builders follow-up `29de078` (the list overlaps the previous row's builder test files; the eight here are the staged-only state). |
+
+No lost work was found: every worktree file that matched HEAD was kept as HEAD, and the newer
+builder/legacy/ascii changes on disk were committed (targeted builder, ascii-kit, demo-shell,
+docs-consistency, lib-close, components, rendering and surface specs passed before committing).
+`src/ascii/parity/SKIPPED.md` (untracked, referenced by the ascii-kit skipped notes) was committed
+with `2726113`; the lane C tickets and the React skills `REPORT.md`/`REVIEW.md` were committed in
+`1e85dbd`.
+
+Left uncommitted by instruction: `skills/` (the `build.mjs` lint fix), `workdocs/ai/skills/**`
+(new untracked skill folders and the tracked `decaf-react-component/SKILL.md` modification),
+`AGENTS.md` modification and the untracked review evidence screenshots/prompt files under
+`workdocs/ai/specs/`. HEAD and the index are consistent; `git status` shows only those skills
+entries and untracked artifacts.
+
+### RUN4 gates
+
+- `npm run test:all` — 361/361 suites pass, 4196 passed, 26 skipped, 0 failed.
+- `npm run lint` — exit 0 (includes the uncommitted `skills/decaf-react-ui/scripts/build.mjs` fix).
+- `npx tsc --noEmit -p tsconfig.json` and `-p tsconfig.demo.json` — exit 0.
+- `npm run build:prod` — exit 0; `npm run test:lib` — exit 0 (19 esm, 18 cjs, 74 targets).
+- `npm run test:circular` — exit 0.
+- `npm run check:theme-stack`, `npm run check:theme-drift`, `node scripts/build-theme-stack.mjs --check` — exit 0.
+- `node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs` — still fails on the pre-existing unowned paths added by the parity work (`src/ascii/**`, `src/ascii-core/**`, `src/ascii-kit/**`, `dialog`, `dialog-section`, `skeleton`, `context-menu`: owned by 0 rows in `scopes.json`); no change was made to the program scopes in this pass.
+
+RUN4: DONE
