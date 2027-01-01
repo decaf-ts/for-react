@@ -238,13 +238,31 @@ export function DecafScrumBacklog<T = unknown>(
   );
   const generatedUid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const idPrefix = instanceId || uid || generatedUid;
-  const resolvedColumnTitle =
-    columnTitle || translate("component.scrum.backlog.column_title");
-  const resolvedAssignmentLabel =
-    assignmentLabel || translate("component.scrum.backlog.assignment_label");
-  const resolvedAssignmentPlaceholder =
+  const resolvedLabel = translate(
+    label || "component.scrum.backlog.label"
+  );
+  const resolvedColumnTitle = translate(
+    columnTitle || "component.scrum.backlog.column_title"
+  );
+  const resolvedEmptyMessage = translate(
+    emptyMessage || "component.scrum.backlog.empty"
+  );
+  const resolvedLoadingMessage = translate(
+    loadingMessage || "component.scrum.backlog.loading"
+  );
+  const resolvedErrorMessage = translate(
+    errorMessage || "component.scrum.backlog.error"
+  );
+  const resolvedRetryLabel = translate(
+    retryLabel || "component.scrum.backlog.retry"
+  );
+  const resolvedAssignmentLabel = translate(
+    assignmentLabel || "component.scrum.backlog.assignment_label"
+  );
+  const resolvedAssignmentPlaceholder = translate(
     assignmentPlaceholder ||
-    translate("component.scrum.backlog.assignment_placeholder");
+      "component.scrum.backlog.assignment_placeholder"
+  );
   const canAssign =
     !disabled &&
     !readonly &&
@@ -405,17 +423,11 @@ export function DecafScrumBacklog<T = unknown>(
         loading={loading}
         error={error}
         filter={filter}
-        label={label || translate("component.scrum.backlog.label")}
-        emptyMessage={
-          emptyMessage || translate("component.scrum.backlog.empty")
-        }
-        loadingMessage={
-          loadingMessage || translate("component.scrum.backlog.loading")
-        }
-        errorMessage={
-          errorMessage || translate("component.scrum.backlog.error")
-        }
-        retryLabel={retryLabel || translate("component.scrum.backlog.retry")}
+        label={resolvedLabel}
+        emptyMessage={resolvedEmptyMessage}
+        loadingMessage={resolvedLoadingMessage}
+        errorMessage={resolvedErrorMessage}
+        retryLabel={resolvedRetryLabel}
         showDragHandles={showDragHandles}
         instanceId={idPrefix}
         renderCard={resolvedRenderCard}

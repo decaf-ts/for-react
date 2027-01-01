@@ -387,12 +387,26 @@ export function DecafSearchbar({
     if (event.key === "Enter") event.preventDefault();
   };
 
-  useImperativeHandle(ref, () => ({
+  const apiRef = useRef<DecafSearchbarHandle | null>(null);
+  const handle: DecafSearchbarHandle = {
     search,
     setFocus: focusInput,
     handleClear,
     handleCancel,
-  }));
+  };
+  apiRef.current = handle;
+
+  useImperativeHandle(ref, () => handle);
+
+  useEffect(() => {
+    if (!node?.expose) return;
+    return node.expose({
+      search: () => apiRef.current?.search(),
+      setFocus: () => apiRef.current?.setFocus(),
+      handleClear: () => apiRef.current?.handleClear(),
+      handleCancel: () => apiRef.current?.handleCancel(),
+    });
+  }, [node]);
 
   const shellClass = `${resolvedTheme.shell} ${resolvedTheme.size[size].shell}`;
   const inputClass = [

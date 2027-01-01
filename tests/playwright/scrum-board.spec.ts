@@ -28,10 +28,12 @@ import {
   pressBacklogCard,
   pressBoardCard,
   resetScrum,
+  searchbar,
   sprintBoard,
   sprintBoardRoot,
   sprintSelector,
   sprintSelectorRoot,
+  stateCheckbox,
 } from "./scrum-helpers";
 
 test.beforeEach(async ({ page }) => {
@@ -146,19 +148,22 @@ test("assigning every backlog task empties the backlog", async ({ page }) => {
   await expect(boardCardIds(page)).toHaveCount(8);
 });
 
-test("sprint selector change swaps the board", async ({ page }) => {
+test("sprint selector change swaps the board and clearing keeps the last sprint", async ({
+  page,
+}) => {
   await chooseOption(page, sprintSelector(page), /Sprint 2/);
   await expect(lastEvent(page)).toHaveText("sprintSelected: sprint-2");
   await expect(boardCardIds(page)).toHaveCount(2);
 
   await clearSprintSelector(page);
   await expect(lastEvent(page)).toHaveText("sprintSelected: none");
-  await expect(page.locator('[data-testid="scrum-no-sprint"]')).toBeVisible();
-  await expect(sprintBoard(page)).toHaveCount(0);
+  // The model route cannot hide the board; the reference handler keeps the last sprint.
+  await expect(sprintBoardRoot(page)).toHaveAttribute("data-sprint-id", "sprint-2");
+  await expect(boardCardIds(page)).toHaveCount(2);
 
   await chooseOption(page, sprintSelector(page), /Sprint 1/);
   await expect(lastEvent(page)).toHaveText("sprintSelected: sprint-1");
-  await expect(sprintBoard(page)).toHaveAttribute("data-testid", "scrum-sprint-board");
+  await expect(sprintBoardRoot(page)).toHaveAttribute("data-sprint-id", "sprint-1");
   await expect(boardCardIds(page)).toHaveCount(4);
 });
 
@@ -235,7 +240,8 @@ test("sprint board keyboard reorder commits within a column", async ({
 test("read-only disables handles and assignment, and rejects mutation", async ({
   page,
 }) => {
-  await page.locator('[data-testid="scrum-readonly"]').check();
+  await stateCheckbox(page, "Read only").click();
+  await expect(lastEvent(page)).toHaveText("readOnly: true");
 
   await expect(page.locator(".dcf-kanban-card__handle")).toHaveCount(0);
   const controls = page.locator(
@@ -259,7 +265,8 @@ test("read-only disables handles and assignment, and rejects mutation", async ({
 test("loading replaces both views and disables the selector", async ({
   page,
 }) => {
-  await page.locator('[data-testid="scrum-loading"]').check();
+  await stateCheckbox(page, "Loading").click();
+  await expect(lastEvent(page)).toHaveText("loading: true");
 
   await expect(sprintSelectorRoot(page)).toHaveAttribute("aria-busy", "true");
   await expect(sprintSelector(page)).toHaveAttribute("aria-disabled", "true");
@@ -274,24 +281,25 @@ test("loading replaces both views and disables the selector", async ({
   ).toContainText("Loading sprint...");
   await expect(page.locator("[data-kanban-task-id]")).toHaveCount(0);
 
-  await page.locator('[data-testid="scrum-loading"]').uncheck();
+  await stateCheckbox(page, "Loading").click();
+  await expect(lastEvent(page)).toHaveText("loading: false");
   await expect(backlogCardIds(page)).toHaveCount(4);
   await expect(boardCardIds(page)).toHaveCount(4);
 });
 
 test("error raises alerts and retry clears both views", async ({ page }) => {
-  await page.locator('[data-testid="scrum-error"]').check();
+  await stateCheckbox(page, "Error").click();
+  await expect(lastEvent(page)).toHaveText("error: true");
 
   const alerts = page.getByRole("alert");
   await expect(alerts).toHaveCount(2);
-  await expect(alerts.first()).toContainText(
-    "The sprint could not be loaded. Try again."
-  );
+  await expect(alerts.first()).toContainText("error");
 
   await alerts.first().getByRole("button", { name: "Retry" }).click();
 
   await expect(page.getByRole("alert")).toHaveCount(0);
   await expect(lastEvent(page)).toHaveText("retryRequested");
+  await expect(stateCheckbox(page, "Error")).not.toBeChecked();
   await expect(backlogCardIds(page)).toHaveCount(4);
   await expect(boardCardIds(page)).toHaveCount(4);
 });
@@ -299,7 +307,7 @@ test("error raises alerts and retry clears both views", async ({ page }) => {
 test("search filter scopes both views and restores on clear", async ({
   page,
 }) => {
-  const search = page.locator('[data-testid="scrum-search"]');
+  const search = searchbar(page);
 
   await search.fill("Ada");
   await expect(backlogCardIds(page)).toHaveCount(2);

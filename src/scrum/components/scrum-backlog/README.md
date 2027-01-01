@@ -10,7 +10,8 @@ The backlog view composed from `DecafKanbanBoard`. It renders unassigned tasks i
 `null`. Optional props keep the reference defaults: `readonly`, `disabled`, `loading` (`false`),
 `error` (`null`), `filter` (`null`), `label`, `columnTitle`, `emptyMessage`, `loadingMessage`,
 `errorMessage`, `retryLabel`, `assignmentLabel` and `assignmentPlaceholder` (`''`, blank values use
-`component.scrum.backlog.*`), `showDragHandles` (`true`), `instanceId` (`''`), `className` (`''`),
+`component.scrum.backlog.*`; supplied values are translated like the for-angular `translate` pipe, so
+a catalog key resolves and an opaque literal passes through unchanged), `showDragHandles` (`true`), `instanceId` (`''`), `className` (`''`),
 `uid` (stable sanitized React `useId` fallback), `locale` (`''`), `refreshing` (`false`),
 `enableDarkMode` (`true`), `theme`, `node` and `renderCard`.
 
@@ -56,6 +57,8 @@ outline. The Kanban board provides region/list semantics, keyboard ordering and 
 ## Do not regress
 
 - Keep only `null`, `undefined` and empty sprint ids in the backlog.
+- Translate every label/message input through `translate(value || default)`; a model route passes
+  catalog keys (`scrumPage.backlogTasks`, `scrumPage.backlog`) that must not render verbatim.
 - Keep assignment controlled; never mutate items or accept an unlisted sprint.
 - Keep assignment disabled while unavailable or when the sprint list is empty.
 - Preserve the task title in each control's accessible name and event isolation.

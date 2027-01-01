@@ -1,20 +1,13 @@
 /**
- * Shared helpers for the SAA-2055 `/storyboard` browser verification.
- * The for-react demo has no login gate; Playwright's `webServer` serves Vite on
- * `FOR_REACT_E2E_PORT` (8111 by default).
+ * Shared helpers for the `/storyboard` browser verification.
+ * The route renders the Angular-style model page (`demo/models/StoryboardPageModel.ts`): the
+ * tutorial controls, name field, confirm button and the status panel hosted by
+ * `app-storyboard-demo`. The for-react demo has no login gate; Playwright's `webServer` serves
+ * Vite on `FOR_REACT_E2E_PORT` (8111 by default).
  */
 import { expect, type Locator, type Page } from "@playwright/test";
 
 export const STORYBOARD_ROUTE = "/storyboard";
-
-export type ScenarioKey =
-  | "feature-tour"
-  | "placements"
-  | "timeout"
-  | "click"
-  | "input"
-  | "keys"
-  | "labels";
 
 export const STATUS = {
   idle: "Idle",
@@ -25,39 +18,35 @@ export const STATUS = {
 
 export const STATUS_PT = {
   idle: "Inativo",
-  running: "Em curso",
+  running: "Em execução",
   completed: "Concluído",
-  aborted: "Abortado",
+  aborted: "Cancelado",
 } as const;
 
 export async function openStoryboard(page: Page): Promise<void> {
   await page.goto(STORYBOARD_ROUTE);
-  await expect(scenarioSelect(page)).toBeVisible({ timeout: 30_000 });
+  await expect(startControl(page)).toBeVisible({ timeout: 30_000 });
   await expect(status(page)).toHaveText(STATUS.idle);
 }
 
-export function scenarioSelect(page: Page): Locator {
-  return page.locator('[data-testid="storyboard-scenario"]');
-}
-
 export function startControl(page: Page): Locator {
-  return page.locator('[data-testid="storyboard-start"]');
+  return page.locator(".dcf-storyboard-model-start");
 }
 
 export function nextControl(page: Page): Locator {
-  return page.locator('[data-testid="storyboard-next"]');
+  return page.locator(".dcf-storyboard-model-next");
 }
 
 export function previousControl(page: Page): Locator {
-  return page.locator('[data-testid="storyboard-previous"]');
+  return page.locator(".dcf-storyboard-model-previous");
 }
 
 export function abortControl(page: Page): Locator {
-  return page.locator('[data-testid="storyboard-abort"]');
+  return page.locator(".dcf-storyboard-model-abort");
 }
 
 export function endControl(page: Page): Locator {
-  return page.locator('[data-testid="storyboard-end"]');
+  return page.locator(".dcf-storyboard-model-end");
 }
 
 export function status(page: Page): Locator {
@@ -65,7 +54,8 @@ export function status(page: Page): Locator {
 }
 
 export function activeStep(page: Page): Locator {
-  return page.locator('[data-testid="storyboard-active-step"]');
+  return page
+    .locator('[data-testid="storyboard-active-step"]');
 }
 
 export function lastEvent(page: Page): Locator {
@@ -93,23 +83,13 @@ export function bubblePrimary(page: Page): Locator {
 }
 
 export function bubblePrevious(page: Page): Locator {
-  return bubble(page).locator(".dcf-storyboard-tutorial__bubble-button").first();
+  return bubble(page)
+    .locator(".dcf-storyboard-tutorial__bubble-button")
+    .first();
 }
 
 export function bubbleAbort(page: Page): Locator {
   return bubble(page).locator(".dcf-storyboard-tutorial__bubble-abort");
-}
-
-export function panel(page: Page): Locator {
-  return page.locator(".storyboard-page__panel-message");
-}
-
-export function panelButton(page: Page, label: string): Locator {
-  return panel(page).getByRole("button", { name: label, exact: true });
-}
-
-export function panelProgress(page: Page): Locator {
-  return page.locator(".storyboard-page__panel-message-progress");
 }
 
 export function playground(page: Page): Locator {
@@ -120,31 +100,15 @@ export function nameField(page: Page): Locator {
   return page.locator("#tutorial-name");
 }
 
-export function notesField(page: Page): Locator {
-  return page.locator("#tutorial-notes");
-}
-
 export function confirmButton(page: Page): Locator {
-  return page.locator('[data-tutorial="confirm"]');
+  return page.locator(".dcf-storyboard-model-confirm");
 }
 
 export function confirmedValue(page: Page): Locator {
   return page.locator('[data-testid="storyboard-confirmed"]');
 }
 
-export async function selectScenario(
-  page: Page,
-  key: ScenarioKey
-): Promise<void> {
-  await scenarioSelect(page).selectOption(key);
-  await expect(scenarioSelect(page)).toHaveValue(key);
-}
-
-export async function startScenario(
-  page: Page,
-  key: ScenarioKey
-): Promise<void> {
-  await selectScenario(page, key);
+export async function startScenario(page: Page): Promise<void> {
   await startControl(page).click();
   await expect(status(page)).toHaveText(STATUS.running);
   await expect(host(page)).toHaveClass(/dcf-storyboard-tutorial--active/);
@@ -173,7 +137,9 @@ export async function setLanguage(
   lang: "en" | "pt"
 ): Promise<void> {
   const label = lang === "pt" ? "Português" : "English";
-  await page.getByRole("button", { name: /Change language|Alterar idioma/ }).click();
+  await page
+    .getByRole("button", { name: /Change language|Alterar idioma/ })
+    .click();
   await page.getByRole("menuitem", { name: label }).click();
 }
 

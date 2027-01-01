@@ -1,9 +1,8 @@
 /**
- * SAA-2055 — `/storyboard` instruction placement values.
+ * `/storyboard` model route — feature tour instruction placement.
  *
- * Exercises all five `TutorialPlacement` values (top, bottom, left, right,
- * center) and proves the bubble is actually positioned on the requested side of
- * its anchor, not just labelled with the placement.
+ * Proves the bubble is positioned on the requested side of its anchor for the
+ * bottom, top and center placements of the feature tour.
  */
 import { expect, test } from "@playwright/test";
 import {
@@ -14,7 +13,6 @@ import {
   clickBubbleNext,
   confirmButton,
   nameField,
-  notesField,
   openStoryboard,
   playground,
   startScenario,
@@ -25,29 +23,24 @@ test.beforeEach(async ({ page }) => {
   await openStoryboard(page);
 });
 
-test("positions the bubble for top, bottom, left, right and center placements", async ({
+test("positions the bubble below, above and centered on the tour targets", async ({
   page,
 }) => {
-  await startScenario(page, "placements");
+  await startScenario(page);
 
-  await expect(activeStep(page)).toHaveText("Top placement");
-  await expect(bubbleProgress(page)).toHaveText("1 / 5");
-  await expect(bubble(page)).toContainText(
-    "The instruction bubble is anchored above the playground."
-  );
-  expect(await bubbleTransform(page)).toBe("translateY(-100%)");
+  await expect(activeStep(page)).toHaveText("Welcome to the feature page");
+  await expect(bubbleProgress(page)).toHaveText("1 / 4");
   {
     const anchor = await playground(page).boundingBox();
     const box = await bubble(page).boundingBox();
     expect(anchor).not.toBeNull();
     expect(box).not.toBeNull();
-    expect(box!.y + box!.height).toBeLessThanOrEqual(anchor!.y);
+    expect(box!.y).toBeGreaterThanOrEqual(anchor!.y + anchor!.height);
   }
 
   await clickBubbleNext(page);
-  await expect(activeStep(page)).toHaveText("Bottom placement");
-  await expect(bubbleProgress(page)).toHaveText("2 / 5");
-  expect(await bubbleTransform(page)).toBe("");
+  await expect(activeStep(page)).toHaveText("Type your name");
+  await expect(bubbleProgress(page)).toHaveText("2 / 4");
   {
     const anchor = await nameField(page).boundingBox();
     const box = await bubble(page).boundingBox();
@@ -57,35 +50,20 @@ test("positions the bubble for top, bottom, left, right and center placements", 
   }
 
   await clickBubbleNext(page);
-  await expect(activeStep(page)).toHaveText("Left placement");
-  await expect(bubbleProgress(page)).toHaveText("3 / 5");
-  expect(await bubbleTransform(page)).toBe("translateX(-100%)");
+  await expect(activeStep(page)).toHaveText("Confirm the value");
+  await expect(bubbleProgress(page)).toHaveText("3 / 4");
+  expect(await bubbleTransform(page)).toBe("translateY(-100%)");
   {
     const anchor = await confirmButton(page).boundingBox();
     const box = await bubble(page).boundingBox();
     expect(anchor).not.toBeNull();
     expect(box).not.toBeNull();
-    expect(box!.x + box!.width).toBeLessThanOrEqual(anchor!.x);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(anchor!.y);
   }
 
   await clickBubbleNext(page);
-  await expect(activeStep(page)).toHaveText("Right placement");
-  await expect(bubbleProgress(page)).toHaveText("4 / 5");
-  expect(await bubbleTransform(page)).toBe("");
-  {
-    const anchor = await notesField(page).boundingBox();
-    const box = await bubble(page).boundingBox();
-    expect(anchor).not.toBeNull();
-    expect(box).not.toBeNull();
-    expect(box!.x).toBeGreaterThanOrEqual(anchor!.x + anchor!.width);
-  }
-
-  await clickBubbleNext(page);
-  await expect(activeStep(page)).toHaveText("Center placement");
-  await expect(bubbleProgress(page)).toHaveText("5 / 5");
-  await expect(bubble(page)).toContainText(
-    "The instruction bubble is centered over the tutorial."
-  );
+  await expect(activeStep(page)).toHaveText("Tour complete");
+  await expect(bubbleProgress(page)).toHaveText("4 / 4");
   expect(await bubbleTransform(page)).toBe("translate(-50%, -50%)");
   const inline = await bubble(page).evaluate((element) => {
     const style = (element as HTMLElement).style;

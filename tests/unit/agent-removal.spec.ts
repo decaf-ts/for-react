@@ -336,7 +336,10 @@ describe("agent removal guard", () => {
     const styles = read("demo/styles.css");
     expect(styles).not.toContain(".agent-demo");
     expect(styles).not.toContain(".charts-page__");
-    expect(styles).toContain(".dcf-storyboard-tutorial");
+    expect(styles).not.toContain(".dcf-storyboard-tutorial");
+    expect(
+      read("src/storyboard/components/storyboard-tutorial/theme.ts")
+    ).toContain("dcf-storyboard-tutorial");
   });
 
   it("removes the agent test suites and migrates the remaining test references", () => {

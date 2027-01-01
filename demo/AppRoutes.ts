@@ -62,10 +62,10 @@ export class AppRoutes {
   /** @description Stepped form demo route. */
   @uipage({
     path: "steps-form",
-    loadComponent: () =>
-      import("./pages/StepsFormPage").then((m) => m.StepsFormPage),
+    model: () => import("./forms/SteppedForm").then((m) => m.SteppedForm),
+    isCrud: false,
     menu: { label: "menu.steps_form", icon: "ti-list-numbers" },
-    title: "menu.steps_form",
+    title: "stepped-form.title",
   })
   stepsForm!: IDcfUiRouteConfig;
 
@@ -183,8 +183,8 @@ export class AppRoutes {
   /** @description Kanban demo route. */
   @uipage({
     path: "kanban",
-    loadComponent: () =>
-      import("./pages/KanbanPage").then((m) => m.KanbanPage),
+    model: () => import("./models/KanbanPageModel").then((m) => m.KanbanPageModel),
+    isCrud: false,
     menu: { label: "menu.kanban", icon: "ti-layout-kanban" },
     title: "menu.kanban",
   })
@@ -193,7 +193,8 @@ export class AppRoutes {
   /** @description Scrum demo route. */
   @uipage({
     path: "scrum",
-    loadComponent: () => import("./pages/ScrumPage").then((m) => m.ScrumPage),
+    model: () => import("./models/ScrumPageModel").then((m) => m.ScrumPageModel),
+    isCrud: false,
     menu: { label: "menu.scrum", icon: "ti-layout-list" },
     title: "menu.scrum",
   })
@@ -202,8 +203,9 @@ export class AppRoutes {
   /** @description Storyboard tutorial demo route. */
   @uipage({
     path: "storyboard",
-    loadComponent: () =>
-      import("./pages/StoryboardPage").then((m) => m.StoryboardPage),
+    model: () => import("./models/StoryboardPageModel").then((m) => m.StoryboardPageModel),
+    isCrud: false,
+    page: { card: "blank" },
     menu: { label: "menu.storyboard", icon: "ti-presentation" },
     title: "menu.storyboard",
   })

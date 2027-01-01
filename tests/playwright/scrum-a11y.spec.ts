@@ -14,6 +14,7 @@ import {
   sprintBoard,
   sprintSelector,
   sprintSelectorRoot,
+  stateCheckbox,
 } from "./scrum-helpers";
 
 test.beforeEach(async ({ page }) => {
@@ -108,7 +109,7 @@ test("announces keyboard pickup through each board live region", async ({
 test("exports the loading status through role=status and aria-describedby", async ({
   page,
 }) => {
-  await page.locator('[data-testid="scrum-loading"]').check();
+  await stateCheckbox(page, "Loading").click();
 
   const selector = sprintSelector(page);
   await expect(sprintSelectorRoot(page)).toHaveAttribute("aria-busy", "true");
@@ -134,7 +135,7 @@ test("exports the loading status through role=status and aria-describedby", asyn
 test("read-only hides drag handles while keeping cards focusable", async ({
   page,
 }) => {
-  await page.locator('[data-testid="scrum-readonly"]').check();
+  await stateCheckbox(page, "Read only").click();
 
   await expect(page.locator(".dcf-kanban-card__handle")).toHaveCount(0);
   await expect(
@@ -146,5 +147,7 @@ test("read-only hides drag handles while keeping cards focusable", async ({
 
   await focusBacklogCard(page, "task-1");
   await pressBacklogCard(page, "task-1", "Space");
-  await expect(lastEvent(page)).toContainText("readonly");
+  await expect(lastEvent(page)).toContainText(
+    "backlogReorderRejected: task-1 readonly"
+  );
 });

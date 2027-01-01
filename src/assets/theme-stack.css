@@ -10090,6 +10090,9 @@ html[data-dcf-palette-transition]::view-transition {
   .-mt-4 {
     margin-top: calc(var(--spacing) * -4);
   }
+  .-mt-4\! {
+    margin-top: calc(var(--spacing) * -4) !important;
+  }
   .mt-0 {
     margin-top: 0px;
   }
@@ -15190,6 +15193,11 @@ html[data-dcf-palette-transition]::view-transition {
   .\[\&_div\.dcf-grid\+div\.dcf-grid\]\:mt-2\! div.dcf-grid + div.dcf-grid {
     margin-top: calc(var(--spacing) * 2) !important;
   }
+  @media (width >= 48rem) {
+    .md\:\[\&_div\.dcf-grid\>div\:last-child\]\:ms-auto\! div.dcf-grid > div:last-child {
+      margin-inline-start: auto !important;
+    }
+  }
   .\[\&_img\]\:size-full img {
     width: 100%;
     height: 100%;
@@ -15222,6 +15230,11 @@ html[data-dcf-palette-transition]::view-transition {
   .\[\&_input\]\:focus\:ring-0 input:focus {
     --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+  @media (width >= 48rem) {
+    .md\:\[\&_ngx-decaf-col\:has\(ngx-decaf-badge\)\]\:ms-auto\! ngx-decaf-col:has(ngx-decaf-badge) {
+      margin-inline-start: auto !important;
+    }
   }
   .\[\&\.cdk-drop-list-dragging\]\:bg-gray-100.cdk-drop-list-dragging {
     background-color: var(--color-gray-100);

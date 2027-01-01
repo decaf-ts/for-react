@@ -468,18 +468,19 @@ describe("demo shell", () => {
       ".app-loading",
       ":root.has-dark-mode",
       ".charts-page__",
+      ".code-editor-page__",
+      ".barcode-page__",
+      ".math-page__",
+      ".cron-page__",
+      ".calendar-page__",
+      ".kanban-page__",
+      ".scrum-page__",
+      ".storyboard-page__",
+      ".dcf-storyboard-tutorial",
     ]) {
       expect([dropped, styles.includes(dropped)]).toEqual([dropped, false]);
     }
-    for (const kept of [
-      "--app-bg",
-      "--app-surface",
-      ".app-page",
-      ".app-json",
-      ".barcode-page__",
-      ".cron-page__",
-      ".storyboard-page__",
-    ]) {
+    for (const kept of ["--app-bg", "--app-surface", ".app-page", ".app-json"]) {
       expect([kept, styles.includes(kept)]).toEqual([kept, true]);
     }
     expect(read("demo/models/GanttPageModel.ts")).toContain("ngx-decaf-gantt");
@@ -566,6 +567,7 @@ describe("demo shell", () => {
   it("declares the reference index.html mobile metadata and favicons", () => {
     const html = read("index.html");
     for (const fragment of [
+      '<base href="/" />',
       'name="color-scheme" content="light dark"',
       "viewport-fit=cover, width=device-width, initial-scale=1.0",
       'name="format-detection" content="telephone=no"',

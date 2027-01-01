@@ -9,7 +9,9 @@ keyboard navigation, filtering and drag/drop behavior. `registerScrumComponents(
 `items` defaults to `[]` and `config` and `sprintId` are required. Optional props keep the
 reference defaults: `selectedId` (`null`), `readonly` (`false`), `disabled` (`false`), `loading`
 (`false`), `error` (`null`), `filter` (`null`), `label`, `emptyMessage`, `loadingMessage`,
-`errorMessage` and `retryLabel` (`''`, blank values use `component.scrum.sprint_board.*`),
+`errorMessage` and `retryLabel` (`''`, blank values use `component.scrum.sprint_board.*`;
+supplied values are translated like the for-angular `translate` pipe, so a catalog key resolves and
+an opaque literal passes through unchanged),
 `showDragHandles` (`true`), `instanceId` (`''`), `className` (`''`), `uid` (stable sanitized React
 `useId` fallback), `locale` (`''`), `refreshing` (`false`), `enableDarkMode` (`true`), `theme`,
 `node` and `renderCard`.
@@ -44,6 +46,8 @@ while `enableDarkMode` is not `false`.
 ## Do not regress
 
 - Keep item scoping in `scrumSprintIdOf`; do not duplicate the Kanban engine.
+- Translate every label/message input through `translate(value || default)`; a model route passes
+  catalog keys (`scrumPage.sprintBoardTasks`) that must not render verbatim.
 - Add `sprintId` to all task events and leave clear/retry events unchanged.
 - Keep the card projection context and required `config`/`sprintId` inputs.
 - Keep `className` joined with the root theme.

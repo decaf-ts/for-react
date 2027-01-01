@@ -41,7 +41,10 @@ there is no Ionic theming. React function component (no `forwardRef`); registere
 ```
 
 Imperative handle: `search()` (emit current value), `setFocus()` (focus + select),
-`handleClear()`, `handleCancel()`.
+`handleClear()`, `handleCancel()`. When the component is mounted through the rendering engine
+(`node` prop), the same four methods are exposed on `node.api` (`node.api.handleClear()`), so a
+model-route handler can clear the searchbar the way the for-angular handler calls
+`searchbar.handleClear()`. The exposure is disposed on unmount.
 
 ### Behavior contracts
 
@@ -96,6 +99,10 @@ Imperative handle: `search()` (emit current value), `setFocus()` (focus + select
   touches a detached input.
 - **`onSearch` emits `string | undefined`** (`undefined` for an empty or cleared input), so a
   host predicate should default it (`term ?? ""`).
+- **Expose the imperative methods on `node.api`, never through `node.ref`**: `RgxNodeView` passes
+  `ref: node.ref` (a DOM-element callback ref) to every rendered component, so `useImperativeHandle`
+  on `ref` does not deliver a usable handle to handlers. The `node.api` entry keeps the
+  for-angular `handleClear()` contract and cancels the pending debounce as well.
 
 ## Testing
 

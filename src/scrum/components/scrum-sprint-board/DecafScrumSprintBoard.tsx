@@ -234,17 +234,19 @@ export function DecafScrumSprintBoard<T = unknown>(
         loading={loading}
         error={error}
         filter={filter}
-        label={label || translate("component.scrum.sprint_board.label")}
-        emptyMessage={
-          emptyMessage || translate("component.scrum.sprint_board.empty")
-        }
-        loadingMessage={
-          loadingMessage || translate("component.scrum.sprint_board.loading")
-        }
-        errorMessage={
-          errorMessage || translate("component.scrum.sprint_board.error")
-        }
-        retryLabel={retryLabel || translate("component.scrum.sprint_board.retry")}
+        label={translate(label || "component.scrum.sprint_board.label")}
+        emptyMessage={translate(
+          emptyMessage || "component.scrum.sprint_board.empty"
+        )}
+        loadingMessage={translate(
+          loadingMessage || "component.scrum.sprint_board.loading"
+        )}
+        errorMessage={translate(
+          errorMessage || "component.scrum.sprint_board.error"
+        )}
+        retryLabel={translate(
+          retryLabel || "component.scrum.sprint_board.retry"
+        )}
         showDragHandles={showDragHandles}
         instanceId={idPrefix}
         renderCard={resolvedRenderCard}

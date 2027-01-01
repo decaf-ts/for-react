@@ -17,9 +17,13 @@ import { registerCalendarComponents } from "../src/calendar";
 import { registerCodeEditorComponents } from "../src/code-editor";
 import { registerCronComponents } from "../src/cron";
 import { registerGanttComponents } from "../src/gantt";
+import { registerKanbanComponents } from "../src/kanban";
 import { registerMathComponents } from "../src/math";
+import { registerScrumComponents } from "../src/scrum";
+import { registerStoryboardComponents } from "../src/storyboard";
 import { App } from "./App";
 import { CronCurrentLine } from "./components/CronCurrentLine";
+import { StoryboardDemo } from "./components/StoryboardDemo";
 
 setupDecafIonic();
 registerDefaultComponents();
@@ -30,7 +34,13 @@ registerCalendarComponents();
 registerCronComponents();
 registerGanttComponents();
 registerCodeEditorComponents();
+registerScrumComponents();
+registerKanbanComponents();
+registerStoryboardComponents();
 RgxRenderingEngine.registerComponent("app-cron-current", CronCurrentLine, {
+  kind: "display",
+});
+RgxRenderingEngine.registerComponent("app-storyboard-demo", StoryboardDemo, {
   kind: "display",
 });
 provideDecafDarkMode();

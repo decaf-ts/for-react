@@ -601,6 +601,22 @@ describe("DecafScrumBacklog", () => {
       "Translated assignment placeholder"
     );
     rerender({
+      label: "component.scrum.backlog.label",
+      columnTitle: "component.scrum.backlog.column_title",
+      assignmentLabel: "component.scrum.backlog.assignment_label",
+      assignmentPlaceholder: "component.scrum.backlog.assignment_placeholder",
+    });
+    expect(
+      container.querySelector("section")?.getAttribute("aria-label")
+    ).toBe("Translated backlog region");
+    expect(container.querySelector("h2")?.textContent).toContain(
+      "Translated backlog column"
+    );
+    expect(container.textContent).toContain("Translated assignment label");
+    expect(assignmentSelects(container)[0].textContent).toContain(
+      "Translated assignment placeholder"
+    );
+    rerender({
       label: "Custom backlog",
       columnTitle: "Custom column",
       emptyMessage: "Custom empty",

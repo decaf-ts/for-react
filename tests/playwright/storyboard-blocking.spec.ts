@@ -1,23 +1,20 @@
 /**
- * SAA-2055 — `/storyboard` whitelist blocking.
+ * `/storyboard` model route — soft-spotlight whitelist blocking.
  *
- * A step with no soft-spotlight focus blocks the whole page except its
- * whitelisted selectors. This suite proves the blocking overlay really
- * intercepts pointer events for non-whitelisted controls while the whitelisted
- * target keeps receiving them through the clip-path hole.
+ * Each feature-tour step whitelists its target and the tutorial controls. The
+ * overlay swallows pointer events for everything else; the whitelisted
+ * controls and target keep receiving them.
  */
 import { expect, test } from "@playwright/test";
 import {
   abortControl,
   activeStep,
-  clickBubbleNext,
   clickThroughOverlay,
   confirmButton,
   confirmedValue,
   nameField,
+  nextControl,
   openStoryboard,
-  overlay,
-  playground,
   startScenario,
   status,
   STATUS,
@@ -28,45 +25,46 @@ test.beforeEach(async ({ page }) => {
   await openStoryboard(page);
 });
 
-test("blocks a non-whitelisted page control while the whitelisted target stays interactive", async ({
+test("blocks non-whitelisted controls while the tutorial controls stay clickable", async ({
   page,
 }) => {
-  await startScenario(page, "placements");
-  await expect(activeStep(page)).toHaveText("Top placement");
-  await expect(overlay(page)).toHaveCSS("pointer-events", "auto");
+  await startScenario(page);
 
-  // The playground (and its fields/confirm button) is whitelisted on step 1,
-  // so the pointer reaches them through the overlay's clip-path hole.
-  await nameField(page).fill("Ada");
-  await expect(nameField(page)).toHaveValue("Ada");
-  await confirmButton(page).click();
-  await expect(confirmedValue(page)).toContainText("Ada");
+  // Step 1 whitelists only the tutorial controls; the confirm button is blocked.
+  await clickThroughOverlay(page, confirmButton(page));
+  await expect(confirmedValue(page)).toHaveCount(0);
+  await expect(activeStep(page)).toHaveText("Welcome to the feature page");
 
-  // The tour controls live outside that whitelist, so the overlay must swallow
-  // the click and the run must keep going.
-  await clickThroughOverlay(page, abortControl(page));
-  await page.waitForTimeout(150);
-  await expect(status(page)).toHaveText(STATUS.running);
-  await expect(activeStep(page)).toHaveText("Top placement");
+  // The host next control sits in the whitelisted controls section.
+  await clickThroughOverlay(page, nextControl(page));
+  await expect(activeStep(page)).toHaveText("Type your name");
+  await expect(activeStep(page)).not.toHaveText("Welcome to the feature page");
 });
 
-test("blocks page controls and allows the name field once the whitelist changes", async ({
+test("allows the name field on its step and keeps confirm blocked until its step", async ({
   page,
 }) => {
-  await startScenario(page, "placements");
-  await clickBubbleNext(page);
-  await expect(activeStep(page)).toHaveText("Bottom placement");
+  await startScenario(page);
+  await nextControl(page).click();
+  await expect(activeStep(page)).toHaveText("Type your name");
 
-  // Step 2 whitelists only the name field.
-  await nameField(page).fill("Ada");
+  // Step 2 whitelists the name field and the tutorial controls.
+  const box = await nameField(page).boundingBox();
+  await page.mouse.click(box!.x + 30, box!.y + box!.height / 2);
+  await page.keyboard.type("Ada");
   await expect(nameField(page)).toHaveValue("Ada");
 
-  await clickThroughOverlay(page, abortControl(page));
-  await page.waitForTimeout(150);
-  await expect(status(page)).toHaveText(STATUS.running);
-  await expect(activeStep(page)).toHaveText("Bottom placement");
+  await clickThroughOverlay(page, confirmButton(page));
+  await expect(confirmedValue(page)).toHaveCount(0);
+  await expect(activeStep(page)).toHaveText("Type your name");
 
-  // The playground is no longer whitelisted but remains visible under the
-  // overlay.
-  await expect(playground(page)).toBeVisible();
+  await clickThroughOverlay(page, nextControl(page));
+  await expect(activeStep(page)).toHaveText("Confirm the value");
+
+  // Step 3 whitelists the confirm button.
+  await clickThroughOverlay(page, confirmButton(page));
+  await expect(confirmedValue(page)).toContainText("Ada");
+
+  await clickThroughOverlay(page, abortControl(page));
+  await expect(status(page)).toHaveText(STATUS.aborted);
 });

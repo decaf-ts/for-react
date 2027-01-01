@@ -1,6 +1,8 @@
 /**
- * Shared helpers for the SAA-2010 `/kanban` browser verification.
- * The for-react demo has no login gate; Playwright's `webServer` serves Vite.
+ * Shared helpers for the `/kanban` browser verification.
+ * The route renders the Angular-style model page (`demo/models/KanbanPageModel.ts`): framed
+ * filter section (reset, searchbar, state radio, badge) and the controlled board. The for-react
+ * demo has no login gate; Playwright's `webServer` serves Vite.
  */
 import { expect, type Locator, type Page } from "@playwright/test";
 
@@ -8,14 +10,31 @@ export const KANBAN_ROUTE = "/kanban";
 
 export async function openKanban(page: Page): Promise<void> {
   await page.goto(KANBAN_ROUTE);
-  await expect(
-    page.locator('[data-testid="kanban-board"] .dcf-kanban')
-  ).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator(".dcf-kanban")).toBeVisible({ timeout: 30_000 });
   await expect(page.locator("[data-kanban-task-id]")).toHaveCount(7);
 }
 
-export function lastEvent(page: Page): Locator {
-  return page.locator('[data-testid="kanban-last-event"]');
+export function badge(page: Page): Locator {
+  return page
+    .locator(
+      'section[data-testid="section"] > section > div.dcf-grid > div:last-child span.rounded-full'
+    )
+    .first();
+}
+
+export function searchbar(page: Page): Locator {
+  return page.locator(".dcf-page .dcf-searchbar-shell input");
+}
+
+export function stateOption(
+  page: Page,
+  value: "read" | "error" | "loading"
+): Locator {
+  return page.locator(`label:has(input[type="radio"][value="${value}"])`);
+}
+
+export function resetControl(page: Page): Locator {
+  return page.locator('button[aria-label="Reset board"]');
 }
 
 export function column(page: Page, columnId: string): Locator {
@@ -35,7 +54,7 @@ export function live(page: Page): Locator {
 }
 
 export async function resetBoard(page: Page): Promise<void> {
-  await page.locator('[data-testid="kanban-reset"]').click();
+  await resetControl(page).click();
   await expect(page.locator("[data-kanban-task-id]")).toHaveCount(7);
 }
 
@@ -77,9 +96,7 @@ export async function dragHandleTo(
   target: Locator,
   options: { targetY?: "top" | "middle" | "bottom"; holdMs?: number } = {}
 ): Promise<void> {
-  await page
-    .locator('[data-testid="kanban-board"]')
-    .scrollIntoViewIfNeeded();
+  await page.locator(".dcf-kanban").scrollIntoViewIfNeeded();
   const handle = page.locator(
     `[data-kanban-task-id="${cardId}"] .dcf-kanban-card__handle`
   );

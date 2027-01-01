@@ -1,12 +1,12 @@
 /**
- * SAA-2010 — `/kanban` keyboard-only flow: Tab to a card, Space grab, arrow
- * preview, Enter drop/select/edit, Escape cancel and spoken WIP rejection.
+ * `/kanban` model route — keyboard-only flow: Tab to a card, Space grab, arrows
+ * preview, Enter drop, Escape cancel and the live-region announcements. The
+ * model route does not commit moves into its items (reference behaviour).
  */
 import { expect, test, type Page } from "@playwright/test";
 import {
-  cardIds,
+  column,
   focusCard,
-  lastEvent,
   live,
   openKanban,
   resetBoard,
@@ -30,15 +30,15 @@ async function activeTaskId(page: Page): Promise<string | null> {
   );
 }
 
-test("Tab reaches a card; Space, arrows and Enter reorder it", async ({
+test("Tab reaches a card; Space, arrows and Enter reorder it in place", async ({
   page,
 }) => {
   await tabToFirstCard(page);
-  await expect(page.locator('[data-kanban-task-id="task-1"]')).toBeFocused();
+  await expect(page.locator('[data-kanban-task-id="1"]')).toBeFocused();
 
   await page.keyboard.press("Space");
-  await expect(live(page)).toContainText("picked up in");
-  await expect(page.locator('[data-kanban-task-id="task-1"]')).toHaveClass(
+  await expect(live(page)).toContainText("picked up in To do");
+  await expect(page.locator('[data-kanban-task-id="1"]')).toHaveClass(
     /dcf-kanban-card--grabbed/
   );
 
@@ -46,83 +46,42 @@ test("Tab reaches a card; Space, arrows and Enter reorder it", async ({
   await expect(live(page)).toContainText("position 2");
 
   await page.keyboard.press("Enter");
-  await expect(lastEvent(page)).toContainText("taskReordered: task-1");
-  await expect(live(page)).toContainText("moved to");
-  await expect(page.locator('[data-kanban-task-id="task-1"]')).not.toHaveClass(
+  await expect(live(page)).toContainText("moved to To do, position 2");
+  await expect.poll(() => activeTaskId(page)).toBe("1");
+  await expect(page.locator('[data-kanban-task-id="1"]')).not.toHaveClass(
     /dcf-kanban-card--grabbed/
   );
-  await expect.poll(() => activeTaskId(page)).toBe("task-1");
 });
 
-test("Space, ArrowRight and Enter move a card across columns", async ({
+test("Space, ArrowRight into the full column is rejected with a spoken reason", async ({
   page,
 }) => {
-  await focusCard(page, "task-6");
+  await focusCard(page, "1");
   await page.keyboard.press("Space");
-  await expect(live(page)).toContainText("picked up in");
+  await expect(live(page)).toContainText("picked up in To do");
 
   await page.keyboard.press("ArrowRight");
-  await expect(live(page)).toContainText("at position 1 in Done");
+  await expect(live(page)).toContainText("has reached its limit of 2");
 
-  await page.keyboard.press("Enter");
-  await expect(lastEvent(page)).toContainText("taskMoved: task-6 -> done");
-  await expect(live(page)).toContainText("moved to Done");
-  await expect(cardIds(page, "done")).toHaveCount(2);
-  await expect(
-    page.locator('[data-column-id="done"] [data-kanban-task-id="task-6"]')
-  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(live(page)).toContainText("Move cancelled");
+  await expect(page.locator('[data-kanban-task-id="1"]')).not.toHaveClass(
+    /dcf-kanban-card--grabbed/
+  );
+  await expect(column(page, "todo").locator('[data-kanban-task-id="1"]')).toHaveCount(1);
 });
 
 test("Escape cancels a preview without moving the card", async ({ page }) => {
-  await focusCard(page, "task-1");
+  await focusCard(page, "1");
   await page.keyboard.press("Space");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Escape");
 
-  await expect(lastEvent(page)).toContainText(
-    "taskMoveRejected: task-1 cancelled"
-  );
   await expect(live(page)).toContainText("Move cancelled");
-  await expect(page.locator('[data-kanban-task-id="task-1"]')).not.toHaveClass(
+  await expect(page.locator('[data-kanban-task-id="1"]')).not.toHaveClass(
     /dcf-kanban-card--grabbed/
   );
-  await expect(lastEvent(page)).not.toContainText("taskReordered");
-});
-
-test("Enter selects and a second Enter requests edit", async ({ page }) => {
-  await focusCard(page, "task-1");
-
-  await page.keyboard.press("Enter");
-  await expect(lastEvent(page)).toContainText("taskSelected: task-1");
-  await expect(page.locator('[data-kanban-task-id="task-1"]')).toHaveAttribute(
-    "aria-current",
-    "true"
-  );
-
-  await page.keyboard.press("Enter");
-  await expect(lastEvent(page)).toContainText("taskEditRequested: task-1");
-});
-
-test("E requests edit on the focused card", async ({ page }) => {
-  await focusCard(page, "task-2");
-
-  await page.keyboard.press("e");
-
-  await expect(lastEvent(page)).toContainText("taskEditRequested: task-2");
-});
-
-test("a WIP-limited cross-column move is rejected with a spoken reason", async ({
-  page,
-}) => {
-  await focusCard(page, "task-1");
-  await page.keyboard.press("Space");
-  await page.keyboard.press("ArrowRight");
-
-  await expect(lastEvent(page)).toContainText(
-    "taskMoveRejected: task-1 wip-limit"
-  );
-  await expect(live(page)).toContainText("has reached its limit of 2");
-
-  await page.keyboard.press("Escape");
-  await expect(lastEvent(page)).toContainText("cancelled");
+  await expect(
+    column(page, "todo").locator('[data-kanban-task-id="1"]')
+  ).toHaveCount(1);
 });

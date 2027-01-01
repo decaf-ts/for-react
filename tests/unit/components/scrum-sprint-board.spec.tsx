@@ -325,6 +325,16 @@ describe("DecafScrumSprintBoard", () => {
     expect(
       container.querySelector("section")?.getAttribute("aria-label")
     ).toBe("Translated sprint region");
+    rerender({
+      label: "component.scrum.sprint_board.label",
+      emptyMessage: "component.scrum.sprint_board.empty",
+      loadingMessage: "component.scrum.sprint_board.loading",
+      errorMessage: "component.scrum.sprint_board.error",
+      retryLabel: "component.scrum.sprint_board.retry",
+    });
+    expect(
+      container.querySelector("section")?.getAttribute("aria-label")
+    ).toBe("Translated sprint region");
     rerender({ items: [] });
     expect(container.textContent).toContain("Translated sprint empty");
 

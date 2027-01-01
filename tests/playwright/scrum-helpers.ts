@@ -1,6 +1,9 @@
 /**
- * Shared helpers for the SAA-2042 `/scrum` browser verification.
- * The for-react demo has no login gate; Playwright's `webServer` serves Vite.
+ * Shared helpers for the `/scrum` browser verification.
+ * The route renders the Angular-style model page (`demo/models/ScrumPageModel.ts`): framed
+ * sections, the outline reset button, searchbar, state checkboxes, last-event badge, sprint
+ * selector, backlog and sprint board. The for-react demo has no login gate; Playwright's
+ * `webServer` serves Vite.
  */
 import { expect, type Locator, type Page } from "@playwright/test";
 
@@ -8,40 +11,49 @@ export const SCRUM_ROUTE = "/scrum";
 
 export async function openScrum(page: Page): Promise<void> {
   await page.goto(SCRUM_ROUTE);
-  await expect(page.locator('[data-testid="scrum-backlog"]')).toBeVisible({
-    timeout: 30_000,
-  });
+  await expect(backlog(page)).toBeVisible({ timeout: 30_000 });
   await expect(sprintSelector(page)).toBeVisible();
   await expect(backlogCardIds(page)).toHaveCount(4);
   await expect(boardCardIds(page)).toHaveCount(4);
 }
 
 export function lastEvent(page: Page): Locator {
-  return page.locator('[data-testid="scrum-last-event"]');
+  return page
+    .locator(
+      'section[data-testid="section"] > section > div.dcf-grid > div:last-child span.rounded-full'
+    )
+    .first();
+}
+
+export function searchbar(page: Page): Locator {
+  return page.locator(".dcf-page .dcf-searchbar-shell input");
+}
+
+export function stateCheckbox(
+  page: Page,
+  name: "Read only" | "Loading" | "Error"
+): Locator {
+  return page.getByRole("checkbox", { name });
 }
 
 export function sprintSelectorRoot(page: Page): Locator {
-  return page
-    .locator('[data-testid="scrum-sprint-selector"]')
-    .locator(".dcf-sprint-selector");
+  return page.locator(".dcf-sprint-selector");
 }
 
 export function sprintSelector(page: Page): Locator {
-  return page
-    .locator('[data-testid="scrum-sprint-selector"]')
-    .locator('[role="combobox"]');
+  return sprintSelectorRoot(page).locator('[role="combobox"]');
 }
 
 export function backlog(page: Page): Locator {
-  return page.locator('[data-testid="scrum-backlog"]');
+  return page.locator(".dcf-scrum-backlog");
 }
 
 export function sprintBoard(page: Page): Locator {
-  return page.locator('[data-testid="scrum-sprint-board"]');
+  return page.locator(".dcf-scrum-sprint-board");
 }
 
 export function sprintBoardRoot(page: Page): Locator {
-  return sprintBoard(page).locator(".dcf-scrum-sprint-board");
+  return sprintBoard(page);
 }
 
 export function backlogCardIds(page: Page): Locator {
@@ -82,8 +94,7 @@ export async function chooseOption(
 }
 
 export async function clearSprintSelector(page: Page): Promise<void> {
-  await page
-    .locator('[data-testid="scrum-sprint-selector"]')
+  await sprintSelectorRoot(page)
     .getByRole("button", { name: "Clear field" })
     .click();
 }
@@ -100,7 +111,7 @@ export function boardColumnCardIds(
 }
 
 export async function resetScrum(page: Page): Promise<void> {
-  await page.locator('[data-testid="scrum-reset"]').click();
+  await page.locator('button[aria-label="Reset"]').click();
   await expect(backlogCardIds(page)).toHaveCount(4);
   await expect(boardCardIds(page)).toHaveCount(4);
 }

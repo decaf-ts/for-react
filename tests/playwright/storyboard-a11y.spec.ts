@@ -163,7 +163,7 @@ async function recordAxe(
 }
 
 async function finishFeatureTour(page: Page): Promise<void> {
-  await startScenario(page, "feature-tour");
+  await startScenario(page);
   await expect(bubbleProgress(page)).toHaveText("1 / 4");
   for (const expected of ["2 / 4", "3 / 4", "4 / 4"]) {
     await clickBubbleNext(page);
@@ -200,7 +200,7 @@ test.describe("storyboard accessibility", () => {
       !AXE_SOURCE,
       "axe-core is not resolvable in this workspace; run with AXE_CORE_PATH=/path/to/axe.min.js"
     );
-    await startScenario(page, "feature-tour");
+    await startScenario(page);
     await expect(bubbleProgress(page)).toHaveText("1 / 4");
     await clickBubbleNext(page);
     await expect(bubbleProgress(page)).toHaveText("2 / 4");

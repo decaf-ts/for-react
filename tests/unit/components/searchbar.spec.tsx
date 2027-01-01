@@ -781,4 +781,41 @@ describe("DecafSearchbar", () => {
     expect(valueSearch).toHaveBeenCalledTimes(1);
     controlled.unmount();
   });
+  it("exposes the imperative handle on the engine node api for handler-driven hosts", () => {
+    let exposed: Record<string, (...args: never[]) => unknown> = {};
+    const dispose = jest.fn();
+    const node = {
+      emit: jest.fn(),
+      expose: jest.fn((api: Record<string, (...args: never[]) => unknown>) => {
+        exposed = api;
+        return dispose;
+      }),
+    };
+    const view = renderSearchbar({
+      node: node as never,
+      emitEventToWindow: false,
+      debounce: 1000,
+    });
+    const field = input(view.container);
+    expect(node.expose).toHaveBeenCalledTimes(1);
+    expect(Object.keys(exposed).sort()).toEqual([
+      "handleCancel",
+      "handleClear",
+      "search",
+      "setFocus",
+    ]);
+    type(field, "term");
+    expect(field.value).toBe("term");
+    act(() => {
+      exposed.handleClear();
+    });
+    expect(field.value).toBe("");
+    expect(node.emit).toHaveBeenLastCalledWith("searchEvent", undefined);
+    act(() => {
+      exposed.search();
+    });
+    expect(node.emit).toHaveBeenLastCalledWith("searchEvent", undefined);
+    view.unmount();
+    expect(dispose).toHaveBeenCalledTimes(1);
+  });
 });

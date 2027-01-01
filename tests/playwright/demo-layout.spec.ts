@@ -231,6 +231,9 @@ test.describe("demo layout parity", () => {
     await expect(page.locator("ion-backdrop")).toBeVisible();
     await saveScreenshot(page, "after-mobile-menu-open-375.png");
 
+    // Wait for the drawer open transition to settle before dismissing through the backdrop.
+    await expect(page.locator("ion-menu.dcf-imenu")).toHaveClass(/show-menu/);
+    await page.waitForTimeout(400);
     await page.locator("ion-backdrop").click({ position: { x: 350, y: 400 } });
     await expect(page.locator("ion-menu.dcf-imenu")).not.toHaveClass(/show-menu/);
   });
@@ -265,7 +268,9 @@ test.describe("demo layout parity", () => {
       await expect(page.locator("ion-content .dcf-container > .dcf-card")).toBeVisible({
         timeout: 20_000,
       });
-      await expect(page.locator(".dcf-card-title.mb-6").first()).toBeVisible();
+      await expect(
+        page.locator('.dcf-card-title.mb-6, [role="heading"][aria-level="1"], h2').first()
+      ).toBeVisible();
     }
     await page.goto("/dashboard");
     await expect(page.locator("ion-content .dcf-container > .dcf-card")).toBeVisible({
@@ -457,7 +462,9 @@ test.describe("demo layout parity", () => {
     await expect(page.locator("ion-content .dcf-container > .dcf-card")).toBeVisible({
       timeout: 20_000,
     });
-    await expect(page.locator(".dcf-card-title.mb-6").first()).toBeVisible();
+    await expect(
+      page.locator('.dcf-card-title.mb-6, [role="heading"][aria-level="1"], h2').first()
+    ).toBeVisible();
     await expect(
       page.locator('[data-testid="fieldset-form-area"]')
     ).toBeVisible();

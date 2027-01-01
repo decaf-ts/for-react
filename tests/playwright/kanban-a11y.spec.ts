@@ -1,9 +1,9 @@
 /**
- * SAA-2010 — `/kanban` accessibility semantics and real pointer drag.
+ * `/kanban` model route — accessibility semantics and real pointer drag.
  *
  * Covers the region/list/listitem contract, the keyboard-help reference, the
- * polite live region, the `:focus-visible` ring and an actual pointer drag
- * from the card handle across columns.
+ * polite live region, the `:focus-visible` ring and a pointer drag into the
+ * full WIP column.
  */
 import { expect, test } from "@playwright/test";
 import {
@@ -11,14 +11,15 @@ import {
   column,
   dragHandleTo,
   dropzone,
-  lastEvent,
+  live,
   openKanban,
   resetBoard,
+  stateOption,
   tabToFirstCard,
 } from "./kanban-helpers";
 
 const KEYBOARD_HELP =
-  "Press Space to pick up a card, use the arrow keys to move it, press Enter to select or drop, press Enter again to edit, press E to edit, and Escape to cancel or clear the selection.";
+  "Tab to a task. Enter selects; press Enter again to edit. Space starts a move; arrows move; Enter drops; Escape cancels.";
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -32,7 +33,7 @@ test.afterEach(async ({ page }) => {
 test("exposes a named board region and labelled column lists", async ({
   page,
 }) => {
-  const board = page.getByRole("region", { name: "Sprint board" });
+  const board = page.getByRole("region", { name: "Kanban board" });
   await expect(board).toBeVisible();
 
   const expected: Array<[string, string]> = [
@@ -50,9 +51,7 @@ test("exposes a named board region and labelled column lists", async ({
     const list = section.locator(".dcf-kanban-column-dropzone");
     await expect(list).toHaveAttribute("role", "list");
     await expect(list).toHaveAttribute("aria-labelledby", headingId as string);
-    await expect(
-      page.getByRole("list", { name: title })
-    ).toBeVisible();
+    await expect(page.getByRole("list", { name: title })).toBeVisible();
   }
 });
 
@@ -61,22 +60,22 @@ test("labels every card group inside a listitem with title, column and position"
 }) => {
   await expect(
     page.getByRole("group", {
-      name: "Draft Kanban API contract, To do, position 1 of 3",
+      name: "Write project brief, To do, position 1 of 2",
     })
   ).toBeVisible();
   await expect(
     page.getByRole("group", {
-      name: "Enforce WIP limits, In progress, position 2 of 2",
+      name: "Add keyboard support, In progress, position 2 of 2",
     })
   ).toBeVisible();
   await expect(
     page.getByRole("group", {
-      name: "Phase 2 bundle isolation, Done, position 1 of 1",
+      name: "Publish release, Done, position 1 of 1",
     })
   ).toBeVisible();
   await expect(
     page.locator(
-      '[data-column-id="todo"] li[role="listitem"] [data-kanban-task-id="task-1"]'
+      '[data-column-id="todo"] li[role="listitem"] [data-kanban-task-id="1"]'
     )
   ).toHaveCount(1);
 });
@@ -84,7 +83,7 @@ test("labels every card group inside a listitem with title, column and position"
 test("references the keyboard help through aria-describedby", async ({
   page,
 }) => {
-  const first = page.locator('[data-kanban-task-id="task-1"]');
+  const first = page.locator('[data-kanban-task-id="1"]');
   const describedBy = await first.getAttribute("aria-describedby");
   expect(describedBy).toBeTruthy();
 
@@ -93,10 +92,10 @@ test("references the keyboard help through aria-describedby", async ({
 });
 
 test("exposes the polite live region", async ({ page }) => {
-  const live = page.locator(".dcf-kanban__live");
-  await expect(live).toHaveAttribute("aria-live", "polite");
-  await expect(live).toHaveAttribute("aria-atomic", "true");
-  await expect(live).toHaveClass(/sr-only/);
+  const region = live(page);
+  await expect(region).toHaveAttribute("aria-live", "polite");
+  await expect(region).toHaveAttribute("aria-atomic", "true");
+  await expect(region).toHaveClass(/sr-only/);
 });
 
 test("shows a visible focus ring after keyboard navigation", async ({
@@ -121,17 +120,31 @@ test("shows a visible focus ring after keyboard navigation", async ({
   expect(styles.outlineWidth).not.toBe("0px");
 });
 
-test("pointer drag across columns emits taskMoved and moves the card", async ({
+test("pointer drag announces the committed move without mutating host items", async ({
   page,
 }) => {
-  await dragHandleTo(page, "task-1", dropzone(page, "done"), {
+  await dragHandleTo(page, "1", dropzone(page, "done"), {
     targetY: "middle",
   });
 
-  await expect(lastEvent(page)).toContainText("taskMoved: task-1 -> done");
-  await expect(
-    page.locator('[data-column-id="done"] [data-kanban-task-id="task-1"]')
-  ).toBeVisible();
-  await expect(cardIds(page, "done")).toHaveCount(2);
+  await expect(live(page)).toContainText("moved to Done");
+  // The model route does not commit moves into its items (reference behaviour).
   await expect(cardIds(page, "todo")).toHaveCount(2);
+  await expect(cardIds(page, "done")).toHaveCount(1);
+  await expect(
+    page.locator('[data-column-id="todo"] [data-kanban-task-id="1"]')
+  ).toBeVisible();
+});
+
+test("read-only hides drag handles while keeping cards focusable", async ({
+  page,
+}) => {
+  await stateOption(page, "read").click();
+
+  await expect(page.locator(".dcf-kanban-card__handle")).toHaveCount(0);
+  await expect(page.locator(".dcf-kanban-card--readonly").first()).toBeVisible();
+  await expect(page.locator('[data-kanban-task-id="1"]')).toHaveAttribute(
+    "tabindex",
+    "0"
+  );
 });

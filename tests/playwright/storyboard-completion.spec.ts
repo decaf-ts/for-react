@@ -1,16 +1,23 @@
 /**
- * SAA-2055 — `/storyboard` pluggable step completion in a real browser.
+ * `/storyboard` model route — tour completion and the host-driven demo state.
  *
- * Covers timeout auto-advance, click completion, input `minLength` completion
- * and keyboard completion, each against the demo scenario that declares it.
+ * Covers the host completion path (the bubble's End tutorial action on the
+ * final step), the name confirmation on the confirm step, keyboard activation
+ * of the host controls and the status panel updates.
  */
 import { expect, test } from "@playwright/test";
 import {
   activeStep,
+  bubblePrimary,
   bubbleProgress,
+  clickBubbleNext,
   confirmButton,
+  confirmedValue,
+  lastEvent,
   nameField,
+  nextControl,
   openStoryboard,
+  startControl,
   startScenario,
   status,
   STATUS,
@@ -21,55 +28,60 @@ test.beforeEach(async ({ page }) => {
   await openStoryboard(page);
 });
 
-test("auto-advances the timeout scenario without a user interaction", async ({
+test("completes the feature tour from the final step bubble", async ({
   page,
 }) => {
-  await startScenario(page, "timeout");
-  await expect(bubbleProgress(page)).toHaveText("1 / 2");
+  await startScenario(page);
+  await expect(bubbleProgress(page)).toHaveText("1 / 4");
 
-  await expect(bubbleProgress(page)).toHaveText("2 / 2", { timeout: 5_000 });
+  for (const expected of ["2 / 4", "3 / 4", "4 / 4"]) {
+    await clickBubbleNext(page);
+    await expect(bubbleProgress(page)).toHaveText(expected, { timeout: 5_000 });
+  }
 
-  await expect(status(page)).toHaveText(STATUS.completed, { timeout: 5_000 });
-  await expect(activeStep(page)).toHaveText("No step is active.");
+  await expect(bubblePrimary(page)).toHaveText("End tutorial");
+  await bubblePrimary(page).click();
+
+  await expect(status(page)).toHaveText(STATUS.completed);
+  await expect(activeStep(page)).toHaveCount(0);
+  await expect(lastEvent(page)).toContainText("Tutorial finished: Completed");
 });
 
-test("advances when the declared click action is performed", async ({
+test("confirms the typed name on the confirm step and keeps it after the tour", async ({
   page,
 }) => {
-  await startScenario(page, "click");
-  await expect(activeStep(page)).toHaveText("Confirm with a click");
-  await expect(bubbleProgress(page)).toHaveText("1 / 2");
+  await startScenario(page);
+  await nextControl(page).click();
+  await expect(activeStep(page)).toHaveText("Type your name");
+  const box = await nameField(page).boundingBox();
+  await page.mouse.click(box!.x + 30, box!.y + box!.height / 2);
+  await page.keyboard.type("Demo user");
+  await expect(nameField(page)).toHaveValue("Demo user");
 
+  await nextControl(page).click();
+  await expect(activeStep(page)).toHaveText("Confirm the value");
   await confirmButton(page).click();
+  await expect(confirmedValue(page)).toContainText("Demo user");
 
-  await expect(activeStep(page)).toHaveText("Done");
-  await expect(status(page)).toHaveText(STATUS.running);
+  await clickBubbleNext(page);
+  await expect(activeStep(page)).toHaveText("Tour complete");
+  await bubblePrimary(page).click();
+  await expect(status(page)).toHaveText(STATUS.completed);
+  await expect(confirmedValue(page)).toContainText("Demo user");
 });
 
-test("advances only after the input reaches the minimum length", async ({
-  page,
-}) => {
-  await startScenario(page, "input");
-  await expect(activeStep(page)).toHaveText("Type your name");
-
-  await nameField(page).fill("ab");
-  await page.waitForTimeout(400);
-  await expect(activeStep(page)).toHaveText("Type your name");
+test("host controls activate from the keyboard", async ({ page }) => {
+  const start = startControl(page);
+  await start.focus();
+  await page.keyboard.press("Enter");
   await expect(status(page)).toHaveText(STATUS.running);
+  await expect(activeStep(page)).toHaveText("Welcome to the feature page");
 
-  await nameField(page).fill("abc");
-  await expect(activeStep(page)).toHaveText("Done", { timeout: 3_000 });
-});
+  const next = nextControl(page);
+  await next.focus();
+  await page.keyboard.press("Space");
+  await expect(activeStep(page)).toHaveText("Type your name");
 
-test("advances on the configured key press", async ({ page }) => {
-  await startScenario(page, "keys");
-  await expect(activeStep(page)).toHaveText("Confirm with the keyboard");
-
-  await nameField(page).focus();
-  await nameField(page).press("a");
-  await page.waitForTimeout(200);
-  await expect(activeStep(page)).toHaveText("Confirm with the keyboard");
-
-  await nameField(page).press("Enter");
-  await expect(activeStep(page)).toHaveText("Done", { timeout: 3_000 });
+  await expect(start).toBeDisabled();
+  await expect(next).toBeEnabled();
 });
