@@ -61,6 +61,12 @@ const EXPECTED_PATHS = [
   "model/:modelName/:operation",
   "model/:modelName/:operation/:modelId",
   "demos/listOnly",
+  "demos/categories",
+  "demos/categoriesLazy",
+  "demos/overrides",
+  "demos/fieldsetCrud",
+  "demos/noOperation",
+  "demos/handlerForms",
   "builders/model",
   "dashboard-builder",
   "code-editor",
@@ -73,7 +79,22 @@ const EXPECTED_PATHS = [
   "scrum",
   "storyboard",
   "charts",
+  "features/graph",
+  "features/graph/create",
+  "features/diagrams",
+  "features/workflows",
+  "features/medication-schedule",
+  "features/user-request",
+  "features/feature-flags",
+  "features/form-elements",
   "features/ascii",
+  "layouts/grid",
+  "layouts/flex",
+  "handlers/classes",
+  "handlers/property",
+  "handlers/route",
+  "handlers/children",
+  "handlers/visibility",
   "login",
   "home",
   "**",
@@ -127,7 +148,7 @@ describe("demo shell", () => {
   });
 
   it("declares every demo route path plus the redirect and not-found route", () => {
-    expect(routes).toHaveLength(24);
+    expect(routes).toHaveLength(45);
     expect(routes.map((route) => route.path).sort()).toEqual(
       [...EXPECTED_PATHS].sort()
     );
@@ -143,30 +164,11 @@ describe("demo shell", () => {
     )) {
       const route = routeByPath(routePath);
       const modelRoute = typeof route.resolve?.["modelName"] === "function";
-      const modelPageComponent = routePath.startsWith("model/");
+      const modelPageComponent = routePath.startsWith("model/:modelName");
       expect([routePath, typeof route.loadComponent]).toEqual([
         routePath,
         modelRoute ? "undefined" : "function",
       ]);
-      if (modelRoute) {
-        expect([routePath, route.menu?.label]).toEqual([
-          routePath,
-          expect.any(String),
-        ]);
-        if (route.menu?.icon !== undefined) {
-          expect([routePath, typeof route.menu.icon]).toEqual([
-            routePath,
-            "string",
-          ]);
-        }
-        if (route.data?.title !== undefined) {
-          expect([routePath, typeof route.data.title]).toEqual([
-            routePath,
-            "string",
-          ]);
-        }
-        continue;
-      }
       if (modelPageComponent) {
         const elementType = route.element?.type as { $$typeof?: symbol };
         expect([routePath, elementType?.$$typeof]).toEqual([
@@ -176,22 +178,29 @@ describe("demo shell", () => {
         expect(route.menu).toBeUndefined();
         continue;
       }
-      const elementType = route.element?.type as { $$typeof?: symbol };
-      expect([routePath, elementType?.$$typeof]).toEqual([
+      if (modelRoute) {
+        expect([routePath, typeof route.loadComponent]).toEqual([
+          routePath,
+          "undefined",
+        ]);
+      } else {
+        const elementType = route.element?.type as { $$typeof?: symbol };
+        expect([routePath, elementType?.$$typeof]).toEqual([
+          routePath,
+          Symbol.for("react.lazy"),
+        ]);
+      }
+      expect([routePath, typeof route.menu?.label]).toEqual([
         routePath,
-        Symbol.for("react.lazy"),
+        "string",
       ]);
-      expect([routePath, route.menu?.label]).toEqual([
+      expect([routePath, typeof route.menu?.icon]).toEqual([
         routePath,
-        expect.any(String),
+        "string",
       ]);
-      expect([routePath, route.menu?.icon]).toEqual([
+      expect([routePath, typeof route.data?.title]).toEqual([
         routePath,
-        expect.any(String),
-      ]);
-      expect([routePath, route.data?.title]).toEqual([
-        routePath,
-        expect.any(String),
+        "string",
       ]);
     }
     const dashboard = routeByPath("dashboard");
@@ -221,6 +230,7 @@ describe("demo shell", () => {
     });
     expect(routeByPath("demos/listOnly").menu).toEqual({
       label: "menu.demos.listOnly",
+      icon: "ti-list",
     });
     expect(routeByPath("builders/model").menu).toEqual({
       label: "menu.model_builder",
@@ -243,7 +253,7 @@ describe("demo shell", () => {
       expect.objectContaining({ replace: true, to: "/dashboard" })
     );
     expect(routeByPath("**").data?.title).toBe("menu.not_found");
-    expect(renderReactRoutes(routes)).toHaveLength(24);
+    expect(renderReactRoutes(routes)).toHaveLength(45);
     expect(
       renderReactRoutes(routes).every((element) => element.type === Route)
     ).toBe(true);
@@ -254,15 +264,12 @@ describe("demo shell", () => {
       if (route.path === "login") {
         expect(route.data?.showMenu).toBe(false);
         expect(route.data?.showHeader).toBe(false);
+      } else if (route.path === "features/graph" || route.path === "features/graph/create") {
+        expect([route.path, route.data?.showMenu]).toEqual([route.path, false]);
+        expect([route.path, route.data?.showHeader]).toEqual([route.path, undefined]);
       } else {
-        expect([route.path, route.data?.showMenu]).toEqual([
-          route.path,
-          undefined,
-        ]);
-        expect([route.path, route.data?.showHeader]).toEqual([
-          route.path,
-          undefined,
-        ]);
+        expect([route.path, route.data?.showMenu]).toEqual([route.path, undefined]);
+        expect([route.path, route.data?.showHeader]).toEqual([route.path, undefined]);
       }
     }
   });
@@ -313,7 +320,7 @@ describe("demo shell", () => {
     const main = shell?.props.main as ReactElement;
     expect(main.type).toBe(IonRouterOutlet);
     const routeElements = Children.toArray(main.props.children) as ReactElement[];
-    expect(routeElements).toHaveLength(28);
+    expect(routeElements).toHaveLength(65);
     expect(routeElements.every((element) => element.type === Route)).toBe(true);
   });
 
@@ -713,7 +720,7 @@ describe("demo shell", () => {
     expect(routeByPath("login").data?.showMenu).toBe(false);
     expect(routeByPath("login").data?.showHeader).toBe(false);
     expect(routeByPath("**").element?.type).toBe(DecafNotFound);
-    expect(routes).toHaveLength(24);
+    expect(routes).toHaveLength(45);
   });
 
   it("builds the for-angular menu catalog with the same entries order grouping labels and icons", async () => {
@@ -816,13 +823,18 @@ describe("demo shell", () => {
     }
   });
 
-  it("keeps for-angular routes without a for-react page in the menu", async () => {
+  it("registers a route for every menu entry and drops the unregistered DemoModel", async () => {
     const items = await builMenu(buildDemoMenuRoutes(routes));
-    const featureLabels = (items[1].children ?? []).map((item) => item.label);
-    const demoLabels = (items[3].children ?? []).map((item) => item.label);
-    expect(featureLabels).toContain("menu.features.graph");
-    expect(featureLabels).toContain("menu.features.ascii");
-    expect(demoLabels).toContain("menu.demos.categories");
+    const menuEntries = [
+      ...items.filter((item) => Boolean(item.url)),
+      ...items.flatMap((item) => item.children ?? []),
+    ];
+    const routePaths = new Set(routes.map((route) => route.path));
+    for (const entry of menuEntries) {
+      expect([entry.label, typeof entry.url]).toEqual([entry.label, "string"]);
+      const pathName = String(entry.url).replace(/^\/+/, "");
+      expect([entry.label, routePaths.has(pathName)]).toEqual([entry.label, true]);
+    }
     expect(items[1].children?.find((item) => item.label === "menu.features.graph")?.url).toBe(
       "/features/graph"
     );
@@ -837,6 +849,9 @@ describe("demo shell", () => {
       "/handlers/children",
       "/handlers/visibility",
     ]);
+    expect(exists("demo/models/DemoModel.ts")).toBe(false);
+    expect(read("demo/models/index.ts")).not.toContain('"./DemoModel"');
+    expect(routePaths.has("model/DemoModel/create")).toBe(false);
   });
 
   it("renders the menu footer logout that clears the logged user and navigates to login", async () => {

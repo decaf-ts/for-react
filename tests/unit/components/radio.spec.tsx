@@ -360,6 +360,30 @@ describe("DecafRadio", () => {
     expect(control.value).toBe("a");
   });
 
+  it("re-runs the create auto-select when the bound control is replaced", () => {
+    const firstControl = new RgxFormControl(undefined);
+    const { container, rerender } = renderRadio({
+      name: "plan",
+      label: "Plan",
+      options,
+      required: true,
+      operation: "create",
+      formControl: firstControl,
+    });
+    expect(radioInputs(container)[0].checked).toBe(true);
+    const replacement = new RgxFormControl(undefined);
+    rerender({
+      name: "plan",
+      label: "Plan",
+      options,
+      required: true,
+      operation: "create",
+      formControl: replacement,
+    });
+    expect(radioInputs(container)[0].checked).toBe(true);
+    expect(replacement.value).toBe("a");
+  });
+
   it("renders the readonly branch with the matched translated option label", () => {
     const { container, rerender } = renderRadio({
       name: "plan",

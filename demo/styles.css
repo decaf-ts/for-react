@@ -84,3 +84,54 @@ ion-content.dcf-model-content {
     margin-top: 1.5rem;
   }
 }
+
+/* Feature flags demo helpers (utility strings kept out of the compiled theme stack). */
+.dcf-ff-controls > * {
+  min-width: 14rem;
+}
+.dcf-ff-badge-class,
+.dcf-ff-badge-field,
+.dcf-ff-badge-baseline,
+.dcf-ff-badge-stacked,
+.dcf-ff-badge-composition,
+.dcf-ff-badge-form-state,
+.dcf-ff-badge-form-submit,
+.dcf-ff-badge-eval {
+  width: 100%;
+  max-width: 100%;
+  word-break: break-word;
+}
+.dcf-ff-badge-class > span,
+.dcf-ff-badge-field > span,
+.dcf-ff-badge-baseline > span,
+.dcf-ff-badge-stacked > span,
+.dcf-ff-badge-composition > span,
+.dcf-ff-badge-form-state > span,
+.dcf-ff-badge-form-submit > span,
+.dcf-ff-badge-eval > span {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+/* Diagrams preview canvas and graph editor page frame. */
+.dcf-diagrams-canvas {
+  height: 560px;
+  min-height: 420px;
+}
+.dcf-graph-page {
+  height: calc(100vh - 56px);
+  min-height: 0;
+}
+
+/* React Flow needs an explicit-height flex child inside the graph renderer canvas. */
+.graph-renderer__canvas {
+  display: flex;
+}
+.graph-renderer__flow {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+}

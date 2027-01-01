@@ -208,6 +208,38 @@ function GraphCanvas({
     return { nodes: projected.nodes, edges: projected.edges };
   }, [adapter, document, version, catalogue]);
 
+  const fittedRef = useRef(false);
+
+  useEffect(() => {
+    if (!document || !projection.nodes.length || fittedRef.current) return;
+    const fit = (reactFlow as unknown as { fitView?: (options?: { padding?: number }) => Promise<boolean> | void }).fitView;
+    if (typeof fit !== 'function') return;
+    let cancelled = false;
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const attempt = (): void => {
+      if (cancelled || attempts >= 20) return;
+      attempts += 1;
+      const result = fit({ padding: 0.2 });
+      if (result && typeof (result as Promise<boolean>).then === 'function') {
+        void (result as Promise<boolean>).then((done) => {
+          if (done) {
+            fittedRef.current = true;
+            return;
+          }
+          if (!cancelled) timer = setTimeout(attempt, 100);
+        });
+      } else {
+        fittedRef.current = true;
+      }
+    };
+    timer = setTimeout(attempt, 100);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [document, projection.nodes.length, reactFlow]);
+
   const [nodes, setNodes, onNodesChange] = useNodesState<GraphFlowNode>(projection.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState<GraphFlowEdge>(projection.edges);
   const nodesRef = useRef(nodes);

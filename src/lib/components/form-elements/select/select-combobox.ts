@@ -226,7 +226,15 @@ export function useRgxCombobox(options: IRgxComboboxOptions): IRgxCombobox {
 
   const handleEscape = useCallback((): void => {
     if (isOpen) closeDropdown(true);
-    comboboxRef.current?.focus();
+    const trigger = comboboxRef.current;
+    trigger?.focus();
+    if (
+      trigger &&
+      document.activeElement !== trigger &&
+      typeof requestAnimationFrame === "function"
+    ) {
+      requestAnimationFrame(() => comboboxRef.current?.focus());
+    }
   }, [isOpen, closeDropdown]);
 
   const handleTab = useCallback((): void => {

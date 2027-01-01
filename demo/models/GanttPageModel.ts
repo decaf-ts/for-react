@@ -166,6 +166,7 @@ export class GanttPageModel extends Model {
   })
   @uion({
     render: () => GanttHandler,
+    viewTypeChange: () => GanttHandler,
     taskSelectedEvent: () => GanttHandler,
     taskDateChangedEvent: () => GanttHandler,
     taskProgressChangedEvent: () => GanttHandler,

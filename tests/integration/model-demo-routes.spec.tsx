@@ -109,6 +109,31 @@ describe("model demo routes — end to end", () => {
     expect(container.querySelectorAll(".dcf-kanban-card__handle")).toHaveLength(8);
   });
 
+  it("keeps the scrum read-only state consistent across SPA re-entry", async () => {
+    const first = render(<DecafRenderer model={new ScrumPageModel()} />);
+    await waitFor(() =>
+      expect(first.container.querySelector(".dcf-scrum-backlog")).not.toBeNull()
+    );
+    const readOnly = first.container.querySelector<HTMLInputElement>(
+      'input[type="checkbox"][name="readOnly"]'
+    ) as HTMLInputElement;
+    fireEvent.click(readOnly);
+    await waitFor(() => expect(pageBadge()).toBe("readOnly: true"));
+    expect(first.container.querySelectorAll(".dcf-kanban-card__handle")).toHaveLength(0);
+    first.unmount();
+
+    const second = render(<DecafRenderer model={new ScrumPageModel()} />);
+    await waitFor(() =>
+      expect(second.container.querySelector(".dcf-scrum-backlog")).not.toBeNull()
+    );
+    const remountedReadOnly = second.container.querySelector<HTMLInputElement>(
+      'input[type="checkbox"][name="readOnly"]'
+    ) as HTMLInputElement;
+    expect(remountedReadOnly.checked).toBe(true);
+    expect(pageBadge()).toBe("readOnly: true");
+    expect(second.container.querySelectorAll(".dcf-kanban-card__handle")).toHaveLength(0);
+  });
+
   it("renders the kanban route with the state radio, searchbar and reset control", async () => {
     const { container } = render(<DecafRenderer model={new KanbanPageModel()} />);
     await waitFor(() =>

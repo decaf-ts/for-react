@@ -123,6 +123,8 @@
     --color-dark-tint: #414651;
     --text-theme-xs: 12px;
     --text-theme-xs--line-height: 16px;
+    --text-theme-sm: 14px;
+    --text-theme-sm--line-height: 20px;
     --color-primary-100: var(--dcf-color-primary, #5b2ecc);
     @supports (color: color-mix(in lab, red, red)) {
       --color-primary-100: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 20%, white);
@@ -1559,6 +1561,11 @@
     margin-block-start: calc(calc(var(--spacing) * 8) * var(--tw-space-y-reverse));
     margin-block-end: calc(calc(var(--spacing) * 8) * calc(1 - var(--tw-space-y-reverse)));
   }
+  :where(.space-y-10 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 10) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 10) * calc(1 - var(--tw-space-y-reverse)));
+  }
   .gap-x-1 {
     column-gap: var(--spacing);
   }
@@ -1585,6 +1592,13 @@
   }
   .gap-y-8 {
     row-gap: calc(var(--spacing) * 8);
+  }
+  :where(.divide-y-0 > :not(:last-child)) {
+    --tw-divide-y-reverse: 0;
+    border-bottom-style: var(--tw-border-style);
+    border-top-style: var(--tw-border-style);
+    border-top-width: calc(0px * var(--tw-divide-y-reverse));
+    border-bottom-width: calc(0px * calc(1 - var(--tw-divide-y-reverse)));
   }
   .self-center {
     align-self: center;
@@ -1821,6 +1835,12 @@
   }
   .border-error-500 {
     border-color: var(--dcf-color-danger, #dc2626);
+  }
+  .border-error-500\/40 {
+    border-color: var(--dcf-color-danger, #dc2626);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, var(--dcf-color-danger, #dc2626) 40%, transparent);
+    }
   }
   .border-error-600 {
     border-color: var(--dcf-color-danger, #dc2626);
@@ -2753,6 +2773,10 @@
   .text-sm\! {
     font-size: var(--text-sm) !important;
     line-height: var(--tw-leading, var(--text-sm--line-height)) !important;
+  }
+  .text-theme-sm {
+    font-size: var(--text-theme-sm);
+    line-height: var(--tw-leading, var(--text-theme-sm--line-height));
   }
   .text-theme-xs {
     font-size: var(--text-theme-xs);
@@ -4611,6 +4635,12 @@
       border-color: color-mix(in oklch, var(--dcf-color-danger, #dc2626) 70%, white);
     }
   }
+  .dark\:border-error-400\/40:where(.dcf-palette-dark, .dcf-palette-dark *) {
+    border-color: var(--dcf-color-danger, #dc2626);
+    @supports (color: color-mix(in lab, red, red)) {
+      border-color: color-mix(in oklab, color-mix(in oklch, var(--dcf-color-danger, #dc2626) 70%, white) 40%, transparent);
+    }
+  }
   .dark\:border-error-500:where(.dcf-palette-dark, .dcf-palette-dark *) {
     border-color: var(--dcf-color-danger, #dc2626);
   }
@@ -5798,6 +5828,22 @@
   .\[\&\>\*\]\:min-h-0 > * {
     min-height: 0px;
   }
+  .\[\&\>\*\:nth-child\(n\+2\)\:not\(\:last-child\)\]\:pb-2 > :nth-child(n+2):not(:last-child) {
+    padding-bottom: calc(var(--spacing) * 2);
+  }
+  .\[\&\>\*\:nth-child\(n\+3\)\]\:border-t > :nth-child(n+3) {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 1px;
+  }
+  .\[\&\>\*\:nth-child\(n\+3\)\]\:border-gray-200 > :nth-child(n+3) {
+    border-color: var(--color-gray-200);
+  }
+  .\[\&\>\*\:nth-child\(n\+3\)\]\:pt-2 > :nth-child(n+3) {
+    padding-top: calc(var(--spacing) * 2);
+  }
+  .dark\:\[\&\>\*\:nth-child\(n\+3\)\]\:border-gray-700:where(.dcf-palette-dark, .dcf-palette-dark *) > :nth-child(n+3) {
+    border-color: var(--color-gray-700);
+  }
   .\[\&\>\:not\(\:only-child\)\>\[role\=heading\]\]\:mb-0\! > :not(:only-child) > [role=heading] {
     margin-bottom: 0px !important;
   }
@@ -5850,8 +5896,20 @@
   .\[\&\>section\>div\.dcf-grid\>div\]\:pl-4\! > section > div.dcf-grid > div {
     padding-left: calc(var(--spacing) * 4) !important;
   }
+  .\[\&\>span\]\:block\! > span {
+    display: block !important;
+  }
+  .\[\&\>span\]\:max-w-full > span {
+    max-width: 100%;
+  }
   .\[\&\>span\]\:min-w-0 > span {
     min-width: 0px;
+  }
+  .\[\&\>span\]\:text-left > span {
+    text-align: left;
+  }
+  .\[\&\>span\]\:\[overflow-wrap\:anywhere\] > span {
+    overflow-wrap: anywhere;
   }
   .\[\&\>span\]\:break-words > span {
     overflow-wrap: break-word;
@@ -5945,6 +6003,11 @@
   initial-value: proximity;
 }
 @property --tw-space-y-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+@property --tw-divide-y-reverse {
   syntax: "*";
   inherits: false;
   initial-value: 0;
@@ -6228,6 +6291,7 @@
       --tw-skew-y: initial;
       --tw-scroll-snap-strictness: proximity;
       --tw-space-y-reverse: 0;
+      --tw-divide-y-reverse: 0;
       --tw-border-style: solid;
       --tw-gradient-position: initial;
       --tw-gradient-from: #0000;

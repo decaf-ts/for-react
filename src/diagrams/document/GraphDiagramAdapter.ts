@@ -723,11 +723,14 @@ export function graphWorkflowDocumentCanvasModelOf(
       );
     }
     const resolved = catalogue.resolve(node);
+    const nodeSize = nodeUiSizeOf(node, resolved);
     const memberNode = {
       id: node.id,
       type: 'graph-node',
       position: positionOf(node, index),
-      size: nodeUiSizeOf(node, resolved),
+      size: nodeSize,
+      width: nodeSize.width,
+      height: nodeSize.height,
       resizable: false,
       rotatable: false,
       draggable: true,

@@ -72,7 +72,7 @@ export function WorkflowEditor() {
 Grouped inventory of the public surface (all re-exported from
 `public-api.ts`):
 
-- **Canvas components** — `GraphRenderer` plus the node, boundary, ghost and
+- **Canvas components** — `GraphRenderer` (which sizes projected nodes from the manifest layout and fits the viewport once React Flow has measured them) plus the node, boundary, ghost and
   edge templates, `GraphToolbar`, `GraphHeaderbar`, `GraphSidebarMenu`,
   `GraphHome`, `GraphChat`, node edit/switch modals, inspection panel,
   condition editor, inline editors, port field, IO viewer, run-log widget and

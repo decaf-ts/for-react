@@ -67,7 +67,7 @@ describe("gantt-mapping", () => {
     expect(result.byId.get("child")?.editable).toBe(false);
     expect(result.byId.get("child")?.data.parent).toBe("parent");
     expect(result.byId.get("child")?.data.type).toBe("task");
-    expect(result.byId.get("parent")?.data.type).toBe("project");
+    expect(result.byId.get("parent")?.data.type).toBe("task");
     expect(result.dependencies.get("child")).toEqual([{ id: "parent", type: "fs" }]);
     expect(result.links).toEqual([
       expect.objectContaining({ source: "parent", target: "child", type: "fs" }),
@@ -240,18 +240,31 @@ describe("gantt-mapping", () => {
 
   it("converts between our scales and the dhtmlx scale configuration", () => {
     const expected: Record<string, string[]> = {
-      day: ["month", "day"],
-      week: ["month", "week"],
-      month: ["year", "month"],
+      day: ["week", "day"],
+      week: ["week", "week"],
+      month: ["quarter", "month"],
       quarter: ["year", "quarter"],
       year: ["year"],
       hour: ["day", "hour"],
     };
+    const widths: Record<string, number> = {
+      day: 35,
+      week: 280,
+      month: 280,
+      quarter: 500,
+      year: 480,
+      hour: 80,
+    };
     for (const scale of GANTT_VIEW_SCALES) {
       const config = ganttScales(scale);
       expect(config.map((entry) => entry.unit)).toEqual(expected[scale]);
+      expect(config[config.length - 1].column_width).toBe(widths[scale]);
       expect(ganttScaleFromConfig(config)).toBe(scale);
     }
+    const week = ganttScales("week");
+    expect(week[0].format).toBe("%Y");
+    expect((week[1].format as (date: Date) => string)(new Date(2026, 8, 28))).toBe("40th");
+    expect((week[1].format as (date: Date) => string)(new Date(2026, 9, 5))).toBe("41st");
     expect(ganttScaleFromConfig(ganttScales("hour"))).toBe("hour");
     expect(ganttScaleFromConfig([{ unit: "minute" }])).toBeNull();
   });

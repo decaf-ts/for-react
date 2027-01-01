@@ -86,6 +86,28 @@ import type {
 } from "./gantt-task-detail.handler.js";
 
 /** Vendor timeline metrics in pixels, shared by the style options and the autoHeight math. */
+function alignGanttRange(
+  scale: GanttViewScale,
+  start: Date,
+  end: Date
+): { start: Date; end: Date } {
+  const alignedStart = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  const alignedEnd = new Date(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59, 999);
+  if (scale === 'hour' || scale === 'day' || scale === 'week') {
+    alignedStart.setDate(alignedStart.getDate() - ((alignedStart.getDay() + 6) % 7));
+    alignedEnd.setDate(alignedEnd.getDate() + (7 - ((alignedEnd.getDay() + 6) % 7)) % 7);
+    return { start: alignedStart, end: alignedEnd };
+  }
+  if (scale === 'month') {
+    alignedStart.setMonth(Math.floor(alignedStart.getMonth() / 3) * 3, 1);
+    alignedEnd.setMonth(Math.floor(alignedEnd.getMonth() / 3) * 3 + 3, 0);
+    return { start: alignedStart, end: alignedEnd };
+  }
+  alignedStart.setMonth(0, 1);
+  alignedEnd.setMonth(11, 31);
+  return { start: alignedStart, end: alignedEnd };
+}
+
 const GANTT_HEADER_HEIGHT = 36;
 const GANTT_ROW_HEIGHT = 32;
 /** Top and bottom borders of the canvas slot. */
@@ -275,13 +297,22 @@ function findDependencyViolation<T>(
   return null;
 }
 
+function toVendorTask(item: GanttDataTask, extra: Partial<VendorTask> = {}): VendorTask {
+  const { children: _children, ...rest } = item;
+  void _children;
+  if (item.end_date && item.type !== 'milestone') {
+    const end = item.end_date;
+    rest.end_date = new Date(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59, 999);
+  }
+  return { ...rest, ...extra };
+}
+
 function flattenTasks(items: readonly GanttDataTask[]): VendorTask[] {
   const flat: VendorTask[] = [];
   const walk = (list: readonly GanttDataTask[]): void => {
     for (const item of list) {
-      const { children, ...rest } = item;
-      flat.push({ ...rest });
-      if (children?.length) walk(children);
+      flat.push(toVendorTask(item));
+      if (item.children?.length) walk(item.children);
     }
   };
   walk(items);
@@ -1571,6 +1602,7 @@ export function DecafGantt<T = unknown>(
     (gantt: VendorGantt): void => {
       const current = stateRef.current;
       const configObj = gantt.config;
+      const range = alignGanttRange(current.viewType, current.timelineStart, current.timelineEnd);
       configObj.csp = true;
       configObj.wai_aria_attributes = true;
       configObj.deepcopy_on_parse = true;
@@ -1602,6 +1634,8 @@ export function DecafGantt<T = unknown>(
       configObj.details_on_dblclick = false;
       configObj.details_on_create = false;
       configObj.open_tree_initially = true;
+      configObj.initial_scroll = false;
+      configObj.smart_rendering = false;
       configObj.show_grid = true;
       configObj.show_chart = true;
       configObj.show_links = true;
@@ -1610,8 +1644,8 @@ export function DecafGantt<T = unknown>(
       configObj.bar_height = 22;
       configObj.scale_height = GANTT_HEADER_HEIGHT;
       configObj.min_column_width = 45;
-      configObj.start_date = current.timelineStart;
-      configObj.end_date = current.timelineEnd;
+      configObj.start_date = range.start;
+      configObj.end_date = range.end;
       configObj.scales = [...ganttScales(current.viewType)];
       configObj.columns = [
         {
@@ -1682,7 +1716,7 @@ export function DecafGantt<T = unknown>(
         });
         for (const task of current.mapping.tasks) {
           if (task.group_id !== group.id) continue;
-          data.push({ ...(task as unknown as VendorTask), parent: groupId });
+          data.push(toVendorTask(task, { parent: groupId }));
         }
       }
     } else {

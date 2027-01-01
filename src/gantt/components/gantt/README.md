@@ -55,8 +55,14 @@ rounds to tenths. Rejections emit only the rejection callback and never the acce
 
 `config.group(task)` switches to flat grouped rows in first-appearance order, each with a
 caret, title and task count; ungrouped tasks join the translated fallback group. With no group
-declared the parent tree is unchanged. The toolbar offers day, week, month, quarter, year and
-hour scales. `autoHeight` computes the canvas height from the 36 px header, 32 px visible rows
+declared the parent tree is unchanged. Parent rows keep their own bar dates with an inclusive
+end day (the same range the Angular timeline draws). The toolbar offers day, week, month,
+quarter, year and hour scales with Angular-aligned header rows and column widths: day 35 px
+(week period row), week 280 px (year over ordinal week), month 280 px (quarter over month),
+quarter 500 px (year over `yyyy Qn`), year 480 px and hour 80 px (day over `HH:mm`). The active
+scale aligns the timeline range to the same boundaries the Angular view uses (week for
+hour/day/week, quarter for month, year for quarter/year) and starts un-scrolled. `autoHeight`
+computes the canvas height from the 36 px header, 32 px visible rows
 (collapsed branches excluded), horizontal scrollbar and 2 px border, capped at 32rem (24rem at
 or below 640 px). `showTodayMarker` hides the today underline without hiding the tick text;
 `showTodayLine` toggles the today cell line. Below 640 px the vendor side grid is hidden.

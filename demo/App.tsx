@@ -312,6 +312,8 @@ function withPageShell(source: IRgxRouteObject[]): IRgxRouteObject[] {
       customPath === "login" ||
       customPath === "model" ||
       customPath.startsWith("model/") ||
+      customPath === "features/graph" ||
+      customPath.startsWith("features/graph/") ||
       customPath === "*" ||
       customPath === "**";
     const usesDefaultPage =
@@ -357,6 +359,12 @@ function flattenOutletRoutes(
       ? parentPath
       : [parentPath.replace(/^\/+/, ""), ownPath].filter(Boolean).join("/");
     const fullPath = joined ? `/${joined}` : "/";
+    if (route.path === "*" || route.path === "**") {
+      const { children: _children, index: _index, ...rest } = route;
+      void _children;
+      void _index;
+      return [{ ...rest, path: "*" }];
+    }
     if (route.children?.length) {
       const children = flattenOutletRoutes(route.children, fullPath);
       return route.element !== undefined

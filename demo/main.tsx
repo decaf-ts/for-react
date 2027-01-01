@@ -1,6 +1,8 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "../src/assets/theme-stack.css";
+import "@xyflow/react/dist/style.css";
+import "../src/diagrams/diagrams.css";
 import "./styles.css";
 import {
   I18nLoader,

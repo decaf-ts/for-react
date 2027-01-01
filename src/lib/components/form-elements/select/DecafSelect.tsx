@@ -9,6 +9,7 @@
  * handle {@link DecafSelectHandle}.
  */
 import React, {
+  useEffect,
   useImperativeHandle,
   useRef,
 } from "react";
@@ -172,6 +173,9 @@ export function DecafSelect(props: DecafSelectProps): React.ReactElement {
     close?: () => Promise<void>;
     value?: unknown;
   } | null>(null);
+  const selectApiRef = useRef<{
+    handleSelect: (value: unknown, event?: Event) => void;
+  }>({ handleSelect: () => undefined });
 
   const optionLabel = (text: unknown): string => {
     const raw = text == null ? "" : String(text);
@@ -285,6 +289,15 @@ export function DecafSelect(props: DecafSelectProps): React.ReactElement {
     emitListen("changeEvent", detail);
     combobox.handleEscape();
   };
+  selectApiRef.current = { handleSelect };
+
+  useEffect(() => {
+    if (!props.node?.expose) return;
+    return props.node.expose({
+      handleSelect: (value: unknown, event?: Event) =>
+        selectApiRef.current.handleSelect(value, event),
+    });
+  }, [props.node]);
 
   const handleClear = (event: React.MouseEvent<HTMLButtonElement>): void => {
     if (isDisabled) return;

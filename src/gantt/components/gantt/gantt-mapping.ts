@@ -134,6 +134,7 @@ export interface GanttScaleDefinition {
   readonly step?: number;
   readonly format?: string | ((date: Date) => string);
   readonly date?: string | ((date: Date) => string);
+  readonly column_width?: number;
 }
 
 const LINK_TYPES: Record<GanttDependencyType, string> = {
@@ -161,35 +162,58 @@ export function ganttLinkCode(type: GanttDependencyType): string {
  * @function ganttScales
  * @memberOf module:gantt/components/gantt/gantt-mapping
  */
+function ganttYearQuarterLabel(date: Date): string {
+  return `${date.getFullYear()} Q${Math.floor(date.getMonth() / 3) + 1}`;
+}
+
+function ganttWeekLabel(date: Date): string {
+  const value = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const day = value.getUTCDay() || 7;
+  value.setUTCDate(value.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(value.getUTCFullYear(), 0, 1));
+  const week = Math.ceil(((value.getTime() - yearStart.getTime()) / 86_400_000 + 1) / 7);
+  const suffix =
+    week % 100 >= 11 && week % 100 <= 13
+      ? 'th'
+      : week % 10 === 1
+        ? 'st'
+        : week % 10 === 2
+          ? 'nd'
+          : week % 10 === 3
+            ? 'rd'
+            : 'th';
+  return `${week}${suffix}`;
+}
+
 export function ganttScales(scale: GanttViewScale): readonly GanttScaleDefinition[] {
   switch (scale) {
     case 'day':
       return [
-        { unit: 'month', format: '%F %Y' },
-        { unit: 'day', step: 1, format: '%d' },
+        { unit: 'week', format: '%M %Y' },
+        { unit: 'day', step: 1, format: '%j', column_width: 35 },
       ];
     case 'week':
       return [
-        { unit: 'month', format: '%F %Y' },
-        { unit: 'week', format: '%d %M' },
+        { unit: 'week', format: '%Y' },
+        { unit: 'week', step: 1, format: ganttWeekLabel, column_width: 280 },
       ];
     case 'quarter':
       return [
         { unit: 'year', format: '%Y' },
-        { unit: 'quarter', format: (date: Date) => `Q${Math.floor(date.getMonth() / 3) + 1}` },
+        { unit: 'quarter', format: ganttYearQuarterLabel, column_width: 500 },
       ];
     case 'year':
-      return [{ unit: 'year', format: '%Y' }];
+      return [{ unit: 'year', format: '%Y', column_width: 480 }];
     case 'hour':
       return [
-        { unit: 'day', format: '%F %Y' },
-        { unit: 'hour', step: 1, format: '%H:%i' },
+        { unit: 'day', format: '%M %j' },
+        { unit: 'hour', step: 1, format: '%H:%i', column_width: 80 },
       ];
     case 'month':
     default:
       return [
-        { unit: 'year', format: '%Y' },
-        { unit: 'month', format: '%F' },
+        { unit: 'quarter', format: ganttYearQuarterLabel },
+        { unit: 'month', format: '%M', column_width: 280 },
       ];
   }
 }
@@ -392,7 +416,7 @@ export function buildGanttMapping<T>(
     const parentId = groups.length === 0 ? parentOf.get(id) ?? null : null;
     const hasChildren = (childCount.get(id) ?? 0) > 0;
     const groupId = groupOf.get(id) ?? null;
-    const type = milestone ? 'milestone' : groups.length === 0 && hasChildren ? 'project' : 'task';
+    const type = milestone ? 'milestone' : 'task';
 
     const data: GanttDataTask = {
       id,

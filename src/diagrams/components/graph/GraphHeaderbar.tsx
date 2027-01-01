@@ -68,7 +68,7 @@ export function GraphHeaderbar({
   };
 
   return (
-    <header className="dcf-header">
+    <header className="dcf-graph-headerbar">
       <div className="dcf-header-identity">
         <div className="dcf-breadcrumbs">
           <span className="dcf-project-chip">

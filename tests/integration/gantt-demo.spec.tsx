@@ -146,10 +146,19 @@ describe("Gantt demo route model — timeline rendering", () => {
     }
 
     const links = container.querySelectorAll(".gantt_task_link[data-link-id]");
-    expect(links).toHaveLength(3);
-    expect(
-      container.querySelector('[data-link-id="discovery->adapter#0"]')
-    ).not.toBeNull();
+    expect(links).toHaveLength(5);
+    for (const linkId of [
+      "discovery->adapter#0",
+      "adapter->mapping#0",
+      "adapter->theme#0",
+      "mapping->review#0",
+      "theme->review#1",
+    ]) {
+      expect([linkId, container.querySelector(`[data-link-id="${linkId}"]`) !== null]).toEqual([
+        linkId,
+        true,
+      ]);
+    }
 
     const milestone = taskLine(container, "review");
     expect(milestone?.classList.contains("dcf-gantt-bar-milestone")).toBe(

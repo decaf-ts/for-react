@@ -14,6 +14,7 @@ import type { CalendarEvent } from "../../src/calendar";
 interface IRgxNodeHandle {
   readonly name?: string;
   readonly props: Record<string, unknown>;
+  readonly api?: Record<string, unknown>;
   setInput(key: string, value: unknown): void;
 }
 
@@ -297,7 +298,11 @@ export class CalendarHandler extends RgxEventHandler {
     CalendarHandler.title = "";
     CalendarHandler.titleInput?.setInput("value", "");
     CalendarHandler.color = DEFAULT_COLOR;
-    CalendarHandler.colorSelect?.setInput("value", DEFAULT_COLOR);
+    const selectColor = CalendarHandler.colorSelect?.api?.["handleSelect"] as
+      | ((value: unknown) => void)
+      | undefined;
+    if (selectColor) selectColor.call(CalendarHandler.colorSelect, DEFAULT_COLOR);
+    else CalendarHandler.colorSelect?.setInput("value", DEFAULT_COLOR);
     CalendarHandler.nextEventId = SEED_EVENTS.length + 1;
     CalendarHandler.setDateBadge();
     CalendarHandler.syncCount();

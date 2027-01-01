@@ -66,6 +66,10 @@ export class ScrumHandler extends RgxEventHandler {
   };
   /** @description Last-event badge node captured by the render hook. */
   static badge?: IRgxNodeHandle;
+  /** @description Last event text, re-applied when the route remounts a fresh badge. */
+  static lastEventText = "No scrum event yet.";
+  /** @description Whether the seed tasks were bootstrap-loaded on first mount. */
+  static bootstrapped = false;
   /** @description Current task rows. */
   static tasks: IDemoTask[] = [];
   /** @description Pristine rows captured from the backlog when it rendered; reset copies these. */
@@ -83,6 +87,7 @@ export class ScrumHandler extends RgxEventHandler {
    * @return {void}
    */
   static report(text: string): void {
+    ScrumHandler.lastEventText = text;
     ScrumHandler.badge?.setInput("content", text);
   }
 
@@ -159,7 +164,11 @@ export class ScrumHandler extends RgxEventHandler {
         ScrumHandler.seed = Array.isArray(items)
           ? [...(items as IDemoTask[])]
           : [];
-        ScrumHandler.tasks = ScrumHandler.initialTasks();
+        if (!ScrumHandler.bootstrapped) {
+          ScrumHandler.bootstrapped = true;
+          ScrumHandler.tasks = ScrumHandler.initialTasks();
+        }
+        ScrumHandler.sync();
         break;
       }
       case "board":
@@ -168,17 +177,29 @@ export class ScrumHandler extends RgxEventHandler {
         break;
       case "selector":
         ScrumHandler.selector = node;
+        ScrumHandler.selector.setInput(
+          "selectedSprintId",
+          ScrumHandler.selectedSprintId
+        );
+        ScrumHandler.sync();
         break;
       case "search":
         ScrumHandler.searchbar = node;
         break;
       case "readOnly":
       case "loading":
-      case "error":
+      case "error": {
         ScrumHandler.checkboxes[name] = node;
+        node.setInput(
+          "value",
+          ScrumHandler.checked[name] ? "true" : "false"
+        );
+        ScrumHandler.sync();
         break;
+      }
       case "lastEvent":
         ScrumHandler.badge = node;
+        node.setInput("content", ScrumHandler.lastEventText);
         break;
       default:
         break;

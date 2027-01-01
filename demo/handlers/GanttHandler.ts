@@ -150,6 +150,19 @@ export class GanttHandler extends RgxEventHandler {
   }
 
   /**
+   * @description Handles the chart toolbar `viewTypeChange` output.
+   * @param {unknown} _component - Emitting chart node handle.
+   * @param {unknown} [scale] - Scale selected in the toolbar.
+   * @return {void}
+   */
+  viewTypeChange(_component: unknown, scale?: unknown): void {
+    void _component;
+    if (typeof scale !== "string") return;
+    GanttHandler.applyViewScale(scale as GanttViewScale);
+    GanttHandler.select?.setInput("value", scale);
+  }
+
+  /**
    * @description Handles the chart `taskSelectedEvent`.
    * @param {unknown} _component - Emitting chart node handle.
    * @param {IGanttTaskSelectionEvent} [event] - Selection payload.

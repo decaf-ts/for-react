@@ -51,7 +51,7 @@ A radio control bound to the R3 selector field hook rendering either a single ra
   `translatable` and `hasSelectedOption`), else the raw label/value or `-`.
 - `mode` changes only the drawn control: every mode keeps native `input type="radio"` elements
   with a shared `name` and single-choice behavior; unknown values fall back to `default`.
-- A required CREATE group with an empty value auto-selects the first option once.
+- A required CREATE group with an empty value auto-selects the first option once per bound form control; when the engine swaps in a new empty control the auto-select runs again so the value is never lost on the create page.
 - The single branch re-emits the current `value` on change; the required mark renders there only.
 - `radio.css` carries `.radio-dot`, the checked sibling rule and the reduced-motion block.
 

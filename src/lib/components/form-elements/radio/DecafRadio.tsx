@@ -119,10 +119,11 @@ export function DecafRadio(props: DecafRadioProps): React.ReactElement {
       : field.value;
 
   const optionList = options ?? [];
-  const autoSelectedRef = useRef(false);
+  const autoSelectedControlRef = useRef<unknown>(undefined);
   useEffect(() => {
+    const controlKey = field.control ?? "unbound-radio-control";
     if (
-      autoSelectedRef.current ||
+      autoSelectedControlRef.current === controlKey ||
       operation !== OperationKeys.CREATE ||
       !required
     ) {
@@ -132,7 +133,7 @@ export function DecafRadio(props: DecafRadioProps): React.ReactElement {
     if (currentValue !== null && currentValue !== undefined && currentValue !== "") {
       return;
     }
-    autoSelectedRef.current = true;
+    autoSelectedControlRef.current = controlKey;
     const first = optionList[0].value;
     setLocalValue(first);
     field.setValue(first);

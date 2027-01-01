@@ -258,4 +258,149 @@ Remaining differences (reasons):
 | `npx playwright test` | pass — 83 passed |
 | `node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs` | pre-existing red 306 (ticketed: `TICKET-01-01-2027-01-check-program-mjs-baseline-unowned-files.md`); not touched |
 
-STATUS: DONE ROUND2
+## Round 3 — Review round 1 fixes, every menu entry and owner DemoModel decision
+
+### Findings fixed
+
+1. **Finding 1 (HIGH) — required radio auto-select on `/model/Category/create`**: `DecafRadio`
+   now keys its one-shot CREATE auto-select to the bound `field.control` instance instead of a
+   boolean ref, so when `ModelPage`/`DecafCrudForm` replaces the control on the create branch the
+   first option is selected again (`src/lib/components/form-elements/radio/DecafRadio.tsx`).
+   Regression check: `tests/unit/components/radio.spec.tsx` "re-runs the create auto-select when
+   the bound control is replaced"; browser check: `tests/playwright/demo-parity-round3.spec.ts`
+   asserts `input[type=radio][name=sets][value=all]` is checked on `/model/Category/create`, fills
+   Name and submits Create with no `This field is required` error and returns to `/model/Category`.
+   Live verification against Angular 8110 (`/features/...` / `/model/Category/create`): both show
+   `All` selected and create succeeds.
+2. **Finding 2 (MEDIUM) — `/scrum` SPA re-entry desync**: `ScrumHandler.render` now re-applies the
+   rendered checkbox checked state, badge text and board state on remount (static state cannot
+   diverge from the fresh DOM anymore); regression check
+   `tests/integration/model-demo-routes.spec.tsx` "keeps the scrum read-only state consistent
+   across SPA re-entry" and Playwright "Scrum keeps the read-only checkbox, badge and board in
+   sync after SPA re-entry" (click Read only, menu Dashboard, menu Scrum -> checked, badge
+   `readOnly: true`, 4 cards, 0 drag handles). Verified against Angular live.
+3. **Finding 3 (LOW) — storyboard 4 px row offset**: not fixed (cheap-only scope). Re-measured at
+   1280 light: React `.dcf-storyboard-model-start` `y=164` vs Angular `y=167` (3 px), root card
+   `y=95` vs `94`; the residual comes from Angular's inline `ngx-decaf-renderer` line-box around
+   the layout column. Kept as a known difference in this round.
+4. **Finding 4 (MEDIUM) — weak route metadata test**: `tests/unit/demo-shell.spec.tsx` now
+   asserts `menu.label`, `menu.icon` and `data.title` are strings for every non-parameterized route
+   (only the three `model/:modelName*` parameterized routes are exempt). Route table expectations
+   updated to 45 top-level routes / 65 flattened outlet entries; the menu test asserts every menu
+   URL has a registered route and that `DemoModel` is gone. A conditional `menu.icon`/`data.title`
+   check can no longer pass silently.
+5. **Finding 5 — every menu entry renders Angular content; Gantt header/scale; Calendar focus**:
+   - Ported the 20 menu routes that previously 404'd in React (see table below): new model routes
+     (`demos/categories`, `demos/categoriesLazy`, `demos/overrides`, `demos/fieldsetCrud`,
+     `demos/noOperation`, `features/medication-schedule`, `layouts/grid`, `layouts/flex`,
+     `handlers/classes`, `handlers/property`, `handlers/route`, `handlers/children`,
+     `handlers/visibility`), custom pages (`demos/handlerForms`, `features/diagrams`,
+     `features/workflows`, `features/graph`, `features/graph/create`, `features/user-request`,
+     `features/feature-flags`, `features/form-elements`), models/handlers/layouts/fixtures copied
+     and adapted from `../for-angular` (`demo/models/alfred/`, `demo/graph/`, `demo/forms/`,
+     `demo/layouts/Product*`, handlers). `DemoModel` and unused `UserModel` deleted from
+     `demo/models/` and `index.ts`; `/model/DemoModel/create` renders the same `404 - Not Found`
+     as Angular (Playwright assertion).
+   - **Calendar autofocus**: `DecafSelect` exposes `handleSelect` through `node.expose`;
+     `select-combobox.handleEscape` retries focus on the next frame; `CalendarHandler` applies the
+     Event color default through the exposed `handleSelect`. Live React and Angular both focus
+     `DIV#eventColor-*` with text `Blue` on `/calendar` / `/features/calendar`.
+   - **Gantt header/scale**: `ganttScales` now matches the Angular `@worktile/gantt` view formats
+     and unit widths: day week-period row + `35 px` day columns; week `yyyy` over `40th`/`41st`
+     ordinal week at `280 px`; month `2026 Q4` over `Oct/Nov/Dec` at `280 px`; quarter `2026` over
+     `2026 Q1..Q4` at `500 px`; year `2026` at `480 px`; hour day row over `HH:mm` at `80 px`.
+     `DecafGantt` aligns the timeline range per view (week for hour/day/week, quarter for month,
+     year for quarter/year), starts un-scrolled, keeps parent rows' own bar range with inclusive
+     end day (parent task type in the dhtmlx mapping), and wires the model toolbar
+     `viewTypeChange` through `GanttHandler` so the scale buttons switch views as in Angular.
+     Regression unit checks in `tests/unit/gantt-mapping.spec.ts` and Playwright "Gantt header rows
+     and column widths match the Angular scales" for all six views; live Angular vs React
+     screenshots `workdocs/ai/specs/angular-parity/evidence/r3-final-gantt-{ang,rea}-1280.png`
+     (untracked).
+   - Graph/diagrams preview canvas: projected nodes carry `width`/`height` and `GraphRenderer`
+     retries `fitView` once React Flow has measured nodes, so `/features/graph` and
+     `/features/diagrams` render their workflow canvas; `features/feature-flags` reproduces the
+     Angular toggle/badge/form-state screen with the installed integrations version;
+     `demo/styles.css` adds only demo page helpers; theme stack regenerated after the new pages.
+   - Fixed a newly surfaced collision: `src/diagrams/diagrams.css` used `.dcf-header` globally and
+     overrode the shell header once the demo imported the diagrams stylesheet; renamed the graph
+     editor header class to `dcf-graph-headerbar` in `diagrams.css`/`GraphHeaderbar.tsx`.
+   - Handler forms delete branches now receive `operation="delete"` and field spacing matches
+     Angular (`HandlerFormsPage`).
+
+### Menu entry verification
+
+`tests/playwright/demo-parity-round3.spec.ts` visits every one of the 36 demo menu paths and
+asserts `ion-content` renders, no not-found copy appears, content is non-empty and no console /
+page errors occur. The 20 routes that were missing before this round were also compared against
+Angular 8110 with screenshots `evidence/r3-ang-<route>-1280.png` and
+`evidence/r3-rea-<route>-1280.png` (untracked):
+
+| React route | Angular route | Result |
+| --- | --- | --- |
+| `/demos/categories` | `/demos/categories` | Category list seeded, matches |
+| `/demos/categoriesLazy` | `/demos/categoriesLazy` | Category list without Create button, matches |
+| `/demos/overrides` | `/demos/overrides` | Employee table without searchbar, helper text, matches |
+| `/demos/fieldsetCrud` | `/demos/fieldsetCrud` | Category list with FieldSet CRUD view, matches |
+| `/demos/noOperation` | `/demos/noOperation` | Form-only default CREATE, matches |
+| `/demos/handlerForms` | `/demos/handlerForms` | Four handler forms, delete read-only `-` and spacing match |
+| `/features/diagrams` | `/features/diagrams` | Two-node pipeline canvas visible and fitted |
+| `/features/feature-flags` | `/features/feature-flags` | 9 flags + toggles + badges/form state formulas match |
+| `/features/form-elements` | `/features/form-elements` | Three form sections match |
+| `/features/graph` | `/features/graph` | Warning alert, breadcrumb, Save, workflow canvas match |
+| `/features/medication-schedule` | `/features/medication-schedule` | Empty schedule list matches |
+| `/features/user-request` | `/features/user-request` | Title, request button, modal flow match |
+| `/features/workflows` | `/features/workflows` | Title, Create action, backend banner, empty list match |
+| `/layouts/grid` | `/layouts/grid` | Product grid form matches |
+| `/layouts/flex` | `/layouts/flex` | AIModel list + Product CRUD layout matches |
+| `/handlers/classes` | `/handlers/classes` | Handler demo list/CRUD matches |
+| `/handlers/property` | `/handlers/property` | Render/click handler form matches |
+| `/handlers/route` | `/handlers/route` | Route submit handler form matches |
+| `/handlers/children` | `/handlers/children` | Child handler inheritance form matches |
+| `/handlers/visibility` | `/handlers/visibility` | Sibling visibility form matches |
+
+Remaining differences: `/model/DemoModel/create` was intentionally removed so React also shows
+`404 - Not Found` (owner decision, supersedes the Round 2 row); finding 3 storyboard offset is
+3-4 px as above; `/features/diagrams` renders the React Flow canvas implementation while Angular
+uses ngDiagram; `/features/feature-flags` is a demo-only state port because the installed
+`@decaf-ts/integrations` lacks the Angular 1.8.2-8 flag decorators. The reference Angular server
+was stopped and `../for-angular/src/environments/environment.ts` restored after verification.
+
+### Round-three files changed
+
+Demo: `demo/App.tsx`, `demo/AppRoutes.ts`, `demo/main.tsx`, `demo/styles.css`,
+`demo/handlers/{CalendarHandler,GanttHandler,ScrumHandler,ChildHandlersDemoHandlers,RenderProbeHandler,RouteHandlersDemoHandler,SiblingVisibilityDemoHandler,FormElementsSubmitHandler}.ts`,
+`demo/models/{index,GanttPageModel,MedicationScheduleModel,NoOperationDemoModel,HandlersDemoModel,PropertyEventsDemoModel,ChildHandlersDemoModel,SiblingVisibilityDemoModel}.ts`,
+`demo/models/alfred/**`, `demo/graph/**`, `demo/forms/FormElements*.ts`, `demo/forms/UserDataForm.ts`,
+`demo/layouts/{ProductGridLayout,ProductLayout,SideLayout}.ts`,
+`demo/pages/{DiagramsPage,FeatureFlagsPage,FormElementsPage,HandlerFormsPage,GraphPage,UserRequestPage,WorkflowsPage}.tsx`;
+deleted `demo/models/DemoModel.ts`, `demo/models/UserModel.ts`.
+
+Library: `src/lib/components/form-elements/radio/{DecafRadio.tsx,README.md}`,
+`src/lib/components/form-elements/select/{DecafSelect.tsx,select-combobox.ts}`,
+`src/gantt/components/gantt/{DecafGantt.tsx,gantt-mapping.ts,README.md}`,
+`src/diagrams/{README.md,diagrams.css}`, `src/diagrams/components/graph/{GraphRenderer.tsx,GraphHeaderbar.tsx}`,
+`src/diagrams/document/GraphDiagramAdapter.ts`, generated `src/assets/theme-stack.css` and
+`demo/theme-stack/tailwind.css`.
+
+Tests/docs: `tests/unit/components/radio.spec.tsx`, `tests/unit/gantt-mapping.spec.ts`,
+`tests/unit/demo-shell.spec.tsx`, `tests/integration/gantt-demo.spec.tsx`,
+`tests/integration/model-demo-routes.spec.tsx`, `tests/playwright/demo-parity-round3.spec.ts`,
+`workdocs/ai/specs/angular-parity/REPORT-css-scrum.md`, `workdocs/ai/specs/angular-parity/REVIEW-css-scrum.md`
+(review copied into the branch commit, not edited). Not committed per owner rule: `skills/`,
+`workdocs/ai/skills/**`, `AGENTS.md`, `.png` evidence.
+
+### Round-three gates
+
+| Command | Result |
+| --- | --- |
+| `npm run lint` | pass — 0 errors, 0 warnings |
+| `npx tsc --noEmit -p tsconfig.json` + `npm run typecheck` | pass |
+| `npm run test:all` | pass — 370 suites, 4301 passed, 26 skipped (final full run) |
+| `npm run build:prod && npm run test:lib` | pass — `test:lib OK — 19 esm, 18 cjs and 74 declared targets verified` |
+| `npm run test:circular` | pass — no circular dependency |
+| `npm run check:theme-stack` | pass — all ok |
+| `npm run playwright` | pass — 81 passed, 8 skipped in the final run (8 reference-server computed-style specs skip when Angular 8110 is stopped; the 6 dashboard/header cases passed in a targeted run while Angular was up and the 4 `/login` computed-style cases passed in the earlier full run with Angular up; all other 81 tests passed, including the 6 new round-three specs) |
+| `node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs` | pre-existing red 306 (ticketed: `TICKET-01-01-2027-01-check-program-mjs-baseline-unowned-files.md`); not touched |
+
+STATUS: DONE ROUND3
