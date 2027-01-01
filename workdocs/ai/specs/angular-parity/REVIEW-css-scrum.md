@@ -156,3 +156,62 @@ Reference: `../for-angular` demo started on 8110 for this review and stopped aft
 Findings 1 (new `/features/user-request` modal flow broken while the report claims it matches) and 2 (required checkbox auto-select parity bug on `/layouts/grid`, same class as the fixed radio issue) are functional defects on in-scope routes and block approval. Finding 3 is a medium parity gap on the newly ported graph routes and their shell config. The library changes themselves are safe for consumers apart from the two documentation gaps noted.
 
 CHANGES REQUESTED
+
+## Round 3
+
+Date: 2027-01-01
+Scope: commit `1b74ff6` and the "Round 4" section of `REPORT-css-scrum.md`; re-verification of the Round 2 findings, overlay cleanup and checkbox/crud-field library changes, gates, and the Angular `/features/user-request` `TypeError`.
+Reference: `../for-angular` demo started on 8110 for this review and stopped afterwards; `src/environments/environment.ts` restored. React demo on 8111 reused, never stopped.
+
+### Method
+
+- Read the full commit diff (18 files): modal/list-item/scanner overlay teardown, checkbox/crud-field auto-select, graph/create route metadata, handler-forms label, feature-flags i18n, READMEs, unit/Playwright specs.
+- Re-verified every Round 2 finding in the browser with Playwright against React 8111 and Angular 8110 at 1280x900 (DOM state, wiring, screenshots), including driving the React user-request wizard to submit and reproducing the Angular `TypeError`.
+- Read the overlay cleanup call sites and their tests (modal/list-item/scanner) and traced the checkbox/crud-field effect ordering for consumer regressions.
+- Re-ran every gate through `package.json` scripts with Angular 8110 up.
+
+### Gate results
+
+| Command | Result |
+| --- | --- |
+| `npm run lint` | pass |
+| `npx tsc --noEmit -p tsconfig.json` + `npm run typecheck` | pass |
+| `npm run test:all` | pass — 370 suites, 4304 passed, 26 skipped |
+| `npm run build:prod && npm run test:lib` | pass — `test:lib OK — 19 esm, 18 cjs and 74 declared targets verified` |
+| `npm run test:circular` | pass |
+| `npm run check:theme-stack` | pass |
+| `npm run playwright` | pass — 95 passed, 0 skipped (Angular 8110 up; all 6 Round 4 specs included) |
+| `node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs` | pre-existing red 306 unowned files, ticketed `TICKET-01-01-2027-01-check-program-mjs-baseline-unowned-files.md`; not touched |
+
+### Round 2 findings re-verified on screen
+
+1. **`/features/user-request` modal (Round 2 HIGH) — fixed.** Clicking `Request User Data` opens `ion-modal` (`show-modal`, panel visible). Step 1 panel text, `input[name="name"]`, and `Previous` disabled / `Next` enabled match Angular exactly (`User Request | 1 Name ... | 2 Email ... | Name | Tell us your name. | Name | * | Previous | Next`). React advances to step 2 (`Email`, `input[name="email"]`, `Previous` enabled, `Submit`), submits, closes the modal and writes the output badge; no console/page errors. The new unit StrictMode test and Playwright round-4 modal spec exist and pass.
+2. **`/layouts/grid` required checkbox groups (Round 2 HIGH) — fixed.** React and Angular now report the identical checked set on load: indices `[0, 1, 37]` of 73 inputs (Active switch, first `focus` option, first `features` option = `aimodel.features.options.text`), second options unchecked. Root fixes in `DecafCheckbox.tsx:135-152` (control-keyed latch) and `DecafCrudField.tsx:422-434` (no overwrite of an array value) align with the observed result; unit and Playwright specs pass.
+3. **`/features/graph` and `/features/graph/create` (Round 2 MEDIUM) — shell fixed; editor gap disclosed.** React `/features/graph/create` now renders inside the shell: header `Back` button visible, sidebar menu with 38 links, main content rect `x=240 y=64 w=1040` identical to Angular's. `/features/graph` still hides the menu (matching Angular). The remaining editor differences (toolbar Undo/Redo/Arrange/Expand All/Collapse All/Start, title rename, Save split menu, engine-capabilities banner, create-workflow modal, validation/run state, React Flow vs ngDiagram, light theming) are listed verbatim in the Round 4 "What remains" section and attributed to an owner exclusion; they are not minor visually but are honestly disclosed and not claimed as matching.
+4. **Feature-flags honesty (Round 2 LOW) — fixed.** `public/i18n/en.json` and `pt.json` now state demo-only local React state, simulated provider, no live provider or gate evaluation; the old live-provider phrases are absent from the React page (`Demo-only controls`, `Provider (simulated)`, `no provider setFlag call or client snapshot`, `Simulated evaluation readouts` present in both locales). Toggle/reset behavior still works; Playwright round-4 spec asserts the copy and the badge interaction. The report's corrected disclosure (installed `@decaf-ts/integrations` 1.0.0 exports `./feature-flags` decorators; engine/runtime/providers missing and for-react does not evaluate gates) is accurate.
+5. **`/demos/handlerForms` third submit label (Round 2 LOW) — fixed.** Button lists now match Angular exactly; the third form (`Submit/clear overrides`) renders `Submit` in both. Playwright spec passes.
+6. **Handler demo toasts (Round 2 LOW) — property fixed by verification, children disclosed.** `/handlers/property`: React and Angular show the same three toast messages (`Render hook fired: syncHook`, `Async hook: asyncHook`, `Async hook: undefined`), order differs nondeterministically in both. `/handlers/children`: React fires 5 toasts (grandchild twice), Angular 4; remains and is listed in "What remains".
+7. **Minor layout residuals (Round 2 LOW)** — unchanged and listed: feature-flags spacing/badge offsets, workflows card frame and user-request description wrap, diagrams card inset, gantt task-column truncation. Accepted as honest and minor.
+
+### Angular `TypeError` on `/features/user-request` — reproduces
+
+- **Yes, reproduces on the reference checkout.** On Angular 8110, open `/features/user-request`, click `Request User Data`, fill `Name` with `Ada Lovelace`, click `Next`. The modal closes and the `.dcf-ur-output` badge shows `ERROR: TypeError: Cannot read properties of undefined (reading 'toLowerCase')`.
+- **File and line:** `../for-angular/src/app/user-requests/handlers/user-data-handler.ts:54` — `email: submitted.email.toLowerCase(),` in `UserDataUserRequestHandler.handle`. The compiled stack points at `UserRequestPageModel-*.js:307:34` (same statement). Advancing from step 1 resolves the request with `submitted.email` undefined, so `.toLowerCase()` throws. Report-only; nothing edited in `../for-angular` except restoring `environment.ts`.
+- Minor observation: because the Angular flow cannot complete, end-to-end parity after step 1 cannot be compared; React submits the form values unchanged (mixed-case email preserved), while Angular's handler intends to lowercase the email at the crashing line.
+
+### Overlay cleanup and library changes — regression review
+
+- **`DecafModal.tsx:623-648`**: teardown is deferred (microtask, 50 ms, 150 ms) and guarded by `mountedRef.current`; under StrictMode's mount→cleanup→remount the live element is no longer mutated. Real unmount still sets `isOpen=false`, neutralizes `present` and removes the connected element. New StrictMode unit test passes; modal open/submit flow and existing unmount tests pass. No regression found.
+- **`DecafListItem.tsx:332-355`**: popover teardown deferred to `requestAnimationFrame` with the same `mountedRef` guard; existing StrictMode and orphan-popover teardown tests pass. Note: `actionMenuOpenRef.current` is cleared synchronously before the frame guard — harmless at the StrictMode initial-mount window (no popover open yet) and on real unmount. No regression observed.
+- **`DecafScanner.tsx:552-570`**: unmount teardown now calls `dismiss?.()` and removes the detached element after the microtask guard instead of overwriting `isOpen`/`present`; scanner StrictMode/SSR and modal specs pass. `dismiss()` is fire-and-forget (`void`), so a rejecting `dismiss` would be an unhandled rejection in theory; not observed in the suite or demo.
+- Remaining `.isOpen =`/`.present =` audit: only the guarded teardown code in `DecafModal` and `DecafListItem` mutates Ionic overlay elements; `DecafFieldset` assignments are internal state objects. Consistent with the report.
+- **`DecafCheckbox.tsx:135-152`**: control-keyed latch mirrors `DecafRadio`; re-runs only for a replacement control whose value is still empty, and the new replacement-control unit test passes. No consumer regression found.
+- **`DecafCrudField.tsx:422-434`**: early return when `control.value` or `field.value` is an array fixes the stale-overwrite bug; existing `checked: true` seeding test (control value `""`) passes. Two non-blocking observations: (a) a control pre-initialized to an empty array `[]` with options marked `checked: true` now skips seeding (old code wrote the seeded selection through `field.setValue`); no test or documented contract covers that combination; (b) `field` in the dependency list is a fresh object from `useRgxField` on every render, so the effect runs on every render for checkbox fields, but the array/`isCheckbox` guards make it a no-op after the first value write.
+- Docs: `src/lib/components/form-elements/select/README.md` matches `DecafSelect.handleSelect` behavior and the overwrite caveat; `src/diagrams/README.md` matches the actual `.dcf-graph-headerbar` / `.dcf-header-*` selectors in `diagrams.css`.
+- Disclosed remaining consumer caveats (`GraphRenderer` `fittedRef` not reset on `document` change, fit attempts cap, select exposed-handle overwrite, gantt mapping changes) are accurate against the code.
+
+### Verdict rationale
+
+All Round 2 blocking and medium demo findings are fixed and verified on screen; the library changes carry no observed regression, and the remaining items (graph editor excluded by owner decision, `/handlers/children` duplicate hook, minor layout residuals, feature-flag integration absence, `GraphRenderer` caveat, Angular reference `TypeError`) are honestly listed and mostly minor; the Angular `TypeError` reproduces at `../for-angular/src/app/user-requests/handlers/user-data-handler.ts:54`. Gates are green except the pre-existing ticketed `check-program.mjs` baseline.
+
+APPROVED
