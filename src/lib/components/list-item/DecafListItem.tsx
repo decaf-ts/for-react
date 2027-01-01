@@ -329,22 +329,29 @@ export function DecafListItem({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  useEffect(
-    () => () => {
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
       const popover = openedPopoverRef.current;
       if (!popover || !actionMenuOpenRef.current) return;
       actionMenuOpenRef.current = false;
-      popover.isOpen = false;
-      try {
-        void popover.dismiss();
-      } catch {
-        // The overlay may already be gone; teardown still runs.
-      }
-      popover.present = () => Promise.resolve();
-      requestAnimationFrame(() => popover.remove());
-    },
-    []
-  );
+      // Wait for the StrictMode remount window before mutating the Ionic
+      // element; poisoning `present` on a reused live popover blocks it.
+      requestAnimationFrame(() => {
+        if (mountedRef.current) return;
+        popover.isOpen = false;
+        try {
+          void popover.dismiss();
+        } catch {
+          // The overlay may already be gone; teardown still runs.
+        }
+        popover.present = () => Promise.resolve();
+        if (popover.isConnected) popover.remove();
+      });
+    };
+  }, []);
 
   const resolvedUid = useMemo<string | number | undefined>(() => {
     const entry = item ?? {};

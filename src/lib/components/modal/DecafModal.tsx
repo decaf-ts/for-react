@@ -626,22 +626,27 @@ export function DecafModal(props: DecafModalProps): React.ReactElement {
       mountedRef.current = false;
       const element = ionRef.current ?? lastIonRef.current;
       if (!element) return;
-      try {
-        (element as unknown as { isOpen?: boolean }).isOpen = false;
-      } catch {
-        // Ignore elements that no longer accept the Ionic property.
-      }
-      try {
-        element.present = () => Promise.resolve();
-      } catch {
-        // Ignore read-only element overrides.
-      }
-      const remove = (): void => {
+      // Defer the teardown until after the StrictMode remount window: cleanup
+      // runs immediately before the second mount and the same live element is
+      // reused, so mutating `present`/`isOpen` synchronously would poison it
+      // and the modal would never present again.
+      const teardown = (): void => {
+        if (mountedRef.current) return;
+        try {
+          (element as unknown as { isOpen?: boolean }).isOpen = false;
+        } catch {
+          // Ignore elements that no longer accept the Ionic property.
+        }
+        try {
+          element.present = () => Promise.resolve();
+        } catch {
+          // Ignore read-only element overrides.
+        }
         if (!mountedRef.current && element.isConnected) element.remove();
       };
-      void Promise.resolve().then(remove);
-      setTimeout(remove, 50);
-      setTimeout(remove, 150);
+      void Promise.resolve().then(teardown);
+      setTimeout(teardown, 50);
+      setTimeout(teardown, 150);
     };
   }, []);
 

@@ -287,11 +287,11 @@ export class AppRoutes {
   })
   graph!: IDcfUiRouteConfig;
 
-  /** @description Graph editor create route. */
+  /** @description Graph editor create route (mirrors the Angular shell: menu and back arrow). */
   @uipage({
     path: "features/graph/create",
     loadComponent: () => import("./pages/GraphPage").then((m) => m.GraphPage),
-    showMenu: false,
+    operation: "create",
     menu: { label: "menu.features.graph", icon: "ti-hierarchy-3" },
     title: "",
   })

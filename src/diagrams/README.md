@@ -135,6 +135,14 @@ values sit on `:root`, and dark values apply under both
 tokens are untouched, so no surface outside the graph editor changes
 appearance.
 
+## Graph header selector
+
+`GraphHeaderbar` renders its root as `header.dcf-graph-headerbar` (renamed from `.dcf-header`
+to stop the diagrams stylesheet from overriding the shell header `header.dcf-header`). If a
+consumer styled the graph header through `.dcf-header`, update that selector to
+`.dcf-graph-headerbar`; the nested `.dcf-header-top`, `.dcf-header-identity`,
+`.dcf-header-actions` and `.dcf-header-tabs` class names are unchanged.
+
 ## SSR and client-only rendering
 
 The renderer is only instantiated in the browser: when `window` is undefined,

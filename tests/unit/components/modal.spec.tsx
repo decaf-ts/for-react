@@ -4,7 +4,7 @@
  * panel/header/body layout, inline-content security channels, renderer hops, event routing,
  * lifecycle methods, imperative controller, theme slots and theme overrides.
  */
-import React from "react";
+import React, { StrictMode } from "react";
 import fs from "node:fs";
 import path from "node:path";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
@@ -1003,6 +1003,48 @@ describe("DecafModal", () => {
       Metadata.key(UIKeys.REFLECT, UIKeys.HANDLERS)
     ) as { handlers?: Record<string, unknown> } | undefined;
     expect(fnRegistry?.handlers?.["confirm"]).toBe(fnHandler);
+  });
+
+  it("still presents and mounts its content under StrictMode after the effect cleanup", async () => {
+    const translate = new RgxTranslateService("en", "en");
+    const handleRef = React.createRef<DecafModalHandle>();
+    render(
+      <StrictMode>
+        <RgxServicesProvider translateService={translate}>
+          <DecafModal
+            handleRef={handleRef}
+            uid="modal-strict"
+            title="Strict modal"
+            inlineContent={<div data-testid="strict-modal-content">Strict body</div>}
+          />
+        </RgxServicesProvider>
+      </StrictMode>
+    );
+    const el = document.querySelector("ion-modal") as HTMLElement & {
+      isOpen?: boolean;
+      present?: unknown;
+    };
+    expect(el).toBeTruthy();
+    // StrictMode runs the mount effect cleanup before the second mount; the
+    // cleanup must not overwrite Ionic's `present` method on the live element.
+    expect(Object.prototype.hasOwnProperty.call(el, "present")).toBe(false);
+
+    await act(async () => {
+      await handleRef.current!.present();
+    });
+    expect(handleRef.current!.getSnapshot().isOpen).toBe(true);
+    expect(el.isOpen).toBe(true);
+    await act(async () => {
+      el.dispatchEvent(new CustomEvent("ionMount"));
+    });
+    await waitFor(() =>
+      expect(document.querySelector('[data-testid="strict-modal-content"]')?.textContent).toBe(
+        "Strict body"
+      )
+    );
+    expect(document.querySelector("h3#modal-strict-title")?.textContent).toBe(
+      "Strict modal"
+    );
   });
 
   it("presents with removeFocusTrap and cancels on browser popstate once", async () => {

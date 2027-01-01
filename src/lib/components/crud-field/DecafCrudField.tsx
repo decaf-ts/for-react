@@ -422,13 +422,17 @@ export function DecafCrudField(props: DecafCrudFieldProps): React.ReactElement {
   useEffect(() => {
     if (!isCheckbox || !effectiveOptions?.length || Array.isArray(displayValue))
       return;
+    const control = field.control;
+    // The checkbox child effect runs first and may have auto-selected the
+    // required CREATE option; never overwrite that array with the stale
+    // pre-render empty selection.
+    if (Array.isArray(control?.value) || Array.isArray(field.value)) return;
     const selected = effectiveOptions
       .filter((option) => (option as unknown as IResolvedOptionRow).checked)
       .map((option) => option.value);
     field.setValue(selected);
-    const control = field.control;
     if (control && !Array.isArray(control.value)) control.setValue(selected);
-  }, [isCheckbox, effectiveOptions, displayValue]);
+  }, [isCheckbox, effectiveOptions, displayValue, field]);
 
   const applyValue = (value: unknown): void => {
     setSingleFileValue(undefined);

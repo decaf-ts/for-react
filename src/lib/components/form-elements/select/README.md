@@ -74,6 +74,16 @@ at most one option forces `popover`.
 - Required announcement uses `aria-required="true"`; the native `required` attribute is never
   emitted.
 
+## Render-node handle
+
+When the component is rendered by the engine, it calls `node.expose({ handleSelect })` on the
+render node (`selectApiRef`/`useEffect` in `DecafSelect.tsx`). `handleSelect(value, event?)`
+performs the same selection as clicking an option: it ignores disabled controls and disabled
+options, writes the value/onValueChange/bound control (marking it dirty) unless `controlled`,
+emits `changeEvent` through the field and `onListenEvent` with `{ name: "changeEvent", component:
+"DecafSelect", value, event }`, and closes the combobox panel. The effect returns the disposer
+provided by `node.expose`, so it cleans up on unmount and re-exposes when the `node` prop changes.
+
 ## Gotchas (do not regress)
 
 1. The Ionic `modal` pseudo-interface waits for R14's `DecafList`; R11 binds Ionic 9's `modal`
@@ -81,6 +91,10 @@ at most one option forces `popover`.
 2. `parseSelectLabel` (Angular shadow-DOM label rewrite) is intentionally not ported.
 3. The controlled branch emits the requested value while displaying the host value until the
    host changes it; it never writes the control.
+4. Engine-driven `node.expose({ handleSelect })` is additive, but it overwrites any
+   consumer-exposed `handleSelect` on the same render node; only one exposed `handleSelect`
+   handler exists per node. Re-exposing replaces the previous one and the disposer runs on
+   unmount or when `node` changes.
 
 ## Testing
 

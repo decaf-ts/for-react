@@ -537,6 +537,30 @@ describe("DecafCrudField", () => {
     expect(input.hasAttribute("aria-invalid")).toBe(false);
   });
 
+  it("keeps the required CREATE checkbox group auto-selection when the field effect runs", () => {
+    const control = new RgxFormControl(undefined);
+    const group = new RgxFormGroup({ features: control });
+    const requiredCheckbox = renderField({
+      name: "features",
+      type: "checkbox",
+      operation: "create",
+      required: true,
+      formGroup: group,
+      formControl: control,
+      options: [
+        { value: "a", text: "A" },
+        { value: "b", text: "B" },
+      ],
+      translatable: false,
+    });
+    const boxes = requiredCheckbox.container.querySelectorAll(
+      "input[type='checkbox']"
+    ) as NodeListOf<HTMLInputElement>;
+    expect(boxes[0].checked).toBe(true);
+    expect(boxes[1].checked).toBe(false);
+    expect(control.value).toEqual(["a"]);
+  });
+
   it("hides from resolved visibility seeds checkbox groups and overrides every theme slot", () => {
     const hidden = renderField({
       name: "secret",

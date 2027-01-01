@@ -552,16 +552,13 @@ export function DecafScanner({
       stopEngine();
       const teardown = (element: HTMLElement | null, open: boolean): void => {
         if (!element || !open) return;
+        // Never overwrite `present` or `isOpen` on the live Ionic element:
+        // StrictMode cleanup runs before the remount and the reused element
+        // would stay poisoned and refuse to present again.
         try {
-          (element as unknown as { isOpen?: boolean }).isOpen = false;
+          void (element as unknown as { dismiss?: () => Promise<boolean> }).dismiss?.();
         } catch {
-          // Ignore detached elements that no longer accept the Ionic property.
-        }
-        try {
-          (element as unknown as { present?: () => Promise<void> }).present =
-            () => Promise.resolve();
-        } catch {
-          // Ignore read-only element overrides.
+          // Ignore detached elements that no longer accept Ionic methods.
         }
         const remove = (): void => {
           if (destroyedRef.current && element.isConnected) element.remove();

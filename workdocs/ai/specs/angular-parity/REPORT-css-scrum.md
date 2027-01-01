@@ -404,3 +404,100 @@ Tests/docs: `tests/unit/components/radio.spec.tsx`, `tests/unit/gantt-mapping.sp
 | `node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs` | pre-existing red 306 (ticketed: `TICKET-01-01-2027-01-check-program-mjs-baseline-unowned-files.md`); not touched |
 
 STATUS: DONE ROUND3
+
+## Round 4
+
+Date: 2027-01-01
+Scope: Round 2 review findings 1-7 plus the library consumer documentation requests (`REVIEW-css-scrum.md` Round 2 section).
+Reference: `../for-angular` demo started with `npm start` on 8110 for this round, exercised against the React demo on 8111, then stopped and `../for-angular/src/environments/environment.ts` restored. React demo on 8111 was reused and never stopped.
+
+### Findings fixed
+
+1. **HIGH — `/features/user-request` modal never opened under StrictMode (fixed).**
+   Root cause: `DecafModal`'s unmount cleanup synchronously overwrote `isOpen = false` and `present = () => Promise.resolve()` on the live Ionic element. Under `React.StrictMode` the cleanup runs before the remount and the same element is reused, so the poisoned `present` never presented and the modal children never mounted. The cleanup in `src/lib/components/modal/DecafModal.tsx:623-647` now defers the teardown and guards it with `mountedRef`: a StrictMode remount sets `mountedRef.current` back to `true` before the microtask/timers run, so the live element is untouched; a real unmount closes and removes it as before.
+   - Regression: `tests/unit/components/modal.spec.tsx` "still presents and mounts its content under StrictMode after the effect cleanup" asserts the element has no own poisoned `present`, `present()` opens it and the inline content plus title mount.
+   - Regression: `tests/playwright/demo-parity-round4.spec.ts` opens `/features/user-request`, waits for the real `ion-modal`/`.dcf-modal-panel`, reads the title, steps `1 Name` / `2 Email`, the `Name` field and `Previous` disabled / `Next` enabled, fills `Name`, advances to `Email`, submits and asserts the closed modal plus output badge `{"name":"Ada Lovelace","email":"ada@example.com"}`.
+   - Exercised against Angular 8110: opening the modal produces the same panel text (`User Request 1 Name Tell us your name. 2 Email Tell us your email. Name Tell us your name. Name * Previous Next`), the same `input[name="name"]` and the same `Close`/`Previous`/`Next` button states in React and Angular. The React wizard completes to step 2 (`Previous`, `Submit`, `input[name="email"]`) and the JSON output badge; the Angular reference itself threw `TypeError: Cannot read properties of undefined (reading 'toLowerCase')` when advancing on this checkout, so step 2/submit are not claimed to match Angular.
+
+2. **HIGH — `/layouts/grid` required checkbox groups not auto-selected on CREATE (fixed).**
+   Root cause 1: `DecafCheckbox` used a boolean one-shot `autoSelectedRef`. It now uses the same control-keyed latch as `DecafRadio` (`autoSelectedControlRef`, keyed by `field.control ?? "unbound-checkbox-control"`), so a fresh empty CREATE control re-runs the first-option auto-select while the same control is not selected twice.
+   Root cause 2 (found while verifying in the browser): `DecafCrudField`'s checkbox options effect ran after the child effect and overwrote the auto-selected array with the stale empty selection (`field.setValue([])` / `control.setValue([])`). The effect now skips when `control.value` or `field.value` is already an array; the repository/option `checked: true` seeding still works.
+   - Regression: `tests/unit/components/checkbox.spec.tsx` "re-runs the required CREATE auto-select for a replacement form control"; `tests/unit/components/crud-field.spec.tsx` "keeps the required CREATE checkbox group auto-selection when the field effect runs".
+   - Regression: `tests/playwright/demo-parity-round4.spec.ts` asserts `/layouts/grid` checks the first `focus` and `features` option inputs, leaves the second unchecked, and has exactly 3 checked checkboxes (including the `Active` switch).
+   - Exercised against Angular 8110: both apps report the identical checked set after load — `Active`, `aimodel.features.options.text` (first option of `focus`) and `aimodel.features.options.text` (first option of `features`) — 3 checked of 73 inputs.
+   - Other control audit: `DecafRadio` already had the control-keyed latch; the checkbox switch appearance shares `DecafCheckbox`; `DecafSelect`, `DecafMultiSelect`, `DecafInputField`, `DecafTextArea`, `DecafPin`, `DecafFileInput`, `DecafFolderInput`, `DecafDatePicker` and `DecafTimePicker` have no one-shot CREATE auto-select latch. No other control needed the change.
+
+3. **MEDIUM — `/features/graph` and `/features/graph/create` parity (partial, editor excluded by owner).**
+   Owner decision: the graph editor is excluded from the React migration, so no editor features were ported. The cheap shell fix was done: `demo/AppRoutes.ts` gives `features/graph/create` `operation: "create"` and removes `showMenu: false`, so `RouteSync`/`DecafShell` render it inside the menu shell with the header back arrow (verified in both apps: sidebar menu links and header `Back` button present on `/features/graph/create`); `tests/unit/demo-shell.spec.tsx` and `tests/playwright/demo-parity-round4.spec.ts` pin the route metadata and shell.
+   Honest remaining editor gaps (not ported, not claimed as matching): Angular `/features/graph` and `/features/graph/create` render the graph editor toolbar (`Undo`/`Redo`, `Arrange`, `Expand All`, `Collapse All`, disabled `Start`), title edit pencil/breadcrumb renaming, Save split-button chevron with Save now / Auto-save menu, the `Engine capabilities are unavailable; controls use safe defaults.` banner, validation/run state and the create-workflow modal; React renders only the backend warning alert, breadcrumb, Save button, `+ Add node` / run log (React Flow) and the fixture canvas. The React canvas is React Flow (`GraphRenderer`) rather than Angular's ngDiagram, and the light-mode alert/canvas theming difference reported in Round 2 remains.
+
+4. **LOW — feature-flags copy and disclosure (fixed).**
+   `public/i18n/en.json` and `public/i18n/pt.json` no longer claim a live provider: the intro states the page is demo-only local React state with no live provider or gate evaluation, provider labels say simulated, the panel hint says toggles update local state only (no `setFlag`/client snapshot), and the evaluation hint says the readouts are simulated and the React engine does not evaluate feature-flag gates. `tests/playwright/demo-parity-round4.spec.ts` asserts the page lacks the old live-provider phrases and that toggling the first switch and `Reset defaults` still changes/restores the class badge.
+   Corrected disclosure: the installed `@decaf-ts/integrations` is **1.0.0** and does export `./feature-flags` (`featureFlag`, `featureAuth`, `blockFeatureOperations`, `renderIfFeature`, `hideOnFeature`, `FeatureFlagService`/`featureFlag` readers) — the earlier report wording that it "lacks the Angular 1.8.2-8 flag decorators" was imprecise. What is missing is the 1.8.2-8 engine/runtime/providers and options-based decorators, and `for-react`'s engine does not evaluate feature-flag gates at all; the React page remains a local-state demonstration, not a live provider integration.
+
+5. **LOW — `/demos/handlerForms` third submit label (fixed).**
+   The override form now sets `buttons.submit.label: "submit"`, so the default locale resolves `component.crud_form.submit` to `Submit` (`Submeter` in pt) instead of `Create`. Verified in React and Angular DOM: the third form's submit button reads `Submit` in both; pinned by `tests/playwright/demo-parity-round4.spec.ts`. The library `DecafCrudForm` default-label logic was left unchanged.
+
+6. **LOW — handler demo toasts (property verified same content; children remains).**
+   - `/handlers/property`: both apps show the same three toast messages — `Render hook fired: syncHook`, `Async hook: asyncHook` and `Async hook: undefined` — with nondeterministic presentation order in both apps (consecutive captures of Angular and React swapped the toast order). No content delta remains; `tests/playwright/demo-parity-round4.spec.ts` asserts the sorted message set. (An attempted change to print the value instead of the name was reverted: it duplicated `Async hook: undefined`.)
+   - `/handlers/children`: remains different. React fires five toasts (`inherited`, `declared`, `nested`, `grandchild`, `grandchild` — the grandchild render hook fires twice) in parent-after-child order; Angular fires four (`inherited`, `grandchild`, `declared`, `nested` in one observed capture, order not deterministic). This is an engine render-hook ordering/duplication difference, not fixed in this round and listed below.
+
+7. **LOW — minor layout differences (remains, listed).**
+   Not fixed this round: `/features/feature-flags` vertical spacing/badge offsets; `/features/workflows` card frame and `/features/user-request` description wrap; `/features/diagrams` card inset (`x=284` React vs `x=304` Angular); gantt task-column label truncation (`Di…` vs `Dis…`).
+
+### Overlay cleanup audit
+
+- `DecafModal.tsx`: fixed as above (deferred teardown guarded by `mountedRef`; no synchronous mutation of the live element).
+- `DecafListItem.tsx`: the popover cleanup also mutated `popover.isOpen`/`popover.present` synchronously. It now uses a `mountedRef` and defers the close/present-neutralize/remove to `requestAnimationFrame` after the StrictMode remount window.
+- `DecafScanner.tsx`: the error/manual modal teardown overwrote `isOpen` and `present`; it now calls `dismiss?.()` (when present) and removes the detached element after the guard, without overwriting the live element's methods.
+- `DecafLoading`, `DecafToast`, `DecafDialog`, `DecafContextMenu`, `offcanvas`: no `.present =`/`.isOpen =` poisoning of live Ionic elements; state-driven React controllers.
+- Regression: modal StrictMode test, list-item teardown test, scanner spec (all passing).
+
+### Library consumer documentation
+
+- `src/lib/components/form-elements/select/README.md`: documents the engine-rendered `node.expose({ handleSelect })` API (selection behavior, event payload, disposer/`node` change) and the caveat that it overwrites a consumer-exposed `handleSelect` on the same node.
+- `src/diagrams/README.md`: documents the `GraphHeaderbar` root selector rename `.dcf-header` → `.dcf-graph-headerbar` (collision fix with the shell header) and that nested `.dcf-header-*` names are unchanged. This is a breaking selector for consumers styling the graph header.
+- Remaining consumer caveats listed: `GraphRenderer.tsx:211-241` still never resets `fittedRef` when the `document` prop changes (no refit after document swap; fit attempts stop silently after 20); the select exposed-handle overwrite caveat above; gantt mapping changes from Round 3 remain documented.
+
+### Verification against Angular 8110 for Round 4 claims
+
+| Claim | React 8111 | Angular 8110 |
+| --- | --- | --- |
+| `/features/user-request` modal opens with wizard content | Opens; panel text, Name input, Close/Previous/Next state identical; wizard reaches step 2 and submits JSON payload | Opens; same panel text/inputs/buttons; advancing threw the reference app's own `TypeError` (`toLowerCase`) |
+| `/layouts/grid` required checkbox groups checked | Checked set: Active, first `focus` option, first `features` option (3 checked, second options unchecked) | Identical checked set (3 checked) |
+| `/features/graph/create` shell | Header Back button + sidebar menu visible | Header Back button + sidebar menu visible |
+| `/demos/handlerForms` third submit label | `Submit` | `Submit` |
+| `/features/feature-flags` toggle/reset | Badge toggles `allowed · fields: classField` ↔ `denied · fields: none`, reset restores | Same badge interaction in Round 2 capture; copy now intentionally honest on React |
+| `/handlers/property` toast messages | Same 3 messages | Same 3 messages (order nondeterministic) |
+| `/handlers/children` toasts | 5 toasts, grandchild duplicated | 4 toasts; remains different |
+
+### Round-four files changed
+
+Demo: `demo/AppRoutes.ts`, `demo/pages/HandlerFormsPage.tsx`, `public/i18n/en.json`, `public/i18n/pt.json`.
+Library: `src/lib/components/modal/DecafModal.tsx`, `src/lib/components/list-item/DecafListItem.tsx`, `src/scanner/components/scanner/DecafScanner.tsx`, `src/lib/components/form-elements/checkbox/DecafCheckbox.tsx`, `src/lib/components/crud-field/DecafCrudField.tsx`, `src/lib/components/form-elements/select/README.md`, `src/diagrams/README.md`.
+Tests/docs: `tests/unit/components/modal.spec.tsx`, `tests/unit/components/checkbox.spec.tsx`, `tests/unit/components/crud-field.spec.tsx`, `tests/unit/demo-shell.spec.tsx`, `tests/playwright/demo-parity-round4.spec.ts`, `workdocs/ai/specs/angular-parity/REPORT-css-scrum.md`, `workdocs/ai/specs/angular-parity/REVIEW-css-scrum.md` (copied into the commit, not edited).
+Not committed per owner rule: `skills/`, `workdocs/ai/skills/**`, `AGENTS.md`, `.png` evidence, `test-results/`.
+
+### Round-four gates
+
+| Command | Result |
+| --- | --- |
+| `npm run lint` | pass — 0 errors, 0 warnings |
+| `npx tsc --noEmit -p tsconfig.json` + `npm run typecheck` | pass |
+| `npm run test:all` | pass — 370 suites, 4304 passed, 26 skipped |
+| `npm run build:prod && npm run test:lib` | pass — `test:lib OK — 19 esm, 18 cjs and 74 declared targets verified` |
+| `npm run test:circular` | pass — no circular dependency |
+| `npm run check:theme-stack` | pass — all ok (re-run after build) |
+| `npm run playwright` | pass — 95 passed, 0 skipped (with Angular 8110 up for the 8 reference computed-style specs; 6 new Round 4 specs included) |
+| `node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs` | pre-existing red 306 (ticketed: `TICKET-01-01-2027-01-check-program-mjs-baseline-unowned-files.md`); not touched |
+
+### What remains (honest list)
+
+- `/features/graph` and `/features/graph/create` editor features excluded by owner: toolbar (Undo/Redo/Arrange/Expand/Collapse/Start), title rename, Save dropdown/auto-save menu, engine-capabilities banner, create-workflow modal, validation/run state; React Flow vs ngDiagram; light alert/canvas theming.
+- `/handlers/children`: grandchild render hook fires twice in React and hook order differs from Angular.
+- Finding 7 minor layout residuals: feature-flags spacing/badge offsets; workflows card frame and user-request description wrap; diagrams card inset; gantt task-column truncation.
+- Feature-flag engine/runtime/provider integration: not present in for-react; page intentionally demo-only and copy now says so.
+- `GraphRenderer` `fittedRef` not reset on `document` prop change; fit attempt cap 20 stops silently.
+- Angular reference advancing `/features/user-request` threw `TypeError: Cannot read properties of undefined (reading 'toLowerCase')` in this checkout; step 2/submit parity could not be compared against Angular.
+
+STATUS: DONE ROUND4

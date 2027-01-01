@@ -66,3 +66,93 @@ Owner server: React demo on 8111 reused, never stopped
 Findings 1 (functional + visual mismatch on an in-scope create route claimed OK) and 2 (interaction state desync on `/scrum` after SPA re-entry) must be fixed before approval.
 
 CHANGES REQUESTED
+
+## Round 2
+
+Date: 2027-01-01
+Scope: diff `6839291..7580063` (single commit `7580063`) and the "Round 3" section of `REPORT-css-scrum.md`.
+Reference: `../for-angular` demo started on 8110 for this review and stopped afterwards; `src/environments/environment.ts` restored. React demo on 8111 reused, never stopped.
+
+### Method
+
+- Read every file of the diff: radio/select/gantt/diagrams library changes, `demo/App.tsx`, `demo/AppRoutes.ts`, new pages, models, layouts, handlers, styles, tests, theme stack.
+- Re-verified findings 1, 2, 4 and 5 independently in the browser (Playwright, light and dark at 1280): radio on `/model/Category/create`, scrum SPA re-entry against Angular `/features/scrum`, route metadata specs, and menu-route parity.
+- Captured paired React/Angular screenshots for all 21 newly ported routes in light, plus dark pairs for representative routes (graph, graph/create, feature-flags, form-elements, diagrams, layouts/grid, handlers), and ran interaction probes against both apps (feature-flag toggles/reset, handler-forms buttons, user-request modal, scrum SPA re-entry, graph Save, layouts/grid checkbox states).
+- Re-read the library changes for consumer impact and any remaining references to the renamed diagrams class.
+- Re-ran the gates through `package.json` scripts with Angular 8110 up.
+
+### Gate results
+
+| Command | Result |
+| --- | --- |
+| `npm run lint` | pass |
+| `npx tsc --noEmit -p tsconfig.json` + `npm run typecheck` | pass |
+| `npm run test:all` | pass — 370 suites, 4301 passed, 26 skipped |
+| `npm run build:prod && npm run test:lib` | pass — `test:lib OK — 19 esm, 18 cjs and 74 declared targets verified` |
+| `npm run test:circular` | pass |
+| `npm run check:theme-stack` | pass |
+| `npm run playwright` | pass — 89 passed, 0 skipped (with Angular up the 8 reference-server specs run) |
+| `node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs` | pre-existing red 306, ticketed `TICKET-01-01-2027-01-check-program-mjs-baseline-unowned-files.md` |
+
+### Round 1 findings re-verified on screen
+
+- **Finding 1 (radio auto-select): fixed.** `/model/Category/create` now renders `All` checked with focus ring in light (matches Angular); the Playwright round-3 radio/create spec passes. Root fix in `src/lib/components/form-elements/radio/DecafRadio.tsx:122-136` is sound.
+- **Finding 2 (scrum SPA re-entry): fixed.** React `/scrum` keeps the `Read only` checkbox checked and the read-only badge after Dashboard → Scrum, matching Angular `/features/scrum`; independent checkbox mask `[false,false,true]` before and after re-entry in both apps. The integration and Playwright regression tests exist and pass.
+- **Finding 4 (route metadata test): fixed.** `tests/unit/demo-shell.spec.tsx:161-205` again asserts `typeof menu.label/icon === "string"` and `typeof data.title === "string"` for every non-parameterized route (only `""`, `home`, `**`, `model/:modelName*` exempt); the route table expectations are 45/65. Passes.
+- **Finding 5 (menu routes): partially fixed.** All 36 menu paths render without 404/console errors (round-3 Playwright sweep passes). Light pairs match for `/demos/categories`, `/demos/categoriesLazy`, `/demos/overrides`, `/demos/fieldsetCrud`, `/demos/noOperation`, `/features/form-elements`, `/features/medication-schedule`, `/features/workflows`, `/layouts/flex`, `/handlers/classes`, `/handlers/route`, `/handlers/visibility`, `/handlers/property`, `/handlers/children` (toast text deltas below), `/features/diagrams` (React Flow vs ngDiagram, disclosed). Calendar autofocus now shows the focus ring on Event color in both; gantt headers/widths now match Angular across the sampled scales (minor task-column truncation remains: `Di…` vs `Dis…`). Remaining mismatches are findings 1–3 and 5–6 below.
+
+### Findings
+
+#### HIGH
+
+**1. `/features/user-request` modal never opens in React; report claims "modal flow match"**
+- Where: `demo/pages/UserRequestPage.tsx:78-99` (`DecafModal isOpen={open} inlineContent={...}`), `demo/main.tsx:87` (`React.StrictMode`), `src/lib/components/modal/DecafModal.tsx:630-641`.
+- Failure (reproduced): clicking `Request User Data` leaves an `<ion-modal class="... overlay-hidden hydrated" is-open>` with `innerHTML.length === 0`; no backdrop/panel appears (screenshot `r2-modal-react.png`). Angular `/features/user-request` opens the wizard modal (`User Request`, step 1/2 `Name`/`Email`, `Name` field, `Previous`/`Next`; screenshot `r2-modal-angular.png`). The trigger stays disabled (`pending=true`) and the flow cannot be completed or cancelled.
+- Root cause: before any click, the modal element already has an own `present` property `() => Promise.resolve()` (`ownPresent === true`). `DecafModal`'s unmount cleanup overrides `element.isOpen = false` and `element.present = () => Promise.resolve()`; under StrictMode's mount→cleanup→mount cycle the element is reused and `present` stays poisoned, so Ionic's inline overlay never presents, never emits `willPresent`, and its children are never mounted. Calling `modal.present()` manually also resolves as a no-op.
+- Report impact: the Round 3 table (`REPORT-css-scrum.md:352`) asserts "Title, request button, modal flow match"; the Playwright round-3 spec only checks the route renders and never opens the modal.
+- Fix direction: do not mutate the live overlay element's methods on cleanup (or restore them on re-mount / skip cleanup for a still-connected element), and add a regression test that opens the modal and asserts its content. `DecafModal.tsx` is unchanged in this diff, but the new port is unusable as shipped.
+
+**2. `/layouts/grid` required checkbox group is not auto-selected on CREATE (same bug class as Round 1 finding 1, fixed only in radio)**
+- Where: `src/lib/components/form-elements/checkbox/DecafCheckbox.tsx:135-161` (boolean `autoSelectedRef`), rendered for `AIModel.features` (`demo/models/alfred/AIModel.ts:120-134`).
+- Failure (reproduced, light and dark): Angular `/layouts/grid` checks the first `Features` option (`aimodel.features.options.text`); React renders all 36 option inputs unchecked (checkbox mask differs: Angular `[true,true,...]` vs React `[true,false,...]`; DOM `Features` group states all `false` in React, first `true` in Angular).
+- Cause: identical control-replacement pattern that broke `DecafRadio`; `DecafCheckbox` still latches with a one-shot boolean ref, so when the create form swaps in a fresh empty control the auto-select does not run again.
+- Report impact: `REPORT-css-scrum.md:354` marks `/layouts/grid` as "matches".
+- Fix direction: apply the same control-keyed latch used in `DecafRadio` and add the matching unit/browser assertion.
+
+#### MEDIUM
+
+**3. `/features/graph` and `/features/graph/create` do not match Angular; the create route also loses the shell/back arrow**
+- Where: `demo/pages/GraphPage.tsx:60-117` (static alert + breadcrumb + Save + `GraphRenderer` only), `demo/AppRoutes.ts:282-297` (`features/graph/create` with `showMenu: false`), `demo/App.tsx:315-316` (excludes `features/graph/` from the page shell). Angular: `../for-angular/src/app/AppRoutes.ts:153-167` (`graph/create` is a child with no `showMenu: false`, inherits menu shell and renders the back arrow; `data: { operation: CREATE }`).
+- Failure (light and dark): Angular `/features/graph` shows the toolbar (`Undo`/`Redo`, `Arrange`, `Expand All`, `Collapse All`, disabled `Start`), title edit pencil, Save dropdown chevron and the `Engine capabilities are unavailable; controls use safe defaults.` banner; React shows only alert/breadcrumb/Save/+Add node/Run log, a light-themed alert with dark React Flow nodes in light mode, and no engine-capability banner. Angular `/features/graph/create` renders inside the shell with sidebar, back arrow and inset content; React renders the identical fullscreen bare canvas (no sidebar, no back arrow), ignoring the create operation.
+- Report impact: the Round 3 table (`REPORT-css-scrum.md:350`) marks `/features/graph` as "Warning alert, breadcrumb, Save, workflow canvas match", and the remaining-differences paragraph only discloses the React Flow engine for `/features/diagrams`, not for graph. The missing page controls and the create-route shell are not just an engine swap.
+
+#### LOW
+
+**4. Feature-flags "demo-only state port" is true in substance, but the report reason is imprecise and the page copy misrepresents it as live**
+- Where: `demo/pages/FeatureFlagsPage.tsx:106` (local `useState`), `:126-205` (derived badges), `:195` (hardcoded `unknown=true/FLAG_NOT_FOUND · notReady=false/PROVIDER_NOT_READY`), `:47-70` toggles; no import from `@decaf-ts/integrations`; page copy from i18n claims "Toggle the builtin in-memory provider", "Every change calls the provider setFlag and re-warms the client snapshot", "Live getBooleanDetails readouts".
+- Honesty check: the installed `@decaf-ts/integrations` is **1.0.0** and does export `./feature-flags` with `featureFlag`, `featureAuth`, `blockFeatureOperations`, `renderIfFeature`, `hideOnFeature`, `FeatureFlag.service` and readers — contrary to the report wording "lacks the Angular 1.8.2-8 flag decorators". What is missing is the 1.8.2-8 engine/runtime/providers and the options-based decorators, and `for-react`'s engine does not evaluate feature-flag gates at all. Interaction parity is real: clicking the first switch and `Reset Defaults` produces the same badge texts in React and Angular; total text content matches apart from shell offset. Layout is tighter than Angular (`allowed · fields: classField` badge at y=754 vs y=842; provider rows and `Reset Defaults` spacing differ). Disclosure should state the real gap (no engine/runtime/provider in for-react and no gate evaluation) and the page should not claim live provider readouts it does not perform.
+
+**5. `/demos/handlerForms` third form submit label differs: "Create" vs Angular "Submit"**
+- Where: `demo/pages/HandlerFormsPage.tsx:207-216` (override form, no `operation`), `src/lib/components/crud-form/DecafCrudForm.tsx:372-389` (default submit label resolves to `create` and translates to "Create").
+- Failure: DOM button lists are identical except the third form's submit button reads `Create` in React and `Submit` in Angular. This is a pre-existing `DecafCrudForm` default-label difference exposed by the new port; the other three forms (secondary action, delete defaults, delete overrides) match.
+
+**6. Handler demo toast text deltas on new routes**
+- `/handlers/property`: bottom toast shows `Async hook: asyncHook` in React vs `Async hook: undefined` in Angular (React reads the event name; Angular reads an undefined payload). `/handlers/children`: toast shows `Child render [grandchild]` in React vs `Child render [nested]` in Angular (hook firing order differs). Layouts match.
+
+**7. Minor layout differences on new routes**
+- `/features/feature-flags` vertical spacing/badge offsets (above); `/features/workflows` card frame and `/features/user-request` description wrap slightly narrower than Angular; `/features/diagrams` card inset differs (React x=284 vs Angular x=304) beyond the disclosed engine swap; gantt task-column labels truncate one character earlier (`Di…` vs `Dis…`).
+
+### Library changes — consumer impact
+
+- `DecafRadio` (`src/lib/components/form-elements/radio/DecafRadio.tsx:122-136`): control-keyed one-shot latch; safe for consumers (only re-runs auto-select while the value is empty and only when the control instance changes), README updated, unit test added. The same fix is missing in `DecafCheckbox` (finding 2).
+- `DecafSelect` (`src/lib/components/form-elements/select/DecafSelect.tsx:172-300`): exposes `handleSelect` on the render node with a disposer (`render-tree.ts:347-360`); additive, cleanup runs on node change/unmount. Caveat: it overwrites any consumer-exposed `handleSelect` on the same node, and the new exposed method is not documented in the select docs/skills. `select-combobox.ts:226-241` only adds a next-frame focus retry; no regression found.
+- Gantt (`src/gantt/components/gantt/gantt-mapping.ts`, `DecafGantt.tsx`): `ganttScales` formats/widths/structure changed, parent task `type` changed `'project' → 'task'`, non-milestone `end_date` is now inclusive end-of-day, timeline range is aligned per scale, `initial_scroll=false`, `smart_rendering=false`. Unit tests updated and component README documents the new header widths/range/parent rules. Anyone depending on the old mapping values/type sees different output; no root-entry public API break.
+- Diagrams CSS rename (`src/diagrams/diagrams.css:740,1152`, `GraphHeaderbar.tsx:71`): `.dcf-header` → `.dcf-graph-headerbar` fixes the collision with the shell `header.dcf-header`; no stale references remain in source/tests/demo/skills outside shell code. It is a breaking selector for consumers styling the graph header through `.dcf-header`, and `src/diagrams/README.md` only mentions the GraphRenderer change, not this rename.
+- `GraphRenderer.tsx:211-241`: fit retry is safe and fixes the demo canvas, but `fittedRef` never resets when the `document` prop changes, so consumers swapping documents get no refit; attempts stop silently after 20.
+- `GraphDiagramAdapter.ts:723-736`: adding `width`/`height` to member nodes is additive (keeps `size`); no consumer break found.
+
+### Verdict rationale
+
+Findings 1 (new `/features/user-request` modal flow broken while the report claims it matches) and 2 (required checkbox auto-select parity bug on `/layouts/grid`, same class as the fixed radio issue) are functional defects on in-scope routes and block approval. Finding 3 is a medium parity gap on the newly ported graph routes and their shell config. The library changes themselves are safe for consumers apart from the two documentation gaps noted.
+
+CHANGES REQUESTED

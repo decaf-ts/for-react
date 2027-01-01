@@ -207,7 +207,7 @@ export function HandlerFormsPage(): React.ReactElement {
           <DecafCrudForm
             formGroup={overridesBundle.group}
             buttons={{
-              submit: { color: "warning", fill: "outline" },
+              submit: { label: "submit", color: "warning", fill: "outline" },
               clear: { fill: "light" },
             }}
             onSubmit={handleSubmitEvent}

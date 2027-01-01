@@ -132,10 +132,11 @@ export function DecafCheckbox(props: DecafCheckboxProps): React.ReactElement {
   }, [indeterminate]);
 
   const optionList = options ?? [];
-  const autoSelectedRef = useRef(false);
+  const autoSelectedControlRef = useRef<unknown>(undefined);
   useEffect(() => {
+    const controlKey = field.control ?? "unbound-checkbox-control";
     if (
-      autoSelectedRef.current ||
+      autoSelectedControlRef.current === controlKey ||
       operation !== OperationKeys.CREATE ||
       !required
     ) {
@@ -146,7 +147,7 @@ export function DecafCheckbox(props: DecafCheckboxProps): React.ReactElement {
     if (val !== null && val !== undefined) {
       if (!Array.isArray(val) || val.length) return;
     }
-    autoSelectedRef.current = true;
+    autoSelectedControlRef.current = controlKey;
     const first = [optionList[0].value];
     setLocalValue(first);
     field.setValue(first);

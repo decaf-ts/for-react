@@ -2350,15 +2350,15 @@
   },
   "featureFlags": {
     "title": "Feature Flags",
-    "intro": "Toggle the builtin in-memory provider and watch each gate react live. Feature-flag gates remove the gated definition before materialization, while boolean props.hidden gates (@hideFor/@hideOn) also skip component creation, form control registration, validation, and submit payload unless includeHidden is enabled (which creates the element visually hidden with dcf-hidden and includes it in the form).",
-    "provider_active": "Active provider",
-    "provider_default": "Default provider",
-    "loading": "Configuring the builtin feature-flag provider…",
+    "intro": "Demo-only controls: this page mirrors the for-angular feature-flag demo with local React state. No live feature-flag provider or gate evaluation runs in the React engine; the badges below are derived from the simulated switches, and the gate descriptions remain as for-angular reference.",
+    "provider_active": "Provider (simulated)",
+    "provider_default": "Default provider (simulated)",
+    "loading": "The builtin feature-flag provider is not attached in this React demo.",
     "on": "on",
     "off": "off",
     "panel": {
       "title": "Flag controls",
-      "hint": "Every change calls the provider setFlag and re-warms the client snapshot; the gated UI updates without a reload.",
+      "hint": "Every toggle updates the local demo state only; no provider setFlag call or client snapshot runs in this React port.",
       "reset": "Reset defaults"
     },
     "flags": {
@@ -2409,7 +2409,7 @@
       },
       "evaluation": {
         "title": "Evaluation details",
-        "hint": "Live getBooleanDetails readouts (value, reason, errorCode), the default for an unknown flag, and the PROVIDER_NOT_READY path of an uninitialised engine."
+        "hint": "Simulated evaluation readouts (value, reason, errorCode): unknown=true/FLAG_NOT_FOUND and notReady=false/PROVIDER_NOT_READY. The React engine does not evaluate feature-flag gates."
       },
       "backend": {
         "title": "Service boot and route gates",

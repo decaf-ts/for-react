@@ -401,6 +401,41 @@ describe("DecafCheckbox", () => {
     expect(control.value).toEqual(["a"]);
   });
 
+  it("re-runs the required CREATE auto-select for a replacement form control", () => {
+    const firstControl = new RgxFormControl(undefined);
+    const options = [
+      { value: "a", text: "Option A" },
+      { value: "b", text: "Option B" },
+    ];
+    const { container, rerender } = renderCheckbox({
+      name: "channels",
+      options,
+      required: true,
+      operation: "create",
+      formControl: firstControl,
+    });
+    const inputs = () =>
+      Array.from(
+        container.querySelectorAll("input[type='checkbox']")
+      ) as HTMLInputElement[];
+    expect(inputs()[0].checked).toBe(true);
+    expect(firstControl.value).toEqual(["a"]);
+
+    // The CREATE form swaps in a fresh empty control; the previous control
+    // must not latch the auto-selection off for the new one.
+    const replacement = new RgxFormControl(undefined);
+    rerender({
+      name: "channels",
+      options,
+      required: true,
+      operation: "create",
+      formControl: replacement,
+    });
+    expect(inputs()[0].checked).toBe(true);
+    expect(inputs()[1].checked).toBe(false);
+    expect(replacement.value).toEqual(["a"]);
+  });
+
   it("derives checked from a non-null value and leaves it untouched when the value is null", () => {
     const { container, rerender } = renderCheckbox({
       name: "agree",

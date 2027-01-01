@@ -264,9 +264,13 @@ describe("demo shell", () => {
       if (route.path === "login") {
         expect(route.data?.showMenu).toBe(false);
         expect(route.data?.showHeader).toBe(false);
-      } else if (route.path === "features/graph" || route.path === "features/graph/create") {
+      } else if (route.path === "features/graph") {
         expect([route.path, route.data?.showMenu]).toEqual([route.path, false]);
         expect([route.path, route.data?.showHeader]).toEqual([route.path, undefined]);
+      } else if (route.path === "features/graph/create") {
+        expect([route.path, route.data?.showMenu]).toEqual([route.path, undefined]);
+        expect([route.path, route.data?.showHeader]).toEqual([route.path, undefined]);
+        expect([route.path, route.data?.operation]).toEqual([route.path, "create"]);
       } else {
         expect([route.path, route.data?.showMenu]).toEqual([route.path, undefined]);
         expect([route.path, route.data?.showHeader]).toEqual([route.path, undefined]);
