@@ -25,7 +25,10 @@ import { OperationKeys, type CrudOperations } from "@decaf-ts/db-decorators";
 import type { Model } from "@decaf-ts/decorator-validation";
 import type { IDecafModal, UIFunctionLike } from "@decaf-ts/ui-decorators";
 import type { GridStack, GridStackNode, GridStackOptions } from "gridstack";
-import { ActionRoles, ComponentEventNames } from "../../lib/engine/constants.js";
+import {
+  ActionRoles,
+  ComponentEventNames,
+} from "../../lib/engine/constants.js";
 import type { IRgxNode } from "../../lib/engine/interfaces.js";
 import { useRgxBase } from "../../lib/hooks/useRgxBase.js";
 import { presentModalConfirm } from "../../lib/components/modal/modal.helpers.js";
@@ -48,7 +51,10 @@ import type {
   DashPaletteEntry,
   DashPlacement,
 } from "./builder-dashboard.types.js";
-import { dashboardCatalog, type DashboardCatalog } from "./dashboard-catalog.js";
+import {
+  dashboardCatalog,
+  type DashboardCatalog,
+} from "./dashboard-catalog.js";
 import type {
   BuilderDashboardEditButtonPosition,
   BuilderDashboardMode,
@@ -221,7 +227,13 @@ const LAYOUT_OPTIONS = [
 ];
 
 type GridItemElement = HTMLElement & {
-  gridstackNode?: { id?: unknown; x?: number; y?: number; w?: number; h?: number };
+  gridstackNode?: {
+    id?: unknown;
+    x?: number;
+    y?: number;
+    w?: number;
+    h?: number;
+  };
 };
 
 type GridStackApi = typeof import("gridstack").GridStack;
@@ -241,7 +253,8 @@ function loadGridStack(): Promise<GridStackApi> {
         GridStack?: GridStackApi;
         default?: { GridStack?: GridStackApi };
       };
-      return (candidate.GridStack ?? candidate.default?.GridStack) as GridStackApi;
+      return (candidate.GridStack ??
+        candidate.default?.GridStack) as GridStackApi;
     });
   }
   return gridStackPromise;
@@ -381,12 +394,12 @@ export function DecafBuilderDashboard({
   const [showGridState, setShowGridState] = useSyncedProp<boolean>(showGrid);
   const [allowDuplicatesState, setAllowDuplicatesState] =
     useSyncedProp<boolean>(allowDuplicates);
-  const [documentState] = useSyncedProp<DashDocument | undefined>(
-    documentProp
-  );
+  const [documentState] = useSyncedProp<DashDocument | undefined>(documentProp);
 
   const [panel, setPanel] = useState<"components" | "settings">("components");
-  const [palette, setPalette] = useState<DashPaletteEntry[]>(() => catalog.palette());
+  const [palette, setPalette] = useState<DashPaletteEntry[]>(() =>
+    catalog.palette()
+  );
   const [placements, setPlacements] = useState<DashPlacement[]>([]);
   // Incremented whenever the lazily loaded GridStack engine finishes initializing, so effects
   // that need a live engine (restore, duplicate pruning) rerun after the async load resolves.
@@ -428,7 +441,9 @@ export function DecafBuilderDashboard({
   const restoredForRef = useRef<DashDocument | null>(null);
 
   const updatePlacements = useCallback(
-    (next: DashPlacement[] | ((current: DashPlacement[]) => DashPlacement[])): void => {
+    (
+      next: DashPlacement[] | ((current: DashPlacement[]) => DashPlacement[])
+    ): void => {
       const value =
         typeof next === "function" ? next(placementsRef.current) : next;
       placementsRef.current = value;
@@ -502,10 +517,7 @@ export function DecafBuilderDashboard({
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "dcf-builder-dashboard-resize-icon");
     svg.setAttribute("aria-hidden", "true");
-    const use = document.createElementNS(
-      "http://www.w3.org/2000/svg",
-      "use"
-    );
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
     use.setAttribute("href", "assets/icons-sprites.svg#tabler-resize");
     svg.appendChild(use);
     handle.appendChild(svg);
@@ -536,8 +548,7 @@ export function DecafBuilderDashboard({
       const element = grid
         .getGridItems()
         .find(
-          (item) =>
-            (item as GridItemElement).gridstackNode?.id === placementId
+          (item) => (item as GridItemElement).gridstackNode?.id === placementId
         );
       if (element) grid.removeWidget(element);
       syncPlacements();
@@ -579,7 +590,10 @@ export function DecafBuilderDashboard({
         "http://www.w3.org/2000/svg",
         "use"
       );
-      iconUse.setAttribute("href", "assets/icons-sprites.svg#tabler-layout-grid");
+      iconUse.setAttribute(
+        "href",
+        "assets/icons-sprites.svg#tabler-layout-grid"
+      );
       icon.appendChild(iconUse);
       iconWrap.appendChild(icon);
 
@@ -606,7 +620,9 @@ export function DecafBuilderDashboard({
       removeUse.setAttribute("href", "assets/icons-sprites.svg#tabler-x");
       removeIcon.appendChild(removeUse);
       remove.appendChild(removeIcon);
-      remove.addEventListener("pointerdown", (event) => event.stopPropagation());
+      remove.addEventListener("pointerdown", (event) =>
+        event.stopPropagation()
+      );
       remove.addEventListener("click", (event) => {
         event.stopPropagation();
         handleRequestDelete(placement.id);
@@ -692,9 +708,12 @@ export function DecafBuilderDashboard({
 
   const showDuplicateToast = useCallback((entry: DashPaletteEntry): void => {
     const name = translateRef.current(entry.label || entry.name);
-    const message = translateRef.current("component.dashboard.duplicate_error", {
-      name,
-    });
+    const message = translateRef.current(
+      "component.dashboard.duplicate_error",
+      {
+        name,
+      }
+    );
     void Promise.resolve(getRgxToast().error(message)).catch(() => undefined);
   }, []);
 
@@ -788,7 +807,9 @@ export function DecafBuilderDashboard({
       const grid = GridStackApi.init(buildGridOptions(), element);
       if (!grid) return;
       gridRef.current = grid;
-      grid.on("change added removed dragstop resizestop", () => syncPlacements());
+      grid.on("change added removed dragstop resizestop", () =>
+        syncPlacements()
+      );
       grid.on(
         "dropped",
         (
@@ -888,7 +909,13 @@ export function DecafBuilderDashboard({
     // The save round-trip produces a fresh reference; skip restoring an identical composition.
     if (matchesCurrentComposition(saved)) return;
     restoreDocument(saved);
-  }, [documentState, gridEpoch, isEditing, matchesCurrentComposition, restoreDocument]);
+  }, [
+    documentState,
+    gridEpoch,
+    isEditing,
+    matchesCurrentComposition,
+    restoreDocument,
+  ]);
 
   // Static mode and grid guides follow the display mode and the setting.
   useEffect(() => {
@@ -915,8 +942,7 @@ export function DecafBuilderDashboard({
       const element = grid
         .getGridItems()
         .find(
-          (item) =>
-            (item as GridItemElement).gridstackNode?.id === placement.id
+          (item) => (item as GridItemElement).gridstackNode?.id === placement.id
         );
       if (element) grid.removeWidget(element);
     }
@@ -933,7 +959,9 @@ export function DecafBuilderDashboard({
   }, [onModeChange, setModeState]);
 
   const togglePanel = useCallback((): void => {
-    setPanel((current) => (current === "components" ? "settings" : "components"));
+    setPanel((current) =>
+      current === "components" ? "settings" : "components"
+    );
   }, []);
 
   const handleAddFromPalette = useCallback(
@@ -1043,7 +1071,10 @@ export function DecafBuilderDashboard({
   const emitSubmit = useCallback(
     (data: unknown, role: CrudOperations): void => {
       const eventName = ComponentEventNames.SUBMIT;
-      const resolvedHandlers = (handlers ?? {}) as Record<string, UIFunctionLike>;
+      const resolvedHandlers = (handlers ?? {}) as Record<
+        string,
+        UIFunctionLike
+      >;
       let handler: UIFunctionLike | undefined;
       try {
         handler = node?.handlers?.get(eventName);
@@ -1202,10 +1233,20 @@ export function DecafBuilderDashboard({
         valueKey: allowDuplicatesState ? "common.yes" : "common.no",
       },
     ],
-    [allowDuplicatesState, densityState, gapState, gridCols, layoutState, showGridState]
+    [
+      allowDuplicatesState,
+      densityState,
+      gapState,
+      gridCols,
+      layoutState,
+      showGridState,
+    ]
   );
 
-  const rootClass = [resolvedTheme.root, className].filter(Boolean).join(" ").trim();
+  const rootClass = [resolvedTheme.root, className]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
 
   const settingsHelp = (helpKey: string): React.ReactElement => (
     <span className={resolvedTheme.settingsHelp} tabIndex={0}>
@@ -1239,11 +1280,7 @@ export function DecafBuilderDashboard({
               {translate("component.dashboard.deleteConfirm")}
             </p>
             <div className={resolvedTheme.confirmActions}>
-              <DecafButton
-                fill="clear"
-                color="default"
-                onClick={handleReset}
-              >
+              <DecafButton fill="clear" color="default" onClick={handleReset}>
                 {translate("component.dashboard.cancel")}
               </DecafButton>
               <DecafButton color="danger" onClick={handleDelete}>
@@ -1267,23 +1304,27 @@ export function DecafBuilderDashboard({
                   ? "component.dashboard.settings"
                   : "component.dashboard.palette"
               )}
-              <DecafButton
-                fill="clear"
-                color="default"
-                size="small"
-                className={resolvedTheme.paletteToggle}
-                ariaLabel={translate(
-                  panel === "settings"
-                    ? "component.dashboard.palette"
-                    : "component.dashboard.settings"
-                )}
-                onClick={togglePanel}
-              >
-                <DecafIcon
-                  name={panel === "settings" ? "ti-layout-grid" : "ti-settings"}
-                  size={16}
-                />
-              </DecafButton>
+              <span className="inline-flex">
+                <DecafButton
+                  fill="clear"
+                  color="default"
+                  size="small"
+                  className={resolvedTheme.paletteToggle}
+                  ariaLabel={translate(
+                    panel === "settings"
+                      ? "component.dashboard.palette"
+                      : "component.dashboard.settings"
+                  )}
+                  onClick={togglePanel}
+                >
+                  <DecafIcon
+                    name={
+                      panel === "settings" ? "ti-layout-grid" : "ti-settings"
+                    }
+                    size={16}
+                  />
+                </DecafButton>
+              </span>
             </h2>
 
             {panel === "settings" ? (
@@ -1355,7 +1396,7 @@ export function DecafBuilderDashboard({
                 {paletteView.map((entry) => (
                   <div
                     key={entry.tag}
-                    className={resolvedTheme.paletteDrag}
+                    className={`${resolvedTheme.paletteDrag} w-fit`}
                     data-tag={entry.tag}
                     {...({
                       "gs-w": 1,
@@ -1387,7 +1428,10 @@ export function DecafBuilderDashboard({
           <div className={resolvedTheme.workspace}>
             <div className={resolvedTheme.configSummary}>
               {settingsSummary.map((item) => (
-                <span key={item.labelKey} className={resolvedTheme.configSummaryItem}>
+                <span
+                  key={item.labelKey}
+                  className={resolvedTheme.configSummaryItem}
+                >
                   <DecafIcon name={item.icon} size={14} />
                   {translate(item.labelKey)}: {translate(item.valueKey)}
                 </span>

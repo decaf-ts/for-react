@@ -26,7 +26,9 @@ async function openCharts(page: Page): Promise<void> {
     "data-chart-family",
     "line"
   );
-  await expect(page.locator('[role="figure"][aria-label="Bar chart"]')).toBeVisible();
+  await expect(
+    page.locator('[role="figure"][aria-label="Bar chart"]')
+  ).toBeVisible();
 }
 
 test.describe("charts demo", () => {
@@ -34,7 +36,9 @@ test.describe("charts demo", () => {
     await page.setViewportSize({ width: 1280, height: 1200 });
   });
 
-  test("switches the rendered chart family and option switches", async ({ page }) => {
+  test("switches the rendered chart family and option switches", async ({
+    page,
+  }) => {
     const errors = trackErrors(page);
     await openCharts(page);
 
@@ -45,7 +49,9 @@ test.describe("charts demo", () => {
     await page.getByRole("combobox", { name: "Chart family" }).click();
     await page.getByRole("option", { name: "Bar", exact: true }).click();
     await expect(chart).toHaveAttribute("data-chart-family", "bar");
-    await expect(chart.locator('[role="img"][aria-label="bar chart"]')).toBeVisible();
+    await expect(
+      chart.locator('[role="img"][aria-label="Bar chart"]')
+    ).toBeVisible();
     await expect(chart.locator("canvas")).toBeVisible();
     await expect(controls).toContainText("Stack series");
     await expect(controls).not.toContainText("Smooth line");
@@ -59,7 +65,7 @@ test.describe("charts demo", () => {
       await page.getByRole("option", { name: label, exact: true }).click();
       await expect(chart).toHaveAttribute("data-chart-family", family);
       await expect(
-        chart.locator(`[role="img"][aria-label="${family} chart"]`)
+        chart.locator(`[role="img"][aria-label="${label} chart"]`)
       ).toBeVisible();
       await expect(chart.locator("canvas")).toBeVisible();
     }
@@ -85,7 +91,9 @@ test.describe("charts demo", () => {
     await expect(
       page.locator('[data-testid="charts-chart"] .dcf-chart__canvas canvas')
     ).toBeVisible();
-    await expect(page.locator('[role="figure"][aria-label="Bar chart"]')).toBeVisible();
+    await expect(
+      page.locator('[role="figure"][aria-label="Bar chart"]')
+    ).toBeVisible();
 
     await page.getByRole("button", { name: /add row/i }).click();
     await expect(rows).toHaveCount(6);

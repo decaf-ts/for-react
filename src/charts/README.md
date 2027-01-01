@@ -23,16 +23,18 @@ control points; the editor still renders points when the formula is empty.
 
 ### Compatibility
 
-| Package | Tested range |
-| --- | --- |
-| `react` / `react-dom` | `>= 18` |
-| `echarts` | `^6.1.0` (optional peer) |
-| `apexcharts` | `^8.9.1` (optional peer) |
+| Package                     | Tested range               |
+| --------------------------- | -------------------------- |
+| `react` / `react-dom`       | `>= 18`                    |
+| `echarts`                   | `^6.1.0` (optional peer)   |
+| `apexcharts`                | `^8.9.1` (optional peer)   |
 | `@cortex-js/compute-engine` | `^0.147.0` (optional peer) |
 
-ECharts is Apache-2.0 and the compute engine is MIT. ApexCharts ships under its
-own license (see its `LICENSE.md`). All three are external peers and are not
-vendored; their notices remain with their own packages.
+ECharts is Apache-2.0 and the compute engine is MIT; both are external peers and
+are not vendored. `apexcharts` is also an external peer and is **not** offered
+under an OSI-approved open-source license: its `LICENSE.md` describes a
+dual-license model with terms you must review before installing or distributing
+it (summarized under [License](#license)).
 
 ## Styles
 
@@ -48,11 +50,11 @@ Four CRD wrappers render a chart from a query-backed dataset and, in
 `CREATE`/`UPDATE` operation, render their decorated configuration model through
 the standard React rendering engine:
 
-| Component | React registry key | Family | Configuration model |
-| --- | --- | --- | --- |
-| `LineChart` | `ngx-decaf-line-chart` | line | `LineChartConfigModel` |
-| `BarChart` | `ngx-decaf-bar-chart` | bar | `BarChartConfigModel` |
-| `PieChart` | `ngx-decaf-pie-chart` | pie | `PieChartConfigModel` |
+| Component      | React registry key        | Family  | Configuration model       |
+| -------------- | ------------------------- | ------- | ------------------------- |
+| `LineChart`    | `ngx-decaf-line-chart`    | line    | `LineChartConfigModel`    |
+| `BarChart`     | `ngx-decaf-bar-chart`     | bar     | `BarChartConfigModel`     |
+| `PieChart`     | `ngx-decaf-pie-chart`     | pie     | `PieChartConfigModel`     |
 | `ScatterChart` | `ngx-decaf-scatter-chart` | scatter | `ScatterChartConfigModel` |
 
 `BaseChart` (aliases `ChartComponent`/`RgxChart`) is registered as
@@ -70,20 +72,43 @@ standard React rendering engine, so hosts that use the config form must also
 call `registerDefaultComponents()` from the root `@decaf-ts/for-react` entry
 point (the demo app does); importing `./charts` never registers those.
 
-| Prop | Type | Default | Purpose |
-| --- | --- | --- | --- |
-| `operation` | `CrudOperations` | `READ` | `READ` renders the chart; `CREATE`/`UPDATE` also render the configuration form. |
-| `config` | `ChartConfig \| Model` | family defaults | Plain configuration or a decorated configuration model instance. |
-| `dataset` | `ChartDatasetBinding` | – | Query source to sub-query or an already narrowed view. |
-| `datasetQuery` | `VirtualDatasetQuery` | `{}` | Sub-query applied to a `VirtualDataset` source. |
-| `data` | `readonly unknown[]` | – | Direct rows; takes precedence over `dataset`. |
-| `height` | `number \| string` | `320` | Canvas height; numbers are pixels. |
-| `ariaLabel` | `string` | title or `"<type> chart"` | Accessible label. |
-| `className` | `string` | – | Extra class names applied to the wrapper div. |
-| `onConfigChanged` | `(config) => void` | – | Effective configuration after a submitted form. |
-| `onChartError` | `(error) => void` | – | Dataset loading or rendering failures. |
-| `onSubmitEvent` | `(config, componentName) => void` | – | Mirrors the Angular `submitEvent` emitter. |
-| `onListenEvent` | `(event) => void` | – | Mirrors the Angular `listenEvent` emitter. |
+| Prop                  | Type                              | Default                              | Purpose                                                                                          |
+| --------------------- | --------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `operation`           | `CrudOperations`                  | `READ`                               | `READ` renders the chart; `CREATE`/`UPDATE` also render the configuration form.                  |
+| `config`              | `ChartConfig \| Model`            | family defaults                      | Plain configuration or a decorated configuration model instance.                                 |
+| `dataset`             | `ChartDatasetBinding`             | –                                    | Query source to sub-query or an already narrowed view.                                           |
+| `datasetQuery`        | `VirtualDatasetQuery`             | `{}`                                 | Sub-query applied to a `VirtualDataset` source.                                                  |
+| `data`                | `readonly unknown[]`              | –                                    | Direct rows; takes precedence over `dataset`.                                                    |
+| `height`              | `number \| string`                | `320`                                | Canvas height; numbers are pixels.                                                               |
+| `ariaLabel`           | `string`                          | title or translated `"<type> chart"` | Accessible label; default is translated through the library i18n catalog.                        |
+| `className`           | `string`                          | –                                    | Extra class names applied to the wrapper div.                                                    |
+| `locale`              | `string`                          | –                                    | Locale forwarded to `useRgxBase` and the translation helpers.                                    |
+| `uid`                 | `string`                          | generated                            | Stable id prefix for the accessible table and `aria-details` link.                               |
+| `enableDarkMode`      | `boolean`                         | `true`                               | Gates the dark palette series and palette-class detection; `false` always uses the light series. |
+| `theme`               | `ThemeOverride<IChartTheme>`      | –                                    | Override merged one level over `chartTheme`.                                                     |
+| `refreshing`          | `boolean`                         | –                                    | Marks the root busy (`aria-busy`) while the host reloads rows.                                   |
+| `node`                | `IRgxNode`                        | –                                    | Engine node handle; enables `chartErrorEvent`/`configChangedEvent` emission.                     |
+| `handlers` / `events` | `Record<string, UIFunctionLike>`  | –                                    | Accepted for rendering-engine parity.                                                            |
+| `onConfigChanged`     | `(config) => void`                | –                                    | Effective configuration after a submitted form.                                                  |
+| `onChartError`        | `(error) => void`                 | –                                    | Dataset loading or rendering failures.                                                           |
+| `onSubmitEvent`       | `(config, componentName) => void` | –                                    | Mirrors the Angular `submitEvent` emitter.                                                       |
+| `onListenEvent`       | `(event) => void`                 | –                                    | Mirrors the Angular `listenEvent` emitter.                                                       |
+
+Palette and accessibility contracts mirror the for-angular chart base:
+colours resolve from `--dcf-*` token chains through `resolveEChartColorToken`
+(`CHART_TEXT_TOKEN_CHAIN`, `CHART_BACKGROUND_TOKEN_CHAIN`,
+`CHART_GRID_TOKEN_CHAIN` and the light/dark series token tables): axis labels,
+axis lines, split lines, background, title, legend and text colours follow the
+active palette; dark mode lifts series colours to at least 3:1 against the
+background and gives each series a distinct dash, symbol and decal;
+`forced-colors: active` swaps to the system keywords (`CanvasText`, `Canvas`,
+`GrayText`) with decals enabled; `prefers-reduced-motion: reduce` disables
+animation. The canvas carries `role="img"`, the resolved `aria-label` and
+`aria-details` pointing to a visually hidden table (all fields, captioned with
+the label, capped at `CHART_TABLE_ROW_LIMIT` = 200 rows with a translated
+truncation note in the caption), a polite `role="status"` live region
+announces loading/load-error/empty, and `DecafEmptyState` renders the empty or
+failed state.
 
 ```tsx
 <LineChart
@@ -154,12 +179,12 @@ for hosts that render ECharts directly:
 
 ```ts
 const { hostRef, chartRef, resize } = useECharts({
-  option,      // EChartsOption | null — applied (fully replaced) on every change
+  option, // EChartsOption | null — applied (fully replaced) on every change
   initOptions, // optional EChartsInitOpts (renderer, locale, ...)
-  onInit,      // optional (chart) => void, called once the instance exists
-  onError,     // optional (error) => void when init fails (e.g. without a canvas)
-  enabled,     // defaults to true; false skips instance creation
-  chartRef,    // optional shared ref the instance is written into
+  onInit, // optional (chart) => void, called once the instance exists
+  onError, // optional (error) => void when init fails (e.g. without a canvas)
+  enabled, // defaults to true; false skips instance creation
+  chartRef, // optional shared ref the instance is written into
 });
 ```
 
@@ -180,18 +205,18 @@ the chart configuration models, query-backed datasets, accessible data table
 rows, live status region, `DecafEmptyState` on empty/failed loads) and CRUD form
 behavior described above; ApexCharts is imported when the chart first renders.
 
-| Prop | Type | Default | Contract |
-| --- | --- | --- | --- |
-| `operation` | `CrudOperations` | `READ` | `READ` renders the chart; `CREATE`/`UPDATE` add the config form. |
-| `config` | `ApexChartConfigInput` | Family defaults | Plain config or decorated model; submitted form values are written back and emit `configChangedEvent`. |
-| `dataset` | `ChartDatasetBinding` | – | Query source to sub-query or an already narrowed view. |
-| `datasetQuery` | `VirtualDatasetQuery` | `{}` | Query applied to a source only. |
-| `data` | `readonly unknown[]` | – | Direct rows; takes precedence over `dataset`; writable by model-route handlers. |
-| `colors` | `readonly string[]` | – | Series colors (any CSS color or `var(--token)`); unset uses design tokens. |
-| `height` | `number \| string` | `320` | Root height; numbers use CSS pixels. |
-| `ariaLabel` | `string` | `"<Family> chart"` | Accessible figure label override. |
-| `onConfigChanged` | `(config: ChartConfig) => void` | – | Effective config after a create/update submission. |
-| `onChartError` | `(error: unknown) => void` | – | Dataset-loading or chart-rendering failures. |
+| Prop              | Type                            | Default            | Contract                                                                                               |
+| ----------------- | ------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------ |
+| `operation`       | `CrudOperations`                | `READ`             | `READ` renders the chart; `CREATE`/`UPDATE` add the config form.                                       |
+| `config`          | `ApexChartConfigInput`          | Family defaults    | Plain config or decorated model; submitted form values are written back and emit `configChangedEvent`. |
+| `dataset`         | `ChartDatasetBinding`           | –                  | Query source to sub-query or an already narrowed view.                                                 |
+| `datasetQuery`    | `VirtualDatasetQuery`           | `{}`               | Query applied to a source only.                                                                        |
+| `data`            | `readonly unknown[]`            | –                  | Direct rows; takes precedence over `dataset`; writable by model-route handlers.                        |
+| `colors`          | `readonly string[]`             | –                  | Series colors (any CSS color or `var(--token)`); unset uses design tokens.                             |
+| `height`          | `number \| string`              | `320`              | Root height; numbers use CSS pixels.                                                                   |
+| `ariaLabel`       | `string`                        | `"<Family> chart"` | Accessible figure label override.                                                                      |
+| `onConfigChanged` | `(config: ChartConfig) => void` | –                  | Effective config after a create/update submission.                                                     |
+| `onChartError`    | `(error: unknown) => void`      | –                  | Dataset-loading or chart-rendering failures.                                                           |
 
 Scatter shares `ScatterChartConfig` with ECharts. Pie, radar, radial, funnel,
 heatmap and treemap have their own configuration types (`ApexPieChartConfig`,
@@ -218,6 +243,13 @@ component reports what the user did.
 - Every interaction calls a typed callback (`onPointAdded`, `onPointRemoved`,
   `onPointMoved`, `onCurveChanged`, `onFormulaChange`). Apply the event to your
   own state and feed `points`/`formula` back in.
+- Canvas colours resolve from the active palette through `resolveEChartColorToken`:
+  `curveEditorTheme` (`src/charts/curve-editor-theme.ts`) defines the
+  curve/handle fill/handle stroke token chains for light and dark schemes
+  (`--dcf-color-primary-shade`/`--dcf-color-primary`,
+  `--dcf-background-color`/`--dcf-color-gray-1`/`--dcf-color-gray-9`), so the
+  curve and handles follow the app palette and dark mode instead of a literal
+  colour.
 - When mounted by the rendering engine (`node` prop), the editor also emits node
   outputs `pointsChangedEvent` (control points after an edit), `formulaChangedEvent`
   (formula after regeneration or application) and `curveChangedEvent` (sampled
@@ -229,10 +261,7 @@ component reports what the user did.
 
 ```tsx
 import { useState } from "react";
-import {
-  CurveEditor,
-  type CurvePoint,
-} from "@decaf-ts/for-react/charts";
+import { CurveEditor, type CurvePoint } from "@decaf-ts/for-react/charts";
 
 export function CurveDemo() {
   const [points, setPoints] = useState<CurvePoint[]>([
@@ -260,27 +289,28 @@ export function CurveDemo() {
 
 ### Props
 
-| Prop | Type | Default | Purpose |
-| --- | --- | --- | --- |
-| `points` | `CurvePoint[]` | `[]` | Control points, sorted by `x`. |
-| `formula` | `string` | `''` | LaTeX description of the curve. |
-| `interpolation` | `'monotonic' \| 'linear'` | `'monotonic'` | Fritsch–Carlson monotone cubic (no overshoot) or straight segments. |
-| `xRange` | `[number, number]` | `[0, 1]` | Inclusive abscissa domain; bounds dragging and sampling. |
-| `yRange` | `[number, number]` | `[0, 1]` | Inclusive ordinate domain; clamps points. |
-| `lockEndpoints` | `boolean` | `false` | Pin first/last point `x` to the range bounds. |
-| `height` | `number` | `320` | Rendered chart height in pixels. |
-| `ariaLabel` | `string` | `"Curve editor chart"` | Accessible label for the canvas. |
+| Prop             | Type                      | Default                | Purpose                                                                    |
+| ---------------- | ------------------------- | ---------------------- | -------------------------------------------------------------------------- |
+| `points`         | `CurvePoint[]`            | `[]`                   | Control points, sorted by `x`.                                             |
+| `formula`        | `string`                  | `''`                   | LaTeX description of the curve.                                            |
+| `interpolation`  | `'monotonic' \| 'linear'` | `'monotonic'`          | Fritsch–Carlson monotone cubic (no overshoot) or straight segments.        |
+| `xRange`         | `[number, number]`        | `[0, 1]`               | Inclusive abscissa domain; bounds dragging and sampling.                   |
+| `yRange`         | `[number, number]`        | `[0, 1]`               | Inclusive ordinate domain; clamps points.                                  |
+| `lockEndpoints`  | `boolean`                 | `false`                | Pin first/last point `x` to the range bounds.                              |
+| `height`         | `number`                  | `320`                  | Rendered chart height in pixels.                                           |
+| `ariaLabel`      | `string`                  | `"Curve editor chart"` | Accessible label for the canvas.                                           |
+| `enableDarkMode` | `boolean`                 | `true`                 | Gates the dark palette token chains; `false` always uses the light chains. |
 
 ### Callbacks
 
-| Callback | Payload | When |
-| --- | --- | --- |
-| `onPointsChange` | `CurvePoint[]` | The component changes the points (dependency-free controlled setter). |
-| `onFormulaChange` | `string` | The formula changes from either direction. |
-| `onPointAdded` | `CurvePoint` | A point is added. |
-| `onPointRemoved` | `CurvePoint` | A point is removed (never a locked endpoint). |
-| `onPointMoved` | `{ index, point, previous }` | A point is dragged. |
-| `onCurveChanged` | `CurvePoint[]` | The sampled curve is re-rendered (121 samples). |
+| Callback          | Payload                      | When                                                                  |
+| ----------------- | ---------------------------- | --------------------------------------------------------------------- |
+| `onPointsChange`  | `CurvePoint[]`               | The component changes the points (dependency-free controlled setter). |
+| `onFormulaChange` | `string`                     | The formula changes from either direction.                            |
+| `onPointAdded`    | `CurvePoint`                 | A point is added.                                                     |
+| `onPointRemoved`  | `CurvePoint`                 | A point is removed (never a locked endpoint).                         |
+| `onPointMoved`    | `{ index, point, previous }` | A point is dragged.                                                   |
+| `onCurveChanged`  | `CurvePoint[]`               | The sampled curve is re-rendered (121 samples).                       |
 
 ### Imperative API
 
@@ -309,6 +339,40 @@ need the same math or coordinate mapping outside the component.
 
 ## License
 
-ECharts is Apache-2.0 and `@cortex-js/compute-engine` is MIT. ApexCharts ships
-under its own license (see its `LICENSE.md`). All are external peers and are not
-vendored.
+ECharts is Apache-2.0 and `@cortex-js/compute-engine` is MIT; both are external
+peers and are not vendored.
+
+`apexcharts` (the optional peer used by the Apex family) is covered by the terms
+in its own `LICENSE.md` (`node_modules/apexcharts/LICENSE.md`, published at
+https://apexcharts.com/license). It is a proprietary dual-license model, **not**
+an OSI-approved open-source license; the file describes:
+
+- **Community License (free)**: for individuals and organizations (including
+  non-profits and educational institutions) whose annual revenue, operating
+  budget, funding or equivalent financial resources are less than USD 1 million
+  (from February 1, 2027; USD 2 million until January 31, 2027), including any
+  parent, affiliate or entity under common control. It excludes competing
+  charting products, sublicensing under different terms, and shipping ApexCharts
+  inside a distributed product or hosted product where users build, customize or
+  configure charts (that needs the OEM license, unless the free open-source
+  project exception below applies).
+- **Commercial License (paid)**: required at or above the revenue/budget/funding
+  threshold (plans include Community + Commercial, Pro, Premium and OEM), per
+  developer; it excludes redistribution in toolkits, SDKs or platforms.
+- **OEM / Redistribution License (paid)**: required when ApexCharts is shipped
+  inside a product distributed to customers or other developers, or inside a
+  hosted product where users build, customize or configure charts (for example
+  no-code dashboards, developer platforms, embedded BI tools and SDKs);
+  redistribution rights cover one application and developer licenses are
+  purchased separately.
+- **Open-source projects (free)**: the text exempts projects that are
+  maintained by individuals or a qualifying small organization, released under
+  an OSI-approved license with public source, distributed free of charge, with
+  no paid edition/features/licenses/hosted version, and not a competing charting
+  library; redistributed copies must keep the license file or a link to it and
+  must not present ApexCharts as covered by the project's own license.
+
+Installing ApexCharts is described by its license as accepting the applicable
+license tier. Review `node_modules/apexcharts/LICENSE.md` and
+https://apexcharts.com/license to determine which terms apply to your use; this
+README only summarizes the file and does not give legal advice.

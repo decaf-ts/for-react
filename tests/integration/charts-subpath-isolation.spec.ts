@@ -130,7 +130,7 @@ function expectEngines(loaded: unknown): void {
 
   it("loads both engines from ./charts (CJS)", () => {
     const result = probe(CJS_PROBE("./lib/cjs/charts/index.cjs"));
-    expect(result.count).toBe(108);
+    expect(result.count).toBe(115);
     expectEngines(result.loaded);
   });
 
@@ -138,7 +138,7 @@ function expectEngines(loaded: unknown): void {
     const result = probe(ESM_PROBE("./lib/esm/charts/index.js"), [
       "--input-type=module",
     ]);
-    expect(result.count).toBe(108);
+    expect(result.count).toBe(115);
     expectEngines(result.loaded);
   });
 

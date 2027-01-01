@@ -34,6 +34,9 @@ import {
   type CurvePoint,
 } from "../curve-interpolation.js";
 import type { IRgxNode } from "../../lib/engine/interfaces.js";
+import { useRgxBase } from "../../lib/hooks/useRgxBase.js";
+import { curveEditorTheme } from "../curve-editor-theme.js";
+import { resolveEChartColorToken } from "../echarts-theme.js";
 import { useECharts } from "../hooks/useECharts.js";
 
 /**
@@ -79,6 +82,8 @@ export interface CurveEditorProps {
   height?: number;
   /** Accessible label for the rendered chart. */
   ariaLabel?: string;
+  /** Gates the dark palette detection; default `true`. */
+  enableDarkMode?: boolean;
   /** Called with the whole point list after any point edit. */
   onPointsChange?: (points: CurvePoint[]) => void;
   /** Called with the regenerated LaTeX after a point edit. */
@@ -102,7 +107,10 @@ export interface CurveEditorProps {
  */
 export interface CurveEditorHandle {
   /** Replaces the control points, optionally regenerating the formula. */
-  setPoints(points: readonly CurvePoint[], options?: { regenerateFormula?: boolean }): void;
+  setPoints(
+    points: readonly CurvePoint[],
+    options?: { regenerateFormula?: boolean }
+  ): void;
   /** Appends a point at the given data-space position. */
   addPoint(x: number, y: number): void;
   /** Removes the point at `index`. */
@@ -121,8 +129,12 @@ export interface CurveEditorHandle {
 
 const DEFAULT_FORMULA_SAMPLE_COUNT = 21;
 const CURVE_SAMPLE_COUNT = 121;
-const DEFAULT_PLOT_RECT: CurvePlotRect = { x: 44, y: 20, width: 420, height: 260 };
-const CURVE_COLOUR = "#3880ff";
+const DEFAULT_PLOT_RECT: CurvePlotRect = {
+  x: 44,
+  y: 20,
+  width: 420,
+  height: 260,
+};
 
 /**
  * @description Controlled curve editor component.
@@ -143,6 +155,7 @@ export const CurveEditor = forwardRef<CurveEditorHandle, CurveEditorProps>(
       lockEndpoints = false,
       height = 320,
       ariaLabel = "Curve editor chart",
+      enableDarkMode = true,
       onPointsChange,
       onFormulaChange,
       onPointAdded,
@@ -156,6 +169,14 @@ export const CurveEditor = forwardRef<CurveEditorHandle, CurveEditorProps>(
       sortCurvePoints(pointsProp)
     );
     const [chartReady, setChartReady] = useState(0);
+    const [paletteTick, setPaletteTick] = useState(0);
+    const base = useRgxBase({ enableDarkMode });
+    const rootRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+      // One post-mount tick so the resolved styles read the host computed style.
+      setPaletteTick((tick) => tick + 1);
+    }, []);
 
     const pointsSource = useRef<CurvePoint[]>(pointsProp);
     const formulaSource = useRef<string>(formulaProp);
@@ -193,19 +214,26 @@ export const CurveEditor = forwardRef<CurveEditorHandle, CurveEditorProps>(
       return Math.min(Math.max(value, min), max);
     }, []);
 
-    const normalizePoints = useCallback((input: readonly CurvePoint[]): CurvePoint[] => {
-      const sorted = sortCurvePoints(input);
-      if (!lockRef.current || sorted.length < 2) return sorted;
-      const [min, max] = xRangeRef.current;
-      return sorted.map((point, index) => {
-        if (index === 0) return { x: min, y: point.y };
-        if (index === sorted.length - 1) return { x: max, y: point.y };
-        return point;
-      });
-    }, []);
+    const normalizePoints = useCallback(
+      (input: readonly CurvePoint[]): CurvePoint[] => {
+        const sorted = sortCurvePoints(input);
+        if (!lockRef.current || sorted.length < 2) return sorted;
+        const [min, max] = xRangeRef.current;
+        return sorted.map((point, index) => {
+          if (index === 0) return { x: min, y: point.y };
+          if (index === sorted.length - 1) return { x: max, y: point.y };
+          return point;
+        });
+      },
+      []
+    );
 
     const clampPoint = useCallback(
-      (point: CurvePoint, index: number, current: readonly CurvePoint[]): CurvePoint => {
+      (
+        point: CurvePoint,
+        index: number,
+        current: readonly CurvePoint[]
+      ): CurvePoint => {
         const [min, max] = xRangeRef.current;
         let x = Math.min(Math.max(point.x, min), max);
         const y = clampY(point.y);
@@ -264,8 +292,13 @@ export const CurveEditor = forwardRef<CurveEditorHandle, CurveEditorProps>(
         const sampled: CurvePoint[] = [];
         try {
           const expression = getEngine().parse(trimmed);
-          for (let index = 0; index < DEFAULT_FORMULA_SAMPLE_COUNT; index += 1) {
-            const x = min + ((max - min) * index) / (DEFAULT_FORMULA_SAMPLE_COUNT - 1);
+          for (
+            let index = 0;
+            index < DEFAULT_FORMULA_SAMPLE_COUNT;
+            index += 1
+          ) {
+            const x =
+              min + ((max - min) * index) / (DEFAULT_FORMULA_SAMPLE_COUNT - 1);
             const value = expression.subs({ x }).N().valueOf();
             if (typeof value === "number" && Number.isFinite(value)) {
               sampled.push({ x, y: clampY(value) });
@@ -295,8 +328,14 @@ export const CurveEditor = forwardRef<CurveEditorHandle, CurveEditorProps>(
     );
 
     const setPoints = useCallback(
-      (points: readonly CurvePoint[], options: { regenerateFormula?: boolean } = {}): void => {
-        commitPoints(points, { emit: true, regenerateFormula: options.regenerateFormula });
+      (
+        points: readonly CurvePoint[],
+        options: { regenerateFormula?: boolean } = {}
+      ): void => {
+        commitPoints(points, {
+          emit: true,
+          regenerateFormula: options.regenerateFormula,
+        });
       },
       [commitPoints]
     );
@@ -316,7 +355,8 @@ export const CurveEditor = forwardRef<CurveEditorHandle, CurveEditorProps>(
       (index: number): void => {
         const current = sortCurvePoints(pointsSource.current);
         if (index < 0 || index >= current.length) return;
-        if (lockRef.current && (index === 0 || index === current.length - 1)) return;
+        if (lockRef.current && (index === 0 || index === current.length - 1))
+          return;
         const [removed] = current.splice(index, 1);
         commitPoints(current, { emit: true, regenerateFormula: true });
         onPointRemoved?.(removed);
@@ -344,19 +384,26 @@ export const CurveEditor = forwardRef<CurveEditorHandle, CurveEditorProps>(
         const chart = chartRef.current;
         if (chart) {
           try {
-            const data = chart.convertFromPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [
-              pixelX,
-              pixelY,
-            ]);
+            const data = chart.convertFromPixel(
+              { xAxisIndex: 0, yAxisIndex: 0 },
+              [pixelX, pixelY]
+            );
             if (Array.isArray(data) && data.length === 2) {
               const [x, y] = data;
-              if (typeof x === "number" && typeof y === "number") return { x, y };
+              if (typeof x === "number" && typeof y === "number")
+                return { x, y };
             }
           } catch {
             // Fall back to the pure mapping.
           }
         }
-        return pixelToData(pixelX, pixelY, xRangeRef.current, yRangeRef.current, DEFAULT_PLOT_RECT);
+        return pixelToData(
+          pixelX,
+          pixelY,
+          xRangeRef.current,
+          yRangeRef.current,
+          DEFAULT_PLOT_RECT
+        );
       },
       [chartRef]
     );
@@ -366,19 +413,25 @@ export const CurveEditor = forwardRef<CurveEditorHandle, CurveEditorProps>(
         const chart = chartRef.current;
         if (chart) {
           try {
-            const pixel = chart.convertToPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [
-              point.x,
-              point.y,
-            ]);
+            const pixel = chart.convertToPixel(
+              { xAxisIndex: 0, yAxisIndex: 0 },
+              [point.x, point.y]
+            );
             if (Array.isArray(pixel) && pixel.length === 2) {
               const [x, y] = pixel;
-              if (typeof x === "number" && typeof y === "number") return { x, y };
+              if (typeof x === "number" && typeof y === "number")
+                return { x, y };
             }
           } catch {
             // Fall back to the pure mapping.
           }
         }
-        return dataToPixel(point, xRangeRef.current, yRangeRef.current, DEFAULT_PLOT_RECT);
+        return dataToPixel(
+          point,
+          xRangeRef.current,
+          yRangeRef.current,
+          DEFAULT_PLOT_RECT
+        );
       },
       [chartRef]
     );
@@ -393,6 +446,27 @@ export const CurveEditor = forwardRef<CurveEditorHandle, CurveEditorProps>(
       [movePoint, pixelToDataPoint]
     );
 
+    const palette = base.isDarkMode ? "dark" : "light";
+    const hostStyle =
+      typeof getComputedStyle === "function"
+        ? getComputedStyle(rootRef.current ?? document.documentElement)
+        : null;
+    const curveColors = {
+      curve: resolveEChartColorToken(
+        hostStyle,
+        curveEditorTheme.curveColor[palette]
+      ),
+      fill: resolveEChartColorToken(
+        hostStyle,
+        curveEditorTheme.handleFill[palette]
+      ),
+      stroke: resolveEChartColorToken(
+        hostStyle,
+        curveEditorTheme.handleStroke[palette]
+      ),
+    };
+    void paletteTick;
+
     const buildHandle = useCallback(
       (index: number, point: CurvePoint): Record<string, unknown> => {
         const pixel = dataToPixelPoint(point);
@@ -403,20 +477,29 @@ export const CurveEditor = forwardRef<CurveEditorHandle, CurveEditorProps>(
           z: 100,
           position: [pixel.x, pixel.y],
           shape: { cx: 0, cy: 0, r: 7 },
-          style: { fill: "#ffffff", stroke: CURVE_COLOUR, lineWidth: 2 },
+          style: {
+            fill: curveColors.fill,
+            stroke: curveColors.stroke,
+            lineWidth: 2,
+          },
           ondragend: (event: { target?: { x?: number; y?: number } }): void => {
             const target = event.target;
-            if (target && typeof target.x === "number" && typeof target.y === "number") {
+            if (
+              target &&
+              typeof target.x === "number" &&
+              typeof target.y === "number"
+            ) {
               onPointDragEnd(index, target.x, target.y);
             }
           },
         };
       },
-      [dataToPixelPoint, onPointDragEnd]
+      [curveColors.fill, curveColors.stroke, dataToPixelPoint, onPointDragEnd]
     );
 
     const sampled = useMemo(
-      () => sampleCurve(currentPoints, xRange, interpolation, CURVE_SAMPLE_COUNT),
+      () =>
+        sampleCurve(currentPoints, xRange, interpolation, CURVE_SAMPLE_COUNT),
       [currentPoints, interpolation, xRange]
     );
 
@@ -438,13 +521,21 @@ export const CurveEditor = forwardRef<CurveEditorHandle, CurveEditorProps>(
             showSymbol: false,
             smooth: false,
             data: sampled.map((point) => [point.x, point.y]),
-            lineStyle: { width: 2, color: CURVE_COLOUR },
-            itemStyle: { color: CURVE_COLOUR },
+            lineStyle: { width: 2, color: curveColors.curve },
+            itemStyle: { color: curveColors.curve },
           },
         ],
         graphic: sorted.map((point, index) => buildHandle(index, point)),
       } as unknown as EChartsOption;
-    }, [buildHandle, chartReady, currentPoints, sampled, xRange, yRange]);
+    }, [
+      buildHandle,
+      chartReady,
+      curveColors.curve,
+      currentPoints,
+      sampled,
+      xRange,
+      yRange,
+    ]);
 
     const { hostRef, resize } = useECharts({
       option,
@@ -476,16 +567,29 @@ export const CurveEditor = forwardRef<CurveEditorHandle, CurveEditorProps>(
         movePoint,
         applyFormula,
         formulaToPoints,
-        generateFormula: () => curveToLatex(pointsSource.current, interpolationRef.current),
+        generateFormula: () =>
+          curveToLatex(pointsSource.current, interpolationRef.current),
         resize,
       }),
-      [addPoint, applyFormula, formulaToPoints, movePoint, removePoint, resize, setPoints]
+      [
+        addPoint,
+        applyFormula,
+        formulaToPoints,
+        movePoint,
+        removePoint,
+        resize,
+        setPoints,
+      ]
     );
 
     return (
-      <div className="dcf-curve-editor" style={{ height: `${height}px` }}>
+      <div
+        ref={rootRef}
+        className={curveEditorTheme.root}
+        style={{ height: `${height}px` }}
+      >
         <div
-          className="dcf-curve-editor__chart"
+          className={curveEditorTheme.chart}
           role="img"
           aria-label={ariaLabel}
           ref={hostRef}

@@ -46,8 +46,24 @@ export {
   ApexTreemapChart,
   ApexTreemapChartComponent,
 } from "./components/ApexChart.js";
-export type { ApexChartConfigInput, ApexChartProps } from "./components/ApexChart.js";
-export { apexChartTheme, APEX_GRID_FALLBACK, APEX_TEXT_FALLBACK_DARK, APEX_TEXT_FALLBACK_LIGHT } from "./components/theme.js";
+export type {
+  ApexChartConfigInput,
+  ApexChartProps,
+} from "./components/ApexChart.js";
+export {
+  apexChartTheme,
+  chartTheme,
+  APEX_GRID_FALLBACK,
+  APEX_TEXT_FALLBACK_DARK,
+  APEX_TEXT_FALLBACK_LIGHT,
+} from "./components/theme.js";
+export { resolveEChartColorToken } from "./echarts-theme.js";
+export { curveEditorTheme } from "./curve-editor-theme.js";
+export type {
+  CurveEditorColorChain,
+  CurveEditorPalette,
+  ICurveEditorTheme,
+} from "./curve-editor-theme.js";
 export {
   CurveEditor,
   CurveEditorComponent,
@@ -59,7 +75,10 @@ export type {
   CurveEditorProps,
 } from "./components/CurveEditor.js";
 export { useECharts } from "./hooks/useECharts.js";
-export type { UseEChartsOptions, UseEChartsResult } from "./hooks/useECharts.js";
+export type {
+  UseEChartsOptions,
+  UseEChartsResult,
+} from "./hooks/useECharts.js";
 export {
   curveToLatex,
   dataToPixel,
@@ -98,9 +117,13 @@ export {
   seriesValues,
 } from "./chart-options.js";
 export {
+  CHART_BACKGROUND_TOKEN_CHAIN,
   CHART_DARK_SERIES_TOKENS,
+  CHART_GRID_TOKEN_CHAIN,
   CHART_LIGHT_SERIES_TOKENS,
+  CHART_SERIES_SYMBOLS,
   CHART_TABLE_ROW_LIMIT,
+  CHART_TEXT_TOKEN_CHAIN,
   CHART_TYPES,
 } from "./chart.types.js";
 export type {

@@ -23,7 +23,12 @@ export type ChartType = "line" | "bar" | "pie" | "scatter";
  * switcher and by callers that need to iterate the supported families.
  * @memberOf module:for-react.charts.chart.types
  */
-export const CHART_TYPES: readonly ChartType[] = ["line", "bar", "pie", "scatter"];
+export const CHART_TYPES: readonly ChartType[] = [
+  "line",
+  "bar",
+  "pie",
+  "scatter",
+];
 
 /**
  * @description A single row rendered by a chart.
@@ -126,10 +131,7 @@ export interface PieChartConfig {
  * @memberOf module:for-react.charts.chart.types
  */
 export type ChartConfig =
-  | LineChartConfig
-  | BarChartConfig
-  | PieChartConfig
-  | ScatterChartConfig;
+  LineChartConfig | BarChartConfig | PieChartConfig | ScatterChartConfig;
 
 /**
  * @description Accepted value for the `config` prop.
@@ -195,6 +197,53 @@ export const CHART_DARK_SERIES_TOKENS = [
   ["--dcf-color-tertiary", "--dcf-color-tertiary-shade"],
   ["--dcf-color-danger", "--dcf-color-danger-shade"],
   ["--dcf-color-warning", "--dcf-color-warning-shade"],
+] as const;
+
+/**
+ * @description Token chain of the chart text channel.
+ * @summary `--dcf-text-color` first, the terminal `--dcf-color-gray-9` palette token last.
+ * @const CHART_TEXT_TOKEN_CHAIN
+ * @type {readonly [string, string]}
+ * @memberOf module:for-react.charts.chart.types
+ */
+export const CHART_TEXT_TOKEN_CHAIN = [
+  "--dcf-text-color",
+  "--dcf-color-gray-9",
+] as const;
+
+/**
+ * @description Token chain of the chart background channel.
+ * @summary `--dcf-background-color` first, the terminal `--dcf-color-gray-1` palette token last.
+ * @const CHART_BACKGROUND_TOKEN_CHAIN
+ * @type {readonly [string, string]}
+ * @memberOf module:for-react.charts.chart.types
+ */
+export const CHART_BACKGROUND_TOKEN_CHAIN = [
+  "--dcf-background-color",
+  "--dcf-color-gray-1",
+] as const;
+
+/**
+ * @description Token chain of the chart grid and split-line channel.
+ * @summary `--dcf-border-color` first, the terminal `--dcf-color-gray-2` palette token last.
+ * @const CHART_GRID_TOKEN_CHAIN
+ * @type {readonly [string, string]}
+ * @memberOf module:for-react.charts.chart.types
+ */
+export const CHART_GRID_TOKEN_CHAIN = [
+  "--dcf-border-color",
+  "--dcf-color-gray-2",
+] as const;
+
+/** Distinct chart symbols used to supplement series colour in dense and forced-color views. */
+export const CHART_SERIES_SYMBOLS = [
+  "circle",
+  "rect",
+  "roundRect",
+  "triangle",
+  "diamond",
+  "pin",
+  "arrow",
 ] as const;
 
 /**

@@ -1592,6 +1592,9 @@
   .min-h-\[20rem\] {
     min-height: 20rem;
   }
+  .min-h-\[200px\] {
+    min-height: 200px;
+  }
   .min-h-\[calc\(var\(--dcf-control-height\)\*5\/9\)\] {
     min-height: calc(var(--dcf-control-height) * 5 / 9);
   }
@@ -1726,6 +1729,9 @@
   }
   .w-\[var\(--dcf-sidebar-width-expanded\)\] {
     width: var(--dcf-sidebar-width-expanded);
+  }
+  .w-fit {
+    width: fit-content;
   }
   .w-full {
     width: 100%;

@@ -65,3 +65,29 @@ export const apexChartTheme = {
   caption: "dcf-chart__caption",
   emptyText: "dcf-chart__empty text-gray-700 dark:text-gray-300",
 } as const satisfies IChartTheme;
+
+/**
+ * @description Tailwind class slots rendered by the ECharts chart components.
+ * @summary Byte-identical copy of the for-angular ECharts `chartTheme` at the port; the Apex
+ * family keeps its own {@link apexChartTheme} with the same slots so each family can evolve its
+ * look independently.
+ * @property {string} root - Root container classes, joined with the caller classes.
+ * @property {string} form - Container of the configuration renderer form.
+ * @property {string} canvas - Chart canvas element classes.
+ * @property {string} tableWrapper - Visually hidden wrapper of the accessible data table.
+ * @property {string} table - Accessible data table classes.
+ * @property {string} caption - Accessible table caption classes.
+ * @property {string} emptyText - Empty-state classes shown after a completed empty or failed load.
+ * @const chartTheme
+ * @type {IChartTheme}
+ * @memberOf module:for-react.charts.components.theme
+ */
+export const chartTheme = {
+  root: "dcf-chart flex min-h-40 min-w-0 w-full flex-col gap-4 text-gray-900 dark:text-white",
+  form: "dcf-chart__form block w-full flex-none",
+  canvas: "dcf-chart__canvas block min-h-40 min-w-0 w-full flex-1",
+  tableWrapper: "dcf-chart__table-wrapper sr-only",
+  table: "dcf-chart__table",
+  caption: "dcf-chart__caption",
+  emptyText: "dcf-chart__empty text-gray-700 dark:text-gray-300",
+} as const satisfies IChartTheme;

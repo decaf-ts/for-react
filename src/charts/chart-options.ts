@@ -17,7 +17,10 @@ import type {
   PieChartConfig,
   ScatterChartConfig,
 } from "./chart.types.js";
-import { CHART_CONFIG_DEFAULTS, toPlainChartConfig } from "./chart-config.models.js";
+import {
+  CHART_CONFIG_DEFAULTS,
+  toPlainChartConfig,
+} from "./chart-config.models.js";
 
 /** Default category field when a configuration omits it. */
 const DEFAULT_X_FIELD = "x";
@@ -27,6 +30,102 @@ const DEFAULT_Y_FIELD = "y";
 const DEFAULT_NAME_FIELD = "name";
 /** Default pie value field when a configuration omits it. */
 const DEFAULT_VALUE_FIELD = "value";
+/** Top offset of the chart title, so it never shares a line with the legend. */
+const TITLE_TOP = 4;
+/** Top offset of the legend when a title is drawn above it. */
+const LEGEND_TOP_UNDER_TITLE = 28;
+/** Top offset of the legend without a title. */
+const LEGEND_TOP = 24;
+/** Top of the plot grid when a title and a legend are drawn above it. */
+const GRID_TOP_WITH_TITLE = 76;
+/** Top of the plot grid without a title. */
+const GRID_TOP_WITHOUT_TITLE = 24;
+/** Space under the plot grid: the grid contains the tick labels, the axis name is drawn below them. */
+const GRID_BOTTOM = 48;
+/** Distance between a horizontal axis and its name, clear of the tick labels. */
+const AXIS_NAME_GAP = 30;
+
+/**
+ * @description Builds the title of a chart.
+ * @summary The title is pinned to the top of the canvas so the legend below it never overlaps it.
+ * @param config the chart configuration.
+ * @returns the ECharts title, or `undefined` without a title.
+ * @memberOf module:for-react.charts.chart-options
+ */
+function chartTitle(config: {
+  title?: string;
+}): { text: string; left: "center"; top: number } | undefined {
+  return config.title
+    ? { text: config.title, left: "center", top: TITLE_TOP }
+    : undefined;
+}
+
+/**
+ * @description Top offset of the legend and of the plot grid of a chart.
+ * @summary With a title, the legend sits right below it and the grid starts below both. Without a
+ * title both keep their original positions.
+ * @param config the chart configuration.
+ * @returns the legend and grid top offsets.
+ * @memberOf module:for-react.charts.chart-options
+ */
+function headerOffsets(config: { title?: string }): {
+  legendTop: number;
+  gridTop: number;
+} {
+  return config.title
+    ? { legendTop: LEGEND_TOP_UNDER_TITLE, gridTop: GRID_TOP_WITH_TITLE }
+    : { legendTop: LEGEND_TOP, gridTop: GRID_TOP_WITHOUT_TITLE };
+}
+
+/**
+ * @description Builds the legend of a chart.
+ * @param config the chart configuration.
+ * @param selectedMode whether several series can be hidden at once.
+ * @returns the ECharts legend.
+ * @memberOf module:for-react.charts.chart-options
+ */
+function chartLegend(
+  config: { title?: string; legend?: boolean },
+  selectedMode?: boolean
+): Record<string, unknown> {
+  return {
+    show: config.legend !== false,
+    ...(selectedMode === undefined ? {} : { selectedMode }),
+    top: headerOffsets(config).legendTop,
+  };
+}
+
+/**
+ * @description Builds the plot grid of a cartesian chart.
+ * @summary `containLabel` keeps the tick labels inside the grid; the bottom room fits the axis name.
+ * @param config the chart configuration.
+ * @returns the ECharts grid.
+ * @memberOf module:for-react.charts.chart-options
+ */
+function chartGrid(config: { title?: string }): Record<string, unknown> {
+  return {
+    left: 48,
+    right: 24,
+    top: headerOffsets(config).gridTop,
+    bottom: GRID_BOTTOM,
+    containLabel: true,
+  };
+}
+
+/**
+ * @description Completes a horizontal axis with its name centered under the tick labels.
+ * @summary At the end of the axis the name ran past the right edge of the canvas and was clipped.
+ * A vertical axis keeps its name at the top of the axis.
+ * @param axis the axis without its name placement.
+ * @returns the axis with `nameLocation` and `nameGap`.
+ * @memberOf module:for-react.charts.chart-options
+ */
+function horizontalNamedAxis(axis: {
+  type: string;
+  name: string;
+}): Record<string, unknown> {
+  return { ...axis, nameLocation: "middle", nameGap: AXIS_NAME_GAP };
+}
 
 /**
  * @description Merges a configuration input with the family defaults.
@@ -81,7 +180,10 @@ export function groupChartRows(
     if (group) group.push(row);
     else groups.set(key, [row]);
   }
-  return [...groups.entries()].map(([name, groupRows]) => ({ name, rows: groupRows }));
+  return [...groups.entries()].map(([name, groupRows]) => ({
+    name,
+    rows: groupRows,
+  }));
 }
 
 /**
@@ -126,7 +228,8 @@ export function seriesValues(
   categories: readonly unknown[]
 ): unknown[] {
   const byCategory = new Map<string, unknown>();
-  for (const row of rows) byCategory.set(String(row[categoryField]), row[valueField]);
+  for (const row of rows)
+    byCategory.set(String(row[categoryField]), row[valueField]);
   return categories.map((category) => byCategory.get(String(category)) ?? null);
 }
 
@@ -149,14 +252,8 @@ function cartesianFragments(
   const categoryAxis = { type: "category", name: xField };
   const valueAxis = { type: "value" };
   return {
-    grid: {
-      left: 48,
-      right: 24,
-      top: config.title ? 56 : 24,
-      bottom: 40,
-      containLabel: true,
-    },
-    xAxis: horizontal ? valueAxis : categoryAxis,
+    grid: chartGrid(config),
+    xAxis: horizontal ? valueAxis : horizontalNamedAxis(categoryAxis),
     yAxis: horizontal ? categoryAxis : valueAxis,
   };
 }
@@ -168,7 +265,10 @@ function cartesianFragments(
  * @returns the ECharts option.
  * @memberOf module:for-react.charts.chart-options
  */
-function buildLineOption(config: LineChartConfig, rows: readonly ChartRow[]): EChartsOption {
+function buildLineOption(
+  config: LineChartConfig,
+  rows: readonly ChartRow[]
+): EChartsOption {
   const xField = config.xField || DEFAULT_X_FIELD;
   const yField = config.yField || DEFAULT_Y_FIELD;
   const groups = groupChartRows(rows, config.seriesField || undefined);
@@ -178,9 +278,9 @@ function buildLineOption(config: LineChartConfig, rows: readonly ChartRow[]): EC
   return {
     ...fragments,
     xAxis: { ...fragments.xAxis, data: categories },
-    title: config.title ? { text: config.title, left: "center" } : undefined,
+    title: chartTitle(config),
     tooltip: config.tooltip === false ? undefined : { trigger: "axis" },
-    legend: { show: config.legend !== false, top: 24 },
+    legend: chartLegend(config, true),
     series: groups.map((group) => ({
       type: "line",
       name: group.name ?? yField,
@@ -199,7 +299,10 @@ function buildLineOption(config: LineChartConfig, rows: readonly ChartRow[]): EC
  * @returns the ECharts option.
  * @memberOf module:for-react.charts.chart-options
  */
-function buildBarOption(config: BarChartConfig, rows: readonly ChartRow[]): EChartsOption {
+function buildBarOption(
+  config: BarChartConfig,
+  rows: readonly ChartRow[]
+): EChartsOption {
   const xField = config.xField || DEFAULT_X_FIELD;
   const yField = config.yField || DEFAULT_Y_FIELD;
   const horizontal = config.horizontal === true;
@@ -212,9 +315,9 @@ function buildBarOption(config: BarChartConfig, rows: readonly ChartRow[]): ECha
     ...(horizontal
       ? { yAxis: { ...fragments.yAxis, data: categories } }
       : { xAxis: { ...fragments.xAxis, data: categories } }),
-    title: config.title ? { text: config.title, left: "center" } : undefined,
+    title: chartTitle(config),
     tooltip: config.tooltip === false ? undefined : { trigger: "axis" },
-    legend: { show: config.legend !== false, top: 24 },
+    legend: chartLegend(config),
     series: groups.map((group) => ({
       type: "bar",
       name: group.name ?? yField,
@@ -240,18 +343,12 @@ function buildScatterOption(
   const groups = groupChartRows(rows, config.seriesField || undefined);
 
   return {
-    grid: {
-      left: 48,
-      right: 24,
-      top: config.title ? 56 : 24,
-      bottom: 40,
-      containLabel: true,
-    },
-    xAxis: { type: "value", name: xField },
+    grid: chartGrid(config),
+    xAxis: horizontalNamedAxis({ type: "value", name: xField }),
     yAxis: { type: "value", name: yField },
-    title: config.title ? { text: config.title, left: "center" } : undefined,
+    title: chartTitle(config),
     tooltip: config.tooltip === false ? undefined : { trigger: "item" },
-    legend: { show: config.legend !== false, top: 24 },
+    legend: chartLegend(config),
     series: groups.map((group) => ({
       type: "scatter",
       name: group.name ?? yField,
@@ -268,14 +365,17 @@ function buildScatterOption(
  * @returns the ECharts option.
  * @memberOf module:for-react.charts.chart-options
  */
-function buildPieOption(config: PieChartConfig, rows: readonly ChartRow[]): EChartsOption {
+function buildPieOption(
+  config: PieChartConfig,
+  rows: readonly ChartRow[]
+): EChartsOption {
   const nameField = config.nameField || DEFAULT_NAME_FIELD;
   const valueField = config.valueField || DEFAULT_VALUE_FIELD;
 
   return {
-    title: config.title ? { text: config.title, left: "center" } : undefined,
+    title: chartTitle(config),
     tooltip: config.tooltip === false ? undefined : { trigger: "item" },
-    legend: { show: config.legend !== false, top: 24 },
+    legend: chartLegend(config),
     series: [
       {
         type: "pie",

@@ -27,8 +27,12 @@ jest.mock("echarts", () => {
     setOption: jest.fn(),
     resize: jest.fn(),
     dispose: jest.fn(),
-    convertToPixel: jest.fn((_finder: unknown, point: [number, number]) => point),
-    convertFromPixel: jest.fn((_finder: unknown, pixel: [number, number]) => pixel),
+    convertToPixel: jest.fn(
+      (_finder: unknown, point: [number, number]) => point
+    ),
+    convertFromPixel: jest.fn(
+      (_finder: unknown, pixel: [number, number]) => pixel
+    ),
   };
   return {
     init: jest.fn(() => {
@@ -80,8 +84,16 @@ beforeEach(() => {
       ...(JSON.parse(JSON.stringify(en)) as Record<string, unknown>),
       ...(JSON.parse(JSON.stringify(enDemo)) as Record<string, unknown>),
       component: {
-        ...((JSON.parse(JSON.stringify(en)) as { component?: Record<string, unknown> }).component ?? {}),
-        ...((JSON.parse(JSON.stringify(enDemo)) as { component?: Record<string, unknown> }).component ?? {}),
+        ...((
+          JSON.parse(JSON.stringify(en)) as {
+            component?: Record<string, unknown>;
+          }
+        ).component ?? {}),
+        ...((
+          JSON.parse(JSON.stringify(enDemo)) as {
+            component?: Record<string, unknown>;
+          }
+        ).component ?? {}),
       },
     },
   };
@@ -95,10 +107,16 @@ afterAll(() => {
 async function renderPage(): Promise<void> {
   render(<DecafRenderer model={new ChartsPageModel()} />);
   await waitFor(() =>
-    expect(document.querySelector('[data-testid="charts-chart"]')).not.toBeNull()
+    expect(
+      document.querySelector('[data-testid="charts-chart"]')
+    ).not.toBeNull()
   );
   await waitFor(() =>
-    expect(document.querySelectorAll(".dcf-chart__table")).toHaveLength(5)
+    expect(
+      document.querySelectorAll(
+        '[data-testid="charts-chart"] .dcf-chart__table'
+      )
+    ).toHaveLength(1)
   );
 }
 
@@ -116,12 +134,19 @@ describe("Charts demo route model — end to end", () => {
     expect(table).not.toBeNull();
     expect(table.querySelectorAll("tbody tr")).toHaveLength(5);
     expect(
-      (document.querySelector('tbody input') as HTMLInputElement).value
+      (document.querySelector("tbody input") as HTMLInputElement).value
     ).toBe("Week 1");
 
-    const family = document.querySelector('[data-testid="charts-chart"]') as HTMLElement;
+    const family = document.querySelector(
+      '[data-testid="charts-chart"]'
+    ) as HTMLElement;
     expect(family.getAttribute("data-chart-family")).toBe("line");
-    expect(document.querySelectorAll(".dcf-chart__table")).toHaveLength(5);
+    expect(
+      document.querySelectorAll(
+        '[data-testid="charts-chart"] .dcf-chart__table'
+      )
+    ).toHaveLength(1);
+    expect(document.querySelectorAll(".dcf-chart__table")).toHaveLength(6);
     expect(document.querySelector(".dcf-curve-editor")).not.toBeNull();
     expect(document.querySelector(".dcf-chart__canvas")).not.toBeNull();
     expect(screenText()).toContain("5 control points");
@@ -131,15 +156,20 @@ describe("Charts demo route model — end to end", () => {
   it("switches the ECharts family and swaps the family-specific option switches", async () => {
     await renderPage();
 
-    const trigger = document.querySelector(
-      '[data-testid="charts-chart"]'
-    )?.parentElement?.querySelector('[role="combobox"]') as HTMLElement | undefined;
-    const familySelect = document.querySelectorAll('[role="combobox"]')[0] as HTMLElement;
+    const trigger = document
+      .querySelector('[data-testid="charts-chart"]')
+      ?.parentElement?.querySelector('[role="combobox"]') as
+      HTMLElement | undefined;
+    const familySelect = document.querySelectorAll(
+      '[role="combobox"]'
+    )[0] as HTMLElement;
     expect(familySelect ?? trigger).toBeTruthy();
     fireEvent.click(familySelect);
 
     await waitFor(() =>
-      expect(document.querySelectorAll('[role="option"]').length).toBeGreaterThan(0)
+      expect(
+        document.querySelectorAll('[role="option"]').length
+      ).toBeGreaterThan(0)
     );
     const bar = Array.from(document.querySelectorAll('[role="option"]')).find(
       (option) => option.textContent?.trim() === "Bar"
@@ -166,7 +196,9 @@ describe("Charts demo route model — end to end", () => {
       'input[type="checkbox"][id*="smooth"]'
     ) as HTMLInputElement | null;
     const checkboxes = Array.from(
-      document.querySelectorAll<HTMLInputElement>('[data-app-chart-controls] input[type="checkbox"]')
+      document.querySelectorAll<HTMLInputElement>(
+        '[data-app-chart-controls] input[type="checkbox"]'
+      )
     );
     expect(checkboxes.length).toBe(4);
     if (smooth) fireEvent.click(smooth);
@@ -177,14 +209,16 @@ describe("Charts demo route model — end to end", () => {
     fireEvent.input(category, { target: { value: "East" } });
     await waitFor(() => expect(ChartsHandler.rows[0].category).toBe("East"));
 
-    const addRow = Array.from(document.querySelectorAll("button")).find((button) =>
-      button.textContent?.includes("Add row")
+    const addRow = Array.from(document.querySelectorAll("button")).find(
+      (button) => button.textContent?.includes("Add row")
     ) as HTMLButtonElement;
     expect(addRow).toBeTruthy();
     fireEvent.click(addRow);
     await waitFor(() => expect(ChartsHandler.rows).toHaveLength(6));
     await waitFor(() =>
-      expect(document.querySelector("table")?.querySelectorAll("tbody tr")).toHaveLength(6)
+      expect(
+        document.querySelector("table")?.querySelectorAll("tbody tr")
+      ).toHaveLength(6)
     );
 
     const removeRow = document.querySelector(

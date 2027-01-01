@@ -73,11 +73,15 @@ const PUBLIC_EXPORTS = [
   "BarChartComponent",
   "BarChartConfigModel",
   "BaseChart",
+  "CHART_BACKGROUND_TOKEN_CHAIN",
   "CHART_CONFIG_DEFAULTS",
   "CHART_CONFIG_MODELS",
   "CHART_DARK_SERIES_TOKENS",
+  "CHART_GRID_TOKEN_CHAIN",
   "CHART_LIGHT_SERIES_TOKENS",
+  "CHART_SERIES_SYMBOLS",
   "CHART_TABLE_ROW_LIMIT",
+  "CHART_TEXT_TOKEN_CHAIN",
   "CHART_TYPES",
   "ChartComponent",
   "CurveEditor",
@@ -120,8 +124,10 @@ const PUBLIC_EXPORTS = [
   "chartCategories",
   "chartConfigModelFor",
   "chartRowValue",
+  "chartTheme",
   "combineVirtualDatasetConditions",
   "computeMonotoneTangents",
+  "curveEditorTheme",
   "curveToLatex",
   "dataToPixel",
   "evaluateCurve",
@@ -137,6 +143,7 @@ const PUBLIC_EXPORTS = [
   "pixelToData",
   "polynomialLatex",
   "registerChartComponents",
+  "resolveEChartColorToken",
   "sampleCurve",
   "seriesValues",
   "sortCurvePoints",
@@ -219,24 +226,24 @@ describe("charts packaging", () => {
       expect(css).toContain(".dcf-curve-editor");
     });
 
-    it("resolves ./charts through plain-node ESM and exposes 108 exports", () => {
+    it("resolves ./charts through plain-node ESM and exposes 115 exports", () => {
       const result = probe(ESM_CHARTS_PROBE, ["--input-type=module"]);
 
       expect(result.resolved).toMatch(
         /[\\/]lib[\\/]esm[\\/]charts[\\/]index\.js$/
       );
       expect(result.keys).toEqual(PUBLIC_EXPORTS);
-      expect(result.keys).toHaveLength(108);
+      expect(result.keys).toHaveLength(115);
     });
 
-    it("loads ./charts through plain-node CJS and exposes 108 exports", () => {
+    it("loads ./charts through plain-node CJS and exposes 115 exports", () => {
       const result = probe(CJS_CHARTS_PROBE);
 
       expect(result.resolved).toMatch(
         /[\\/]lib[\\/]cjs[\\/]charts[\\/]index\.cjs$/
       );
       expect(result.keys).toEqual(PUBLIC_EXPORTS);
-      expect(result.keys).toHaveLength(108);
+      expect(result.keys).toHaveLength(115);
     });
   });
 });

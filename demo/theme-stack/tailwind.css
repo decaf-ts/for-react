@@ -1018,6 +1018,9 @@
   .min-h-\[20rem\] {
     min-height: 20rem;
   }
+  .min-h-\[200px\] {
+    min-height: 200px;
+  }
   .min-h-\[400px\] {
     min-height: 400px;
   }

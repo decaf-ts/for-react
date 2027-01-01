@@ -54,24 +54,31 @@ export function AppChartCurveControls({
       className={`${appChartCurveControlsTheme.row} ${className}`.trim()}
       data-app-chart-curve-controls=""
     >
-      <DecafSelect
-        className={appChartCurveControlsTheme.interpolation}
-        label="chartsPage.interpolation_label"
-        options={INTERPOLATION_OPTIONS as unknown as { value: unknown; text: string }[]}
-        translatable
-        value={interpolation}
-        onValueChange={(value) =>
-          node?.emit("interpolationChangedEvent", { value })
-        }
-      />
-      <DecafInputField
-        className={appChartCurveControlsTheme.formula}
-        label="chartsPage.formula_label"
-        placeholder="chartsPage.formula_placeholder"
-        for="charts-model-formula"
-        value={formula}
-        onValueChange={(value) => node?.emit("formulaInputEvent", { value })}
-      />
+      <div className={appChartCurveControlsTheme.interpolation}>
+        <DecafSelect
+          label="chartsPage.interpolation_label"
+          options={
+            INTERPOLATION_OPTIONS as unknown as {
+              value: unknown;
+              text: string;
+            }[]
+          }
+          translatable
+          value={interpolation}
+          onValueChange={(value) =>
+            node?.emit("interpolationChangedEvent", { value })
+          }
+        />
+      </div>
+      <div className={appChartCurveControlsTheme.formula}>
+        <DecafInputField
+          label="chartsPage.formula_label"
+          placeholder="chartsPage.formula_placeholder"
+          for="charts-model-formula"
+          value={formula}
+          onValueChange={(value) => node?.emit("formulaInputEvent", { value })}
+        />
+      </div>
       <DecafBadge
         className={appChartCurveControlsTheme.pointsCount}
         color="light"

@@ -14,9 +14,17 @@ interface OptionSeries {
 }
 
 interface Option {
-  title?: unknown;
-  xAxis?: { type?: string; data?: unknown[] };
-  yAxis?: { type?: string; data?: unknown[] };
+  title?: { text: string; left: string; top: number };
+  legend?: { show?: boolean; selectedMode?: boolean; top: number };
+  grid?: { top: number; bottom: number; containLabel: boolean };
+  xAxis?: {
+    type?: string;
+    name?: string;
+    nameLocation?: string;
+    nameGap?: number;
+    data?: unknown[];
+  };
+  yAxis?: { type?: string; name?: string; data?: unknown[] };
   series?: OptionSeries[];
 }
 
@@ -25,7 +33,11 @@ function optionOf(
   config: unknown,
   rows: unknown[]
 ): Option {
-  return buildChartOption(type, config as never, rows as never) as unknown as Option;
+  return buildChartOption(
+    type,
+    config as never,
+    rows as never
+  ) as unknown as Option;
 }
 
 describe("chart-options", () => {
@@ -39,7 +51,10 @@ describe("chart-options", () => {
     });
 
     it("accepts a decorated configuration model instance", () => {
-      const config = new LineChartConfigModel({ xField: "month", yField: "sales" });
+      const config = new LineChartConfigModel({
+        xField: "month",
+        yField: "sales",
+      });
       expect(normalizeChartConfig("line", config)).toMatchObject({
         xField: "month",
         yField: "sales",
@@ -82,15 +97,43 @@ describe("chart-options", () => {
       );
       const series = option.series as OptionSeries[];
 
-      expect(option.title).toEqual({ text: "Sales", left: "center" });
+      expect(option.title).toEqual({ text: "Sales", left: "center", top: 4 });
+      expect(option.legend).toMatchObject({
+        show: true,
+        selectedMode: true,
+        top: 28,
+      });
+      expect(option.grid).toMatchObject({
+        top: 76,
+        bottom: 48,
+        containLabel: true,
+      });
       expect(option.xAxis?.data).toEqual(["jan", "feb"]);
+      expect(option.xAxis).toMatchObject({
+        type: "category",
+        name: "x",
+        nameLocation: "middle",
+        nameGap: 30,
+      });
       expect(series).toHaveLength(2);
-      expect(series[0]).toMatchObject({ type: "line", name: "north", data: [10, 20] });
-      expect(series[1]).toMatchObject({ type: "line", name: "south", data: [5, 8] });
+      expect(series[0]).toMatchObject({
+        type: "line",
+        name: "north",
+        data: [10, 20],
+      });
+      expect(series[1]).toMatchObject({
+        type: "line",
+        name: "south",
+        data: [5, 8],
+      });
     });
 
     it("builds a bar chart and supports stacking and horizontal axes", () => {
-      const option = optionOf("bar", { xField: "x", yField: "y", stack: true, horizontal: true }, rows);
+      const option = optionOf(
+        "bar",
+        { xField: "x", yField: "y", stack: true, horizontal: true },
+        rows
+      );
       const series = option.series as OptionSeries[];
 
       expect(option.xAxis?.type).toBe("value");
@@ -124,7 +167,33 @@ describe("chart-options", () => {
       ]);
       const series = option.series as OptionSeries[];
 
-      expect(series[0]).toMatchObject({ type: "scatter", data: [[1, 2], [3, 4]] });
+      expect(series[0]).toMatchObject({
+        type: "scatter",
+        data: [
+          [1, 2],
+          [3, 4],
+        ],
+      });
+      expect(option.xAxis).toMatchObject({
+        type: "value",
+        name: "x",
+        nameLocation: "middle",
+        nameGap: 30,
+      });
+      expect(option.grid).toMatchObject({ top: 24, bottom: 48 });
+    });
+
+    it("keeps the legend at the top when there is no title", () => {
+      const option = optionOf("line", { xField: "x", yField: "y" }, [
+        { x: "a", y: 1 },
+      ]);
+      expect(option.title).toBeUndefined();
+      expect(option.legend).toMatchObject({
+        show: true,
+        selectedMode: true,
+        top: 24,
+      });
+      expect(option.grid).toMatchObject({ top: 24, bottom: 48 });
     });
 
     it("creates one series by default", () => {

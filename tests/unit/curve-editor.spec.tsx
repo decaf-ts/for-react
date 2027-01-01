@@ -6,14 +6,19 @@ import {
   type CurveEditorProps,
 } from "../../src/charts/components/CurveEditor";
 import type { CurvePoint } from "../../src/charts/curve-interpolation";
+import { defaultMediaService } from "../../src/lib/services/RgxMediaService";
 
 jest.mock("echarts", () => {
   const chart = {
     setOption: jest.fn(),
     resize: jest.fn(),
     dispose: jest.fn(),
-    convertToPixel: jest.fn((_finder: unknown, point: [number, number]) => point),
-    convertFromPixel: jest.fn((_finder: unknown, pixel: [number, number]) => pixel),
+    convertToPixel: jest.fn(
+      (_finder: unknown, point: [number, number]) => point
+    ),
+    convertFromPixel: jest.fn(
+      (_finder: unknown, pixel: [number, number]) => pixel
+    ),
   };
   return { init: jest.fn(() => chart), __chart: chart };
 });
@@ -70,7 +75,7 @@ describe("CurveEditor", () => {
   it("renders the controlled points, labelled host and 121-point curve", async () => {
     const { container } = renderEditor();
 
-    const host = container.querySelector('.dcf-curve-editor__chart');
+    const host = container.querySelector(".dcf-curve-editor__chart");
     expect(host).toHaveAttribute("role", "img");
     expect(host).toHaveAttribute("aria-label", "Curve editor chart");
 
@@ -196,13 +201,8 @@ describe("CurveEditor", () => {
   });
 
   it("reports added, removed and moved points", async () => {
-    const {
-      ref,
-      onPointAdded,
-      onPointRemoved,
-      onPointMoved,
-      onPointsChange,
-    } = renderEditor();
+    const { ref, onPointAdded, onPointRemoved, onPointMoved, onPointsChange } =
+      renderEditor();
 
     act(() => {
       ref.current?.addPoint(0.75, 0.9);
@@ -233,7 +233,8 @@ describe("CurveEditor", () => {
   });
 
   it("ignores points outside the current range", async () => {
-    const { ref, onPointMoved, onPointRemoved, onPointsChange } = renderEditor();
+    const { ref, onPointMoved, onPointRemoved, onPointsChange } =
+      renderEditor();
 
     act(() => {
       ref.current?.movePoint(9, 0.5, 0.5);
@@ -252,13 +253,17 @@ describe("CurveEditor", () => {
       ref.current?.setPoints([]);
     });
     await waitFor(() => expect(onCurveChanged).toHaveBeenCalled());
-    expect(onCurveChanged.mock.calls[onCurveChanged.mock.calls.length - 1][0]).toEqual([]);
+    expect(
+      onCurveChanged.mock.calls[onCurveChanged.mock.calls.length - 1][0]
+    ).toEqual([]);
 
     act(() => {
       ref.current?.setPoints([{ x: 0.3, y: 0.4 }]);
     });
     await waitFor(() => {
-      const curve = onCurveChanged.mock.calls[onCurveChanged.mock.calls.length - 1][0] as CurvePoint[];
+      const curve = onCurveChanged.mock.calls[
+        onCurveChanged.mock.calls.length - 1
+      ][0] as CurvePoint[];
       expect(curve).toEqual([{ x: 0.3, y: 0.4 }]);
     });
   });
@@ -359,5 +364,68 @@ describe("CurveEditor", () => {
 
     unmount();
     expect(chart.dispose).toHaveBeenCalled();
+  });
+});
+
+describe("CurveEditor palette colours", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("resolves the curve and handle colours from the palette token chains", async () => {
+    const { container } = renderEditor();
+    await waitFor(() =>
+      expect(lastOption()?.graphic).toHaveLength(POINTS.length)
+    );
+    const option = lastOption() as CurveOption & {
+      series?: {
+        lineStyle?: { color?: string };
+        itemStyle?: { color?: string };
+      }[];
+      graphic?: { style?: { fill?: string; stroke?: string } }[];
+    };
+    expect(container.querySelector(".dcf-curve-editor")).not.toBeNull();
+    expect(option.series?.[0]?.lineStyle?.color).toBe(
+      "var(--dcf-color-primary)"
+    );
+    expect(option.series?.[0]?.itemStyle?.color).toBe(
+      "var(--dcf-color-primary)"
+    );
+    expect(option.graphic?.[0]?.style?.fill).toBe("var(--dcf-color-gray-1)");
+    expect(option.graphic?.[0]?.style?.stroke).toBe("var(--dcf-color-primary)");
+  });
+
+  it("reads the active palette tokens for the curve colour", async () => {
+    const tokens: Record<string, string> = {
+      "--dcf-background-color": "#111827",
+      "--dcf-color-primary-shade": "#4c25b8",
+      "--dcf-color-primary": "#6b3df0",
+    };
+    const original = window.getComputedStyle.bind(window);
+    jest
+      .spyOn(window, "getComputedStyle")
+      .mockImplementation((element, pseudo) => {
+        const actual = original(element, pseudo);
+        return Object.assign(Object.create(actual) as CSSStyleDeclaration, {
+          getPropertyValue: (name: string) =>
+            tokens[name] ?? actual.getPropertyValue(name),
+        });
+      });
+    await defaultMediaService.setColorScheme("dark");
+    try {
+      renderEditor();
+      await waitFor(() =>
+        expect(lastOption()?.series?.[0]?.lineStyle?.color).toBe("#6b3df0")
+      );
+      const option = lastOption() as CurveOption & {
+        series?: { lineStyle?: { color?: string } }[];
+        graphic?: { style?: { fill?: string; stroke?: string } }[];
+      };
+      expect(option.graphic?.[0]?.style?.fill).toBe("#111827");
+      expect(option.graphic?.[0]?.style?.stroke).toBe("#6b3df0");
+    } finally {
+      jest.restoreAllMocks();
+      await defaultMediaService.setColorScheme("light");
+    }
   });
 });
