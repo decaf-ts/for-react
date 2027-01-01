@@ -730,11 +730,11 @@ test("a drawing of your own is checked", () => {
 // --- reading a PNG ------------------------------------------------------------------------------------------
 
 test.skip('readPng reads every kind of PNG: each colour type and depth, a palette, tRNS, every filter, interlaced or not', () => {
-  // Skipped: Node-only: builds PNG fixtures with node:zlib / reads files with node:fs, or relies on document being undefined; unavailable in the browser-style unit-test runner (see SKIPPED.md).
+  // Skipped: Node-only: builds PNG fixtures with node:zlib / reads files with node:fs, or relies on Node having no document; skipped in the Jest jsdom runner and the browser-targeted port (see SKIPPED.md).
 });
 
 test.skip("readPng says what is wrong with bytes it can't read", () => {
-  // Skipped: Node-only: builds PNG fixtures with node:zlib / reads files with node:fs, or relies on document being undefined; unavailable in the browser-style unit-test runner (see SKIPPED.md).
+  // Skipped: Node-only: builds PNG fixtures with node:zlib / reads files with node:fs, or relies on Node having no document; skipped in the Jest jsdom runner and the browser-targeted port (see SKIPPED.md).
 });
 
 test("pixel art typed as text is drawn crisp, a pixel to a half cell, scaled by whole numbers", () => {
@@ -779,31 +779,31 @@ test("pixel art typed as text is drawn crisp, a pixel to a half cell, scaled by 
 });
 
 test.skip('readPng turns away a header claiming a huge image before it inflates or makes anything, and fast', () => {
-  // Skipped: Node-only: builds PNG fixtures with node:zlib / reads files with node:fs, or relies on document being undefined; unavailable in the browser-style unit-test runner (see SKIPPED.md).
+  // Skipped: Node-only: builds PNG fixtures with node:zlib / reads files with node:fs, or relies on Node having no document; skipped in the Jest jsdom runner and the browser-targeted port (see SKIPPED.md).
 });
 
 test.skip('fromImage knows SVG markup after a prologue, and a megabyte of "<!--" is not markup and takes no time to tell', () => {
-  // Skipped: Node-only: builds PNG fixtures with node:zlib / reads files with node:fs, or relies on document being undefined; unavailable in the browser-style unit-test runner (see SKIPPED.md).
+  // Skipped: Node-only: builds PNG fixtures with node:zlib / reads files with node:fs, or relies on Node having no document; skipped in the Jest jsdom runner and the browser-targeted port (see SKIPPED.md).
 });
 
 test.skip('readPng turns away a decompression bomb: image data inflating past what its size takes fails as soon as it does', () => {
-  // Skipped: Node-only: builds PNG fixtures with node:zlib / reads files with node:fs, or relies on document being undefined; unavailable in the browser-style unit-test runner (see SKIPPED.md).
+  // Skipped: Node-only: builds PNG fixtures with node:zlib / reads files with node:fs, or relies on Node having no document; skipped in the Jest jsdom runner and the browser-targeted port (see SKIPPED.md).
 });
 
 test.skip('fromImage in Node reads a PNG by its path, a file: URL, a Blob or a data: URL, as fromPixels draws it', () => {
-  // Skipped: Node-only: builds PNG fixtures with node:zlib / reads files with node:fs, or relies on document being undefined; unavailable in the browser-style unit-test runner (see SKIPPED.md).
+  // Skipped: Node-only: builds PNG fixtures with node:zlib / reads files with node:fs, or relies on Node having no document; skipped in the Jest jsdom runner and the browser-targeted port (see SKIPPED.md).
 });
 
 test.skip("in Node, a PNG past 4096 pixels across is drawn down first, as a browser's canvas draws it, and comes out as the whole one does", () => {
-  // Skipped: Node-only: builds PNG fixtures with node:zlib / reads files with node:fs, or relies on document being undefined; unavailable in the browser-style unit-test runner (see SKIPPED.md).
+  // Skipped: Node-only: builds PNG fixtures with node:zlib / reads files with node:fs, or relies on Node having no document; skipped in the Jest jsdom runner and the browser-targeted port (see SKIPPED.md).
 });
 
 test.skip('the example assets: the python logo in its two colours, the moon in greys', () => {
-  // Skipped: Node-only: builds PNG fixtures with node:zlib / reads files with node:fs, or relies on document being undefined; unavailable in the browser-style unit-test runner (see SKIPPED.md).
+  // Skipped: upstream examples/kit/* are excluded from the port (see SKIPPED.md).
 });
 
 test.skip('the examples: each exports a piece as its default, which keeps the frame contract', () => {
-  // Skipped: Node-only: builds PNG fixtures with node:zlib / reads files with node:fs, or relies on document being undefined; unavailable in the browser-style unit-test runner (see SKIPPED.md).
+  // Skipped: upstream examples/kit/* are excluded from the port (see SKIPPED.md).
 });
 
 // --- in a browser ---------------------------------------------------------------------------------------------

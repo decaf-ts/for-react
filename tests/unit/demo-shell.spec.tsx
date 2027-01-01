@@ -74,7 +74,7 @@ const EXPECTED_PATHS = [
   "scrum",
   "storyboard",
   "charts",
-  "ascii",
+  "features/ascii",
   "home",
   "**",
 ];
@@ -685,7 +685,7 @@ describe("demo shell", () => {
         "/features/form-elements",
         "ti-list-numbers",
       ],
-      ["menu.features.ascii", "/ascii", "ti-terminal-2"],
+      ["menu.features.ascii", "/features/ascii", "ti-terminal-2"],
     ]);
     expect(shape(items[2].children)).toEqual([
       ["menu.builder", "/dashboard-builder", "ti-layout-grid"],

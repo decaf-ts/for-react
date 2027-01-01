@@ -156,7 +156,7 @@ export const DEMO_MENU_GROUPS: ReadonlyArray<IDemoMenuGroup> = [
         icon: "ti-list-numbers",
       },
       {
-        path: "ascii",
+        path: "features/ascii",
         label: "menu.features.ascii",
         icon: "ti-terminal-2",
       },

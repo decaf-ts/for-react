@@ -221,7 +221,7 @@ test.skip('npx ascii.rest play and svg take a file of your own: its default expo
 });
 
 test.skip('<ascii-art src> plays a kit file, its default export a piece, and a module that exports meta itself', () => {
-  // Skipped: Node-only: CLI/terminal and temporary .ts module loading are excluded from the browser-targeted port (see SKIPPED.md).
+  // Skipped: Node-only temporary .ts module loading; the upstream custom element is replaced by DecafAscii (tested in tests/unit/components/ascii.spec.tsx) (see SKIPPED.md).
 });
 
 test.skip("npx ascii.rest play --watch plays every save, an editor's that writes a new file over the old one too", () => {

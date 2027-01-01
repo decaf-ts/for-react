@@ -218,7 +218,7 @@ export class AppRoutes {
 
   /** @description ASCII art demo route. */
   @uipage({
-    path: "ascii",
+    path: "features/ascii",
     loadComponent: () => import("./pages/AsciiPage").then((m) => m.AsciiPage),
     menu: { label: "menu.features.ascii", icon: "ti-terminal-2" },
     title: "menu.features.ascii",
