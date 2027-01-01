@@ -282,3 +282,92 @@ no such line. Re-run here: `tsc` 0 and `eslint` 0 on `DecafSection.tsx`, `sectio
 remaining `/cron` 1280 difference (select root width) that the report still attributes to Lane B.
 
 ROUND2: DONE
+
+## Round 3 (2026-12-31)
+
+Re-review of RUN3 (`2a3d8c8`, `fix(layout,select): move the heading reset to the React override sheet
+and put className on the select root`) and `REPORT-rest.md` RUN3, against Round 2 findings H2, M3,
+L1, plus the full gates run once on the current working tree. Demo servers `8110` / `8111` reused;
+fresh contexts with `localStorage['dcf-color-scheme']`; Playwright/Chromium at 1280x900 and
+375x812, light and dark; screenshots in the job temp directory (not committed).
+
+### How verified
+
+- `/dashboard`, `/login`, `/math`, `/cron`: viewport/full-page pixel diff, real wheel scroll to the
+  bottom on `/dashboard`, collapsed sidebar at 1280 and 1440, element probes of every
+  `[role="heading"]` margin/y and of the `/cron` `Daily at` select root rect and classes.
+- `npm run check:theme-stack`, `npm run check:theme-drift`, `node scripts/build-theme-stack.mjs
+  --check`, `diff src/assets/theme/utils/grid.scss ../for-angular/src/assets/theme/utils/grid.scss`.
+- Full gates on the current tree: `npx tsc --noEmit -p tsconfig.json`, `npm run lint`,
+  `npm run test:all`, `npm run build:prod` (also `npm run test:lib` and `npm run test:circular`).
+
+### Verified fixed
+
+- **H2 — verbatim theme file.** `src/assets/theme/utils/grid.scss` is byte-identical to
+  `../for-angular` again (`diff` reports "Files are identical"); the heading exception lives in
+  the React-only sheet `src/assets/theme/overrides/react.scss` as
+  `.dcf-grid > * > :last-child[role="heading"] { margin-bottom: revert-layer; }`. The stack was
+  rebuilt in the same commit. `npm run check:theme-stack` exit 0 (every path `ok`),
+  `check:theme-drift` exit 0, `build-theme-stack --check` exit 0. `card-title.spec.tsx` asserts
+  the override rule and the restored `grid.scss` reset.
+- **M3 — `DecafSelect` className on the root.** `DecafSelect` appends `className` to the root
+  `.dcf-select-component` in both the editable and read-only branches. On `/cron` the `Daily at`
+  select root is `[682, 225.39, 96, 36]` on both sides (`react: relative min-w-0 flex-1
+  dcf-select-component` vs `angular: NGX-DECAF-SELECT.min-w-0.flex-1`); `select.spec.tsx` covers
+  both branches. The Round 2 `/cron` 1280 diff is gone: full-page pixel diff 0 at 1280x900 and
+  375x812, light and dark.
+- **L1 — gate line.** The RUN2 gate bullet now carries the real eslint/tsc result; `tsc` 0 and
+  `eslint` 0 on the RUN3 TS files (the only `npm run lint` error is the pre-existing untracked
+  skills file, see F2).
+- **On screen after RUN3**: `/math` headings `Math 24px y 119`, `Examples 0px y 307.98`,
+  `LaTeX 8px y 185.39`, `Result 8px y 272.78` identical on both sides; `/cron` heading `8px y 119`
+  both; pixel diff 0 for `/dashboard` (top, scrolled bottom, collapsed 1280/1440), `/login`,
+  `/math` and `/cron` at 1280x900 and 375x812, light and dark.
+
+### Full gates (current working tree, all lanes)
+
+| Gate | Result |
+| --- | --- |
+| `npx tsc --noEmit -p tsconfig.json` | exit 0 |
+| `npm run lint` | **exit 1** — 1 error: `skills/decaf-react-ui/scripts/build.mjs:476:31` `'sourceFile' is defined but never used` (untracked `skills/` folder, skills writer scope; same pre-existing error recorded in REPORT-rest.md final gates) |
+| `npm run test:all` | **exit 1** — 360 passed suites, 1 failed, 361 total; 4194 passed, 1 failed, 26 skipped, 4221 tests. Failing: `tests/unit/components/radio.spec.tsx` › "renders the single radio branch with checked and change semantics" |
+| `npm run build:prod` | exit 0 (declarations repaired, styles and entries built) |
+| `npm run test:lib` | exit 0 — 19 esm, 18 cjs, 74 declared targets |
+| `npm run test:circular` | exit 0 |
+| `check:theme-stack` / `check:theme-drift` / `build-theme-stack --check` | exit 0 |
+
+### Findings (Round 3)
+
+#### F1 (gate, regression outside Lane A's commits) `tests/unit/components/radio.spec.tsx` fails in `npm run test:all`
+
+Deterministic (13/13 -> 12/13 on the suite alone), files clean in git (`DecafRadio.tsx`,
+`radio.spec.tsx`, `useRgxField.ts` unmodified in the working tree). Root cause is the external
+write sync added to `src/lib/hooks/useRgxField.ts:245-255` by `6386bea` (`fix(parity): apply
+external field value writes and review fixes for lane B`): the new effect compares the incoming
+`value` prop against a ref and, on any change, runs `setLocalValue(incomingValue)` and
+`control.setValue(incomingValue)`. The spec first renders with `value: "basic"` and then rerenders
+with `formControl: new RgxFormControl("basic")` and no `value` prop, so `incomingValue` goes
+`"basic"` -> `undefined`, the effect wipes `control.value` to `undefined`, and `DecafRadio`'s
+`handleChange` (which reads `field.control.value` as `currentValue`) emits `value: undefined`
+instead of `"basic"` (`Received: {"event": ..., "value": undefined}`). Removing or omitting the
+`value` prop must not be treated as an external write; guard the effect on the prop actually
+changing to a defined value (or track `hasValueProp`). Not introduced by Lane A or RUN3 (neither
+touched the radio component, the hook or its spec; RUN2/RUN3 ran focused suites, and the
+`ac3c55e` Lane A run listed only `demo-shell` and `terminal-question` as failing). Owner: the
+`6386bea` fix / Lane B follow-up.
+
+#### F2 (gate, pre-existing, outside Lane A) `npm run lint` fails on the untracked skills script
+
+`skills/decaf-react-ui/scripts/build.mjs:476:31` unused `sourceFile`
+(`@typescript-eslint/no-unused-vars`). The file is untracked (`git ls-files skills` is empty;
+`?? skills/`), written by the skills session; same error as REPORT-rest.md:101. The Lane A files
+lint clean.
+
+### Round 3 verdict
+
+`APPROVED` — Round 2 H2, M3 and L1 are fixed and verified on screen and by the theme/stack checks;
+the RUN3 commit touched only its own files plus the report and generated styles. The two red full
+gates are outside Lane A's commits: F2 is the pre-existing untracked skills lint error, and F1 is
+a regression from `6386bea` in `useRgxField` with the root cause and test above.
+
+ROUND3: DONE
