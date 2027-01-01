@@ -200,6 +200,17 @@ describe("useRgxField", () => {
     expect(readValue).toBe("external");
   });
 
+  it("keeps the control value when the value prop is removed", () => {
+    const control = new RgxFormControl("basic");
+    const { result, rerender } = renderHook(
+      (options: IRgxFormFieldOptions) => useRgxField(options),
+      { initialProps: { value: "basic" } as IRgxFormFieldOptions }
+    );
+    rerender({ formControl: control } as IRgxFormFieldOptions);
+    expect(control.value).toBe("basic");
+    expect(result.current.value).toBe("basic");
+  });
+
   it("clears the value sets null and marks dirty", () => {
     const control = new RgxFormControl("value");
     const { result } = renderHook(() => useRgxField({ formControl: control }));

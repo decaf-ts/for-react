@@ -242,16 +242,23 @@ export function useRgxField(
       setLocalValue(snapshot.value);
     }
   }, [control, snapshot.value]);
+  const hasIncomingValue = Object.prototype.hasOwnProperty.call(
+    options,
+    "value"
+  );
   const incomingValueRef = useRef(incomingValue);
   useEffect(() => {
     if (Object.is(incomingValueRef.current, incomingValue)) return;
     incomingValueRef.current = incomingValue;
+    // Removing the `value` prop is not an external write: keep the control value instead of
+    // overwriting it with undefined.
+    if (!hasIncomingValue) return;
     setLocalValue(incomingValue);
     if (control && !Object.is(control.value, incomingValue)) {
       control.setValue(incomingValue);
       control.updateValueAndValidity();
     }
-  }, [control, incomingValue]);
+  }, [control, incomingValue, hasIncomingValue]);
 
   const getValue = (): unknown => {
     const value =
