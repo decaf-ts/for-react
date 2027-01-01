@@ -123,6 +123,7 @@ export * from "./offcanvas/DecafOffcanvas.js";
 export * from "./offcanvas/theme.js";
 export * from "./toast/DecafToast.js";
 export * from "./toast/theme.js";
+export * from "./model-builder/RgxModelBuilder.js";
 export * from "./progress/DecafProgress.js";
 export * from "./progress/theme.js";
 export * from "./renderer/DecafRenderer.js";

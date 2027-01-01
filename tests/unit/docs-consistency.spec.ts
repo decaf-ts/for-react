@@ -142,7 +142,7 @@ describe("R33 documentation consistency", () => {
     expect(statuses.size).toBe(34);
     expect(statuses.get("R00")).toBe("done a985cd3");
     expect(statuses.get("R01")).toBe("done e2fdafa");
-    expect(statuses.get("R18")).toBe("excluded - owner decision out of program");
+    expect(statuses.get("R18")).toMatch(/^partial - owner reversed for model builder \(RUN2\); dashboard blocked/);
 
     for (let index = 2; index <= 12; index += 1) {
       expect(statuses.get(`R${String(index).padStart(2, "0")}`)).toMatch(/^done [0-9a-f]{7,40}$/);
@@ -160,6 +160,9 @@ describe("R33 documentation consistency", () => {
     const outOfProgram = roadmap.split("## Out of the program")[1] ?? "";
     expect(outOfProgram).toContain("R18");
     expect(outOfProgram).toContain("excluded from the program by owner decision");
+    expect(outOfProgram).toContain("owner reversed that");
+    expect(outOfProgram).toContain("./builders` entry exporting `DecafModelBuilder`");
+    expect(outOfProgram).toContain("gridstack");
     expect(outOfProgram).toContain("deferred by owner decision");
   });
 

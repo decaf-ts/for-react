@@ -4,6 +4,7 @@ import { DecafCard } from "../../src/lib/components/card/DecafCard";
 import { DecafContainer } from "../../src/lib/components/container/DecafContainer";
 import { DecafEmptyState } from "../../src/lib/components/empty-state/DecafEmptyState";
 import { DecafModal } from "../../src/lib/components/modal/DecafModal";
+import { RgxModelBuilder } from "../../src/lib/components/model-builder/RgxModelBuilder";
 import { RgxDashboard } from "../../src/lib/components/dashboard/RgxDashboard";
 import { RgxDashboard as _RgxDashboard } from "../../src/lib/components/dashboard/RgxDashboard";
 import { OperationKeys } from "@decaf-ts/db-decorators";
@@ -53,6 +54,17 @@ describe("components", () => {
     expect(document.querySelector('section[role="dialog"]')).toBeTruthy();
   });
 
+
+  it("renders model builders and builds definitions", () => {
+    const onBuild = jest.fn();
+    render(<RgxModelBuilder onBuild={onBuild} />);
+    fireEvent.click(screen.getByText("Add property"));
+    fireEvent.click(screen.getByText("Build model"));
+    expect(onBuild).toHaveBeenCalled();
+    const definition = onBuild.mock.calls[0][0];
+    expect(definition.name).toBe("GeneratedModel");
+    expect(definition.properties.length).toBe(1);
+  });
 
   it("renders dashboards in create mode with a palette", () => {
     render(

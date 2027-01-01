@@ -6,7 +6,10 @@ with live preview, its theme and types, and `registerBuilderComponents()`. Compo
 
 Mirrors the for-angular `builders` entry. The dashboard builder (`ngx-decaf-builder-dashboard`)
 is not ported yet: it waits for the owner decision on installing `gridstack` (optional peer of
-for-angular), so this entry imports no optional vendor and adds no dependency.
+for-angular), so this entry imports no optional vendor and adds no dependency. The legacy
+`RgxModelBuilder` stays exported from the root package as a deprecated compatibility surface;
+`registerBuilderComponents()` replaces its default `ngx-decaf-model-builder` registration with
+`DecafModelBuilder`.
 
 ## Install
 

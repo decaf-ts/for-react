@@ -148,6 +148,12 @@ build fails with `errors.missing_child_model`.
   DOM; `Decaf*` controls do not forward HTML attributes.
 - **The build button label lists the errors** (`getErrors` join) while the model is not
   buildable and properties exist; it reads the standard label otherwise.
+- **The build button stays at content width.** The Angular template passes `expand="block"`, but
+  the Angular `ngx-decaf-button` host wraps the inner button in a content-sized `div`, so the
+  rendered button is content width (`140.7 x 36` at 1280) inside the full-width flex column. The
+  React `DecafButton` renders its `<button>` directly as a flex child, so it needs
+  `className="self-start"` and no `expand="block"` to match that box (`M3` review fix); do not
+  drop `self-start` or add `expand="block"` back.
 - **Nested-builder detection is context-based**, never a DOM tag walk: the diagrams host
   wrapper shares the `ngx-decaf-model-builder` tag.
 - **`structuredOutputMode` false keeps `{ model }` only**.

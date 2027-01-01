@@ -170,6 +170,7 @@ for (const entry of cjsTargets) {
 
 /** Named exports the root surface must always expose for host applications. */
 const requiredRootExports = [
+  "RgxModelBuilder",
   "RgxRenderingEngine",
   "RgxFormService",
   "ModelBuilder",

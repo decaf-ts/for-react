@@ -30,6 +30,7 @@ import {
 } from "../../../src/builders";
 import { ModelBuilderParentContext } from "../../../src/builders/model/model-builder-context";
 import { registerDefaultComponents } from "../../../src/lib/components/register-defaults";
+import { RgxModelBuilder } from "../../../src/lib/components/model-builder/RgxModelBuilder";
 import { RgxComponentRegistry } from "../../../src/lib/engine/ComponentRegistry";
 import { I18nLoader } from "../../../src/lib/i18n/Loader";
 import en from "../../../src/lib/i18n/data/en.json";
@@ -119,9 +120,9 @@ describe("DecafModelBuilder", () => {
       expect([file, exists(file)]).toEqual([file, true]);
       expect([file, read(file).trim().length > 0]).toEqual([file, true]);
     }
-    expect(RgxComponentRegistry.get("ngx-decaf-model-builder")).toBeUndefined();
+    expect(RgxComponentRegistry.get("ngx-decaf-model-builder")).toBe(RgxModelBuilder);
     registerBuilderComponents();
-    expect(RgxComponentRegistry.get("ngx-decaf-model-builder")).toBeDefined();
+    expect(RgxComponentRegistry.get("ngx-decaf-model-builder")).toBe(DecafModelBuilder);
     expect(() => registerBuilderComponents()).not.toThrow();
   });
 

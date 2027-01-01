@@ -52,6 +52,7 @@ import { DecafModal } from "./modal/DecafModal.js";
 import { DecafModalConfirm } from "./modal/DecafModalConfirm.js";
 import { DecafOffcanvas } from "./offcanvas/DecafOffcanvas.js";
 import { DecafToast } from "./toast/DecafToast.js";
+import { RgxModelBuilder } from "./model-builder/RgxModelBuilder.js";
 import { DecafProgress } from "./progress/DecafProgress.js";
 import { DecafRenderer } from "./renderer/DecafRenderer.js";
 import { DecafPagination } from "./pagination/DecafPagination.js";
@@ -140,6 +141,7 @@ export function registerDefaultComponents(): void {
     ["ngx-decaf-modal-confirm", DecafModalConfirm, "display"],
     ["ngx-decaf-offcanvas", DecafOffcanvas, "display"],
     ["ngx-decaf-toast", DecafToast, "display"],
+    ["ngx-decaf-model-builder", RgxModelBuilder, "display"],
     ["ngx-decaf-progress", DecafProgress, "display"],
     ["ngx-decaf-renderer", DecafRenderer, "display"],
     ["ngx-decaf-pagination", DecafPagination, "display"],

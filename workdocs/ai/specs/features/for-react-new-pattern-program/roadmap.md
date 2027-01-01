@@ -39,7 +39,7 @@ component, directive, service and module with its action: [inventory.md](invento
 | Row | Area | Delivers | Removes | Depends on | Status |
 | --- | --- | --- | --- | --- | --- |
 | R17 | `agent-removal` | nothing | `src/agent` (47 components), `./agent` and `./agent/styles.css` exports, its block in `scripts/bundle-styles.mjs`, `demo/pages/AgentPage.tsx` with its route, menu item and CSS import, `tests/integration/agent`, `tests/playwright/agent-*.spec.ts`, its README sections. Dependencies used only there: `ai`, `@ai-sdk/react`, `zustand`, `zod` (the row re-checks each before removing it) | R16 | done e199c17 |
-| R18 | `builders` | new entry `./builders`: dashboard builder and its catalog service, model builder and its structured definition helper | `RgxDashboard` and `DecafModelBuilder` from `src/lib` | R16 | excluded - owner decision out of program |
+| R18 | `builders` | new entry `./builders`: model builder (`DecafModelBuilder`, theme, helpers, stories) ported in RUN2; dashboard builder and its catalog service still pending | `RgxDashboard` and legacy `RgxModelBuilder` stay in `src/lib` until the dashboard/gridstack decision (legacy kept as deprecated root compatibility surface) | R16 | partial - owner reversed for model builder (RUN2); dashboard blocked on gridstack owner decision |
 | R19 | `barcode` | barcode | - | R16 | done e199c17 |
 | R20 | `math` | math input, virtual keyboard | - | R16 | done e199c17 |
 | R21 | `code-editor` | code editor | - | R16 | done e199c17 |
@@ -99,8 +99,11 @@ The plan of R01 was approved on the same day; its `checks.md` is written and the
 are (AD-010, W8). The only part of the for-angular `src/diagrams` that is not the editor is the helper
 `structured-output.ts`. In for-react the model builder imports it, so it goes with the model builder in R18.
 
-R18 (`builders`) is excluded from the program by owner decision: `src/builders/**`, the `RgxDashboard` / `DecafModelBuilder`
-migration and the builder demo page rebuild stay as they are (the components remain in `src/lib` and `./builders` is not
-exported). The for-angular page-feature ports (`access`, `feature-flags`, `form-elements`, `handler-forms`,
-`user-request`, `model/:modelName`, `layout-replica`, `category`, `ram/seed.ts`, `handlers/**`, `graph`/`diagrams`
-pages and the menu footer component) are deferred by owner decision.
+R18 (`builders`) was excluded from the program by owner decision. In RUN2 (2026-12-31) the owner reversed that
+decision for the model builder only: `src/builders/**` now ships the `./builders` entry exporting `DecafModelBuilder`
+(`./builders` is exported, with `registerBuilderComponents()`), and the legacy `RgxModelBuilder` remains in `src/lib` as a
+deprecated root compatibility surface (`src/lib/components/model-builder/RgxModelBuilder.tsx`, root export and default
+`ngx-decaf-model-builder` registration kept). The dashboard builder (`src/builders/dashboard`) and its demo page migration
+stay deferred and blocked until the owner decides on installing `gridstack`. The for-angular page-feature ports (`access`,
+`feature-flags`, `form-elements`, `handler-forms`, `user-request`, `model/:modelName`, `layout-replica`, `category`,
+`ram/seed.ts`, `handlers/**`, `graph`/`diagrams` pages and the menu footer component) are deferred by owner decision.

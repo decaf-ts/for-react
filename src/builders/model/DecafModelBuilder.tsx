@@ -2750,7 +2750,7 @@ export function DecafModelBuilder(
               </div>
             ) : (
               <DecafButton
-                expand="block"
+                className="self-start"
                 disabled={!canBuild}
                 onClick={buildModel}
               >

@@ -12,7 +12,8 @@ import { DecafModelBuilder } from "./model/DecafModelBuilder.js";
  * @description Registers {@link DecafModelBuilder} under `ngx-decaf-model-builder`.
  * @summary Idempotent: registering the same component under the same tag is a no-op, so
  * repeated calls are safe. The tag matches the for-angular selector and is declared with kind
- * `display`.
+ * `display`. It replaces the deprecated legacy `RgxModelBuilder` default registration of the
+ * same tag when the root package registered its defaults first.
  * @return {void}
  * @function registerBuilderComponents
  * @memberOf module:for-react.builders
@@ -26,6 +27,6 @@ export function registerBuilderComponents(): void {
   RgxRenderingEngine.registerComponent(
     "ngx-decaf-model-builder",
     DecafModelBuilder,
-    { kind: "display" }
+    { kind: "display", override: true }
   );
 }

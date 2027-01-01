@@ -165,11 +165,11 @@ const User = ModelBuilder.builder()
 const user = new User({ name: "Ada" });
 ```
 
-This is not a subpath export: the builders ship in the root package
-(`src/lib/model-builder/`). They are unrelated to `RgxModelBuilder`, the
-model-builder UI component that is also part of the root surface —
-`ModelBuilder` builds model classes, `RgxModelBuilder` composes model
-definitions in the UI.
+This is not a subpath export: the fluent `ModelBuilder` ships in the root
+package (`src/lib/model-builder/`). It builds model classes and is unrelated to
+the UI builders: `DecafModelBuilder` lives in the `./builders` subpath (with
+`registerBuilderComponents()`), and the legacy `RgxModelBuilder` stays on the
+root surface as a deprecated compatibility component.
 
 ### Diagrams
 
@@ -770,8 +770,10 @@ behaviour is additionally covered by `tests/unit/dashboard-parity.spec.tsx` and
   `registerDefaultComponents()` once at app startup, and register custom tags
   with `RgxRenderingEngine.registerComponent(tag, component, { kind })` before
   rendering.
-- **`ModelBuilder` vs `RgxModelBuilder`.** `ModelBuilder` (root export) builds
-  decorated model classes at runtime; `RgxModelBuilder` is the UI component
-  that composes model definitions.
+- **`ModelBuilder` vs `DecafModelBuilder` / `RgxModelBuilder`.** `ModelBuilder`
+  (root export) builds decorated model classes at runtime; `DecafModelBuilder`
+  (`./builders` subpath, with `registerBuilderComponents()`) is the runtime
+  model-builder UI with live preview; the legacy `RgxModelBuilder` remains on
+  the root surface as a deprecated compatibility component.
 
 
