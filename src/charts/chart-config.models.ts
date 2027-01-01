@@ -34,9 +34,10 @@ const TITLE_LABEL = "Title";
  * @extends {Model}
  * @memberOf module:for-react.charts.chart-config.models
  */
+export
 @uimodel("ngx-decaf-crud-form", { cols: 2, rows: 1 })
 @model()
-export class LineChartConfigModel extends Model {
+class LineChartConfigModel extends Model {
   /** Optional chart title. */
   @uielement("ngx-decaf-crud-field", { label: TITLE_LABEL, placeholder: "Line chart" })
   title: string = "";
@@ -84,9 +85,10 @@ export class LineChartConfigModel extends Model {
  * @extends {Model}
  * @memberOf module:for-react.charts.chart-config.models
  */
+export
 @uimodel("ngx-decaf-crud-form", { cols: 2, rows: 1 })
 @model()
-export class BarChartConfigModel extends Model {
+class BarChartConfigModel extends Model {
   /** Optional chart title. */
   @uielement("ngx-decaf-crud-field", { label: TITLE_LABEL, placeholder: "Bar chart" })
   title: string = "";
@@ -134,9 +136,10 @@ export class BarChartConfigModel extends Model {
  * @extends {Model}
  * @memberOf module:for-react.charts.chart-config.models
  */
+export
 @uimodel("ngx-decaf-crud-form", { cols: 2, rows: 1 })
 @model()
-export class PieChartConfigModel extends Model {
+class PieChartConfigModel extends Model {
   /** Optional chart title. */
   @uielement("ngx-decaf-crud-field", { label: TITLE_LABEL, placeholder: "Pie chart" })
   title: string = "";
@@ -176,9 +179,10 @@ export class PieChartConfigModel extends Model {
  * @extends {Model}
  * @memberOf module:for-react.charts.chart-config.models
  */
+export
 @uimodel("ngx-decaf-crud-form", { cols: 2, rows: 1 })
 @model()
-export class ScatterChartConfigModel extends Model {
+class ScatterChartConfigModel extends Model {
   /** Optional chart title. */
   @uielement("ngx-decaf-crud-field", { label: TITLE_LABEL, placeholder: "Scatter chart" })
   title: string = "";

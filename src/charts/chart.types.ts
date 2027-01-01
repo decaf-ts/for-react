@@ -154,3 +154,70 @@ export interface ChartDatasetSource {
   /** Dimension names discovered on the first row. */
   dimensions: string[];
 }
+
+/**
+ * @description Maximum number of rows included in the screen-reader table.
+ * @const CHART_TABLE_ROW_LIMIT
+ * @type {number}
+ * @memberOf module:for-react.charts.chart.types
+ */
+export const CHART_TABLE_ROW_LIMIT = 200;
+
+/**
+ * @description Series palette chains used for chart series in light mode.
+ * @summary Each entry is a two-step `--dcf-color-*` chain: the shade token first, its base token
+ * second. The chart component reads the chain from the host computed style, the first token that
+ * resolves wins, and the terminal `var(--dcf-color-…)` expression renders when none does.
+ * @const CHART_LIGHT_SERIES_TOKENS
+ * @type {ReadonlyArray<readonly [string, string]>}
+ * @memberOf module:for-react.charts.chart.types
+ */
+export const CHART_LIGHT_SERIES_TOKENS = [
+  ["--dcf-color-primary-shade", "--dcf-color-primary"],
+  ["--dcf-color-secondary-shade", "--dcf-color-secondary"],
+  ["--dcf-color-tertiary-shade", "--dcf-color-tertiary"],
+  ["--dcf-color-danger-shade", "--dcf-color-danger"],
+  ["--dcf-color-medium-shade", "--dcf-color-medium"],
+] as const;
+
+/**
+ * @description Series palette chains used for chart series in dark mode.
+ * @summary Each entry is a two-step `--dcf-color-*` chain: the base token first, its shade token
+ * second; danger and warning use their own palette tokens. The terminal `var(--dcf-color-…)`
+ * expression renders when no token resolves.
+ * @const CHART_DARK_SERIES_TOKENS
+ * @type {ReadonlyArray<readonly [string, string]>}
+ * @memberOf module:for-react.charts.chart.types
+ */
+export const CHART_DARK_SERIES_TOKENS = [
+  ["--dcf-color-primary", "--dcf-color-primary-shade"],
+  ["--dcf-color-secondary", "--dcf-color-secondary-shade"],
+  ["--dcf-color-tertiary", "--dcf-color-tertiary-shade"],
+  ["--dcf-color-danger", "--dcf-color-danger-shade"],
+  ["--dcf-color-warning", "--dcf-color-warning-shade"],
+] as const;
+
+/**
+ * @description Tailwind class slots rendered by the chart components.
+ * @summary Seven slots shared by the ECharts and ApexCharts chart families: the root container,
+ * the configuration form container, the canvas element, the visually hidden data table wrapper,
+ * the table itself, its caption and the empty-state text.
+ * @interface IChartTheme
+ * @memberOf module:for-react.charts.chart.types
+ */
+export interface IChartTheme {
+  /** Root container classes, joined with caller classes. */
+  readonly root: string;
+  /** Container of the configuration renderer form. */
+  readonly form: string;
+  /** Chart canvas element classes. */
+  readonly canvas: string;
+  /** Visually hidden wrapper of the accessible data table. */
+  readonly tableWrapper: string;
+  /** Accessible data table classes. */
+  readonly table: string;
+  /** Accessible table caption classes. */
+  readonly caption: string;
+  /** Empty-state classes shown after a completed empty or failed load. */
+  readonly emptyText: string;
+}

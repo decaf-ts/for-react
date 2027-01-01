@@ -1,18 +1,12 @@
 /**
- * SAA-2076 — `/charts` demo behaviour.
+ * `/charts` demo behaviour on the model-driven route (`ChartsPageModel`).
  *
- * Proves the family switcher swaps the rendered ECharts family, and that
- * editing, adding and removing dataset rows updates the chart without emitting
- * console errors or page exceptions.
+ * Proves the family selector swaps the rendered ECharts family and the
+ * family-specific option switches, the editable table edits, adds and removes
+ * dataset rows feeding both ECharts and the Apex family, and the curve editor
+ * stays mounted — all without console errors or page exceptions.
  */
 import { expect, test, type Page } from "@playwright/test";
-
-const FAMILY_LABELS: Record<string, string> = {
-  line: "Line chart preview",
-  bar: "Bar chart preview",
-  pie: "Pie chart preview",
-  scatter: "Scatter chart preview",
-};
 
 function trackErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -25,7 +19,14 @@ function trackErrors(page: Page): string[] {
 
 async function openCharts(page: Page): Promise<void> {
   await page.goto("/charts");
-  await expect(page.getByTestId("charts-chart").locator("canvas")).toBeVisible();
+  await expect(
+    page.locator('[data-testid="charts-chart"] .dcf-chart__canvas canvas')
+  ).toBeVisible();
+  await expect(page.locator('[data-testid="charts-chart"]')).toHaveAttribute(
+    "data-chart-family",
+    "line"
+  );
+  await expect(page.locator('[role="figure"][aria-label="Bar chart"]')).toBeVisible();
 }
 
 test.describe("charts demo", () => {
@@ -33,17 +34,32 @@ test.describe("charts demo", () => {
     await page.setViewportSize({ width: 1280, height: 1200 });
   });
 
-  test("switches the rendered chart family", async ({ page }) => {
+  test("switches the rendered chart family and option switches", async ({ page }) => {
     const errors = trackErrors(page);
     await openCharts(page);
 
-    const chart = page.getByTestId("charts-chart");
-    await expect(chart.getByRole("img", { name: FAMILY_LABELS.line })).toBeVisible();
+    const chart = page.locator('[data-testid="charts-chart"]');
+    const controls = page.locator("[data-app-chart-controls]");
+    await expect(controls).toContainText("Smooth line");
 
-    for (const family of ["bar", "pie", "scatter", "line"]) {
-      await page.getByTestId("charts-family").selectOption(family);
+    await page.getByRole("combobox", { name: "Chart family" }).click();
+    await page.getByRole("option", { name: "Bar", exact: true }).click();
+    await expect(chart).toHaveAttribute("data-chart-family", "bar");
+    await expect(chart.locator('[role="img"][aria-label="bar chart"]')).toBeVisible();
+    await expect(chart.locator("canvas")).toBeVisible();
+    await expect(controls).toContainText("Stack series");
+    await expect(controls).not.toContainText("Smooth line");
+
+    for (const [family, label] of [
+      ["pie", "Pie"],
+      ["scatter", "Scatter"],
+      ["line", "Line"],
+    ] as const) {
+      await page.getByRole("combobox", { name: "Chart family" }).click();
+      await page.getByRole("option", { name: label, exact: true }).click();
+      await expect(chart).toHaveAttribute("data-chart-family", family);
       await expect(
-        chart.getByRole("img", { name: FAMILY_LABELS[family] })
+        chart.locator(`[role="img"][aria-label="${family} chart"]`)
       ).toBeVisible();
       await expect(chart.locator("canvas")).toBeVisible();
     }
@@ -57,7 +73,7 @@ test.describe("charts demo", () => {
     const errors = trackErrors(page);
     await openCharts(page);
 
-    const rows = page.locator(".charts-page__table tbody tr");
+    const rows = page.locator("table:not(.dcf-chart__table) tbody tr");
     await expect(rows).toHaveCount(5);
 
     const category = page.getByLabel("Category 1");
@@ -66,15 +82,20 @@ test.describe("charts demo", () => {
     await value.fill("99");
     await expect(category).toHaveValue("East");
     await expect(value).toHaveValue("99");
-    await expect(page.getByTestId("charts-chart").locator("canvas")).toBeVisible();
+    await expect(
+      page.locator('[data-testid="charts-chart"] .dcf-chart__canvas canvas')
+    ).toBeVisible();
+    await expect(page.locator('[role="figure"][aria-label="Bar chart"]')).toBeVisible();
 
-    await page.getByTestId("charts-add-row").click();
+    await page.getByRole("button", { name: /add row/i }).click();
     await expect(rows).toHaveCount(6);
     await expect(page.getByLabel("Category 6")).toBeVisible();
 
     await page.getByRole("button", { name: "Remove row 6" }).click();
     await expect(rows).toHaveCount(5);
-    await expect(page.getByTestId("charts-chart").locator("canvas")).toBeVisible();
+    await expect(
+      page.locator('[data-testid="charts-chart"] .dcf-chart__canvas canvas')
+    ).toBeVisible();
 
     expect(errors).toEqual([]);
   });

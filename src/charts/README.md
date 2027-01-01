@@ -2,20 +2,24 @@
 
 CRD-ready chart layout components, a virtual-dataset layer over the decaf core
 query types, an interactive curve editor and interpolation helpers backed by
-Apache ECharts and the Cortex compute engine. The entry point keeps both engines
-out of the root bundle and exposes only plain data and option types — no ECharts
-or compute-engine types leak through the public API.
+Apache ECharts, ApexCharts and the Cortex compute engine. The entry point keeps
+the chart engines out of the root bundle and exposes plain data and
+configuration types; the explicitly exported Apex option builders return
+ApexCharts' `ApexOptions` type.
 
 ## Install
 
 ```bash
-npm install @decaf-ts/for-react echarts@^6.1.0 @cortex-js/compute-engine@^0.147.0
+npm install @decaf-ts/for-react echarts@^6.1.0 @cortex-js/compute-engine@^0.147.0 apexcharts@^8.9.1
 ```
 
-`echarts` and `@cortex-js/compute-engine` are **optional peer dependencies** of
-`@decaf-ts/for-react`. Install them only in applications that import `/charts`.
-The compute engine evaluates LaTeX formulas against the curve control points; the
-editor still renders points when the formula is empty.
+`echarts`, `@cortex-js/compute-engine` and `apexcharts` are **optional peer
+dependencies** of `@decaf-ts/for-react`. Install them only in applications that
+import `/charts`. `echarts` and `apexcharts` are loaded on demand
+(`await import()`), so an application that uses only Apex charts builds without
+`echarts`, and one that uses only the ECharts components builds without
+`apexcharts`. The compute engine evaluates LaTeX formulas against the curve
+control points; the editor still renders points when the formula is empty.
 
 ### Compatibility
 
@@ -23,10 +27,12 @@ editor still renders points when the formula is empty.
 | --- | --- |
 | `react` / `react-dom` | `>= 18` |
 | `echarts` | `^6.1.0` (optional peer) |
+| `apexcharts` | `^8.9.1` (optional peer) |
 | `@cortex-js/compute-engine` | `^0.147.0` (optional peer) |
 
-ECharts is Apache-2.0 and the compute engine is MIT. Both are external peers and
-are not vendored; their notices remain with their own packages.
+ECharts is Apache-2.0 and the compute engine is MIT. ApexCharts ships under its
+own license (see its `LICENSE.md`). All three are external peers and are not
+vendored; their notices remain with their own packages.
 
 ## Styles
 
@@ -53,14 +59,16 @@ the standard React rendering engine:
 `ngx-decaf-chart` and defaults to a line chart; each family wrapper also ships
 `*ChartComponent`/`Rgx*Chart` aliases and `CurveEditor` ships
 `CurveEditorComponent`/`RgxCurveEditor`. Importing the subpath calls
-`registerChartComponents()` once (idempotent), which registers only the five
-chart tags — `ngx-decaf-chart`, `ngx-decaf-line-chart`, `ngx-decaf-bar-chart`,
-`ngx-decaf-pie-chart` and `ngx-decaf-scatter-chart` — with the component
-registry. In `CREATE`/`UPDATE` operation the components render their decorated
-configuration model through the standard React rendering engine, so hosts that
-use the config form must also call `registerDefaultComponents()` from the root
-`@decaf-ts/for-react` entry point (the demo app does); importing `./charts`
-never registers those.
+`registerChartComponents()` once (idempotent), which registers the ECharts tags
+(`ngx-decaf-chart`, `ngx-decaf-line-chart`, `ngx-decaf-bar-chart`,
+`ngx-decaf-pie-chart`, `ngx-decaf-scatter-chart`), the Apex family tags
+(`ngx-decaf-apex-chart` plus
+`ngx-decaf-apex-{bar,line,pie,radar,radial,scatter,funnel,heatmap,treemap}-chart`)
+and `ngx-decaf-curve-editor` with the component registry. In `CREATE`/`UPDATE`
+operation the components render their decorated configuration model through the
+standard React rendering engine, so hosts that use the config form must also
+call `registerDefaultComponents()` from the root `@decaf-ts/for-react` entry
+point (the demo app does); importing `./charts` never registers those.
 
 | Prop | Type | Default | Purpose |
 | --- | --- | --- | --- |
@@ -160,6 +168,46 @@ It creates one instance per mounted host, keeps it fitted with a
 options are applied with `setOption(option, true)` — a complete replacement,
 never a merge.
 
+### ApexCharts charts (bar, line, pie, radar, radial, scatter, funnel, heatmap, treemap)
+
+`ApexChart` (`ngx-decaf-apex-chart`) and its concrete wrappers `ApexBarChart`,
+`ApexLineChart`, `ApexPieChart`, `ApexRadarChart`, `ApexRadialChart`,
+`ApexScatterChart`, `ApexFunnelChart`, `ApexHeatmapChart` and `ApexTreemapChart`
+(`ngx-decaf-apex-*-chart`) render their family with ApexCharts, in the look of
+the TailAdmin Angular demo; each wrapper ships `*Component` aliases. They share
+the chart configuration models, query-backed datasets, accessible data table
+(`role="figure"`, `aria-details` table of at most `CHART_TABLE_ROW_LIMIT` = 200
+rows, live status region, `DecafEmptyState` on empty/failed loads) and CRUD form
+behavior described above; ApexCharts is imported when the chart first renders.
+
+| Prop | Type | Default | Contract |
+| --- | --- | --- | --- |
+| `operation` | `CrudOperations` | `READ` | `READ` renders the chart; `CREATE`/`UPDATE` add the config form. |
+| `config` | `ApexChartConfigInput` | Family defaults | Plain config or decorated model; submitted form values are written back and emit `configChangedEvent`. |
+| `dataset` | `ChartDatasetBinding` | – | Query source to sub-query or an already narrowed view. |
+| `datasetQuery` | `VirtualDatasetQuery` | `{}` | Query applied to a source only. |
+| `data` | `readonly unknown[]` | – | Direct rows; takes precedence over `dataset`; writable by model-route handlers. |
+| `colors` | `readonly string[]` | – | Series colors (any CSS color or `var(--token)`); unset uses design tokens. |
+| `height` | `number \| string` | `320` | Root height; numbers use CSS pixels. |
+| `ariaLabel` | `string` | `"<Family> chart"` | Accessible figure label override. |
+| `onConfigChanged` | `(config: ChartConfig) => void` | – | Effective config after a create/update submission. |
+| `onChartError` | `(error: unknown) => void` | – | Dataset-loading or chart-rendering failures. |
+
+Scatter shares `ScatterChartConfig` with ECharts. Pie, radar, radial, funnel,
+heatmap and treemap have their own configuration types (`ApexPieChartConfig`,
+`ApexRadarChartConfig`, `ApexRadialChartConfig`, `ApexFunnelChartConfig`,
+`ApexHeatmapChartConfig`, `ApexTreemapChartConfig`) and decorated form models
+(`ApexPieChartConfigModel`, …), exported from `apex-config.ts`. The family option
+builders (`buildApexBarOptions`, `buildApexLineOptions`, `buildApexPieOptions`,
+`buildApexRadarOptions`, `buildApexRadialOptions`, `buildApexScatterOptions`,
+`buildApexFunnelOptions`, `buildApexHeatmapOptions`, `buildApexTreemapOptions`)
+and `buildApexOptions` are exported for hosts that build the same options outside
+the component. `apexChartTheme` holds the Tailwind slots; `APEX_FONT_SIZE_FALLBACKS`
+and the `APEX_*_FALLBACK_*` tokens back the palette resolution when design tokens
+do not resolve. The `.apexcharts-*` rules live in
+`src/assets/theme/overrides/apexcharts.scss`, compiled into the shared theme
+stack (`@decaf-ts/for-react/styles.css` and the demo theme stack).
+
 ## Curve editor
 
 `CurveEditor` is fully controlled: the host owns `points` and `formula`, the
@@ -170,6 +218,10 @@ component reports what the user did.
 - Every interaction calls a typed callback (`onPointAdded`, `onPointRemoved`,
   `onPointMoved`, `onCurveChanged`, `onFormulaChange`). Apply the event to your
   own state and feed `points`/`formula` back in.
+- When mounted by the rendering engine (`node` prop), the editor also emits node
+  outputs `pointsChangedEvent` (control points after an edit), `formulaChangedEvent`
+  (formula after regeneration or application) and `curveChangedEvent` (sampled
+  curve), so model-route handlers can keep their state in sync.
 - Points are always sorted by ascending `x` before emission. Locked endpoints
   (`lockEndpoints`) keep the first/last `x` pinned to `xRange` and cannot be
   removed.
@@ -257,5 +309,6 @@ need the same math or coordinate mapping outside the component.
 
 ## License
 
-ECharts is Apache-2.0 and `@cortex-js/compute-engine` is MIT. Both are external
-peers and are not vendored.
+ECharts is Apache-2.0 and `@cortex-js/compute-engine` is MIT. ApexCharts ships
+under its own license (see its `LICENSE.md`). All are external peers and are not
+vendored.

@@ -1,17 +1,17 @@
 /**
  * Accessibility gate for the `/charts` demo route.
  *
- * The scan runs once the page is settled (chart canvas and curve editor
- * mounted) and scores the route against the WCAG rule sets the other for-react
- * exports use. Like the dashboard-builder and storyboard gates, the scan reuses
- * an axe-core build already installed in the monorepo (the security gate for
- * this export allows no new dependency beyond `@playwright/test`). When no
- * axe-core build is resolvable the scan reports the reason and skips instead of
- * silently passing.
+ * The scan runs once the page is settled (ECharts canvas, Apex figures and
+ * curve editor mounted) and scores the route against the WCAG rule sets the
+ * other for-react exports use. Like the dashboard-builder and storyboard gates,
+ * the scan reuses an axe-core build already installed in the monorepo (the
+ * security gate for this export allows no new dependency beyond
+ * `@playwright/test`). When no axe-core build is resolvable the scan reports
+ * the reason and skips instead of silently passing.
  */
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -93,61 +93,17 @@ async function runAxe(page: Page): Promise<AxeResults> {
   }, WCAG_TAGS);
 }
 
-async function recordAxe(
-  page: Page,
-  testInfo: TestInfo,
-  label: string
-): Promise<void> {
-  const results = await runAxe(page);
-  const unexpected = results.violations.filter(
-    (violation) => !isKnownShellViolation(violation)
-  );
-  const known = results.violations.length - unexpected.length;
-  const rawScore = accessibilityScore(results);
-  const scopedScore = accessibilityScore({ ...results, violations: unexpected });
-
-  console.log(
-    `axe ${label} score: raw=${rawScore}% scoped=${scopedScore}% passes=${
-      results.passes.length
-    } knownShellViolations=${known} unexpected=${unexpected.length}`
-  );
-
-  await testInfo.attach(`axe-${label}`, {
-    body: JSON.stringify(
-      {
-        rawScore,
-        scopedScore,
-        passes: results.passes.length,
-        knownShellViolations: known,
-        knownShellDetail: results.violations.filter(isKnownShellViolation),
-        unexpectedViolations: unexpected,
-        incomplete: results.incomplete.length,
-      },
-      null,
-      2
-    ),
-    contentType: "application/json",
-  });
-
-  expect(
-    unexpected,
-    `unexpected axe ${label}-state violations:\n${formatViolations(
-      unexpected
-    )}`
-  ).toHaveLength(0);
-  expect(scopedScore).toBeGreaterThanOrEqual(95);
-  expect(rawScore).toBeGreaterThanOrEqual(95);
-  expect(known).toBeLessThanOrEqual(1);
-}
-
 test.describe("charts accessibility", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 1200 });
     await page.goto("/charts");
-    await expect(page.getByTestId("charts-chart").locator("canvas")).toBeVisible();
     await expect(
-      page.getByTestId("charts-curve-editor").getByRole("img", {
-        name: "Curve editor",
+      page.locator('[data-testid="charts-chart"] .dcf-chart__canvas canvas')
+    ).toBeVisible();
+    await expect(page.locator('[role="figure"][aria-label="Bar chart"]')).toBeVisible();
+    await expect(
+      page.locator(".dcf-curve-editor").getByRole("img", {
+        name: "Curve editor chart",
       })
     ).toBeVisible();
   });
@@ -159,6 +115,43 @@ test.describe("charts accessibility", () => {
       !AXE_SOURCE,
       "axe-core is not resolvable in this workspace; run with AXE_CORE_PATH=/path/to/axe.min.js"
     );
-    await recordAxe(page, testInfo, "charts");
+    const results = await runAxe(page);
+    const unexpected = results.violations.filter(
+      (violation) => !isKnownShellViolation(violation)
+    );
+    const known = results.violations.length - unexpected.length;
+    const rawScore = accessibilityScore(results);
+    const scopedScore = accessibilityScore({ ...results, violations: unexpected });
+
+    console.log(
+      `axe charts score: raw=${rawScore}% scoped=${scopedScore}% passes=${
+        results.passes.length
+      } knownShellViolations=${known} unexpected=${unexpected.length}`
+    );
+
+    await testInfo.attach("axe-charts", {
+      body: JSON.stringify(
+        {
+          rawScore,
+          scopedScore,
+          passes: results.passes.length,
+          knownShellViolations: known,
+          knownShellDetail: results.violations.filter(isKnownShellViolation),
+          unexpectedViolations: unexpected,
+          incomplete: results.incomplete.length,
+        },
+        null,
+        2
+      ),
+      contentType: "application/json",
+    });
+
+    expect(
+      unexpected,
+      `unexpected axe charts violations:\n${formatViolations(unexpected)}`
+    ).toHaveLength(0);
+    expect(scopedScore).toBeGreaterThanOrEqual(95);
+    expect(rawScore).toBeGreaterThanOrEqual(95);
+    expect(known).toBeLessThanOrEqual(1);
   });
 });

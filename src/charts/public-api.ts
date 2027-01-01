@@ -1,9 +1,10 @@
 /**
  * Public surface of the `@decaf-ts/for-react/charts` subpath.
  *
- * Chart and curve-editing surfaces backed by ECharts and the Cortex compute
- * engine. Install `echarts` and `@cortex-js/compute-engine` in the consumer
- * before importing this entry point.
+ * Chart and curve-editing surfaces backed by ECharts, ApexCharts and the Cortex
+ * compute engine. Install the optional peers of the families you use
+ * (`echarts`, `apexcharts`, `@cortex-js/compute-engine`) before importing this
+ * entry point.
  */
 export {
   BarChart,
@@ -23,6 +24,30 @@ export {
   ScatterChartComponent,
 } from "./components/BaseChart.js";
 export type { BaseChartProps, ChartProps } from "./components/BaseChart.js";
+export {
+  ApexBarChart,
+  ApexBarChartComponent,
+  ApexChart,
+  ApexChartComponent,
+  ApexFunnelChart,
+  ApexFunnelChartComponent,
+  ApexHeatmapChart,
+  ApexHeatmapChartComponent,
+  ApexLineChart,
+  ApexLineChartComponent,
+  ApexPieChart,
+  ApexPieChartComponent,
+  ApexRadialChart,
+  ApexRadialChartComponent,
+  ApexRadarChart,
+  ApexRadarChartComponent,
+  ApexScatterChart,
+  ApexScatterChartComponent,
+  ApexTreemapChart,
+  ApexTreemapChartComponent,
+} from "./components/ApexChart.js";
+export type { ApexChartConfigInput, ApexChartProps } from "./components/ApexChart.js";
+export { apexChartTheme, APEX_GRID_FALLBACK, APEX_TEXT_FALLBACK_DARK, APEX_TEXT_FALLBACK_LIGHT } from "./components/theme.js";
 export {
   CurveEditor,
   CurveEditorComponent,
@@ -72,7 +97,12 @@ export {
   normalizeChartConfig,
   seriesValues,
 } from "./chart-options.js";
-export { CHART_TYPES } from "./chart.types.js";
+export {
+  CHART_DARK_SERIES_TOKENS,
+  CHART_LIGHT_SERIES_TOKENS,
+  CHART_TABLE_ROW_LIMIT,
+  CHART_TYPES,
+} from "./chart.types.js";
 export type {
   BarChartConfig,
   CartesianChartConfig,
@@ -81,10 +111,57 @@ export type {
   ChartDatasetSource,
   ChartRow,
   ChartType,
+  IChartTheme,
   LineChartConfig,
   PieChartConfig,
   ScatterChartConfig,
 } from "./chart.types.js";
+export {
+  APEX_CONFIG_DEFAULTS,
+  ApexFunnelChartConfigModel,
+  ApexHeatmapChartConfigModel,
+  ApexPieChartConfigModel,
+  ApexRadialChartConfigModel,
+  ApexRadarChartConfigModel,
+  ApexTreemapChartConfigModel,
+  APEX_DEFAULT_TYPE,
+  buildApexConfigModel,
+  normalizeApexConfig,
+} from "./apex-config.js";
+export type {
+  ApexChartConfig,
+  ApexChartType,
+  ApexFunnelChartConfig,
+  ApexHeatmapChartConfig,
+  ApexPieChartConfig,
+  ApexRadialChartConfig,
+  ApexRadarChartConfig,
+  ApexTreemapChartConfig,
+} from "./apex-config.js";
+export {
+  APEX_FONT_SIZE_FALLBACKS,
+  APEX_LABEL_ROTATION_WIDTH,
+  apexCompact,
+  apexCycleColors,
+  apexXAxisLabels,
+  buildApexBarOptions,
+  buildApexFunnelOptions,
+  buildApexHeatmapOptions,
+  buildApexLineOptions,
+  buildApexOptions,
+  buildApexPieOptions,
+  buildApexRadialOptions,
+  buildApexRadarOptions,
+  buildApexScatterOptions,
+  buildApexTreemapOptions,
+} from "./apex-options.js";
+export type {
+  IApexAccessibilityLabels,
+  IApexAccessibilityStrings,
+  IApexAxisLabels,
+  IApexFontSizes,
+  IApexPalette,
+} from "./apex-options.js";
 export {
   VirtualDataset,
   VirtualDatasetView,

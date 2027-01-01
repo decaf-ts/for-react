@@ -1,8 +1,9 @@
 /**
- * SAA-2076 — `/charts` curve editor behaviour.
+ * `/charts` curve editor behaviour on the model-driven route (`ChartsPageModel`).
  *
- * Proves the curve editor renders a labelled ECharts host and canvas, and that
- * typing a formula samples it into the documented 21 control points.
+ * Proves the curve editor renders a labelled ECharts host and canvas with its
+ * controls row, and that typing a formula in the controls samples it into 21
+ * control points reflected by the point-count badge.
  */
 import { expect, test, type Page } from "@playwright/test";
 
@@ -21,15 +22,20 @@ test.describe("charts curve editor", () => {
     await page.goto("/charts");
   });
 
-  test("renders the labelled chart host and canvas", async ({ page }) => {
+  test("renders the labelled chart host, controls and canvas", async ({ page }) => {
     const errors = trackErrors(page);
 
-    const editor = page.getByTestId("charts-curve-editor");
-    const host = editor.getByRole("img", { name: "Curve editor" });
+    const host = page.getByRole("img", { name: "Curve editor chart" });
     await expect(host).toBeVisible();
     await expect(host.locator("canvas")).toBeVisible();
-    await expect(page.getByTestId("charts-points-count")).toHaveText(
+    const controls = page.locator("[data-app-chart-curve-controls]");
+    await expect(controls).toBeVisible();
+    await expect(controls.locator(".dcf-charts-model-points-count")).toHaveText(
       "5 control points"
+    );
+    await expect(page.getByLabel("Formula")).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Interpolation" })).toContainText(
+      "Monotonic cubic"
     );
 
     expect(errors).toEqual([]);
@@ -40,15 +46,13 @@ test.describe("charts curve editor", () => {
   }) => {
     const errors = trackErrors(page);
 
-    await page.getByTestId("charts-formula").fill("x^2");
-    await expect(page.getByTestId("charts-points-count")).toHaveText(
-      "21 control points"
-    );
+    const formula = page.locator("#charts-model-formula");
+    await formula.fill("x^2");
     await expect(
-      page.getByTestId("charts-curve-editor").getByRole("img", {
-        name: "Curve editor",
-      })
-    ).toBeVisible();
+      page.locator("[data-app-chart-curve-controls] .dcf-charts-model-points-count")
+    ).toHaveText("21 control points");
+    await expect(page.getByRole("img", { name: "Curve editor chart" })).toBeVisible();
+    await expect(page.locator("#charts-model-formula")).toHaveValue(/x\^2|\\cdot 2 x|\\ln/);
 
     expect(errors).toEqual([]);
   });

@@ -353,8 +353,12 @@ describe("demo shell", () => {
     for (const kept of [
       "demo/layouts/Dashboard.ts",
       "demo/pages/ModelBuilderPage.tsx",
-      "demo/pages/DashboardBuilderPage.tsx",
-      "demo/pages/dashboard-builder/demo-components.tsx",
+      "demo/models/BuilderDashboardModel.ts",
+      "demo/models/ChartsPageModel.ts",
+      "demo/dashboard-palette.ts",
+      "demo/components/ChartFamily.tsx",
+      "demo/components/ChartControls.tsx",
+      "demo/components/ChartCurveControls.tsx",
     ]) {
       expect([kept, exists(kept)]).toEqual([kept, true]);
     }
@@ -463,6 +467,7 @@ describe("demo shell", () => {
       ".app-content",
       ".app-loading",
       ":root.has-dark-mode",
+      ".charts-page__",
     ]) {
       expect([dropped, styles.includes(dropped)]).toEqual([dropped, false]);
     }
@@ -472,7 +477,6 @@ describe("demo shell", () => {
       ".app-page",
       ".app-json",
       ".barcode-page__",
-      ".charts-page__",
       ".cron-page__",
       ".storyboard-page__",
     ]) {

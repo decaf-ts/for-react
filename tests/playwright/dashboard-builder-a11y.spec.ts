@@ -1,9 +1,9 @@
 /**
- * Accessibility gate for the editable dashboard-builder demo route.
+ * Accessibility gate for the dashboard-builder model route (`/dashboard-builder`).
  *
  * The always-on part asserts the WCAG-relevant semantics the builder owns:
- * named toolbar, named palette entries, tile group roles/names and the absence
- * of editing affordances in read mode.
+ * named palette entries, the labelled canvas region, tile group roles and the
+ * absence of editing affordances in view mode.
  *
  * The axe scan reuses an axe-core build that is already installed in the
  * monorepo (the security gate for this export allows no new dependency beyond
@@ -16,23 +16,9 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
 const STORAGE_KEY = "dashboard-builder:composition";
 
-/*
- * The demo shell is a fixed Ionic layout (`@ionic/react/css/structure.css`
- * sets `body { position: fixed; overflow: hidden; height: 100% }`), so the
- * document cannot scroll. The dashboard builder page is ~990px tall at this
- * width; rendering it at the default 1280x720 viewport clips the footer and
- * makes the Save button unreachable. Use a viewport tall enough to show the
- * whole page so these behavioural assertions can actually run.
- */
 test.use({ viewport: { width: 1280, height: 1000 } });
 
-const WCAG_TAGS = [
-  "wcag2a",
-  "wcag2aa",
-  "wcag21a",
-  "wcag21aa",
-  "wcag22aa",
-];
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 function resolveAxeSource(): string | null {
   const candidates = [
@@ -103,10 +89,7 @@ async function runAxe(page: Page): Promise<AxeResults> {
   return page.evaluate(async (tags) => {
     const axe = (window as unknown as {
       axe: {
-        run: (
-          context: Document,
-          options: unknown
-        ) => Promise<AxeResults>;
+        run: (context: Document, options: unknown) => Promise<AxeResults>;
       };
     }).axe;
     return axe.run(document, {
@@ -120,46 +103,42 @@ test.describe("dashboard builder accessibility", () => {
     await page.goto("/dashboard-builder");
     await page.evaluate((key) => window.localStorage.removeItem(key), STORAGE_KEY);
     await page.reload();
-    await expect(page.locator(".dcf-dashboard-palette")).toBeVisible();
+    await expect(page.locator(".dcf-builder-dashboard-palette")).toBeVisible();
   });
 
-  test("exposes named toolbar and palette controls in create mode", async ({
+  test("exposes named palette controls and the labelled canvas in edit mode", async ({
     page,
   }) => {
-    const toolbar = page.getByRole("toolbar");
-    await expect(toolbar).toHaveAccessibleName("Dashboard Builder");
-    for (const name of ["Create", "Read", "Update", "Delete"]) {
-      await expect(toolbar.getByRole("button", { name })).toBeVisible();
-    }
-
-    await expect(page.locator(".dcf-dashboard-palette-title")).toHaveText(
+    await expect(page.locator(".dcf-builder-dashboard-palette-heading")).toContainText(
       "Components"
     );
-    for (const name of ["Stat", "List", "Note"]) {
+    for (const name of ["Card", "Empty state"]) {
       await expect(page.getByRole("button", { name })).toHaveAccessibleName(
         name
       );
     }
-
-    const canvas = page.locator(".dcf-dashboard-canvas");
-    await expect(canvas).toHaveAttribute("data-cols", "4");
-    await expect(canvas).toHaveAttribute("data-rows", "4");
+    const canvas = page.locator(".dcf-builder-dashboard-canvas");
+    await expect(canvas).toHaveAttribute("role", "group");
+    await expect(canvas).toHaveAccessibleName("Dashboard layout grid");
+    await expect(
+      page.getByRole("button", { name: /toggle dashboard settings|settings/i }).first()
+    ).toBeVisible();
   });
 
-  test("exposes tile group semantics without editing affordances in read mode", async ({
+  test("exposes tile group semantics without editing affordances in view mode", async ({
     page,
   }) => {
-    await page.locator(".dcf-dashboard-palette button").first().click();
-    await page.getByRole("button", { name: /save/i }).click();
-    await expect(page.locator(".dcf-dashboard-palette")).toHaveCount(0);
+    await page.locator(".dcf-builder-dashboard-palette-item").first().click();
+    await page.getByRole("button", { name: /save dashboard/i }).click();
+    await expect(page.locator(".dcf-builder-dashboard-palette")).toHaveCount(0);
 
-    const tile = page.locator(".dcf-dashboard-placement").first();
-    await expect(tile).toHaveAttribute("role", "group");
-    await expect(tile).toHaveAccessibleName("Column 1, row 1, 2 by 1 cells");
-    await expect(tile).not.toHaveAttribute("tabindex", /.*/);
+    const read = page.locator(".dcf-builder-dashboard-read");
+    await expect(read).toBeVisible();
+    await expect(page.locator(".dcf-builder-dashboard-tile")).toHaveCount(0);
     await expect(
-      page.locator(".dcf-dashboard-placement-header button")
+      page.locator(".dcf-builder-dashboard-tile-delete")
     ).toHaveCount(0);
+    await expect(page.locator(".dcf-builder-dashboard-edit-button")).toBeVisible();
   });
 
   async function recordAxe(
@@ -212,23 +191,23 @@ test.describe("dashboard builder accessibility", () => {
     expect(known).toBeLessThanOrEqual(1);
   }
 
-  test("scores by axe in create mode", async ({ page }, testInfo) => {
+  test("scores by axe in edit mode", async ({ page }, testInfo) => {
     test.skip(
       !AXE_SOURCE,
       "axe-core is not resolvable in this workspace; run with AXE_CORE_PATH=/path/to/axe.min.js"
     );
-    await recordAxe(page, testInfo, "create");
+    await recordAxe(page, testInfo, "edit");
   });
 
-  test("scores by axe in read mode", async ({ page }, testInfo) => {
+  test("scores by axe in view mode", async ({ page }, testInfo) => {
     test.skip(
       !AXE_SOURCE,
       "axe-core is not resolvable in this workspace; run with AXE_CORE_PATH=/path/to/axe.min.js"
     );
-    await page.locator(".dcf-dashboard-palette button").first().click();
-    await page.getByRole("button", { name: /save/i }).click();
-    await expect(page.locator(".dcf-dashboard-palette")).toHaveCount(0);
+    await page.locator(".dcf-builder-dashboard-palette-item").first().click();
+    await page.getByRole("button", { name: /save dashboard/i }).click();
+    await expect(page.locator(".dcf-builder-dashboard-read")).toBeVisible();
 
-    await recordAxe(page, testInfo, "read");
+    await recordAxe(page, testInfo, "view");
   });
 });

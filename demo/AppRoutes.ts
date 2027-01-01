@@ -101,8 +101,10 @@ export class AppRoutes {
   /** @description Dashboard builder demo route. */
   @uipage({
     path: "dashboard-builder",
-    loadComponent: () =>
-      import("./pages/DashboardBuilderPage").then((m) => m.DashboardBuilderPage),
+    model: () =>
+      import("./models/BuilderDashboardModel").then((m) => m.BuilderDashboardModel),
+    isCrud: false,
+    page: { card: "blank", fullscreen: true },
     menu: { label: "dashboard-builder.title", icon: "ti-layout-grid" },
     title: "dashboard-builder.title",
   })
@@ -210,9 +212,10 @@ export class AppRoutes {
   /** @description Charts demo route. */
   @uipage({
     path: "charts",
-    loadComponent: () => import("./pages/ChartsPage").then((m) => m.ChartsPage),
-    menu: { label: "menu.charts", icon: "ti-chart-line" },
-    title: "menu.charts",
+    model: () => import("./models/ChartsPageModel").then((m) => m.ChartsPageModel),
+    isCrud: false,
+    menu: { label: "menu.features.charts", icon: "ti-chart-bar" },
+    title: "menu.features.charts",
   })
   charts!: IDcfUiRouteConfig;
 

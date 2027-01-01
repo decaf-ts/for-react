@@ -208,7 +208,7 @@ describe("R16 lib-close", () => {
       "src/lib/components/modal/modal.helpers.ts",
       "src/lib/components/form-elements/pin/pin-modal.ts",
       "src/charts/register-charts.ts",
-      "demo/pages/dashboard-builder/demo-components.tsx",
+      "demo/models/ChartsPageModel.ts",
       "tests/unit/components/modal.spec.tsx",
       "tests/unit/components/offcanvas.spec.tsx",
     ]) {
@@ -235,8 +235,14 @@ describe("R16 lib-close", () => {
       expect([tag, charts.includes(`"${tag}"`)]).toEqual([tag, true]);
     }
     expect(charts).toContain('kind: "display"');
-    const demo = read("demo/pages/dashboard-builder/demo-components.tsx");
-    for (const tag of ["DEMO_STATS_TAG", "DEMO_LIST_TAG", "DEMO_NOTE_TAG"]) {
+    const demo = read("demo/models/ChartsPageModel.ts");
+    for (const tag of [
+      "ngx-decaf-apex-bar-chart",
+      "ngx-decaf-curve-editor",
+      "app-chart-controls",
+      "app-chart-family",
+      "app-chart-curve-controls",
+    ]) {
       expect([tag, demo.includes(tag)]).toEqual([tag, true]);
     }
     expect(demo).toContain("RgxRenderingEngine.registerComponent(");

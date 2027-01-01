@@ -326,9 +326,11 @@
     "@xterm/xterm": "^6.0.0",
     "@zxing/browser": "^0.1.5",
     "@zxing/library": "^0.21.3",
+    "apexcharts": "^8.9.1",
     "cronstrue": "^3.43.0",
     "date-fns": "^4.1.0",
     "echarts": "^6.1.0",
+    "gridstack": "^14.0.0",
     "mathlive": "^0.111.1",
     "react": ">=19",
     "react-day-picker": "10.0.2",
@@ -371,6 +373,7 @@
     "@types/react-dom": "^19.2.3",
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/xterm": "^6.0.0",
+    "apexcharts": "^8.9.1",
     "cronstrue": "^3.43.0",
     "date-fns": "^4.1.0",
     "echarts": "^6.1.0",
@@ -379,6 +382,7 @@
     "eslint-config-prettier": "^9.1.2",
     "eslint-plugin-storybook": "^10.6.9",
     "globals": "^15.15.0",
+    "gridstack": "^14.0.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "jest-html-reporters": "^3.1.7",
@@ -484,6 +488,12 @@
       "optional": true
     },
     "@zxing/library": {
+      "optional": true
+    },
+    "apexcharts": {
+      "optional": true
+    },
+    "gridstack": {
       "optional": true
     }
   }

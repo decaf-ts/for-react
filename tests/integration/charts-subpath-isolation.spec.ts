@@ -33,6 +33,10 @@ const SKIP_REASON = HAS_LIB
 
 const ECHARTS_CACHE = /[\\/]node_modules[\\/]echarts[\\/]/;
 const COMPUTE_ENGINE_CACHE = /[\\/]node_modules[\\/]@cortex-js[\\/]compute-engine[\\/]/;
+const APEXCHARTS_CACHE = /[\\/]node_modules[\\/]apexcharts[\\/]/;
+const GRIDSTACK_CACHE = /[\\/]node_modules[\\/]gridstack[\\/]/;
+const APEXCHARTS_SPECIFIER = /^apexcharts(\/|$)/;
+const GRIDSTACK_SPECIFIER = /^gridstack(\/|$)/;
 const ECHARTS_SPECIFIER = /^echarts(\/|$)/;
 const COMPUTE_ENGINE_SPECIFIER = /^@cortex-js\/compute-engine(\/|$)/;
 
@@ -50,7 +54,21 @@ const mod = require('${entry}');
 const loaded = Object.keys(require.cache).filter(
   (key) => ${ECHARTS_CACHE.toString()}.test(key) || ${COMPUTE_ENGINE_CACHE.toString()}.test(key)
 );
-process.stdout.write(JSON.stringify({ count: Object.keys(mod).length, loaded, keys: Object.keys(mod).sort() }));
+const lazyLoaded = Object.keys(require.cache).filter(
+  (key) => ${APEXCHARTS_CACHE.toString()}.test(key) || ${GRIDSTACK_CACHE.toString()}.test(key)
+);
+process.stdout.write(JSON.stringify({ count: Object.keys(mod).length, loaded, lazyLoaded, keys: Object.keys(mod).sort() }));
+`;
+
+const ESM_LAZY_PROBE = (entry: string) => `
+import { registerHooks } from 'node:module';
+const seen = [];
+registerHooks({ resolve(specifier, context, nextResolve) { seen.push(specifier); return nextResolve(specifier, context); } });
+const mod = await import('${entry}');
+const lazyLoaded = seen.filter(
+  (specifier) => ${APEXCHARTS_SPECIFIER.toString()}.test(specifier) || ${GRIDSTACK_SPECIFIER.toString()}.test(specifier)
+);
+process.stdout.write(JSON.stringify({ count: Object.keys(mod).length, lazyLoaded }));
 `;
 
 const ESM_PROBE = (entry: string) => `
@@ -112,7 +130,7 @@ function expectEngines(loaded: unknown): void {
 
   it("loads both engines from ./charts (CJS)", () => {
     const result = probe(CJS_PROBE("./lib/cjs/charts/index.cjs"));
-    expect(result.count).toBe(56);
+    expect(result.count).toBe(108);
     expectEngines(result.loaded);
   });
 
@@ -120,8 +138,22 @@ function expectEngines(loaded: unknown): void {
     const result = probe(ESM_PROBE("./lib/esm/charts/index.js"), [
       "--input-type=module",
     ]);
-    expect(result.count).toBe(56);
+    expect(result.count).toBe(108);
     expectEngines(result.loaded);
+  });
+
+  it("keeps apexcharts and gridstack lazy from the CJS root and ./charts", () => {
+    const root = probe(CJS_PROBE("./lib/cjs/index.cjs"));
+    expect(root.lazyLoaded).toEqual([]);
+    const charts = probe(CJS_PROBE("./lib/cjs/charts/index.cjs"));
+    expect(charts.lazyLoaded).toEqual([]);
+  });
+
+  it("keeps apexcharts lazy when loading ./charts (ESM)", () => {
+    const charts = probe(ESM_LAZY_PROBE("./lib/esm/charts/index.js"), [
+      "--input-type=module",
+    ]);
+    expect(charts.lazyLoaded).toEqual([]);
   });
 
   it("keeps the charts surface out of the package root export", () => {

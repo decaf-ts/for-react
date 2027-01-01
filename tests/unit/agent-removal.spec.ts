@@ -318,7 +318,7 @@ describe("agent removal guard", () => {
     expect(routes).not.toContain('path: "agent"');
     expect(routes).not.toContain("menu.agent");
     expect(routes).toContain('path: "charts"');
-    expect(routes).toContain('label: "menu.charts"');
+    expect(routes).toContain('label: "menu.features.charts"');
     expect(routes).toContain('path: "login"');
     expect(routes).toContain('label: "menu.login"');
 
@@ -335,7 +335,7 @@ describe("agent removal guard", () => {
 
     const styles = read("demo/styles.css");
     expect(styles).not.toContain(".agent-demo");
-    expect(styles).toContain(".charts-page__visually-hidden");
+    expect(styles).not.toContain(".charts-page__");
     expect(styles).toContain(".dcf-storyboard-tutorial");
   });
 

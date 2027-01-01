@@ -33,6 +33,7 @@ import {
   type CurvePlotRect,
   type CurvePoint,
 } from "../curve-interpolation.js";
+import type { IRgxNode } from "../../lib/engine/interfaces.js";
 import { useECharts } from "../hooks/useECharts.js";
 
 /**
@@ -62,6 +63,8 @@ export interface CurveEditorPointEvent {
  * @memberOf module:for-react.charts.components.CurveEditor
  */
 export interface CurveEditorProps {
+  /** Engine node handle; enables `curveChangedEvent`/`formulaChangedEvent` emission. */
+  node?: IRgxNode;
   /** Control points in data space; source of truth for the rendered curve. */
   points?: CurvePoint[];
   /** LaTeX formula; when set it is sampled over `xRange` to drive the points. */
@@ -131,6 +134,7 @@ const CURVE_COLOUR = "#3880ff";
 export const CurveEditor = forwardRef<CurveEditorHandle, CurveEditorProps>(
   function CurveEditor(
     {
+      node,
       points: pointsProp = [],
       formula: formulaProp = "",
       interpolation = "monotonic",
@@ -219,10 +223,14 @@ export const CurveEditor = forwardRef<CurveEditorHandle, CurveEditorProps>(
       [clampY]
     );
 
+    const nodeRef = useRef(node);
+    nodeRef.current = node;
+
     const regenerateFormula = useCallback((points: readonly CurvePoint[]) => {
       const latex = curveToLatex(points, interpolationRef.current);
       formulaSource.current = latex;
       formulaChangeRef.current?.(latex);
+      nodeRef.current?.emit("formulaChangedEvent", latex);
     }, []);
 
     const commitPoints = useCallback(
@@ -233,7 +241,10 @@ export const CurveEditor = forwardRef<CurveEditorHandle, CurveEditorProps>(
         const normalized = normalizePoints(points);
         pointsSource.current = normalized;
         setCurrentPoints(normalized);
-        if (options.emit !== false) pointsChangeRef.current?.(normalized);
+        if (options.emit !== false) {
+          pointsChangeRef.current?.(normalized);
+          nodeRef.current?.emit("pointsChangedEvent", normalized);
+        }
         if (options.regenerateFormula !== false) regenerateFormula(normalized);
         return normalized;
       },
@@ -273,7 +284,10 @@ export const CurveEditor = forwardRef<CurveEditorHandle, CurveEditorProps>(
         const emit = options.emit !== false;
         const sampled = formulaToPoints(latex);
         formulaSource.current = latex;
-        if (emit) formulaChangeRef.current?.(latex);
+        if (emit) {
+          formulaChangeRef.current?.(latex);
+          nodeRef.current?.emit("formulaChangedEvent", latex);
+        }
         if (!sampled.length) return;
         commitPoints(sampled, { emit: true, regenerateFormula: false });
       },
@@ -440,6 +454,7 @@ export const CurveEditor = forwardRef<CurveEditorHandle, CurveEditorProps>(
 
     useEffect(() => {
       curveChangedRef.current?.(sampled);
+      nodeRef.current?.emit("curveChangedEvent", sampled);
     }, [sampled]);
 
     useEffect(() => {

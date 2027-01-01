@@ -36,12 +36,48 @@ const SKIP_REASON = HAS_LIB
 const CHARTS_SUBPATH = "@decaf-ts/for-react/charts";
 
 const PUBLIC_EXPORTS = [
+  "APEX_CONFIG_DEFAULTS",
+  "APEX_DEFAULT_TYPE",
+  "APEX_FONT_SIZE_FALLBACKS",
+  "APEX_GRID_FALLBACK",
+  "APEX_LABEL_ROTATION_WIDTH",
+  "APEX_TEXT_FALLBACK_DARK",
+  "APEX_TEXT_FALLBACK_LIGHT",
+  "ApexBarChart",
+  "ApexBarChartComponent",
+  "ApexChart",
+  "ApexChartComponent",
+  "ApexFunnelChart",
+  "ApexFunnelChartComponent",
+  "ApexFunnelChartConfigModel",
+  "ApexHeatmapChart",
+  "ApexHeatmapChartComponent",
+  "ApexHeatmapChartConfigModel",
+  "ApexLineChart",
+  "ApexLineChartComponent",
+  "ApexPieChart",
+  "ApexPieChartComponent",
+  "ApexPieChartConfigModel",
+  "ApexRadarChart",
+  "ApexRadarChartComponent",
+  "ApexRadarChartConfigModel",
+  "ApexRadialChart",
+  "ApexRadialChartComponent",
+  "ApexRadialChartConfigModel",
+  "ApexScatterChart",
+  "ApexScatterChartComponent",
+  "ApexTreemapChart",
+  "ApexTreemapChartComponent",
+  "ApexTreemapChartConfigModel",
   "BarChart",
   "BarChartComponent",
   "BarChartConfigModel",
   "BaseChart",
   "CHART_CONFIG_DEFAULTS",
   "CHART_CONFIG_MODELS",
+  "CHART_DARK_SERIES_TOKENS",
+  "CHART_LIGHT_SERIES_TOKENS",
+  "CHART_TABLE_ROW_LIMIT",
   "CHART_TYPES",
   "ChartComponent",
   "CurveEditor",
@@ -63,7 +99,22 @@ const PUBLIC_EXPORTS = [
   "ScatterChartConfigModel",
   "VirtualDataset",
   "VirtualDatasetView",
+  "apexChartTheme",
+  "apexCompact",
+  "apexCycleColors",
+  "apexXAxisLabels",
   "applyVirtualDatasetQueryOptions",
+  "buildApexBarOptions",
+  "buildApexConfigModel",
+  "buildApexFunnelOptions",
+  "buildApexHeatmapOptions",
+  "buildApexLineOptions",
+  "buildApexOptions",
+  "buildApexPieOptions",
+  "buildApexRadarOptions",
+  "buildApexRadialOptions",
+  "buildApexScatterOptions",
+  "buildApexTreemapOptions",
   "buildChartConfigModel",
   "buildChartOption",
   "chartCategories",
@@ -80,6 +131,7 @@ const PUBLIC_EXPORTS = [
   "isChartDatasetSource",
   "isChartDatasetView",
   "mergeVirtualDatasetQuery",
+  "normalizeApexConfig",
   "normalizeChartConfig",
   "normalizeVirtualDatasetQuery",
   "pixelToData",
@@ -167,24 +219,24 @@ describe("charts packaging", () => {
       expect(css).toContain(".dcf-curve-editor");
     });
 
-    it("resolves ./charts through plain-node ESM and exposes 56 exports", () => {
+    it("resolves ./charts through plain-node ESM and exposes 108 exports", () => {
       const result = probe(ESM_CHARTS_PROBE, ["--input-type=module"]);
 
       expect(result.resolved).toMatch(
         /[\\/]lib[\\/]esm[\\/]charts[\\/]index\.js$/
       );
       expect(result.keys).toEqual(PUBLIC_EXPORTS);
-      expect(result.keys).toHaveLength(56);
+      expect(result.keys).toHaveLength(108);
     });
 
-    it("loads ./charts through plain-node CJS and exposes 56 exports", () => {
+    it("loads ./charts through plain-node CJS and exposes 108 exports", () => {
       const result = probe(CJS_CHARTS_PROBE);
 
       expect(result.resolved).toMatch(
         /[\\/]lib[\\/]cjs[\\/]charts[\\/]index\.cjs$/
       );
       expect(result.keys).toEqual(PUBLIC_EXPORTS);
-      expect(result.keys).toHaveLength(56);
+      expect(result.keys).toHaveLength(108);
     });
   });
 });

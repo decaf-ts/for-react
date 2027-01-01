@@ -1,270 +1,188 @@
+/**
+ * @module tests/integration/dashboard-builder-demo.spec
+ * @description End-to-end coverage of the dashboard-builder demo route model
+ * (`demo/models/BuilderDashboardModel.ts`) rendered through the library renderer: the palette
+ * composed from `@dashcomponent()` declarations, click-to-add tiles, save persistence through
+ * `BuilderDashboardHandler` (localStorage `dashboard-builder:composition`), restore on route
+ * entry in view mode, per-tile delete confirmation and the poisoned-tag whitelist.
+ * @summary Mirrors the for-angular dashboard-builder model route end to end in jsdom.
+ */
 import React from "react";
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import {
-  DEMO_LIST_TAG,
-  DEMO_NOTE_TAG,
-  DEMO_STATS_TAG,
-  registerDemoDashboardComponents,
-} from "../../demo/pages/dashboard-builder/demo-components";
-import { DashboardBuilderPage } from "../../demo/pages/DashboardBuilderPage";
-import { RgxComponentRegistry } from "../../src/lib/engine/ComponentRegistry";
+import { fireEvent, render, waitFor, within } from "@testing-library/react";
 import { I18nLoader } from "../../src/lib/i18n/Loader";
-import type { DashDocument } from "../../src/lib/components/dashboard/dashboard.types";
+import { registerDefaultComponents } from "../../src/lib/components/register-defaults";
+import { DecafRenderer } from "../../src/lib/components/renderer/DecafRenderer";
+import { registerBuilderComponents } from "../../src/builders/register-builders";
+import type { DashDocument } from "../../src/builders/dashboard/builder-dashboard.types";
+import { BuilderDashboardHandler } from "../../demo/handlers/BuilderDashboardHandler";
+import { BuilderDashboardModel } from "../../demo/models/BuilderDashboardModel";
+import en from "../../src/lib/i18n/data/en.json";
+import enDemo from "../../public/i18n/en.json";
 
-const STORAGE_KEY = "dashboard-builder:composition";
+const STORAGE_KEY = BuilderDashboardHandler.STORAGE_KEY;
+const originalCache = I18nLoader.cache;
+const originalEnabled = I18nLoader.enabled;
 
-const TRANSLATIONS = {
-  "dashboard-builder.title": "Dashboard Builder",
-  "dashboard-builder.create": "Create",
-  "dashboard-builder.read": "Read",
-  "dashboard-builder.update": "Update",
-  "dashboard-builder.delete": "Delete",
-  "dashboard-builder.saved": "Dashboard saved.",
-  "dashboard.demo.stats": "Stat",
-  "dashboard.demo.list": "List",
-  "dashboard.demo.note": "Note",
-  "dashboard.save": "Save",
-  "dashboard.delete": "Delete",
-  "dashboard.remove": "Remove",
-  "dashboard.confirm_remove": "Remove this component?",
-  "dashboard.confirm": "Confirm",
-  "dashboard.cancel": "Cancel",
-  "dashboard.empty": "Empty dashboard",
-  "dashboard.palette": "Components",
-  "dashboard.emptyPalette": "No dashboard components registered.",
-  "component.dashboard.tile_position":
-    "Column {col}, row {row}, {cols} by {rows} cells",
-  "component.dashboard.tile_keyboard_hint":
-    "Use the arrow keys to move; hold Shift with the arrow keys to resize",
-};
+beforeAll(() => {
+  registerDefaultComponents();
+  registerBuilderComponents();
+});
 
-function seedTranslations(): void {
-  I18nLoader.cache["en"] = {
-    ...(I18nLoader.cache["en"] || {}),
-    ...TRANSLATIONS,
+beforeEach(() => {
+  I18nLoader.enabled = true;
+  I18nLoader.cache = {
+    en: {
+      ...(JSON.parse(JSON.stringify(en)) as Record<string, unknown>),
+      ...(JSON.parse(JSON.stringify(enDemo)) as Record<string, unknown>),
+      component: {
+        ...((JSON.parse(JSON.stringify(en)) as { component?: Record<string, unknown> }).component ?? {}),
+        ...((JSON.parse(JSON.stringify(enDemo)) as { component?: Record<string, unknown> }).component ?? {}),
+      },
+    },
   };
+  BuilderDashboardHandler.builder = undefined;
+  window.localStorage.clear();
+});
+
+afterAll(() => {
+  I18nLoader.cache = originalCache;
+  I18nLoader.enabled = originalEnabled;
+});
+
+function gridItems(): HTMLElement[] {
+  return Array.from(document.querySelectorAll<HTMLElement>(".grid-stack-item"));
 }
 
-function composition(placements: DashDocument["placements"]): DashDocument {
-  return { name: "Dashboard", cols: 4, rows: 4, placements };
+function paletteButton(label: string): HTMLButtonElement {
+  const button = Array.from(
+    document.querySelectorAll<HTMLButtonElement>(".dcf-builder-dashboard-palette button")
+  ).find((candidate) => candidate.textContent?.includes(label));
+  if (!button) throw new Error(`missing palette button ${label}`);
+  return button;
 }
 
-function validPlacement() {
-  return {
-    id: "seeded",
-    tag: "demo-stats",
-    labelKey: "dashboard.demo.stats",
-    col: 1,
-    row: 1,
-    cols: 2,
-    rows: 1,
-    config: { title: "Revenue", value: "$1" },
-  };
+async function renderPage(): Promise<void> {
+  render(<DecafRenderer model={new BuilderDashboardModel()} />);
+  await waitFor(() =>
+    expect(document.querySelector(".dcf-builder-dashboard")).not.toBeNull()
+  );
 }
 
-describe("DashboardBuilder demo page", () => {
-  beforeEach(() => {
-    seedTranslations();
-    window.localStorage.clear();
-  });
-
-  it("composes from the palette, persists on save and switches to read mode", () => {
-    const { container } = render(<DashboardBuilderPage />);
-
-    const paletteButtons = container.querySelectorAll(
-      ".dcf-dashboard-palette button"
-    );
-    expect(paletteButtons).toHaveLength(3);
-
-    fireEvent.click(screen.getByRole("button", { name: "Stat" }));
-    expect(container.querySelectorAll(".dcf-dashboard-placement")).toHaveLength(
-      1
+describe("Dashboard builder demo route model — end to end", () => {
+  it("composes from the palette, persists on save and switches to view mode", async () => {
+    await renderPage();
+    await waitFor(() =>
+      expect(document.querySelector(".dcf-builder-dashboard-canvas")).not.toBeNull()
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    const paletteItems = document.querySelectorAll(
+      ".dcf-builder-dashboard-palette-item"
+    );
+    expect(paletteItems).toHaveLength(2);
+    expect(paletteButton("Card")).toBeTruthy();
+    expect(paletteButton("Empty state")).toBeTruthy();
 
+    fireEvent.click(paletteButton("Card"));
+    await waitFor(() => expect(gridItems()).toHaveLength(1));
+
+    fireEvent.click(
+      Array.from(document.querySelectorAll<HTMLButtonElement>("button")).find(
+        (button) => button.textContent?.includes("Save Dashboard")
+      ) as HTMLButtonElement
+    );
+
+    await waitFor(() =>
+      expect(document.querySelector(".dcf-builder-dashboard-palette")).toBeNull()
+    );
+    expect(document.querySelector(".dcf-builder-dashboard-read")).not.toBeNull();
     const stored = JSON.parse(
       window.localStorage.getItem(STORAGE_KEY) || "{}"
     ) as DashDocument;
     expect(stored.placements).toHaveLength(1);
-    expect(stored.placements[0].tag).toBe("demo-stats");
-
-    expect(
-      container.querySelectorAll(".dcf-dashboard-palette")
-    ).toHaveLength(0);
-    expect(container.querySelectorAll(".dcf-dashboard-placement")).toHaveLength(
-      1
-    );
-    expect(
-      container.querySelectorAll(".dcf-dashboard-placement-header button")
-    ).toHaveLength(0);
-    expect(screen.getByText("Dashboard saved.")).toBeInTheDocument();
+    expect(stored.placements[0].tag).toBe("ngx-decaf-card");
+    expect(stored.placements[0].cols).toBe(1);
+    expect(stored.placements[0].rows).toBe(1);
   });
 
-  it("starts a new composition from the create mode button", () => {
-    const { container } = render(<DashboardBuilderPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Stat" }));
-    expect(container.querySelectorAll(".dcf-dashboard-placement")).toHaveLength(
-      1
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(
-      container.querySelectorAll(".dcf-dashboard-palette")
-    ).toHaveLength(0);
-
-    fireEvent.click(screen.getByRole("button", { name: "Create" }));
-    expect(
-      container.querySelectorAll(".dcf-dashboard-palette")
-    ).toHaveLength(1);
-    expect(container.querySelectorAll(".dcf-dashboard-placement")).toHaveLength(
-      0
-    );
-  });
-
-  it("renders a seeded composition in read mode and filters poisoned tags", () => {
+  it("restores a saved composition in view mode and filters poisoned tags on edit", async () => {
     window.localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify(
-        composition([
-          validPlacement(),
+      JSON.stringify({
+        name: "Dashboard",
+        cols: 4,
+        rows: 1,
+        placements: [
+          {
+            id: "seeded",
+            tag: "ngx-decaf-card",
+            labelKey: "Card",
+            col: 1,
+            row: 1,
+            cols: 2,
+            rows: 1,
+            config: {},
+          },
           {
             id: "evil",
             tag: "evil-widget",
+            labelKey: "Evil",
             col: 3,
             row: 1,
             cols: 1,
             rows: 1,
             config: {},
           },
-        ])
-      )
+        ],
+      } satisfies DashDocument)
     );
 
-    const { container } = render(<DashboardBuilderPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Read" }));
+    await renderPage();
+    await waitFor(() =>
+      expect(document.querySelector(".dcf-builder-dashboard-read")).not.toBeNull()
+    );
+    expect(document.querySelector(".dcf-builder-dashboard-palette")).toBeNull();
+    expect(document.querySelector(".dcf-builder-dashboard-read")?.innerHTML).not.toContain(
+      "evil-widget"
+    );
+    const editButton = document.querySelector<HTMLButtonElement>(
+      ".dcf-builder-dashboard-edit-button"
+    ) as HTMLButtonElement;
+    expect(editButton).not.toBeNull();
 
-    expect(container.querySelectorAll(".dcf-dashboard-placement")).toHaveLength(
-      1
+    fireEvent.click(editButton);
+    await waitFor(() =>
+      expect(document.querySelector(".dcf-builder-dashboard-palette")).not.toBeNull()
     );
-    expect(container.textContent).not.toContain("evil-widget");
-  });
-
-  it("registers every palette entry and renders each widget at its default footprint", () => {
-    registerDemoDashboardComponents();
-    expect(typeof RgxComponentRegistry.get(DEMO_STATS_TAG)).toBe("function");
-    expect(typeof RgxComponentRegistry.get(DEMO_LIST_TAG)).toBe("function");
-    expect(typeof RgxComponentRegistry.get(DEMO_NOTE_TAG)).toBe("function");
-
-    const { container } = render(<DashboardBuilderPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Stat" }));
-    fireEvent.click(screen.getByRole("button", { name: "List" }));
-    fireEvent.click(screen.getByRole("button", { name: "Note" }));
-
-    expect(container.querySelector(".demo-stat")?.textContent).toContain(
-      "Revenue"
-    );
-    expect(container.querySelector(".demo-list")?.textContent).toContain(
-      "Top items"
-    );
-    expect(container.querySelector(".demo-note")?.textContent).toContain(
-      "Remember to review the composition."
-    );
-
-    const tiles = container.querySelectorAll(".dcf-dashboard-placement");
-    expect(tiles).toHaveLength(3);
-    expect(tiles[0]).toHaveAttribute(
-      "aria-label",
-      "Column 1, row 1, 2 by 1 cells"
-    );
-    expect(tiles[1]).toHaveAttribute(
-      "aria-label",
-      "Column 3, row 1, 2 by 2 cells"
-    );
-    expect(tiles[2]).toHaveAttribute(
-      "aria-label",
-      "Column 1, row 2, 1 by 1 cells"
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    const stored = JSON.parse(
-      window.localStorage.getItem(STORAGE_KEY) || "{}"
-    ) as DashDocument;
-    const footprints = Object.fromEntries(
-      stored.placements.map((entry) => [entry.tag, `${entry.cols}x${entry.rows}`])
-    );
-    expect(footprints).toEqual({
-      [DEMO_STATS_TAG]: "2x1",
-      [DEMO_LIST_TAG]: "2x2",
-      [DEMO_NOTE_TAG]: "1x1",
-    });
-  });
-
-  it("loads the persisted composition into update mode with editing affordances", () => {
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(composition([validPlacement()]))
-    );
-
-    const { container } = render(<DashboardBuilderPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Update" }));
-
-    expect(container.querySelectorAll(".dcf-dashboard-placement")).toHaveLength(
-      1
-    );
-    expect(container.querySelector(".demo-stat")?.textContent).toContain(
-      "Revenue"
-    );
-    expect(
-      container.querySelectorAll(".dcf-dashboard-palette")
-    ).toHaveLength(1);
-    expect(
-      container.querySelectorAll(".dcf-dashboard-placement-header button")
-    ).toHaveLength(1);
-    expect(
-      container.querySelector(".dcf-dashboard-placement")
-    ).toHaveAttribute("tabindex", "0");
-    expect(container.querySelector(".dcf-sr-only")?.textContent).toBe(
-      TRANSLATIONS["component.dashboard.tile_keyboard_hint"]
+    await waitFor(() => expect(gridItems()).toHaveLength(1));
+    expect(gridItems()[0].querySelector(".dcf-builder-dashboard-tile-label")?.textContent).toBe(
+      "Card"
     );
   });
 
-  it("renders the tile keyboard hint only in edit mode", () => {
-    const edit = render(<DashboardBuilderPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Stat" }));
-    expect(edit.container.querySelector(".dcf-sr-only")?.textContent).toBe(
-      TRANSLATIONS["component.dashboard.tile_keyboard_hint"]
+  it("removes a placed tile after the per-component delete confirmation", async () => {
+    await renderPage();
+    await waitFor(() =>
+      expect(document.querySelector(".dcf-builder-dashboard-canvas")).not.toBeNull()
     );
-    edit.unmount();
+    fireEvent.click(paletteButton("Card"));
+    await waitFor(() => expect(gridItems()).toHaveLength(1));
 
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(composition([validPlacement()]))
+    const deleteButton = document.querySelector<HTMLButtonElement>(
+      ".dcf-builder-dashboard-tile-delete"
+    ) as HTMLButtonElement;
+    expect(deleteButton).not.toBeNull();
+    fireEvent.click(deleteButton);
+
+    await waitFor(() =>
+      expect(document.querySelector(".dcf-modal-confirm-body")).not.toBeNull()
     );
-    const read = render(<DashboardBuilderPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Read" }));
-    expect(
-      read.container.querySelectorAll(".dcf-dashboard-placement")
-    ).toHaveLength(1);
-    expect(read.container.querySelector(".dcf-sr-only")).toBeNull();
-  });
-
-  it("deletes the persisted composition", () => {
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(composition([validPlacement()]))
+    const body = document.querySelector(".dcf-modal-confirm-body") as HTMLElement;
+    expect(body.textContent).toContain(
+      "Are you sure you want to remove this component?"
     );
+    const confirm = within(body).getAllByRole("button")[1];
+    fireEvent.click(confirm);
 
-    const { container } = render(<DashboardBuilderPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
-
-    const footer = container.querySelector(
-      ".dcf-dashboard-footer"
-    ) as HTMLElement;
-    fireEvent.click(within(footer).getByRole("button", { name: "Delete" }));
-
-    expect(window.localStorage.getItem(STORAGE_KEY)).toBeNull();
-    expect(
-      container.querySelectorAll(".dcf-dashboard-palette")
-    ).toHaveLength(1);
+    await waitFor(() => expect(gridItems()).toHaveLength(0));
   });
 });
