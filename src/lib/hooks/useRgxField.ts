@@ -251,8 +251,11 @@ export function useRgxField(
     if (Object.is(incomingValueRef.current, incomingValue)) return;
     incomingValueRef.current = incomingValue;
     // Removing the `value` prop is not an external write: keep the control value instead of
-    // overwriting it with undefined.
-    if (!hasIncomingValue) return;
+    // overwriting it with undefined; an unbound field falls back to the empty local value.
+    if (!hasIncomingValue) {
+      if (!control) setLocalValue(undefined);
+      return;
+    }
     setLocalValue(incomingValue);
     if (control && !Object.is(control.value, incomingValue)) {
       control.setValue(incomingValue);

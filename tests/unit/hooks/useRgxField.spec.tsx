@@ -209,6 +209,13 @@ describe("useRgxField", () => {
     rerender({ formControl: control } as IRgxFormFieldOptions);
     expect(control.value).toBe("basic");
     expect(result.current.value).toBe("basic");
+
+    const unbound = renderHook(
+      (options: IRgxFormFieldOptions) => useRgxField(options),
+      { initialProps: { value: "solo" } as IRgxFormFieldOptions }
+    );
+    unbound.rerender({} as IRgxFormFieldOptions);
+    expect(unbound.result.current.value).toBeUndefined();
   });
 
   it("clears the value sets null and marks dirty", () => {
