@@ -35,7 +35,7 @@ export interface PageShellProps {
  * @example
  * ```tsx
  * <PageShell>
- *   <CrudPage />
+ *   <AsciiPage />
  * </PageShell>
  * ```
  */

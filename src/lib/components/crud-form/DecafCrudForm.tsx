@@ -591,8 +591,8 @@ export function DecafCrudForm(
       {renderLayout()}
       {helper}
       <div className={resolvedTheme.buttonsGrid}>
-        {showClear ? clearButton : null}
-        {deleteButton}
+        {showClear ? <div>{clearButton}</div> : null}
+        {deleteButton ? <div>{deleteButton}</div> : null}
       </div>
     </section>
   );

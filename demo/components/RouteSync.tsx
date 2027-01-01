@@ -8,7 +8,7 @@
  * flags therefore hide the shell chrome and restoring any other route brings it back.
  */
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import type { IRgxRouteObject } from "../../src/lib";
 import { useRgxServices } from "../../src/lib";
 
@@ -23,12 +23,19 @@ import { useRgxServices } from "../../src/lib";
  */
 function matchRoutePath(
   pattern: string,
-  pathname: string
+  pathname: string,
+  prefixOnly = false
 ): Record<string, string> | null {
   if (pattern === "**" || pattern === "*") return {};
   const patternParts = pattern.split("/").filter(Boolean);
   const pathParts = pathname.split("/").filter(Boolean);
-  if (patternParts.length !== pathParts.length) return null;
+  if (
+    prefixOnly
+      ? pathParts.length < patternParts.length
+      : patternParts.length !== pathParts.length
+  ) {
+    return null;
+  }
   const params: Record<string, string> = {};
   for (let index = 0; index < patternParts.length; index += 1) {
     const expected = patternParts[index];
@@ -88,20 +95,25 @@ function findRouteBranch(
     ) {
       return { route, params: {}, chain: [...ancestors, route] };
     }
-    const params = matchRoutePath(fullPath, pathname);
-    if (!params) continue;
     if (route.children?.length) {
+      const prefixParams = matchRoutePath(fullPath, pathname, true);
+      if (!prefixParams) continue;
       const child = findRouteBranch(
         route.children,
         pathname,
         [...ancestors, route],
         fullPath
       );
-      if (child) return { ...child, params: { ...params, ...child.params } };
+      if (child) return { ...child, params: { ...prefixParams, ...child.params } };
+      const ownParams = matchRoutePath(fullPath, pathname);
+      if (route.element !== undefined && ownParams) {
+        return { route, params: ownParams, chain: [...ancestors, route] };
+      }
+      continue;
     }
-    if (route.element !== undefined || !route.children?.length) {
-      return { route, params, chain: [...ancestors, route] };
-    }
+    const params = matchRoutePath(fullPath, pathname);
+    if (!params) continue;
+    return { route, params, chain: [...ancestors, route] };
   }
   return undefined;
 }
@@ -151,8 +163,18 @@ export function RouteSync({
   routes: IRgxRouteObject[];
 }): null {
   const location = useLocation();
+  const navigate = useNavigate();
   const { menu, translate } = useRgxServices();
   const locationKey = `${location.pathname}${location.search}${location.hash}`;
+
+  useEffect(() => {
+    if (location.pathname.length > 1 && location.pathname.endsWith("/")) {
+      navigate(
+        `${location.pathname.replace(/\/+$/, "")}${location.search}${location.hash}`,
+        { replace: true }
+      );
+    }
+  }, [location.pathname, location.search, location.hash, navigate]);
 
   useEffect(() => {
     const branch = findRouteBranch(routes, location.pathname);

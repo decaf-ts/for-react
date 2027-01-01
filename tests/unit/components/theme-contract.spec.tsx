@@ -128,7 +128,7 @@ describe("R06 component pattern contract", () => {
     expect(exists("src/lib/components/icon/icon.component.css")).toBe(false);
     for (const caller of [
       "src/lib/components/empty-state/DecafEmptyState.tsx",
-      "demo/components/ProductItem.tsx",
+      "demo/pages/ModelPage.tsx",
       "src/lib/components/index.ts",
       "src/lib/components/register-defaults.ts",
       "tests/unit/security-f3-url-allowlist.spec.tsx",

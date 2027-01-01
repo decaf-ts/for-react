@@ -24,6 +24,7 @@ import {
 } from "@decaf-ts/decorator-validation";
 import { uilistmodel, uilistprop, uimodel } from "@decaf-ts/ui-decorators";
 import { RgxComponentRegistry } from "../../../src/lib/engine/ComponentRegistry";
+import { DefaultListEmptyOptions } from "../../../src/lib/engine/constants";
 import { getModelAndRepository } from "../../../src/lib/engine/helpers";
 import { provideDecafDbAdapter } from "../../../src/lib/engine/providers";
 import { SessionRamAdapter } from "../../../src/lib/engine/SessionRamAdapter";
@@ -45,7 +46,6 @@ import {
   type IListTheme,
 } from "../../../src/lib/components/list/theme";
 import { DecafListItem } from "../../../src/lib/components/list-item/DecafListItem";
-import { ListModelPage } from "../../../demo/pages/ListModelPage";
 
 const ROOT = path.join(__dirname, "../../..");
 const REFERENCE = path.join(__dirname, "../../../../for-angular");
@@ -611,9 +611,16 @@ describe("DecafList", () => {
     await waitFor(() =>
       expect(withCreate.container.querySelector(".dcf-list-create")).toBeTruthy()
     );
-    fireEvent.click(
-      withCreate.container.querySelector(".dcf-list-create") as HTMLElement
-    );
+    const createButton = withCreate.container.querySelector(
+      ".dcf-list-create"
+    ) as HTMLElement;
+    expect(createButton.className).not.toMatch(/\bw-full\b/);
+    const searchWrapper = withCreate.container.querySelector(
+      ".dcf-searchbar.dcf-list-search"
+    ) as HTMLElement;
+    expect(searchWrapper).toBeTruthy();
+    expect(searchWrapper.querySelector("input")).toBeTruthy();
+    fireEvent.click(createButton);
     await waitFor(() =>
       expect(navigate).toHaveBeenCalledWith("/items/create/")
     );
@@ -1204,20 +1211,15 @@ describe("DecafList", () => {
     bounded.unmount();
   });
 
-  it("renders the demo ListModelPage sample rows when a model is bound", async () => {
-    const view = render(
-      <RgxServicesProvider>
-        <ListModelPage />
-      </RgxServicesProvider>
-    );
-    await waitFor(() =>
-      expect(
-        view.container.querySelectorAll("ion-item.dcf-list-item").length
-      ).toBe(4)
-    );
-    expect(view.container.querySelector(".dcf-list-empty")).toBeNull();
-    expect(view.container.textContent).toContain("google");
-    view.unmount();
+  it("ships the Angular default empty state options", () => {
+    expect(DefaultListEmptyOptions).toEqual({
+      title: "empty.title",
+      subtitle: "empty.subtitle",
+      showButton: true,
+      icon: "ti-folder-open",
+      buttonText: "component.list.empty.create",
+      link: "",
+    });
   });
 
   it("keeps customSource preloaded rows under StrictMode", async () => {

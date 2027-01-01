@@ -123,9 +123,9 @@ export enum ListComponentsTypes {
 export const DefaultListEmptyOptions: IListEmptyOptions = {
   title: "empty.title",
   subtitle: "empty.subtitle",
-  showButton: false,
-  icon: "folder-open-outline",
-  buttonText: "locale.empty.button",
+  showButton: true,
+  icon: "ti-folder-open",
+  buttonText: "component.list.empty.create",
   link: "",
 };
 

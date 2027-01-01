@@ -172,7 +172,7 @@ export const DEMO_MENU_GROUPS: ReadonlyArray<IDemoMenuGroup> = [
         icon: "ti-layout-grid",
       },
       {
-        path: "model-builder",
+        path: "builders/model",
         label: "menu.model_builder",
         icon: "ti-box-model",
       },
@@ -186,7 +186,7 @@ export const DEMO_MENU_GROUPS: ReadonlyArray<IDemoMenuGroup> = [
       { path: "demos/categories", label: "menu.demos.categories" },
       { path: "demos/categoriesLazy", label: "menu.demos.categoriesLazy" },
       { path: "demos/listOnly", label: "menu.demos.listOnly" },
-      { path: "fieldset", label: "menu.demos.fieldset" },
+      { path: "demos/fieldset", label: "menu.demos.fieldset" },
       { path: "demos/overrides", label: "menu.demos.overrides" },
       { path: "demos/fieldsetCrud", label: "menu.demos.fieldsetCrud" },
       { path: "demos/noOperation", label: "menu.demos.noOperation" },
@@ -307,11 +307,13 @@ const menuRoutes = buildDemoMenuRoutes(routes);
 function withPageShell(source: IRgxRouteObject[]): IRgxRouteObject[] {
   return source.map((route) => {
     const children = route.children ? withPageShell(route.children) : undefined;
+    const customPath = (route.path ?? "").replace(/^\/+/, "");
     const custom =
-      route.path === "login" ||
-      route.path === "/login" ||
-      route.path === "model" ||
-      route.path === "/model";
+      customPath === "login" ||
+      customPath === "model" ||
+      customPath.startsWith("model/") ||
+      customPath === "*" ||
+      customPath === "**";
     const usesDefaultPage =
       typeof route.resolve?.["modelName"] === "function";
     const wrap =
@@ -319,11 +321,10 @@ function withPageShell(source: IRgxRouteObject[]): IRgxRouteObject[] {
       route.redirectTo === undefined &&
       !custom &&
       !usesDefaultPage;
-    const blankCard = route.path === "dashboard" || route.path === "/dashboard";
     return {
       ...route,
       element: wrap ? (
-        <PageShell card={blankCard ? "blank" : "default"}>
+        <PageShell card="default">
           {route.element}
         </PageShell>
       ) : (
@@ -331,6 +332,41 @@ function withPageShell(source: IRgxRouteObject[]): IRgxRouteObject[] {
       ),
       ...(children ? { children } : {}),
     };
+  });
+}
+
+/**
+ * @description Flattens nested route children for the Ionic router outlet.
+ * @summary `IonRouterOutlet` only renders top-level `<Route>` children, so the CRUD group
+ * routes produced by `toReactRoutes` (a pathless parent carrying `index`, `:operation` and
+ * `:operation/:modelId` children) are flattened into absolute top-level routes for the outlet;
+ * the shell menu and `RouteSync` keep using the nested tree.
+ * @param {IRgxRouteObject[]} source - Route objects produced by `withPageShell`.
+ * @param {string} [parentPath] - Accumulated parent path.
+ * @return {IRgxRouteObject[]} Flat routes for the outlet.
+ * @function flattenOutletRoutes
+ * @memberOf module:demo/App
+ */
+function flattenOutletRoutes(
+  source: IRgxRouteObject[],
+  parentPath = ""
+): IRgxRouteObject[] {
+  return source.flatMap((route) => {
+    const ownPath = (route.path ?? "").replace(/^\/+/, "");
+    const joined = route.index
+      ? parentPath
+      : [parentPath.replace(/^\/+/, ""), ownPath].filter(Boolean).join("/");
+    const fullPath = joined ? `/${joined}` : "/";
+    if (route.children?.length) {
+      const children = flattenOutletRoutes(route.children, fullPath);
+      return route.element !== undefined
+        ? [{ ...route, path: fullPath, children: undefined }, ...children]
+        : children;
+    }
+    const { children: _children, index: _index, ...rest } = route;
+    void _children;
+    void _index;
+    return [{ ...rest, path: fullPath }];
   });
 }
 
@@ -360,7 +396,7 @@ export function App(): React.ReactElement {
           footer={<AppMenuFooter />}
           main={
             <IonRouterOutlet>
-              {renderReactRoutes(withPageShell(routes))}
+              {renderReactRoutes(flattenOutletRoutes(withPageShell(routes)))}
             </IonRouterOutlet>
           }
         />

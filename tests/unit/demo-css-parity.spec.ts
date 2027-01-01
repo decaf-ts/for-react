@@ -80,6 +80,12 @@ describe("demo CSS parity guard", () => {
       ".calendar-page",
       ".charts-page",
       ".dcf-storyboard-tutorial",
+      ".dcf-model-builder",
+      ".dcf-list-item",
+      ".app-page",
+      ".app-json",
+      "--app-bg",
+      "--app-surface",
     ]) {
       expect([selector, styles.includes(selector)]).toEqual([selector, false]);
     }
@@ -119,6 +125,86 @@ describe("demo CSS parity guard", () => {
         registration,
         true,
       ]);
+    }
+  });
+});
+
+describe("round two demo route parity guard", () => {
+  it("ports the remaining React-only pages to the Angular route structure", () => {
+    const routes = read("demo/AppRoutes.ts");
+    const main = read("demo/main.tsx");
+    const modelPage = read("demo/pages/ModelPage.tsx");
+    for (const removed of [
+      "demo/pages/CrudPage.tsx",
+      "demo/pages/FieldsetPage.tsx",
+      "demo/pages/ListModelPage.tsx",
+      "demo/pages/ComponentsPage.tsx",
+      "demo/pages/ModelBuilderPage.tsx",
+      "demo/pages/DashboardPage.tsx",
+      "demo/forms/FieldsetForm.ts",
+      "demo/models/AIVendorModel.ts",
+    ]) {
+      expect([removed, exists(removed)]).toEqual([removed, false]);
+    }
+    for (const [routePath, modelPath] of [
+      ["demos/fieldset", "demo/models/FieldSetModel.ts"],
+      ["demos/listOnly", "demo/models/ListOnlyModel.ts"],
+      ["builders/model", "demo/models/ModelBuilderPageModel.ts"],
+    ]) {
+      expect([modelPath, exists(modelPath)]).toEqual([modelPath, true]);
+      const pathIndex = routes.indexOf(`path: "${routePath}"`);
+      const start = routes.lastIndexOf("@uipage(", pathIndex);
+      const end = routes.indexOf("\n  })", pathIndex);
+      const block = pathIndex < 0 || start < 0 || end < 0 ? "" : routes.slice(start, end + 5);
+      expect([routePath, block]).not.toEqual([routePath, ""]);
+      expect([routePath, block.includes("model:")]).toEqual([routePath, true]);
+    }
+    for (const routePath of [
+      "model/:modelName",
+      "model/:modelName/:operation",
+      "model/:modelName/:operation/:modelId",
+    ]) {
+      expect([routePath, routes.includes(`path: "${routePath}"`)]).toEqual([
+        routePath,
+        true,
+      ]);
+      expect([routePath, routes.includes('import("./pages/ModelPage")')]).toEqual([
+        routePath,
+        true,
+      ]);
+    }
+    const legacyPaths = [
+      'path: "crud"',
+      'path: "fieldset"',
+      'path: "list-model"',
+      'path: "model-builder"',
+      'path: "components"',
+      'path: "model",',
+    ];
+    for (const legacyPath of legacyPaths) {
+      expect([legacyPath, routes.includes(legacyPath)]).toEqual([legacyPath, false]);
+    }
+    expect(modelPage).toContain("DecafList");
+    expect(modelPage).toContain("DecafRenderer");
+    expect(modelPage).toContain("useRgxModel");
+    expect(exists("demo/handlers/LoginHandler.ts")).toBe(true);
+    expect(read("demo/pages/LoginPage.tsx")).toContain("handleLogin");
+    expect(exists("demo/ram/seed.ts")).toBe(true);
+    for (const required of [
+      "provideDecafDbAdapter",
+      "SessionRamAdapter",
+      "seedRamData",
+    ]) {
+      expect([required, main.includes(required)]).toEqual([required, true]);
+    }
+    const styles = read("demo/styles.css");
+    for (const kept of [
+      ".dcf-model-page",
+      ".dcf-model-content",
+      ".dcf-login-page",
+      ".dcf-ascii-grid",
+    ]) {
+      expect([kept, styles.includes(kept)]).toEqual([kept, true]);
     }
   });
 });

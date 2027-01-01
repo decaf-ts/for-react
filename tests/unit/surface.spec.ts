@@ -379,9 +379,12 @@ describe(`public api surface (${target})`, () => {
     ]) {
       expect([removed, exists(removed)]).toEqual([removed, false]);
     }
-    const page = read("demo/pages/ListModelPage.tsx");
+    const page = read("demo/pages/ModelPage.tsx");
     expect(page).toContain("DecafList");
     expect(page).not.toContain("RgxList");
+    expect(read("demo/models/ListOnlyModel.ts")).toContain(
+      "ngx-decaf-list-item"
+    );
     const legacyImports = [
       "src/lib/components/index.ts",
       "src/lib/components/register-defaults.ts",

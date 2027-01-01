@@ -55,15 +55,14 @@ const routes = toReactRoutes(AppRoutes);
 const EXPECTED_PATHS = [
   "",
   "dashboard",
-  "login",
-  "crud",
-  "fieldset",
+  "demos/fieldset",
   "steps-form",
-  "model",
-  "list-model",
-  "model-builder",
+  "model/:modelName",
+  "model/:modelName/:operation",
+  "model/:modelName/:operation/:modelId",
+  "demos/listOnly",
+  "builders/model",
   "dashboard-builder",
-  "components",
   "code-editor",
   "barcode",
   "math",
@@ -75,6 +74,7 @@ const EXPECTED_PATHS = [
   "storyboard",
   "charts",
   "features/ascii",
+  "login",
   "home",
   "**",
 ];
@@ -143,6 +143,7 @@ describe("demo shell", () => {
     )) {
       const route = routeByPath(routePath);
       const modelRoute = typeof route.resolve?.["modelName"] === "function";
+      const modelPageComponent = routePath.startsWith("model/");
       expect([routePath, typeof route.loadComponent]).toEqual([
         routePath,
         modelRoute ? "undefined" : "function",
@@ -152,14 +153,27 @@ describe("demo shell", () => {
           routePath,
           expect.any(String),
         ]);
-        expect([routePath, route.menu?.icon]).toEqual([
+        if (route.menu?.icon !== undefined) {
+          expect([routePath, typeof route.menu.icon]).toEqual([
+            routePath,
+            "string",
+          ]);
+        }
+        if (route.data?.title !== undefined) {
+          expect([routePath, typeof route.data.title]).toEqual([
+            routePath,
+            "string",
+          ]);
+        }
+        continue;
+      }
+      if (modelPageComponent) {
+        const elementType = route.element?.type as { $$typeof?: symbol };
+        expect([routePath, elementType?.$$typeof]).toEqual([
           routePath,
-          expect.any(String),
+          Symbol.for("react.lazy"),
         ]);
-        expect([routePath, route.data?.title]).toEqual([
-          routePath,
-          expect.any(String),
-        ]);
+        expect(route.menu).toBeUndefined();
         continue;
       }
       const elementType = route.element?.type as { $$typeof?: symbol };
@@ -201,9 +215,16 @@ describe("demo shell", () => {
       label: "menu.steps_form",
       icon: "ti-list-numbers",
     });
-    expect(routeByPath("fieldset").menu).toEqual({
-      label: "menu.fieldset",
+    expect(routeByPath("demos/fieldset").menu).toEqual({
+      label: "menu.demos.fieldset",
       icon: "ti-forms",
+    });
+    expect(routeByPath("demos/listOnly").menu).toEqual({
+      label: "menu.demos.listOnly",
+    });
+    expect(routeByPath("builders/model").menu).toEqual({
+      label: "menu.model_builder",
+      icon: "ti-box-model",
     });
     const sprite = read("src/assets/icons-sprites.svg");
     for (const route of routes) {
@@ -292,7 +313,7 @@ describe("demo shell", () => {
     const main = shell?.props.main as ReactElement;
     expect(main.type).toBe(IonRouterOutlet);
     const routeElements = Children.toArray(main.props.children) as ReactElement[];
-    expect(routeElements).toHaveLength(24);
+    expect(routeElements).toHaveLength(28);
     expect(routeElements.every((element) => element.type === Route)).toBe(true);
   });
 
@@ -347,12 +368,28 @@ describe("demo shell", () => {
       "demo/components/BackButton.tsx",
       "demo/components/Logo.tsx",
       "demo/pages/NotFoundPage.tsx",
+      "demo/pages/CrudPage.tsx",
+      "demo/pages/FieldsetPage.tsx",
+      "demo/pages/ListModelPage.tsx",
+      "demo/pages/ComponentsPage.tsx",
+      "demo/pages/ModelBuilderPage.tsx",
+      "demo/pages/DashboardPage.tsx",
+      "demo/components/CardTitle.tsx",
+      "demo/components/Switcher.tsx",
+      "demo/components/ProductItem.tsx",
+      "demo/components/ExpiryDateField.tsx",
+      "demo/forms/FieldsetForm.ts",
+      "demo/models/AIVendorModel.ts",
     ]) {
       expect([removed, exists(removed)]).toEqual([removed, false]);
     }
     for (const kept of [
       "demo/layouts/Dashboard.ts",
-      "demo/pages/ModelBuilderPage.tsx",
+      "demo/models/FieldSetModel.ts",
+      "demo/models/ListOnlyModel.ts",
+      "demo/models/ModelBuilderPageModel.ts",
+      "demo/ram/seed.ts",
+      "demo/handlers/LoginHandler.ts",
       "demo/models/BuilderDashboardModel.ts",
       "demo/models/ChartsPageModel.ts",
       "demo/dashboard-palette.ts",
@@ -386,9 +423,25 @@ describe("demo shell", () => {
       "gantt",
       "barcode",
       "code-editor",
-      "list-model",
+      "demos/listOnly",
+      "demos/fieldset",
+      "builders/model",
+      "features/ascii",
+      "model/:modelName",
+      "model/:modelName/:operation",
+      "model/:modelName/:operation/:modelId",
     ]) {
       expect([pathName, paths.has(pathName)]).toEqual([pathName, true]);
+    }
+    for (const removedPath of [
+      "crud",
+      "fieldset",
+      "list-model",
+      "model-builder",
+      "components",
+      "model",
+    ]) {
+      expect([removedPath, paths.has(removedPath)]).toEqual([removedPath, false]);
     }
     expect(paths.has("agent")).toBe(false);
     for (const spec of [
@@ -401,9 +454,10 @@ describe("demo shell", () => {
     ]) {
       expect([spec, exists(spec)]).toEqual([spec, true]);
     }
-    expect(read("tests/unit/components/list.spec.tsx")).toContain(
-      "ListModelPage"
+    expect(read("demo/models/ListOnlyModel.ts")).toContain(
+      "ngx-decaf-list-item"
     );
+    expect(exists("demo/pages/ListModelPage.tsx")).toBe(false);
   });
 
   it("configures the Tailwind Vite plugin and loads the shared theme stack", () => {
@@ -480,7 +534,25 @@ describe("demo shell", () => {
     ]) {
       expect([dropped, styles.includes(dropped)]).toEqual([dropped, false]);
     }
-    for (const kept of ["--app-bg", "--app-surface", ".app-page", ".app-json"]) {
+    for (const droppedLegacy of [
+      "--app-bg",
+      "--app-surface",
+      ".app-page",
+      ".app-json",
+      ".dcf-model-builder",
+      ".dcf-list-item",
+    ]) {
+      expect([droppedLegacy, styles.includes(droppedLegacy)]).toEqual([
+        droppedLegacy,
+        false,
+      ]);
+    }
+    for (const kept of [
+      ".dcf-model-page",
+      ".dcf-model-content",
+      ".dcf-login-page",
+      ".dcf-ascii-grid",
+    ]) {
       expect([kept, styles.includes(kept)]).toEqual([kept, true]);
     }
     expect(read("demo/models/GanttPageModel.ts")).toContain("ngx-decaf-gantt");
@@ -633,7 +705,8 @@ describe("demo shell", () => {
       label: "menu.dashboard",
       icon: "ti-layout-dashboard",
     });
-    expect(typeof dashboard.loadComponent).toBe("function");
+    expect(typeof dashboard.resolve?.["modelName"]).toBe("function");
+    expect(dashboard.loadComponent).toBeUndefined();
     expect(routeByPath("home").element?.props).toEqual(
       expect.objectContaining({ replace: true, to: "/dashboard" })
     );
@@ -695,13 +768,13 @@ describe("demo shell", () => {
     ]);
     expect(shape(items[2].children)).toEqual([
       ["menu.builder", "/dashboard-builder", "ti-layout-grid"],
-      ["menu.model_builder", "/model-builder", "ti-box-model"],
+      ["menu.model_builder", "/builders/model", "ti-box-model"],
     ]);
     expect(shape(items[3].children)).toEqual([
       ["menu.demos.categories", "/demos/categories", undefined],
       ["menu.demos.categoriesLazy", "/demos/categoriesLazy", undefined],
       ["menu.demos.listOnly", "/demos/listOnly", undefined],
-      ["menu.demos.fieldset", "/fieldset", undefined],
+      ["menu.demos.fieldset", "/demos/fieldset", undefined],
       ["menu.demos.overrides", "/demos/overrides", undefined],
       ["menu.demos.fieldsetCrud", "/demos/fieldsetCrud", undefined],
       ["menu.demos.noOperation", "/demos/noOperation", undefined],

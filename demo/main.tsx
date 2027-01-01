@@ -5,9 +5,11 @@ import "./styles.css";
 import {
   I18nLoader,
   provideDecafDarkMode,
+  provideDecafDbAdapter,
   registerDefaultComponents,
   RgxI18nProvider,
   RgxRenderingEngine,
+  SessionRamAdapter,
   setupDecafIonic,
   useI18nLoaded,
 } from "../src/lib";
@@ -24,8 +26,10 @@ import { registerStoryboardComponents } from "../src/storyboard";
 import { App } from "./App";
 import { CronCurrentLine } from "./components/CronCurrentLine";
 import { StoryboardDemo } from "./components/StoryboardDemo";
+import { seedRamData } from "./ram/seed";
 
 setupDecafIonic();
+provideDecafDbAdapter(SessionRamAdapter, { user: "user", dbName: "for-react" });
 registerDefaultComponents();
 registerBuilderComponents();
 registerMathComponents();
@@ -76,6 +80,7 @@ function TranslationGate() {
  */
 async function bootstrap(): Promise<void> {
   await i18nLoader.getTranslation("pt");
+  await seedRamData();
   ReactDOM.createRoot(container).render(
     <React.StrictMode>
       <RgxI18nProvider

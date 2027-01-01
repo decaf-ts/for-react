@@ -206,7 +206,11 @@ describe("DecafCrudForm", () => {
       "section[data-testid='crud-form']"
     ) as HTMLElement;
     expect(delSection.className).toContain("delete");
-    expect(buttonNamed(del.container, /Delete/i)).toBeTruthy();
+    const delButton = buttonNamed(del.container, /Delete/i) as HTMLButtonElement;
+    expect(delButton).toBeTruthy();
+    const delWrapper = delButton.parentElement as HTMLElement;
+    expect(delWrapper.tagName).toBe("DIV");
+    expect(delWrapper.parentElement?.className).toContain("dcf-buttons-grid");
 
     const delNoId = renderForm({ node, uid: "F5", operation: "delete" });
     expect(buttonNamed(delNoId.container, /Delete/i)).toBeNull();

@@ -447,11 +447,10 @@ export function DecafList({
         <div className="dcf-list-actions" hidden={!hasItems && !api.searching}>
           {showSearchbar ? (
             <div
-              className="dcf-searchbar"
+              className="dcf-searchbar dcf-list-search"
               style={searchbarHeight ? { height: searchbarHeight } : undefined}
             >
               <DecafSearchbar
-                className="dcf-list-search"
                 emitEventToWindow={false}
                 debounce={isModalChild ? 800 : 500}
                 placeholder={
@@ -466,7 +465,6 @@ export function DecafList({
           {showCreateButton ? (
             <DecafButton
               className="dcf-list-create"
-              expand="block"
               onClick={handleCreate}
             >
               {base.translateKey("component.list.create")}

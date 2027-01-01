@@ -129,3 +129,133 @@ Remaining known differences (documented, not bugs to fix here):
 | `node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs` | pre-existing red 306 (ticketed: `TICKET-01-01-2027-01-check-program-mjs-baseline-unowned-files.md`); not touched |
 
 STATUS: DONE
+
+## Round 2 — Remaining React-only demo pages ported to Angular structure
+
+Task: commit the round-one work, port every remaining React-only demo page to the structure
+Angular uses (model/handler routes), prune the dead demo CSS, compare each route on screen
+(light/dark × 1280/375), run all gates, commit, and report per route.
+
+### Round-two changes
+
+Demo routes, models, handlers and seed:
+
+- `demo/models/DemoModel.ts`, `demo/models/UserModel.ts` — ported the current for-angular models
+  (`@uilistmodel`, list props, `@oneToOne` fields, file/multi-select fields, `@hideOn`; `UserModel`
+  extends `AppBaseModel`); `DemoModel` registered.
+- `demo/models/FieldSetModel.ts`, `demo/models/ListOnlyModel.ts`,
+  `demo/models/ModelBuilderPageModel.ts` (new) — ports of the Angular CRUD/list/builder route
+  models.
+- `demo/models/index.ts` — exports the new models; removed legacy `AIVendorModel`.
+- `demo/ram/seed.ts` (new) — `SessionRamAdapter` seeding for `CategoryModel` and `ListOnlyModel`
+  (six faker records each), called from `demo/main.tsx` after `provideDecafDbAdapter`.
+- `demo/handlers/LoginHandler.ts` (new) — Angular login handler (trimmed credential check, dark
+  success / danger failure toast, `loggedUser`, delayed `replace` navigation to `/dashboard`).
+- `demo/pages/ModelPage.tsx` — rewritten as the Angular parameterized `ModelPage` (error, list and
+  form views, `DecafList` with route-based create, `DecafRenderer` with operation/modelId globals,
+  repository-readiness gate before `refresh`).
+- `demo/pages/LoginPage.tsx` — uses `handleLogin`; removed legacy hidden heading/message state.
+- `demo/pages/AsciiPage.tsx` — card title/intro layout and Angular grid child classes
+  (`dcf-first-column`, `dcf-grid-margin`) with a `<1024px` wrap margin rule matching the Angular
+  grid directive.
+- `demo/AppRoutes.ts` — canonical Angular paths: `/dashboard` model route, `/demos/fieldset`
+  (`FieldSetModel`), `/demos/listOnly` (`ListOnlyModel`), `/builders/model`
+  (`ModelBuilderPageModel`, `isCrud: false`, blank preview page), parameterized `model/:modelName`,
+  `model/:modelName/:operation`, `model/:modelName/:operation/:modelId` (`ModelPage`); removed the
+  legacy React-only `/crud`, `/components`, `/list-model`, `/fieldset`, `/model-builder` routes so
+  those URLs fall through to `DecafNotFound` like Angular.
+- `demo/App.tsx` — menu catalog paths updated (`builders/model`, `demos/fieldset`),
+  `flattenOutletRoutes` for the Ionic outlet (CRUD group children flattened to absolute paths),
+  wildcard not-found no longer wrapped in `PageShell`.
+- `demo/components/RouteSync.tsx` — nested prefix route matching (CRUD children and `:operation`
+  params resolve, header back arrow returns) and trailing-slash URL normalization matching Angular.
+- deleted React-only pages/components/forms: `demo/pages/{CrudPage,FieldsetPage,ListModelPage,ComponentsPage,ModelBuilderPage,DashboardPage}.tsx`,
+  `demo/components/{CardTitle,Switcher,ProductItem,ExpiryDateField}.tsx`,
+  `demo/forms/FieldsetForm.ts`, `demo/models/AIVendorModel.ts`.
+- `demo/styles.css` — pruned from 1441 lines to the Angular page frames (model page, login page,
+  hidden status, ascii grid mobile margin); dead `.app-*`, `.dcf-list-item` and model-builder CSS
+  removed.
+- `demo/theme-stack/tailwind.css`, `src/assets/theme-stack.css` — regenerated after removing the
+  legacy pages (new utilities emitted for the ported pages).
+
+Library parity fixes found by the port:
+
+- `src/lib/components/list/DecafList.tsx` — `dcf-list-search` moved to the outer
+  `.dcf-searchbar` wrapper (the CSS selector now matches, searchbar width back to Angular 729px);
+  create button no longer forced `expand="block"` (natural 79px width, right aligned).
+- `src/lib/engine/constants.ts` — `DefaultListEmptyOptions` aligned to Angular
+  (`showButton: true`, icon `ti-folder-open`, button text `component.list.empty.create`).
+- `src/lib/components/crud-form/DecafCrudForm.tsx` — read/delete buttons wrapped in the same `div`
+  cell as form buttons, so the grid gutter applies to the wrapper like Angular's
+  `ngx-decaf-button` host and the Back button keeps its 16px horizontal padding (65px exact).
+
+Tests:
+
+- `tests/unit/demo-shell.spec.tsx` — route table, menu URLs, route transforms, flatten count (28
+  outlet routes), removed files, styles and login assertions updated.
+- `tests/unit/demo-css-parity.spec.ts` — extended legacy selector guard and added the round-two
+  route-structure guard (models, parameterized `ModelPage` routes, removed legacy paths, seed and
+  login handler wiring, frame CSS).
+- `tests/unit/components/list.spec.tsx` — replaced the removed `ListModelPage` test with the
+  Angular `DefaultListEmptyOptions` assertion and searchbar/search/create-button guards.
+- `tests/unit/components/crud-form.spec.tsx` — asserts the read Delete button sits in the wrapper
+  `div` inside `.dcf-buttons-grid`.
+- `tests/integration/demo-round2-parity.spec.tsx` (new) — model decorator metadata, RAM seed
+  idempotency, login handler success/failure behaviour.
+- `tests/unit/components/theme-contract.spec.tsx`, `tests/unit/surface.spec.ts` — updated for the
+  removed demo files and `ModelPage` List contract.
+- `tests/playwright/demo-layout.spec.ts` — canonical routes (`demos/listOnly`, `demos/fieldset`,
+  `features/ascii`), `/model/Category/create` frame and `/model/Category` list checks; heading
+  assertions scoped to routes that render a title.
+
+### Per-route comparison (React 8111 vs Angular 8110)
+
+Method: `cmp2.mjs` computed geometry/classes/text probe for every pair at 1280 and 375, light and
+dark, plus final screenshots `workdocs/ai/specs/angular-parity/evidence/r2-finalrea-<route>-<width>-<scheme>.png`
+and `r2-finalang-<route>-<width>-<scheme>.png` (untracked). All route pairs were checked at all four
+combinations.
+
+| React route | Angular route | 1280 light/dark | 375 light/dark | Result / remaining difference |
+| --- | --- | --- | --- | --- |
+| `/login` | `/login` | OK (DOM text only) | OK (DOM text only) | Pixel/geometry parity. Only DOM `textContent` differs: React `"Login"`, Angular `"login"`; both `text-transform: capitalize`, same rect/colour/width. Evidence `r2-final{rea,ang}-_login-*` |
+| `/dashboard` | `/dashboard` | OK | OK | Model route; card, titles, gaps and menu match. Evidence `...-_dashboard-*` |
+| `/model/Category` | `/model/Category` | OK | Content-dependent rows | List view, toolbar (Create 79px, searchbar 729px at 1280) and row actions match; at 375 random faker text wrapping changes row heights between boots (both apps seed independently via `DecafFakerRepository.generateData`; action cell geometry matches). Evidence `...-_model_Category-*` |
+| `/model/Category/create` | `/model/Category/create` | OK | OK | Form frame, cards, fields, buttons, back arrow match. Evidence `...-_model_Category_create-*` |
+| `/model/Category/read/1` | `/model/Category/read/1` | OK | OK | Read view and Back button 65px match after the read-button wrapper fix. Evidence `...-_model_Category_read_1-*` |
+| `/model/DemoModel/create` | `/model/DemoModel/create` | **Difference (reason below)** | **Difference (reason below)** | React renders the ported `DemoModel` CRUD form (6 cards, 25 fields, 9 buttons). Angular renders `404 - Not Found` because for-angular never imports/registers `DemoModel` (grep finds only its own definition). Kept the working port rather than reproducing Angular's broken route. Evidence `...-_model_DemoModel_create-*` |
+| `/crud` | `/crud` | OK (both 404) | OK (both 404) | Legacy React route removed; wildcard not-found full-page frame matches Angular. Evidence `...-_crud-*` |
+| `/model` | `/model` | OK (both 404) | OK (both 404) | Legacy React alias removed. Evidence `...-_model-*` |
+| `/demos/listOnly` | `/demos/listOnly` | OK | OK | Model-driven list, six seeded rows, no heading like Angular. Evidence `...-_demos_listOnly-*` |
+| `/list-model` | `/list-model` | OK (both 404) | OK (both 404) | Legacy React route removed. Evidence `...-_list-model-*` |
+| `/demos/fieldset` | `/demos/fieldset` | OK | OK | Empty list card with folder icon and Create link (Angular `DefaultListEmptyOptions`). Evidence `...-_demos_fieldset-*` |
+| `/fieldset` | `/fieldset` | OK (both 404) | OK (both 404) | Legacy React route removed. Evidence `...-_fieldset-*` |
+| `/demos/fieldset/create/` | `/demos/fieldset/create` | OK | OK | URL normalized to `/demos/fieldset/create`; form view/back arrow match. Evidence `...-_demos_fieldset_create_-*` |
+| `/builders/model` | `/builders/model` | OK | OK | Model-builder route through `ModelBuilderPageModel`; canvas/preview identical. Evidence `...-_builders_model-*` |
+| `/model-builder` | `/model-builder` | OK (both 404) | OK (both 404) | Legacy React route removed. Evidence `...-_model-builder-*` |
+| `/features/ascii` | `/features/ascii` | OK | OK | Title/intro and every grid row (24px margins and section positions, card height 3640px) match after adding Angular grid classes and the mobile wrap rule. Evidence `...-_features_ascii-*` |
+| `/components` | `/components` | OK (both 404) | OK (both 404) | Legacy React route removed. Evidence `...-_components-*` |
+
+Remaining differences (reasons):
+
+- `/model/DemoModel/create`: Angular 404 because `DemoModel` is not imported/registered in
+  for-angular; React renders the ported form. Not fixed upstream (for-angular read-only); the React
+  port keeps the model registered so the CRUD demo works.
+- `/login` button DOM text `"Login"` vs `"login"`: visual output identical (`capitalize`), only raw
+  text content differs.
+- 375 list rows can vary in height between boots due to independent faker seeds in the two demo
+  processes; the seed helper and row/layout CSS are the same.
+
+### Round-two gates
+
+| Command | Result |
+| --- | --- |
+| `npm run lint` | pass — 0 errors, 0 warnings |
+| `npx tsc --noEmit -p tsconfig.json` + `npm run typecheck` | pass |
+| `npm run test:all` | pass — 370 suites, 4299 passed, 26 skipped (pre-existing skips) |
+| `npm run build:prod && npm run test:lib` | pass — `test:lib OK — 19 esm, 18 cjs and 74 declared targets verified` |
+| `npm run test:circular` | pass — no circular dependency |
+| `npm run check:theme-stack` | pass — all ok |
+| `npx playwright test` | pass — 83 passed |
+| `node workdocs/ai/specs/features/for-react-new-pattern-program/check-program.mjs` | pre-existing red 306 (ticketed: `TICKET-01-01-2027-01-check-program-mjs-baseline-unowned-files.md`); not touched |
+
+STATUS: DONE ROUND2

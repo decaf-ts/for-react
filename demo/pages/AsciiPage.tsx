@@ -25,7 +25,6 @@ import {
   type Piece,
 } from "../../src/ascii";
 import { DecafCardTitle, useTranslate } from "../../src/lib";
-import { CardTitle } from "../components/CardTitle";
 
 const WIDTH_ROWS = ["A新BアC", "新新 A ", "-新A新-", "A   B  C"];
 
@@ -117,11 +116,13 @@ export function AsciiPage() {
   }, []);
 
   return (
-    <section className="app-page ascii-page" data-testid="ascii-page">
-      <CardTitle title="asciiPage.title" subtitle="asciiPage.intro" />
-
-        <div className="dcf-grid dcf-grid-medium dcf-child-width-1-1 dcf-child-width-1-2@l">
-          <section className="min-w-0" data-testid="ascii-pieces-section">
+    <>
+      <DecafCardTitle content="asciiPage.title" translatable />
+      <p className="mb-4 max-w-3xl text-gray-500 dark:text-gray-100">
+        {translate("asciiPage.intro")}
+      </p>
+        <div className="dcf-ascii-grid dcf-grid dcf-grid-medium dcf-child-width-1-1 dcf-child-width-1-2@l">
+          <section className="min-w-0 dcf-first-column" data-testid="ascii-pieces-section">
             <DecafCardTitle
               ariaLevel="2"
               content="asciiPage.sections.pieces_title"
@@ -204,7 +205,7 @@ export function AsciiPage() {
             </div>
           </section>
 
-          <section className="min-w-0" data-testid="ascii-width-section">
+          <section className="min-w-0 dcf-grid-margin dcf-first-column" data-testid="ascii-width-section">
             <DecafCardTitle
               ariaLevel="2"
               content="asciiPage.sections.width_title"
@@ -260,7 +261,7 @@ export function AsciiPage() {
             </pre>
           </section>
 
-          <section className="min-w-0" data-testid="ascii-playback-section">
+          <section className="min-w-0 dcf-grid-margin" data-testid="ascii-playback-section">
             <DecafCardTitle
               ariaLevel="2"
               content="asciiPage.sections.playback_title"
@@ -296,7 +297,7 @@ export function AsciiPage() {
             />
           </section>
 
-          <section className="min-w-0" data-testid="ascii-themes-section">
+          <section className="min-w-0 dcf-grid-margin dcf-first-column" data-testid="ascii-themes-section">
             <DecafCardTitle
               ariaLevel="2"
               content="asciiPage.sections.themes_title"
@@ -325,7 +326,7 @@ export function AsciiPage() {
             />
           </section>
 
-          <section className="min-w-0" data-testid="ascii-banner-section">
+          <section className="min-w-0 dcf-grid-margin" data-testid="ascii-banner-section">
             <DecafCardTitle
               ariaLevel="2"
               content="asciiPage.sections.banner_title"
@@ -389,7 +390,7 @@ export function AsciiPage() {
             </div>
           </section>
 
-          <section className="min-w-0" data-testid="ascii-mount-section">
+          <section className="min-w-0 dcf-grid-margin dcf-first-column" data-testid="ascii-mount-section">
             <DecafCardTitle
               ariaLevel="2"
               content="asciiPage.sections.mounting_title"
@@ -410,7 +411,7 @@ export function AsciiPage() {
             />
           </section>
 
-          <section className="min-w-0" data-testid="ascii-library-section">
+          <section className="min-w-0 dcf-grid-margin" data-testid="ascii-library-section">
             <DecafCardTitle
               ariaLevel="2"
               content="asciiPage.sections.library_title"
@@ -463,6 +464,6 @@ export function AsciiPage() {
             </p>
           </section>
         </div>
-    </section>
+    </>
   );
 }

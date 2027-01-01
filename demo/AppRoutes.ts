@@ -33,29 +33,19 @@ export class AppRoutes {
   /** @description Dashboard route rendered at `/dashboard`. */
   @uipage({
     path: "dashboard",
-    loadComponent: () =>
-      import("./pages/DashboardPage").then((m) => m.DashboardPage),
+    model: () => import("./layouts/Dashboard").then((m) => m.DashboardLayout),
+    isCrud: false,
+    page: { card: "blank" },
     menu: { label: "menu.dashboard", icon: "ti-layout-dashboard" },
     title: "menu.dashboard",
   })
   dashboard!: IDcfUiRouteConfig;
 
-  /** @description CRUD form demo route. */
-  @uipage({
-    path: "crud",
-    loadComponent: () => import("./pages/CrudPage").then((m) => m.CrudPage),
-    menu: { label: "menu.crud", icon: "ti-device-floppy" },
-    title: "menu.crud",
-  })
-  crud!: IDcfUiRouteConfig;
-
   /** @description Fieldset form demo route. */
   @uipage({
-    path: "fieldset",
-    loadComponent: () =>
-      import("./pages/FieldsetPage").then((m) => m.FieldsetPage),
-    menu: { label: "menu.fieldset", icon: "ti-forms" },
-    title: "menu.fieldset",
+    path: "demos/fieldset",
+    model: () => import("./models/FieldSetModel").then((m) => m.FieldSetModel),
+    menu: { label: "menu.demos.fieldset", icon: "ti-forms" },
   })
   fieldset!: IDcfUiRouteConfig;
 
@@ -69,32 +59,43 @@ export class AppRoutes {
   })
   stepsForm!: IDcfUiRouteConfig;
 
-  /** @description Model page demo route. */
   @uipage({
-    path: "model",
+    path: "model/:modelName",
     loadComponent: () => import("./pages/ModelPage").then((m) => m.ModelPage),
-    menu: { label: "menu.model", icon: "ti-folder" },
-    title: "menu.model",
   })
-  model!: IDcfUiRouteConfig;
+  modelPage!: IDcfUiRouteConfig;
+
+  @uipage({
+    path: "model/:modelName/:operation",
+    loadComponent: () => import("./pages/ModelPage").then((m) => m.ModelPage),
+  })
+  modelPageOperation!: IDcfUiRouteConfig;
+
+  @uipage({
+    path: "model/:modelName/:operation/:modelId",
+    loadComponent: () => import("./pages/ModelPage").then((m) => m.ModelPage),
+  })
+  modelPageModelId!: IDcfUiRouteConfig;
 
   /** @description Model list demo route. */
   @uipage({
-    path: "list-model",
-    loadComponent: () =>
-      import("./pages/ListModelPage").then((m) => m.ListModelPage),
-    menu: { label: "menu.list_model", icon: "ti-list" },
-    title: "menu.list_model",
+    path: "demos/listOnly",
+    model: () => import("./models/ListOnlyModel").then((m) => m.ListOnlyModel),
+    menu: { label: "menu.demos.listOnly" },
   })
   listModel!: IDcfUiRouteConfig;
 
   /** @description Model builder demo route. */
   @uipage({
-    path: "model-builder",
-    loadComponent: () =>
-      import("./pages/ModelBuilderPage").then((m) => m.ModelBuilderPage),
-    menu: { label: "menu.model_builder", icon: "ti-scan-cube" },
-    title: "menu.model_builder",
+    path: "builders/model",
+    model: () =>
+      import("./models/ModelBuilderPageModel").then((m) => m.ModelBuilderPageModel),
+    isCrud: false,
+    page: {
+      size: "blank",
+      props: { preview: true },
+    },
+    menu: { label: "menu.model_builder", icon: "ti-box-model" },
   })
   modelBuilder!: IDcfUiRouteConfig;
 
@@ -109,16 +110,6 @@ export class AppRoutes {
     title: "dashboard-builder.title",
   })
   dashboardBuilder!: IDcfUiRouteConfig;
-
-  /** @description Component showcase route. */
-  @uipage({
-    path: "components",
-    loadComponent: () =>
-      import("./pages/ComponentsPage").then((m) => m.ComponentsPage),
-    menu: { label: "menu.components", icon: "ti-components" },
-    title: "menu.components",
-  })
-  components!: IDcfUiRouteConfig;
 
   /** @description Code editor demo route. */
   @uipage({

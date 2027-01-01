@@ -244,13 +244,10 @@ test.describe("demo layout parity", () => {
     test.setTimeout(180_000);
     const routes = [
       "dashboard",
-      "crud",
-      "fieldset",
+      "demos/fieldset",
       "steps-form",
-      "list-model",
-      "model-builder",
+      "demos/listOnly",
       "dashboard-builder",
-      "components",
       "code-editor",
       "barcode",
       "math",
@@ -261,6 +258,7 @@ test.describe("demo layout parity", () => {
       "scrum",
       "storyboard",
       "charts",
+      "features/ascii",
     ];
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const route of routes) {
@@ -268,9 +266,11 @@ test.describe("demo layout parity", () => {
       await expect(page.locator("ion-content .dcf-container > .dcf-card")).toBeVisible({
         timeout: 20_000,
       });
-      await expect(
-        page.locator('.dcf-card-title.mb-6, [role="heading"][aria-level="1"], h2').first()
-      ).toBeVisible();
+      if (route !== "demos/fieldset" && route !== "demos/listOnly") {
+        await expect(
+          page.locator('.dcf-card-title.mb-6, [role="heading"][aria-level="1"], h2').first()
+        ).toBeVisible();
+      }
     }
     await page.goto("/dashboard");
     await expect(page.locator("ion-content .dcf-container > .dcf-card")).toBeVisible({
@@ -390,7 +390,7 @@ test.describe("demo layout parity", () => {
 
   test("model page uses the reference centered 56rem frame", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/model");
+    await page.goto("/model/Category/create");
     await expect(
       page.locator('ion-content[data-testid="model-page"] .dcf-model-page')
     ).toBeVisible({ timeout: 20_000 });
@@ -437,11 +437,13 @@ test.describe("demo layout parity", () => {
       messages.push(message.text());
     });
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/list-model");
+    await page.goto("/model/Category");
     await expect(
       page.locator("ion-content .dcf-list-component, ion-content .dcf-list")
     ).toBeVisible({ timeout: 20_000 });
-    await expect(page.locator("ion-content ion-infinite-scroll")).toBeVisible();
+    await expect(
+      page.locator("ion-content ion-item.dcf-list-item")
+    ).toHaveCount(6);
     await page.waitForTimeout(500);
     expect(
       messages.filter((message) =>
