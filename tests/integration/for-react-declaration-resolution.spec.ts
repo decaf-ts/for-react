@@ -185,7 +185,12 @@ function runConsumerProbe(
           continue;
         }
         const resolved = path.resolve(path.dirname(file), specifier);
-        if (!fs.existsSync(resolved)) {
+        // build-scripts emits `.mjs` / `.cjs` specifiers that TypeScript maps to the sibling
+        // `.d.mts` / `.d.cts` declaration; accept the twin when the JS file is absent.
+        const declarationTwin = resolved
+          .replace(/\.mjs$/i, ".d.mts")
+          .replace(/\.cjs$/i, ".d.cts");
+        if (!fs.existsSync(resolved) && !fs.existsSync(declarationTwin)) {
           missing.push({ file: path.relative(ROOT, file), specifier });
         }
       }

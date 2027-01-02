@@ -412,7 +412,12 @@ describe("agent removal guard", () => {
       packages?: Record<string, { dependencies?: Record<string, string> }>;
     };
     expect(lock.packages).toBeDefined();
-    expect(lock.packages?.["node_modules/zod"]).toBeUndefined();
+    expect(lock.packages?.[""]?.dependencies?.["zod"]).toBeUndefined();
+    // zod stays as a transitive dependency of @decaf-ts/as-zod, required by @decaf-ts/integrations.
+    const zodOwners = Object.entries(lock.packages ?? {})
+      .filter(([, entry]) => entry.dependencies && "zod" in entry.dependencies)
+      .map(([path]) => path);
+    expect(zodOwners).toEqual(["node_modules/@decaf-ts/as-zod"]);
   });
 
   it("removes agent README sections while preserving agent i18n terminal keys and other entries", () => {

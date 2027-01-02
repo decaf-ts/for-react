@@ -132,7 +132,14 @@ function collectUnresolved(file, content) {
     const resolved = specifier.startsWith("/")
       ? specifier
       : path.resolve(path.dirname(file), specifier);
-    if (!fs.existsSync(resolved)) unresolved.push(specifier);
+    // Emitted declarations from build-scripts point at `.mjs` / `.cjs` files; TypeScript
+    // resolves those to the sibling `.d.mts` / `.d.cts` declaration, so accept both.
+    const declarationTwin = resolved
+      .replace(/\.mjs$/i, ".d.mts")
+      .replace(/\.cjs$/i, ".d.cts");
+    if (!fs.existsSync(resolved) && !fs.existsSync(declarationTwin)) {
+      unresolved.push(specifier);
+    }
   }
   return unresolved;
 }
