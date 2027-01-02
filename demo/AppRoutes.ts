@@ -277,44 +277,6 @@ export class AppRoutes {
   })
   charts!: IDcfUiRouteConfig;
 
-  /** @description Graph editor demo route (menu hidden, matching for-angular). */
-  @uipage({
-    path: "features/graph",
-    loadComponent: () => import("./pages/GraphPage").then((m) => m.GraphPage),
-    showMenu: false,
-    menu: { label: "menu.features.graph", icon: "ti-hierarchy-3" },
-    title: "",
-  })
-  graph!: IDcfUiRouteConfig;
-
-  /** @description Graph editor create route (mirrors the Angular shell: menu and back arrow). */
-  @uipage({
-    path: "features/graph/create",
-    loadComponent: () => import("./pages/GraphPage").then((m) => m.GraphPage),
-    operation: "create",
-    menu: { label: "menu.features.graph", icon: "ti-hierarchy-3" },
-    title: "",
-  })
-  graphCreate!: IDcfUiRouteConfig;
-
-  /** @description Diagrams preview demo route. */
-  @uipage({
-    path: "features/diagrams",
-    loadComponent: () => import("./pages/DiagramsPage").then((m) => m.DiagramsPage),
-    menu: { label: "menu.features.diagrams", icon: "ti-hierarchy-3" },
-    title: "",
-  })
-  diagrams!: IDcfUiRouteConfig;
-
-  /** @description Workflow list demo route. */
-  @uipage({
-    path: "features/workflows",
-    loadComponent: () => import("./pages/WorkflowsPage").then((m) => m.WorkflowsPage),
-    menu: { label: "menu.features.workflows", icon: "ti-list-details" },
-    title: "",
-  })
-  workflows!: IDcfUiRouteConfig;
-
   /** @description Medication schedule CRUD model route. */
   @uipage({
     path: "features/medication-schedule",

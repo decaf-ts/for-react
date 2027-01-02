@@ -114,24 +114,3 @@ ion-content.dcf-model-content {
   overflow-wrap: anywhere;
   text-align: left;
 }
-
-/* Diagrams preview canvas and graph editor page frame. */
-.dcf-diagrams-canvas {
-  height: 560px;
-  min-height: 420px;
-}
-.dcf-graph-page {
-  height: calc(100vh - 56px);
-  min-height: 0;
-}
-
-/* React Flow needs an explicit-height flex child inside the graph renderer canvas. */
-.graph-renderer__canvas {
-  display: flex;
-}
-.graph-renderer__flow {
-  height: 100%;
-  min-height: 0;
-  min-width: 0;
-  width: 100%;
-}

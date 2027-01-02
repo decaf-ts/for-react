@@ -111,21 +111,6 @@ export const DEMO_MENU_GROUPS: ReadonlyArray<IDemoMenuGroup> = [
         icon: "ti-code",
       },
       {
-        path: "features/graph",
-        label: "menu.features.graph",
-        icon: "ti-hierarchy-3",
-      },
-      {
-        path: "features/diagrams",
-        label: "menu.features.diagrams",
-        icon: "ti-hierarchy-3",
-      },
-      {
-        path: "features/workflows",
-        label: "menu.features.workflows",
-        icon: "ti-list-details",
-      },
-      {
         path: "cron",
         label: "menu.features.cronSelector",
         icon: "ti-clock-cog",
@@ -312,8 +297,6 @@ function withPageShell(source: IRgxRouteObject[]): IRgxRouteObject[] {
       customPath === "login" ||
       customPath === "model" ||
       customPath.startsWith("model/") ||
-      customPath === "features/graph" ||
-      customPath.startsWith("features/graph/") ||
       customPath === "*" ||
       customPath === "**";
     const usesDefaultPage =

@@ -15,7 +15,6 @@ const SPRITE_MARKUP = "<svg><symbol id=\"tabler-probe\"></symbol></svg>\n";
 const GRID_IMAGE_MARKUP = "<svg><symbol id=\"grid-probe\"></symbol></svg>\n";
 const ENTRIES = [
   "gantt",
-  "diagrams",
   "cron",
   "kanban",
   "scrum",

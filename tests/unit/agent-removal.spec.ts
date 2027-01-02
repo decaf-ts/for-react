@@ -245,8 +245,6 @@ describe("agent removal guard", () => {
       "./charts",
       "./terminal",
       "./terminal/styles.css",
-      "./diagrams",
-      "./diagrams/styles.css",
       "./gantt",
       "./gantt/styles.css",
       "./cron",
@@ -281,7 +279,6 @@ describe("agent removal guard", () => {
       '"math"',
       '"terminal"',
       '"gantt"',
-      '"diagrams"',
       '"cron"',
     ]) {
       expect([marker, script.includes(marker)]).toEqual([marker, true]);
@@ -293,7 +290,6 @@ describe("agent removal guard", () => {
     expect(entries).not.toContain('"agent"');
     for (const entry of [
       "gantt",
-      "diagrams",
       "cron",
       "kanban",
       "scrum",
@@ -393,12 +389,14 @@ describe("agent removal guard", () => {
         pkg.devDependencies && dep in pkg.devDependencies,
       ]).toEqual([dep, false]);
     }
-    for (const kept of ["@xyflow/react", "dhtmlx-gantt", "flatpickr"]) {
+    for (const kept of ["dhtmlx-gantt", "flatpickr"]) {
       expect([kept, kept in (pkg.dependencies ?? {})]).toEqual([kept, true]);
     }
-    for (const peer of ["react", "@decaf-ts/as-graph"]) {
+    for (const peer of ["react"]) {
       expect([peer, peer in (pkg.peerDependencies ?? {})]).toEqual([peer, true]);
     }
+    expect("@xyflow/react" in (pkg.dependencies ?? {})).toBe(false);
+    expect("@decaf-ts/as-graph" in (pkg.peerDependencies ?? {})).toBe(false);
 
     const importPattern =
       /(?:from\s+['"]|require\(\s*['"])(ai|@ai-sdk\/react|zustand|zod)(?:\/|['"])/;
@@ -414,7 +412,7 @@ describe("agent removal guard", () => {
       packages?: Record<string, { dependencies?: Record<string, string> }>;
     };
     expect(lock.packages).toBeDefined();
-    expect(lock.packages?.["node_modules/zod"]).toBeDefined();
+    expect(lock.packages?.["node_modules/zod"]).toBeUndefined();
   });
 
   it("removes agent README sections while preserving agent i18n terminal keys and other entries", () => {
@@ -423,14 +421,14 @@ describe("agent removal guard", () => {
     expect(readme).not.toContain("./src/agent/README.md");
     expect(readme).toContain("agent.terminal.emulator.unavailable");
     expect(readme).toContain("@decaf-ts/for-react/terminal");
-    expect(readme).toContain("@decaf-ts/for-react/diagrams");
+    expect(readme).not.toContain("@decaf-ts/for-react/diagrams");
 
     const howTo = read("workdocs/5-HowToUse.md");
     expect(howTo).not.toContain("@decaf-ts/for-react/agent");
     expect(howTo).not.toContain("./src/agent/README.md");
     expect(howTo).not.toContain("`agent`, `diagrams`");
     expect(howTo).not.toContain("for `/agent`");
-    expect(howTo).toContain("[`src/diagrams/README.md`](./src/diagrams/README.md)");
+    expect(howTo).not.toContain("[`src/diagrams/README.md`](./src/diagrams/README.md)");
 
     const header = read("workdocs/1-Header.md");
     expect(header).not.toContain("agent chat");
@@ -443,7 +441,7 @@ describe("agent removal guard", () => {
 
     const related = read("workdocs/6-Related.md");
     expect(related).not.toContain("/agent");
-    expect(related).toContain("@decaf-ts/for-react/diagrams");
+    expect(related).not.toContain("@decaf-ts/for-react/diagrams");
 
     expect(exists("src/lib/i18n/agent-translate-fallback.ts")).toBe(true);
     expect(read("src/lib/i18n/agent-translate-fallback.ts")).toContain(
@@ -473,6 +471,6 @@ describe("agent removal guard", () => {
       ]).toEqual([catalog, true]);
     }
     expect(exists("src/terminal/index.ts")).toBe(true);
-    expect(exists("src/diagrams/README.md")).toBe(true);
+    expect(exists("src/diagrams/README.md")).toBe(false);
   });
 });

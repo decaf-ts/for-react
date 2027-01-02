@@ -48,17 +48,6 @@
       },
       "default": "./lib/esm/gantt/index.js"
     },
-    "./diagrams": {
-      "import": {
-        "types": "./lib/types/diagrams/index.d.mts",
-        "default": "./lib/esm/diagrams/index.js"
-      },
-      "require": {
-        "types": "./lib/types/diagrams/index.d.cts",
-        "default": "./lib/cjs/diagrams/index.cjs"
-      },
-      "default": "./lib/esm/diagrams/index.js"
-    },
     "./barcode": {
       "import": {
         "types": "./lib/types/barcode/index.d.mts",
@@ -210,7 +199,6 @@
       "default": "./lib/esm/ascii-kit/index.js"
     },
     "./terminal/styles.css": "./lib/terminal/styles.css",
-    "./diagrams/styles.css": "./lib/diagrams/styles.css",
     "./gantt/styles.css": "./lib/gantt/styles.css",
     "./cron/styles.css": "./lib/cron/styles.css",
     "./charts/styles.css": "./lib/charts/styles.css",
@@ -233,7 +221,6 @@
     "@decaf-ts/styles": "$@decaf-ts/styles",
     "@decaf-ts/transactional-decorators": "$@decaf-ts/transactional-decorators",
     "@decaf-ts/ui-decorators": "$@decaf-ts/ui-decorators",
-    "@decaf-ts/as-graph": "$@decaf-ts/as-graph",
     "@decaf-ts/utils": "$@decaf-ts/utils"
   },
   "scripts": {
@@ -319,7 +306,6 @@
     "@codemirror/view": "^6.43.14",
     "@cortex-js/compute-engine": "^0.147.0",
     "@date-fns/tz": "^1.5.0",
-    "@decaf-ts/as-graph": "^0.12.0",
     "@ionic/react": ">=9.1 <10",
     "@ionic/react-router": ">=9.1 <10",
     "@xterm/addon-fit": "^0.11.0",
@@ -350,7 +336,6 @@
     "@codemirror/view": "^6.43.14",
     "@cortex-js/compute-engine": "^0.147.0",
     "@date-fns/tz": "^1.5.0",
-    "@decaf-ts/as-graph": "^0.12.0",
     "@decaf-ts/utils": "^2.3.0",
     "@eslint/js": "^8.57.1",
     "@faker-js/faker": "^10.6.0",
@@ -377,7 +362,6 @@
     "cronstrue": "^3.43.0",
     "date-fns": "^4.1.0",
     "echarts": "^6.1.0",
-    "elkjs": "^0.12.1",
     "eslint": "8.57.1",
     "eslint-config-prettier": "^9.1.2",
     "eslint-plugin-storybook": "^10.6.9",
@@ -417,7 +401,6 @@
     "@dnd-kit/core": "6.3.1",
     "@dnd-kit/sortable": "10.0.0",
     "@tabler/icons-sprite": "^3.47.0",
-    "@xyflow/react": "^13.0.2",
     "dhtmlx-gantt": "^10.0.0",
     "flatpickr": "^4.6.13"
   },
@@ -455,9 +438,6 @@
       "optional": true
     },
     "@date-fns/tz": {
-      "optional": true
-    },
-    "@decaf-ts/as-graph": {
       "optional": true
     },
     "@bwip-js/browser": {

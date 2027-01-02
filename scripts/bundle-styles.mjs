@@ -130,12 +130,6 @@ bundle(
 );
 
 bundle(
-  path.join(root, "src", "diagrams"),
-  path.join(root, "lib", "diagrams", "styles.css"),
-  "@decaf-ts/for-react/diagrams adapter styles"
-);
-
-bundle(
   path.join(root, "src", "cron"),
   path.join(root, "lib", "cron", "styles.css"),
   "@decaf-ts/for-react/cron adapter styles"

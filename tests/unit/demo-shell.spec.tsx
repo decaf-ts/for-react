@@ -79,10 +79,6 @@ const EXPECTED_PATHS = [
   "scrum",
   "storyboard",
   "charts",
-  "features/graph",
-  "features/graph/create",
-  "features/diagrams",
-  "features/workflows",
   "features/medication-schedule",
   "features/user-request",
   "features/feature-flags",
@@ -148,7 +144,7 @@ describe("demo shell", () => {
   });
 
   it("declares every demo route path plus the redirect and not-found route", () => {
-    expect(routes).toHaveLength(45);
+    expect(routes).toHaveLength(41);
     expect(routes.map((route) => route.path).sort()).toEqual(
       [...EXPECTED_PATHS].sort()
     );
@@ -253,7 +249,7 @@ describe("demo shell", () => {
       expect.objectContaining({ replace: true, to: "/dashboard" })
     );
     expect(routeByPath("**").data?.title).toBe("menu.not_found");
-    expect(renderReactRoutes(routes)).toHaveLength(45);
+    expect(renderReactRoutes(routes)).toHaveLength(41);
     expect(
       renderReactRoutes(routes).every((element) => element.type === Route)
     ).toBe(true);
@@ -264,13 +260,6 @@ describe("demo shell", () => {
       if (route.path === "login") {
         expect(route.data?.showMenu).toBe(false);
         expect(route.data?.showHeader).toBe(false);
-      } else if (route.path === "features/graph") {
-        expect([route.path, route.data?.showMenu]).toEqual([route.path, false]);
-        expect([route.path, route.data?.showHeader]).toEqual([route.path, undefined]);
-      } else if (route.path === "features/graph/create") {
-        expect([route.path, route.data?.showMenu]).toEqual([route.path, undefined]);
-        expect([route.path, route.data?.showHeader]).toEqual([route.path, undefined]);
-        expect([route.path, route.data?.operation]).toEqual([route.path, "create"]);
       } else {
         expect([route.path, route.data?.showMenu]).toEqual([route.path, undefined]);
         expect([route.path, route.data?.showHeader]).toEqual([route.path, undefined]);
@@ -324,7 +313,7 @@ describe("demo shell", () => {
     const main = shell?.props.main as ReactElement;
     expect(main.type).toBe(IonRouterOutlet);
     const routeElements = Children.toArray(main.props.children) as ReactElement[];
-    expect(routeElements).toHaveLength(65);
+    expect(routeElements).toHaveLength(61);
     expect(routeElements.every((element) => element.type === Route)).toBe(true);
   });
 
@@ -724,7 +713,7 @@ describe("demo shell", () => {
     expect(routeByPath("login").data?.showMenu).toBe(false);
     expect(routeByPath("login").data?.showHeader).toBe(false);
     expect(routeByPath("**").element?.type).toBe(DecafNotFound);
-    expect(routes).toHaveLength(45);
+    expect(routes).toHaveLength(41);
   });
 
   it("builds the for-angular menu catalog with the same entries order grouping labels and icons", async () => {
@@ -750,9 +739,6 @@ describe("demo shell", () => {
       ["menu.calendar", "/calendar", "ti-calendar"],
       ["menu.features.charts", "/charts", "ti-chart-bar"],
       ["menu.features.codeEditor", "/code-editor", "ti-code"],
-      ["menu.features.graph", "/features/graph", "ti-hierarchy-3"],
-      ["menu.features.diagrams", "/features/diagrams", "ti-hierarchy-3"],
-      ["menu.features.workflows", "/features/workflows", "ti-list-details"],
       ["menu.features.cronSelector", "/cron", "ti-clock-cog"],
       [
         "menu.features.medicationSchedule",
@@ -839,9 +825,6 @@ describe("demo shell", () => {
       const pathName = String(entry.url).replace(/^\/+/, "");
       expect([entry.label, routePaths.has(pathName)]).toEqual([entry.label, true]);
     }
-    expect(items[1].children?.find((item) => item.label === "menu.features.graph")?.url).toBe(
-      "/features/graph"
-    );
     expect(items[4].children?.map((item) => item.url)).toEqual([
       "/layouts/grid",
       "/layouts/flex",

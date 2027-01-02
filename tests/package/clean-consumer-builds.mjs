@@ -31,7 +31,6 @@ const cases = [
   { subpath: ".", peers: [], imports: ["DecafShell", "DecafRenderer", "RgxI18nProvider", "registerDefaultComponents", "toReactRoutes", "renderReactRoutes"] },
   { subpath: "./code-editor", peers: ["@codemirror/*"], imports: ["DecafCodeEditor", "registerCodeEditorComponents"] },
   { subpath: "./gantt", peers: [], imports: ["DecafGantt", "registerGanttComponents"] },
-  { subpath: "./diagrams", peers: ["@decaf-ts/as-graph"], imports: ["GraphTranslateService", "GraphRenderer"] },
   { subpath: "./barcode", peers: ["@bwip-js/browser"], imports: ["DecafBarcode", "registerBarcodeComponents"] },
   { subpath: "./math", peers: ["mathlive"], imports: ["DecafMathInput", "registerMathComponents"] },
   { subpath: "./cron", peers: ["cronstrue"], imports: ["DecafCronBuilder", "DecafCronSelectorField", "registerCronComponents"] },

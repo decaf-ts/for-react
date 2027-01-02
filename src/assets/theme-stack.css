@@ -9646,8 +9646,6 @@ html[data-dcf-palette-transition]::view-transition {
     --color-dark-tint: #414651;
     --text-theme-xs: 12px;
     --text-theme-xs--line-height: 16px;
-    --text-theme-sm: 14px;
-    --text-theme-sm--line-height: 20px;
     --color-primary-100: var(--dcf-color-primary, #5b2ecc);
     @supports (color: color-mix(in lab, red, red)) {
       --color-primary-100: color-mix(in oklch, var(--dcf-color-primary, #5b2ecc) 20%, white);
@@ -11359,12 +11357,6 @@ html[data-dcf-palette-transition]::view-transition {
   .border-error-500 {
     border-color: var(--dcf-color-danger, #dc2626);
   }
-  .border-error-500\/40 {
-    border-color: var(--dcf-color-danger, #dc2626);
-    @supports (color: color-mix(in lab, red, red)) {
-      border-color: color-mix(in oklab, var(--dcf-color-danger, #dc2626) 40%, transparent);
-    }
-  }
   .border-error-600 {
     border-color: var(--dcf-color-danger, #dc2626);
     @supports (color: color-mix(in lab, red, red)) {
@@ -12296,10 +12288,6 @@ html[data-dcf-palette-transition]::view-transition {
   .text-sm\! {
     font-size: var(--text-sm) !important;
     line-height: var(--tw-leading, var(--text-sm--line-height)) !important;
-  }
-  .text-theme-sm {
-    font-size: var(--text-theme-sm);
-    line-height: var(--tw-leading, var(--text-theme-sm--line-height));
   }
   .text-theme-xs {
     font-size: var(--text-theme-xs);
@@ -14156,12 +14144,6 @@ html[data-dcf-palette-transition]::view-transition {
     border-color: var(--dcf-color-danger, #dc2626);
     @supports (color: color-mix(in lab, red, red)) {
       border-color: color-mix(in oklch, var(--dcf-color-danger, #dc2626) 70%, white);
-    }
-  }
-  .dark\:border-error-400\/40:where(.dcf-palette-dark, .dcf-palette-dark *) {
-    border-color: var(--dcf-color-danger, #dc2626);
-    @supports (color: color-mix(in lab, red, red)) {
-      border-color: color-mix(in oklab, color-mix(in oklch, var(--dcf-color-danger, #dc2626) 70%, white) 40%, transparent);
     }
   }
   .dark\:border-error-500:where(.dcf-palette-dark, .dcf-palette-dark *) {

@@ -2,9 +2,8 @@
  * @module tests/playwright/demo-parity-round4.spec
  * @description Regression proofs for the Round 4 parity review findings: the user-request
  * modal presents and completes its wizard under StrictMode, the required checkbox groups on
- * the grid layout auto-select their first option, the graph create route renders inside the
- * menu shell with the back arrow, the handler-forms third submit label, the feature-flags
- * demo copy and the handler toast contents.
+ * the grid layout auto-select their first option, the handler-forms third submit label, the
+ * feature-flags demo copy and the handler toast contents.
  */
 import { expect, test } from "@playwright/test";
 
@@ -55,18 +54,6 @@ test.describe("demo parity round 4", () => {
     await expect(features.first()).toBeChecked();
     await expect(features.nth(1)).not.toBeChecked();
     await expect(page.locator('input[type="checkbox"]:checked')).toHaveCount(3);
-  });
-
-  test("graph create route renders inside the shell with the menu and back arrow", async ({
-    page,
-  }) => {
-    await page.goto("/features/graph/create", { waitUntil: "networkidle" });
-    await expect(page.locator("header .dcf-header-back-button")).toBeVisible({
-      timeout: 20_000,
-    });
-    await expect(page.locator(".dcf-menu-leaf-link").first()).toBeVisible();
-    await expect(page.locator(".dcf-menu-leaf-link").first()).toHaveText("Dashboard");
-    await expect(page.locator('[data-testid="graph-page"]')).toBeVisible();
   });
 
   test("handler forms third form submits with the Submit label", async ({
