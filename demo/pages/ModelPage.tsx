@@ -107,7 +107,7 @@ export function ModelPage(): React.ReactElement {
       (!modelApi.model && !modelApi.errorMessage && Boolean(resolved)));
 
   const onCreateClick = (): void => {
-    navigate(`/model/${resolvedModelName}/create/`);
+    navigate(`/model/${resolvedModelName}/create`);
   };
 
   return (
