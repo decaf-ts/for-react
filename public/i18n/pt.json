@@ -1951,15 +1951,15 @@
   },
   "featureFlags": {
     "title": "Feature Flags",
-    "intro": "Controlos apenas de demonstração: esta página reproduz a demonstração de feature flags do for-angular com estado local React. Nenhum fornecedor real de feature flags nem avaliação de gates corre no motor React; os badges abaixo derivam dos interruptores simulados e as descrições dos gates mantêm-se como referência do for-angular.",
-    "provider_active": "Fornecedor (simulado)",
-    "provider_default": "Fornecedor predefinido (simulado)",
-    "loading": "O fornecedor integrado de feature flags não está ligado nesta demonstração React.",
+    "intro": "Ative e desative o fornecedor em memória integrado e veja cada gate reagir ao vivo. Os gates de feature flag removem a definição antes da materialização, enquanto os gates booleanos props.hidden (@hideFor/@hideOn) também omitem a criação do componente, o registo no formulário, a validação e o payload submetido, a menos que includeHidden esteja ativo (caso em que cria o elemento oculto visualmente com dcf-hidden e o inclui no formulário).",
+    "provider_active": "Fornecedor ativo",
+    "provider_default": "Fornecedor predefinido",
+    "loading": "A configurar o fornecedor integrado de feature flags…",
     "on": "ligado",
     "off": "desligado",
     "panel": {
       "title": "Controlos de flags",
-      "hint": "Cada alternância atualiza apenas o estado local da demonstração; nenhuma chamada setFlag ao fornecedor ou snapshot do cliente corre neste porto React.",
+      "hint": "Cada alteração invoca setFlag no fornecedor e atualiza o snapshot do cliente; a interface reage sem recarregar.",
       "reset": "Repor predefinições"
     },
     "flags": {
@@ -2010,7 +2010,7 @@
       },
       "evaluation": {
         "title": "Detalhes de avaliação",
-        "hint": "Leituras de avaliação simuladas (valor, motivo, errorCode): unknown=true/FLAG_NOT_FOUND e notReady=false/PROVIDER_NOT_READY. O motor React não avalia gates de feature flags."
+        "hint": "Leituras ao vivo de getBooleanDetails (valor, motivo, errorCode), o valor predefinido para uma flag desconhecida e o caminho PROVIDER_NOT_READY de um motor não inicializado."
       },
       "backend": {
         "title": "Arranque de serviços e gates de rota",

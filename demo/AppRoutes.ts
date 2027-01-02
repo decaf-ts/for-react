@@ -295,8 +295,9 @@ export class AppRoutes {
   /** @description Feature flags demo route. */
   @uipage({
     path: "features/feature-flags",
-    loadComponent: () =>
-      import("./pages/FeatureFlagsPage").then((m) => m.FeatureFlagsPage),
+    model: () =>
+      import("./models/FeatureFlagsPageModel").then((m) => m.FeatureFlagsPageModel),
+    isCrud: false,
     menu: { label: "menu.features.featureFlags", icon: "ti-flag" },
     title: "",
   })

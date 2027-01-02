@@ -67,22 +67,25 @@ test.describe("demo parity round 4", () => {
     await expect(overrides.getByRole("button", { name: "Create", exact: true })).toHaveCount(0);
   });
 
-  test("feature-flags page does not claim a live provider and still toggles and resets", async ({
+  test("feature-flags page evaluates the live in-memory provider and toggles and resets", async ({
     page,
   }) => {
     await page.goto("/features/feature-flags", { waitUntil: "networkidle" });
-    const body = page.locator('[data-testid="feature-flags-page"]');
-    await expect(body).toContainText("Demo-only controls", { timeout: 20_000 });
-    await expect(body).not.toContainText("Toggle the builtin in-memory provider");
-    await expect(body).not.toContainText("Every change calls the provider setFlag");
-    await expect(body).not.toContainText("Live getBooleanDetails readouts");
+    await expect(page.locator(".dcf-ff-badge-class")).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator("body")).toContainText("Toggle the builtin in-memory provider");
+    await expect(page.locator("body")).toContainText("Every change calls the provider setFlag");
+    await expect(page.locator("body")).toContainText("Live getBooleanDetails readouts");
 
     const classBadge = page.locator(".dcf-ff-badge-class");
     await expect(classBadge).toContainText("allowed · fields: classField");
-    await page.locator(".dcf-ff-controls label").first().click();
+    await expect(page.locator(".dcf-ff-badge-eval")).toContainText("enabled=9/9");
+    await expect(page.locator(".dcf-ff-badge-eval")).toContainText("unknown=true/FLAG_NOT_FOUND");
+    await page.locator('input[name="demoClass"]').evaluate((el) => (el as HTMLInputElement).click());
     await expect(classBadge).toContainText("denied · fields: none");
+    await expect(page.locator(".dcf-ff-badge-eval")).toContainText("enabled=8/9");
     await page.getByRole("button", { name: "Reset defaults" }).click();
     await expect(classBadge).toContainText("allowed · fields: classField");
+    await expect(page.locator(".dcf-ff-badge-eval")).toContainText("enabled=9/9");
   });
 
   test("handler property route shows the three hook toast messages", async ({ page }) => {
