@@ -111,11 +111,12 @@ describe("R33 documentation consistency", () => {
     expect(evidence).toContain("network: none - no npm install or registry access");
     expect(evidence).toContain("absent  ./agent");
     expect(evidence).toContain("clean consumer OK — 15 cases, ");
+    const pkg = JSON.parse(read("package.json")) as { exports: Record<string, unknown> };
+    expect(pkg.exports).not.toHaveProperty("./diagrams");
     for (const subpath of [
       ".",
       "./code-editor",
       "./gantt",
-      "./diagrams",
       "./barcode",
       "./math",
       "./cron",
@@ -172,13 +173,13 @@ describe("R33 documentation consistency", () => {
     );
     const history = readdirSync(join(root, "workdocs/ai/specs/.history"));
 
-    const allowedFeatures = ["demo-parity"];
+    const allowedFeatures: string[] = [];
     expect(features.every((name) => allowedFeatures.includes(name))).toBe(true);
 
     const archived = [
       "agent-removal", "angular-parity", "barcode", "calendar", "camera", "code-editor", "cron", "crud",
-      "for-react-new-pattern-program", "gantt", "kanban", "lib-close", "lists-and-tables", "math",
-      "react-engine-core", "routes-page-shell", "scanner", "scrum", "storyboard", "terminal",
+      "demo-parity", "for-react-new-pattern-program", "gantt", "kanban", "lib-close", "lists-and-tables",
+      "math", "react-engine-core", "routes-page-shell", "scanner", "scrum", "storyboard", "terminal",
     ];
     for (const slug of archived) {
       expect(history).toContain(slug);

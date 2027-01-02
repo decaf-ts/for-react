@@ -9,13 +9,23 @@
 import {
   createElement,
   lazy,
+  useContext,
   useEffect,
   useRef,
   useState,
   type ComponentType,
+  type ContextType,
   type ReactElement,
 } from "react";
-import { Navigate, Route, useLocation, useNavigate, useParams } from "react-router-dom";
+import {
+  Navigate,
+  Route,
+  UNSAFE_LocationContext,
+  UNSAFE_RouteContext,
+  useLocation,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
 import { isOperationBlocked } from "@decaf-ts/core";
 import { InternalError } from "@decaf-ts/db-decorators";
 import { Constructor } from "@decaf-ts/decoration";
@@ -968,6 +978,17 @@ interface IGuardBoundaryState {
   status: "pending" | "allowed" | "denied" | "redirect";
   to?: string;
   modelName?: string;
+  locationKey?: string;
+}
+
+/**
+ * @description Router contexts captured for the settled location.
+ * @summary Keeps the rendered page bound to the location its access was
+ * granted for while a later location's guards are still evaluating.
+ */
+interface IGuardBoundarySnapshot {
+  locationContext: ContextType<typeof UNSAFE_LocationContext>;
+  routeContext: ContextType<typeof UNSAFE_RouteContext>;
 }
 
 /** @description Props of the route guard boundary element. */
@@ -1001,7 +1022,8 @@ function locationUrl(location: {
  * `resolve.modelName` loader after the guards pass, and evaluates
  * `canDeactivate` when the location leaves the route, restoring the previous
  * location when denied. Re-evaluating guards on a later location keeps the
- * current rendered page mounted until the new outcome settles.
+ * current rendered page mounted, bound to the settled location and params,
+ * until the new outcome settles.
  * @param {IRgxGuardBoundaryProps} props - Boundary props.
  * @return {ReactElement | null} The guarded page element, redirect or nothing.
  * @function RgxRouteGuardBoundary
@@ -1014,6 +1036,8 @@ function RgxRouteGuardBoundary(
   const location = useLocation();
   const params = useParams();
   const navigate = useNavigate();
+  const locationContext = useContext(UNSAFE_LocationContext);
+  const routeContext = useContext(UNSAFE_RouteContext);
   const services: RgxServices = useRgxServices();
   const guards = route.guards ?? {};
   const resolver = route.resolve?.["modelName"];
@@ -1029,8 +1053,9 @@ function RgxRouteGuardBoundary(
   const needsActivation = activationGuards.length > 0 || !!resolverFn;
   const locationKey = locationUrl(location);
   const [state, setState] = useState<IGuardBoundaryState>(() =>
-    needsActivation ? { status: "pending" } : { status: "allowed" }
+    needsActivation ? { status: "pending" } : { status: "allowed", locationKey }
   );
+  const settledRef = useRef<IGuardBoundarySnapshot | undefined>(undefined);
 
   const latestRef = useRef({ location, params, services, route });
   latestRef.current = { location, params, services, route };
@@ -1080,7 +1105,8 @@ function RgxRouteGuardBoundary(
         }
         if (cancelled) return;
       }
-      setState({ status: "allowed", modelName });
+      settledRef.current = { locationContext, routeContext };
+      setState({ status: "allowed", modelName, locationKey });
     })();
     return () => {
       cancelled = true;
@@ -1136,7 +1162,19 @@ function RgxRouteGuardBoundary(
     state.modelName !== undefined
       ? { ...pageProps, modelName: state.modelName }
       : pageProps;
-  return createElement(component, mergedProps);
+  const stale =
+    needsActivation &&
+    state.status === "allowed" &&
+    state.locationKey !== locationKey;
+  const settled = stale ? settledRef.current : undefined;
+  const page = createElement(component, mergedProps);
+  const locationValue = settled ? settled.locationContext : locationContext;
+  const routeValue = settled ? settled.routeContext : routeContext;
+  return createElement(
+    UNSAFE_LocationContext.Provider,
+    { value: locationValue },
+    createElement(UNSAFE_RouteContext.Provider, { value: routeValue }, page)
+  );
 }
 
 /**

@@ -8,7 +8,7 @@
  */
 import React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Routes, useLocation, useNavigate } from "react-router-dom";
+import { MemoryRouter, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import { RgxGuard, type IRgxGuardContext, type RgxGuardFn } from "../../../src/lib/guards";
 import { renderReactRoutes, toReactRoutes } from "../../../src/lib/engine/routes";
 import type { IDcfUiRouteConfig } from "../../../src/lib/engine/routes";
@@ -55,6 +55,15 @@ function DeniedPage(): React.ReactElement {
 /** @description Page showing the resolved lazy model name. */
 function LoadedPage({ modelName }: { modelName?: string }): React.ReactElement {
   return <div data-testid="loaded-page">{modelName ?? "missing"}</div>;
+}
+
+/** @description Page showing the settled pathname and route param. */
+function ParamPage(): React.ReactElement {
+  const params = useParams();
+  const location = useLocation();
+  return (
+    <div data-testid="param-page">{`${location.pathname}:${params.id ?? ""}`}</div>
+  );
 }
 
 /** @description Renders navigation buttons for the guard scenarios. */
@@ -257,6 +266,43 @@ describe("RgxGuard", () => {
       resolveSecond?.(true);
     });
     expect(screen.getByTestId("protected-page")).toBeInTheDocument();
+  });
+
+  it("keeps the settled params rendered while a same-route guard is re-evaluated", async () => {
+    let calls = 0;
+    let resolveSecond: ((value: boolean) => void) | undefined;
+    const guard: RgxGuardFn = () => {
+      calls += 1;
+      if (calls === 1) return true;
+      return new Promise<boolean>((resolve) => {
+        resolveSecond = resolve;
+      });
+    };
+    /** @description Navigates to a different param of the same route. */
+    function ParamNav(): React.ReactElement {
+      const navigate = useNavigate();
+      return <button onClick={() => navigate("/items/two")}>go-two</button>;
+    }
+    const routes = toReactRoutes(
+      [{ path: "items/:id", component: ParamPage, canActivate: [guard] }] as IDcfUiRouteConfig[],
+      { pageComponent: ParamPage }
+    );
+
+    render(
+      <MemoryRouter initialEntries={["/items/one"]}>
+        <ParamNav />
+        <Routes>{renderReactRoutes(routes)}</Routes>
+      </MemoryRouter>
+    );
+    expect(await screen.findByTestId("param-page")).toHaveTextContent("/items/one:one");
+
+    fireEvent.click(screen.getByText("go-two"));
+    await waitFor(() => expect(resolveSecond).toBeDefined());
+    expect(screen.getByTestId("param-page")).toHaveTextContent("/items/one:one");
+    await act(async () => {
+      resolveSecond?.(true);
+    });
+    expect(screen.getByTestId("param-page")).toHaveTextContent("/items/two:two");
   });
 
   it("renders nothing when canMatch denies and runs guards before the model loader resolves", async () => {

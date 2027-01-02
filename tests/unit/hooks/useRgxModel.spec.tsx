@@ -974,6 +974,37 @@ describe("useRgxModel", () => {
     expect(AppProvidedTransactionHandler.processCalls).toBe(0);
   });
 
+  it("rebinds the host submit dispatcher when a new hook mounts on a reused node", async () => {
+    const node = fakeNode();
+    const first = renderHook(() =>
+      useRgxModel({
+        modelName: "ModelHookItem",
+        node,
+        operation: OperationKeys.CREATE,
+        notification: false,
+      })
+    );
+    first.unmount();
+    renderHook(() =>
+      useRgxModel({
+        modelName: "ModelHookItem",
+        node,
+        operation: OperationKeys.CREATE,
+        notification: false,
+        transactionHandler: new InputTransactionHandler(node),
+      })
+    );
+    const hostSubmit = node as unknown as {
+      submit: (
+        event: CrudEvent<ModelHookItem>
+      ) => Promise<IModelComponentSubmitEvent<ModelHookItem>>;
+    };
+    const outcome = await act(async () =>
+      hostSubmit.submit(submitEvent({ name: "rebound" }))
+    );
+    expect(outcome.message).toBe("input handler");
+  });
+
   it("constructs a distinct provided handler for each hook instance", () => {
     AppProvidedTransactionHandler.hosts.length = 0;
     AppProvidedTransactionHandler.instances.length = 0;

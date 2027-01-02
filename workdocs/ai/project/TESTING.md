@@ -27,16 +27,16 @@ npm run test:lib          # built-artifact gate
 
 | Scope | Covered? | Typical target | Notes |
 |-------|----------|----------------|-------|
-| Unit | yes | Components, engine core/forms/data/overlay/routes, hooks, guards, handlers, i18n, pipes, scanner, services, storage, styling, terminal, utils, diagrams | 68 entries under `tests/unit/`; engine contract specs live in `tests/unit/engine/contract/` |
-| Integration | yes | Diagrams graph chrome/editors/interactions/panels/renderer | `tests/integration/diagrams/` |
+| Unit | yes | Components, engine core/forms/data/overlay/routes, hooks, guards, handlers, i18n, pipes, scanner, services, storage, styling, terminal, utils, ascii-kit, builders | 74 entries under `tests/unit/`; engine contract specs live in `tests/unit/engine/contract/` |
+| Integration | yes | Subpath demo/packaging suites, XSS/SVG sanitizer, feature-flags demo, model demo routes | `tests/integration/` |
 | E2E | yes | Demo app flows and accessibility (charts, dashboard-builder, kanban, scrum, storyboard, demo-layout) | `tests/playwright/` with Vite web server on `8111` |
-| Packaging | yes | Subpath packaging/isolation (`barcode-packaging`, `charts-subpath-isolation`, `diagrams`/`gantt`/`kanban`/…/`terminal-packaging`, declaration resolution) | `tests/package/` |
+| Packaging | yes | Subpath packaging/isolation (`barcode-packaging`, `charts-subpath-isolation`, `gantt`/`kanban`/…/`terminal-packaging`, declaration resolution) | `tests/integration/` and `tests/package/` |
 
 ### 4. Mocking and Isolation Strategy
 
 - Main mocking approach: module mapping (`jest.config.cjs`) swapping CSS/assets for mocks and pinning `@decaf-ts/core/ram`, `ofetch`, `node-fetch-native`, `@bwip-js/browser`, `ionicons/components/*`; jsdom environment; `tests/setup.ts` polyfills browser APIs (`TextEncoder`/`TextDecoder`, `matchMedia`, `Range` rects, `IntersectionObserver`, `ResizeObserver`) and seeds `I18nLoader.cache["en"]` with keys used by components.
 - Isolation guarantees: `jest` per-file module registry; `tests/setup.ts` filters only one known Ionic log line; Playwright `fullyParallel: true`, retries under `CI`.
-- Common failure mode in tests: missing browser API must be polyfilled in `tests/setup.ts` (e.g. `TextEncoder` for diagram I/O cap tests); Ionic datetime hydration log noise.
+- Common failure mode in tests: missing browser API must be polyfilled in `tests/setup.ts` (e.g. `TextEncoder`); Ionic datetime hydration log noise.
 
 ### 5. Coverage and Quality Signals
 
@@ -51,7 +51,7 @@ npm run test:lib          # built-artifact gate
 - `tests/setup.ts`
 - `workdocs/reports/jest.coverage.config.cjs`
 - `tests/unit/engine/contract/`
-- `tests/integration/diagrams/`
+- `tests/integration/`
 - `tests/playwright/`
 - `tests/package/`
 - `package.json` (`scripts.test*`)

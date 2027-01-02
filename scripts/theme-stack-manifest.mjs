@@ -58,20 +58,29 @@ export function adaptTailwindEntry(source) {
 
 /**
  * @description Adapts the reference app stylesheet to the React repository.
- * @summary Drops the `graph-theme` use line because the React repository does not ship
- * `src/diagrams/assets/theme/graph-theme.scss`; every other rule stays byte-identical.
+ * @summary Drops the `graph-theme` header comment and use line because the React repository
+ * does not ship `src/diagrams/assets/theme/graph-theme.scss`; every other rule stays
+ * byte-identical.
  * @param {string} source - Reference `src/app.scss` content.
  * @return {string} The React-adapted app stylesheet.
- * @throws {Error} When the reference graph-theme use line is missing.
+ * @throws {Error} When the reference graph-theme block is missing.
  */
 export function adaptAppScss(source) {
-  const graphUse = '@use "./diagrams/assets/theme/graph-theme";\n';
-  if (!source.includes(graphUse)) {
+  const graphBlock = [
+    "/*",
+    " * Graph editor theme tokens (`--gx-*`, `--ngd-*`): host apps that render the graph",
+    " * editor must load this file globally (see src/diagrams/assets/theme/graph-theme.scss).",
+    " */",
+    '@use "./diagrams/assets/theme/graph-theme";',
+    "",
+    "",
+  ].join("\n");
+  if (!source.startsWith(graphBlock)) {
     throw new Error(
-      "reference src/app.scss no longer contains the expected graph-theme @use; update scripts/theme-stack-manifest.mjs"
+      "reference src/app.scss no longer starts with the expected graph-theme block; update scripts/theme-stack-manifest.mjs"
     );
   }
-  return source.replace(graphUse, "");
+  return source.slice(graphBlock.length);
 }
 
 /**
@@ -86,7 +95,7 @@ export const ADAPTED_PATHS = [
   },
   {
     path: "src/app.scss",
-    description: "drops the unavailable graph-theme @use",
+    description: "drops the unavailable graph-theme block",
     adapt: adaptAppScss,
   },
 ];

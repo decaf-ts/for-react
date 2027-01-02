@@ -163,10 +163,8 @@ export function useRgxModel<M extends Model = Model>(
     }
     const host = (optionsRef.current.node ?? detachedRef.current) as IRgxNode;
     const target = host as IRgxNode & { submit?: IRgxModel<M>["submit"] };
-    if (typeof target.submit !== "function") {
-      target.submit = (event, repository, redirect = false) =>
-        apiRef.current.submit(event, repository, redirect);
-    }
+    target.submit = (event, repository, redirect = false) =>
+      apiRef.current.submit(event, repository, redirect);
     return host;
   }, []);
 

@@ -6,8 +6,8 @@
 
 | Path | Purpose | Evidence |
 |------|---------|----------|
-| `src/lib/` | Main library: `engine/`, `components/`, `hooks/`, `services/`, `storage/`, `guards/`, `handlers/`, `directives/`, `pipes/`, `i18n/`, `shared/`, `utils/`, `model-builder/`; public surface via `src/lib/public-apis.ts` | `src/index.ts`, `src/lib/index.ts`, `src/lib/public-apis.ts` |
-| `src/<subpath>/` | Optional subpath entries: `agent`, `barcode`, `calendar`, `camera`, `charts`, `code-editor`, `cron`, `diagrams`, `gantt`, `kanban`, `math`, `scanner`, `scrum`, `storyboard`, `terminal` | `package.json` (`exports`), `README.md` |
+| `src/lib/` | Main library: `engine/`, `components/`, `hooks/`, `services/`, `storage/`, `guards/`, `handlers/`, `directives/`, `pipes/`, `i18n/`, `shared/`, `text/`, `link/`, `utils/`, `model-builder/`; public surface via `src/lib/public-apis.ts` | `src/index.ts`, `src/lib/index.ts`, `src/lib/public-apis.ts` |
+| `src/<subpath>/` | Optional subpath entries: `ascii`, `ascii-core`, `ascii-kit`, `barcode`, `builders`, `calendar`, `camera`, `charts`, `code-editor`, `cron`, `gantt`, `kanban`, `math`, `scanner`, `scrum`, `storyboard`, `terminal` | `package.json` (`exports`), `README.md` |
 | `src/assets/` | Theme stylesheets, icons and images | `src/assets/theme/`, `vite.config.ts` |
 | `tests/` | Jest suites in `tests/unit/`, `tests/integration/`, `tests/package/`, Playwright specs in `tests/playwright/`, shared `tests/setup.ts` | `jest.config.cjs`, `playwright.config.ts` |
 | `demo/` | Demo application (models, pages, layouts, theme stack) served by Vite on port 8111 | `demo/`, `vite.config.ts` |
@@ -21,7 +21,7 @@
 ### 2. Entry Points
 
 - Main runtime entry: `src/index.ts` → `src/lib/index.ts` → `src/lib/public-apis.ts` (curated root public API); published as `lib/esm/index.js` / `lib/cjs/index.cjs` (`package.json` `exports["."]`).
-- Secondary entry points: 15 subpath entries listed in `package.json` `exports` (`./code-editor`, `./gantt`, `./diagrams`, `./barcode`, `./math`, `./cron`, `./calendar`, `./camera`, `./scanner`, `./kanban`, `./scrum`, `./storyboard`, `./charts`, `./terminal`) plus `./styles.css` and per-subpath `styles.css`.
+- Secondary entry points: 17 subpath entries listed in `package.json` `exports` (`./builders`, `./code-editor`, `./gantt`, `./barcode`, `./math`, `./cron`, `./calendar`, `./camera`, `./scanner`, `./kanban`, `./scrum`, `./storyboard`, `./charts`, `./terminal`, `./ascii`, `./ascii-core`, `./ascii-kit`) plus `./styles.css` and per-subpath `styles.css`.
 - How entry is selected: package `exports` maps each subpath to `lib/esm/<entry>/index.js` and `lib/cjs/<entry>/index.cjs`; tests import source directly from `src/`.
 
 ### 3. Module Boundaries

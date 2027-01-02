@@ -9,7 +9,7 @@
 | Files | React components `Decaf<Name>.tsx`; engine/services PascalCase; hooks `useRgx*`; directories kebab-case | `DecafButton.tsx`, `RgxRenderingEngine.tsx`, `useRgxRenderable.ts`, `crud-field/` | `src/lib/components/button/DecafButton.tsx`, `src/lib/engine/RgxRenderingEngine.tsx`, `workdocs/ai/skills/decaf-react-component/SKILL.md` |
 | Functions/methods | camelCase; engine registration helpers `register*` | `registerDefaultComponents()`, `registerChartComponents()`, `renderRequest()` | `src/lib/components/register-defaults.ts:87`, `src/charts/register-charts.ts:27`, `src/lib/engine/RgxRenderingEngine.tsx:359` |
 | Types/interfaces | Interfaces prefixed `I` (`I<Name>Theme`, `IRgx*`), type aliases PascalCase; theme constants `<name>Theme` | `IButtonTheme`, `buttonTheme`, `DecafRendererProps` | `src/lib/components/button/theme.ts`, `src/lib/components/renderer/DecafRenderer.tsx` |
-| Constants/env vars | UPPER_SNAKE_CASE module constants; default values `*_DEFAULT`; env vars read via `process.env` / `import.meta` with UPPER_SNAKE names | `DCF_STORAGE_IV_LENGTH`, `DEFAULT_GRAPH_BACKEND_URL`, `GLOBAL_CONTEXT_KEYS`, `FOR_REACT_E2E_PORT` | `src/lib/storage/constants.ts`, `src/diagrams/internal/config.ts`, `src/lib/engine/render-tree.ts:33`, `playwright.config.ts:22` |
+| Constants/env vars | UPPER_SNAKE_CASE module constants; default values `*_DEFAULT`; env vars read via `process.env` / `import.meta` with UPPER_SNAKE names | `DCF_STORAGE_IV_LENGTH`, `GLOBAL_CONTEXT_KEYS`, `FOR_REACT_E2E_PORT` | `src/lib/storage/constants.ts`, `src/lib/engine/render-tree.ts:33`, `playwright.config.ts:22` |
 
 ### 2. Formatting and Linting
 
@@ -26,8 +26,8 @@
 
 ### 4. Error and Logging Conventions
 
-- Error strategy by layer: `InternalError` from `@decaf-ts/db-decorators` for engine/registration/handler failures (e.g. unregistered component tag, missing source, missing db adapter); `DOMException` (`NotSupportedError`, `DataError`) for storage/crypto failures; `GraphBackendUnavailableError` for unreachable diagram backend; HTTP status mapping to `@decaf-ts/core` errors (`AuthorizationError`, `ForbiddenError`, `BadRequestError`) in diagrams clients. Storage public operations contain failures (encrypted reads return raw value on decrypt failure).
-- Logging style and required context fields: `@decaf-ts/logging` scoped via `Logging.for("for-react")` in `src/lib/for-react-common.ts` (`getLogger(scope)`), `this.log.for(...)` in handlers; `console.warn` only for production default-backend warning and invalid date warning.
+- Error strategy by layer: `InternalError` from `@decaf-ts/db-decorators` for engine/registration/handler failures (e.g. unregistered component tag, missing source, missing db adapter); `DOMException` (`NotSupportedError`, `DataError`) for storage/crypto failures; HTTP status mapping to `@decaf-ts/core` errors (`AuthorizationError`, `ForbiddenError`, `BadRequestError`) in subpath clients. Storage public operations contain failures (encrypted reads return raw value on decrypt failure).
+- Logging style and required context fields: `@decaf-ts/logging` scoped via `Logging.for("for-react")` in `src/lib/for-react-common.ts` (`getLogger(scope)`), `this.log.for(...)` in handlers; `console.warn` only for invalid date parsing and ascii render fallbacks.
 - Sensitive-data redaction rules: no credential reads in `src/`; `.npmtoken`, `.token`, `.confluence-token`, `.dockertoken` are ignored by `.aiignore`/`.gitignore`; Docker build receives the npm token via BuildKit secret.
 
 ### 5. Testing Conventions

@@ -20,11 +20,10 @@
 | `react-router`, `react-router-dom` | `>=7.15 <8` (peer) | Route generation (`toReactRoutes` / `renderReactRoutes`) | `package.json`, `src/lib/engine/routes.ts` |
 | `@decaf-ts/core`, `@decaf-ts/db-decorators`, `@decaf-ts/decorator-validation`, `@decaf-ts/ui-decorators`, `@decaf-ts/logging`, `@decaf-ts/decoration`, `@decaf-ts/injectable-decorators`, `@decaf-ts/transactional-decorators`, `@decaf-ts/styles`, `@decaf-ts/for-http` | `^1.0.0` / pinned minors | Decaf metadata, decorators, repositories, logging, shared styles | `package.json` (dependencies) |
 | `@dnd-kit/core`, `@dnd-kit/sortable` | `6.3.1`, `10.0.0` | Drag-and-drop surfaces (dashboard/canvas components) | `package.json` (dependencies) |
-| `@xyflow/react` | `^13.0.2` | React Flow graph editor in the `diagrams` subpath | `package.json` (dependencies), `src/diagrams/` |
 | `dhtmlx-gantt` | `^10.0.0` | Gantt renderer in the `gantt` subpath | `package.json` (dependencies), `src/gantt/` |
 | `flatpickr` | `^4.6.13` | Date picker input | `package.json` (dependencies) |
 | `@tabler/icons-sprite` | `^3.47.0` | Icon sprite used by components/demo | `package.json` (dependencies), `src/assets/` |
-| Optional subpath peers | peer versions in `package.json` | CodeMirror 6 (`code-editor`), ECharts (`charts`), bwip-js (`barcode`), mathlive (`math`), xterm (`terminal`), zxing (`scanner`), cronstrue (`cron`), date-fns (`calendar`), `@cortex-js/compute-engine`, `@decaf-ts/as-graph` (`diagrams`) | `package.json` (peerDependencies), `README.md` |
+| Optional subpath peers | peer versions in `package.json` | CodeMirror 6 (`code-editor`), ECharts/apexcharts (`charts`), bwip-js (`barcode`), mathlive (`math`), xterm (`terminal`), zxing (`scanner`), cronstrue (`cron`), date-fns (`calendar`), `@cortex-js/compute-engine`, gridstack (`kanban`/`scrum`/`storyboard` boards) | `package.json` (peerDependencies), `README.md` |
 
 ### 3. Development Toolchain
 
@@ -55,7 +54,7 @@ npm run docs              # Typedoc/docs build into docs/
 ### 5. Environment and Config
 
 - Config sources: `package.json`, `tsconfig.json`, `tsconfig.jest.json`, `tsconfig.demo.json`, `jest.config.cjs`, `playwright.config.ts`, `vite.config.ts`, `eslint.config.js`, `.prettierrc`.
-- Environment variables: `PAPERCLIP_SANDBOX` (Playwright fontconfig workaround, `playwright.config.ts`), `FOR_REACT_E2E_PORT` (Playwright port, default `8111`), `CI` (Playwright retries/workers), `NODE_ENV` (Jest, diagrams warning check). No `.env.example`/`.env.template` exists; `.env` is git-ignored and must not be read.
+- Environment variables: `PAPERCLIP_SANDBOX` (Playwright fontconfig workaround, `playwright.config.ts`), `FOR_REACT_E2E_PORT` (Playwright port, default `8111`), `CI` (Playwright retries/workers), `NODE_ENV` (Jest). No `.env.example`/`.env.template` exists; `.env` is git-ignored and must not be read.
 - Deployment/runtime constraints: browser-side library consumed as a peer-dependency package; Node 22 toolchain; `Dockerfile` builds a Node 22 Alpine image copying `lib/`.
 
 ### 6. Evidence

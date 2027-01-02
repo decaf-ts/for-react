@@ -3,7 +3,7 @@
  * @file Theme stack sync.
  * @description Mirrors the for-angular demo global style stack into this repository: copies the
  * shared Sass/PostCSS sources byte-for-byte and applies the two documented React host adaptations
- * (`tailwind.css` source globs, `app.scss` graph-theme use). The generated CSS stays owned by
+ * (`tailwind.css` source globs, `app.scss` graph-theme block). The generated CSS stays owned by
  * `scripts/build-theme-stack.mjs`.
  * @summary CLI: `node scripts/sync-theme-stack.mjs [--source <dir>] [--target <dir>] [--dry-run]`.
  * `--source` defaults to `../for-angular`, `--target` to the repository root. Exits 0 on success,

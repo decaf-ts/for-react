@@ -4,7 +4,7 @@
  * @summary Asserts the S1 shell chrome/global style metrics (header, 240/48 menu rail,
  * 288 mobile drawer, body tokens), the S2 page frames and reference layouts (container
  * geometry, login, dashboard, model, list-model, steps-form) and saves the six evidence
- * screenshots under `workdocs/ai/specs/features/demo-parity/evidence/`. Reference values
+ * screenshots under `workdocs/ai/specs/.history/demo-parity/evidence/`. Reference values
  * come from `../for-angular` sources/compiled CSS (read-only) and the live reference.
  */
 import fs from "node:fs";
@@ -15,7 +15,7 @@ import { expect, test, type Page } from "@playwright/test";
 const SPEC_DIR = path.dirname(fileURLToPath(import.meta.url));
 const EVIDENCE_DIR = path.resolve(
   SPEC_DIR,
-  "../../workdocs/ai/specs/features/demo-parity/evidence"
+  "../../workdocs/ai/specs/.history/demo-parity/evidence"
 );
 
 async function saveScreenshot(page: Page, name: string): Promise<void> {
