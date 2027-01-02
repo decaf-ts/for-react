@@ -176,6 +176,12 @@ export function DecafEmptyState({
   };
 
   const cardClassName = `${className} dcf-empty-state text-center`.trim();
+  const resolvedSubtitle = subtitle
+    ? translatable
+      ? translate(subtitle, { "0": escapeHtml(searchValue) })
+      : subtitle
+    : "";
+  const showSubtitle = resolvedSubtitle.trim().length > 0;
 
   return (
     <>
@@ -217,20 +223,18 @@ export function DecafEmptyState({
               {translatable ? translate(title) : title}
             </DecafCardTitle>
           ) : null}
-          {subtitle ? (
+          {showSubtitle ? (
             <DecafCardSubtitle
               className={subtitleColor ? `dcf-color-${subtitleColor}` : ""}
             >
               {translatable ? (
                 <span
                   dangerouslySetInnerHTML={{
-                    __html: sanitizeHtmlContent(
-                      translate(subtitle, { "0": escapeHtml(searchValue) })
-                    ),
+                    __html: sanitizeHtmlContent(resolvedSubtitle),
                   }}
                 />
               ) : (
-                subtitle
+                resolvedSubtitle
               )}
             </DecafCardSubtitle>
           ) : null}

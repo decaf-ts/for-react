@@ -196,7 +196,10 @@ export function DecafCronSelectorField(
           <span className={labelClass}>
             {translate(label ?? "")}
             {required ? (
-              <span className={resolvedTheme.requiredMark}>*</span>
+              <>
+                {" "}
+                <span className={resolvedTheme.requiredMark}>*</span>
+              </>
             ) : null}
           </span>
           {!required && hasCronValue ? (

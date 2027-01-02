@@ -5804,9 +5804,6 @@
   .\[\&\:\:-webkit-slider-thumb\]\:bg-\[var\(--dcf-color-primary\)\]\!::-webkit-slider-thumb {
     background-color: var(--dcf-color-primary) !important;
   }
-  .\[\&\:empty\]\:hidden:empty {
-    display: none;
-  }
   .\[\&\:not\(\.dcf-code-editor-host--formula\)\]\:h-80:not(.dcf-code-editor-host--formula) {
     height: calc(var(--spacing) * 80);
   }
@@ -5890,14 +5887,30 @@
   .\[\&\>span\]\:min-w-0 > span {
     min-width: 0px;
   }
+  .\[\&\>span\]\:p-0\! > span {
+    padding: 0px !important;
+  }
   .\[\&\>span\]\:text-left > span {
     text-align: left;
+  }
+  .\[\&\>span\]\:font-normal\! > span {
+    --tw-font-weight: var(--font-weight-normal) !important;
+    font-weight: var(--font-weight-normal) !important;
   }
   .\[\&\>span\]\:\[overflow-wrap\:anywhere\] > span {
     overflow-wrap: anywhere;
   }
   .\[\&\>span\]\:break-words > span {
     overflow-wrap: break-word;
+  }
+  .\[\&\>span\]\:text-gray-500\! > span {
+    color: var(--color-gray-500) !important;
+  }
+  .dark\:\[\&\>span\]\:text-gray-100\!:where(.dcf-palette-dark, .dcf-palette-dark *) > span {
+    color: var(--color-gray-100) !important;
+  }
+  .\[\&\>span\:empty\]\:hidden > span:empty {
+    display: none;
   }
   @media (hover:none) {
     .\[\@media\(hover\:none\)\]\:opacity-100 {

@@ -81,7 +81,7 @@ const SCALE_THEME = {
  * writable `content` surface), hidden while the payload is empty.
  */
 const COUNT_CLASS =
-  "w-full text-center p-0! font-normal! text-gray-500! dark:text-gray-100! [&:empty]:hidden";
+  "w-full text-center [&>span]:p-0! [&>span]:font-normal! [&>span]:text-gray-500! [&>span:empty]:hidden dark:[&>span]:text-gray-100!";
 
 /**
  * Controls section of the barcode route: the payload, symbology and scale controls and the reset

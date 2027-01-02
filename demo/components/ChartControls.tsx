@@ -57,40 +57,45 @@ export function AppChartControls({
     <div className={rootClass} data-app-chart-controls="">
       {family === "line" ? (
         <>
-          <DecafCheckbox
-            className={appChartControlsTheme.checkbox}
-            label="chartsPage.smooth_label"
-            checked={smooth}
-            onCheckedChange={(checked) => emit("smoothChangedEvent", checked)}
-          />
-          <DecafCheckbox
-            className={appChartControlsTheme.checkbox}
-            label="chartsPage.area_label"
-            checked={area}
-            onCheckedChange={(checked) => emit("areaChangedEvent", checked)}
-          />
+          <div className={appChartControlsTheme.checkbox}>
+            <DecafCheckbox
+              label="chartsPage.smooth_label"
+              checked={smooth}
+              onCheckedChange={(checked) => emit("smoothChangedEvent", checked)}
+            />
+          </div>
+          <div className={appChartControlsTheme.checkbox}>
+            <DecafCheckbox
+              label="chartsPage.area_label"
+              checked={area}
+              onCheckedChange={(checked) => emit("areaChangedEvent", checked)}
+            />
+          </div>
         </>
       ) : null}
       {family === "bar" ? (
-        <DecafCheckbox
-          className={appChartControlsTheme.checkbox}
-          label="chartsPage.stack_label"
-          checked={stack}
-          onCheckedChange={(checked) => emit("stackChangedEvent", checked)}
-        />
+        <div className={appChartControlsTheme.checkbox}>
+          <DecafCheckbox
+            label="chartsPage.stack_label"
+            checked={stack}
+            onCheckedChange={(checked) => emit("stackChangedEvent", checked)}
+          />
+        </div>
       ) : null}
-      <DecafCheckbox
-        className={appChartControlsTheme.checkbox}
-        label="chartsPage.legend_label"
-        checked={legend}
-        onCheckedChange={(checked) => emit("legendChangedEvent", checked)}
-      />
-      <DecafCheckbox
-        className={appChartControlsTheme.checkbox}
-        label="chartsPage.tooltip_label"
-        checked={tooltip}
-        onCheckedChange={(checked) => emit("tooltipChangedEvent", checked)}
-      />
+      <div className={appChartControlsTheme.checkbox}>
+        <DecafCheckbox
+          label="chartsPage.legend_label"
+          checked={legend}
+          onCheckedChange={(checked) => emit("legendChangedEvent", checked)}
+        />
+      </div>
+      <div className={appChartControlsTheme.checkbox}>
+        <DecafCheckbox
+          label="chartsPage.tooltip_label"
+          checked={tooltip}
+          onCheckedChange={(checked) => emit("tooltipChangedEvent", checked)}
+        />
+      </div>
     </div>
   );
 }

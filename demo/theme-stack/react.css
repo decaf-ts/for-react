@@ -44,10 +44,12 @@
 
 /*
  * React renders the cell content without Angular's renderer/card-title host elements, so
- * `.dcf-grid > * > :last-child` (grid.scss) would match a direct card title heading and drop its
- * margin utility. Roll the reset back to the utilities layer for headings only; the heading
- * keeps its own `mb-*` class and Angular's host-wrapper behaviour is preserved.
+ * `.dcf-grid > * > :last-child` (grid.scss) would match a direct card title heading or card
+ * description paragraph and drop its margin utility. Roll the reset back to the utilities layer
+ * for those elements; each keeps its own `mb-*` class and Angular's host-wrapper behaviour is
+ * preserved.
  */
-.dcf-grid > * > :last-child[role=heading] {
+.dcf-grid > * > :last-child[role=heading],
+.dcf-grid > * > :last-child:is(p) {
   margin-bottom: revert-layer;
 }

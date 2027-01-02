@@ -230,7 +230,6 @@
 }
 
 .dcf-gantt .gantt_task_content {
-  position: relative;
   display: flex;
   align-items: center;
   min-width: 24px;
@@ -267,6 +266,9 @@
   border: 0;
   box-shadow: none;
   padding: 0;
+  /* the vendor rotates the content 45deg for its diamond; the marker already carries its own
+     rotated diamond, so keep the content upright for the date label beside it */
+  transform: none;
 }
 
 .dcf-gantt .gantt_task_line.dcf-gantt-bar-milestone .gantt_task_progress,
