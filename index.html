@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <base href="/" />
-    <title>decaf-ts · for-react demo</title>
+    <title>Decaf for React</title>
 
     <meta name="color-scheme" content="light dark" />
     <meta
@@ -19,6 +19,8 @@
 
     <link rel="icon" type="image/svg+xml" href="assets/icon/favicon.svg" />
     <link rel="alternate icon" type="image/png" href="assets/icon/favicon.png" />
+    <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.json" />
 
     <!-- add to homescreen for ios -->
     <meta name="mobile-web-app-capable" content="yes" />
@@ -27,7 +29,10 @@
   <body>
     <div id="root"></div>
     <script>
-      globalThis.ENV = globalThis.ENV || { NODE_ENV: "development" };
+      globalThis.ENV = globalThis.ENV || {
+        NODE_ENV: "development",
+        app: "Decaf for React",
+      };
     </script>
     <script type="module" src="/demo/main.tsx"></script>
   </body>
