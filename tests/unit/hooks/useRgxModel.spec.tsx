@@ -562,6 +562,50 @@ describe("useRgxModel", () => {
     expect(node.emit).not.toHaveBeenCalled();
   });
 
+  it("exposes the submit pipeline on the host node for handler-owned persistence", async () => {
+    const node = fakeNode();
+    const { result } = renderHook(() =>
+      useRgxModel({
+        modelName: "ModelHookItem",
+        node,
+        operation: OperationKeys.CREATE,
+        notification: false,
+        isModalChild: true,
+      })
+    );
+    let boundToHost = false;
+    let outcome: IModelComponentSubmitEvent<ModelHookItem> | undefined;
+    const handler = async function (
+      this: unknown,
+      event: CrudEvent<ModelHookItem>
+    ): Promise<void> {
+      boundToHost = this === node;
+      const host = this as {
+        submit: (
+          value: CrudEvent<ModelHookItem>,
+          repository?: DecafRepository<ModelHookItem>,
+          redirect?: boolean
+        ) => Promise<IModelComponentSubmitEvent<ModelHookItem>>;
+      };
+      outcome = await host.submit(event, undefined, true);
+    };
+    const event = {
+      name: "custom-submit",
+      data: { id: 197, name: "host-submit" },
+      role: OperationKeys.CREATE,
+      handler,
+    } as unknown as CrudEvent<ModelHookItem>;
+    await act(async () => result.current.handleEvent(event));
+    expect(boundToHost).toBe(true);
+    expect(outcome?.success).toBe(true);
+    const stored = (await itemRepository.read(197)) as unknown as ModelHookItem;
+    expect(stored.name).toBe("host-submit");
+    expect(node.emit).toHaveBeenCalledWith(
+      "listenEvent",
+      expect.objectContaining({ success: true })
+    );
+  });
+
   it("binds a handler and its component argument to the supplied instance", async () => {
     const data = { id: 102, name: "instance-bound" };
     const role = OperationKeys.UPDATE;

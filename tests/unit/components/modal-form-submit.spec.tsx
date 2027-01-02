@@ -63,6 +63,49 @@ class ModalVetoFormRecord extends Model {
   }
 }
 
+/** @description Class submit handler that owns persistence through the model host node. */
+class ModalSubmitProbeHandler {
+  /**
+   * @description Persists the submit through the host `submit` pipeline.
+   * @param {Record<string, unknown>} event - Submit event envelope.
+   * @param {unknown} [data] - Form data supplied by the dispatch.
+   * @return {Promise<void>} Resolves after the transaction pipeline finishes.
+   */
+  async SubmitEvent(
+    this: {
+      submit?: (
+        event: unknown,
+        repository?: unknown,
+        redirect?: boolean
+      ) => Promise<unknown>;
+    },
+    event: Record<string, unknown>,
+    data?: unknown
+  ): Promise<void> {
+    await this.submit?.(
+      { ...event, data: event["data"] ?? data },
+      undefined,
+      true
+    );
+  }
+}
+
+@model()
+@uimodel("ngx-decaf-crud-form")
+@uihandlers({ SubmitEvent: ModalSubmitProbeHandler })
+class ModalHandlerFormRecord extends Model {
+  @pk({ type: Number })
+  id!: number;
+
+  @required()
+  @uielement("ngx-decaf-crud-field", { label: "Name", type: "text" })
+  name!: string;
+
+  constructor(args: ModelArg<ModalHandlerFormRecord> = {}) {
+    super(args);
+  }
+}
+
 @uisteppedmodel(
   "ngx-decaf-crud-wizard",
   [
@@ -246,6 +289,34 @@ describe("DecafModal form submit parity", () => {
       ModalVetoFormRecord.name
     );
     expect(records.map((record) => record.name)).not.toContain(name);
+  });
+
+  it("confirms the modal when a submit handler class persists through the host node", async () => {
+    const name = uniqueName("modal handler form");
+    const modal = await renderAndMount({
+      uid: "modal-handler-success",
+      model: new ModalHandlerFormRecord({}),
+      globals: { operation: "create" },
+    });
+    const dismiss = jest.fn().mockResolvedValue(true);
+    modal.dismiss = dismiss;
+
+    fireEvent.change(fieldInput("name"), { target: { value: name } });
+    const form = document.querySelector(
+      "form[data-testid='crud-form']"
+    ) as HTMLFormElement;
+    await act(async () => {
+      fireEvent.submit(form);
+    });
+
+    await waitFor(() => expect(dismiss).toHaveBeenCalledTimes(1));
+    const saved = (
+      await persistedRecords<ModalHandlerFormRecord>(
+        ModalHandlerFormRecord.name
+      )
+    ).find((record) => record.name === name);
+    expect(saved).toBeTruthy();
+    expect(dismiss.mock.calls[0]).toEqual([saved, "confirm"]);
   });
 
   it("keeps the modal open on wizard Next and Back and confirms on the final submit", async () => {

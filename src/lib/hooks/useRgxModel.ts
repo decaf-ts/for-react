@@ -12,10 +12,16 @@ import { Condition, type AttributeOption } from "@decaf-ts/core";
 import { OperationKeys, type CrudOperations, type PrimaryKeyType } from "@decaf-ts/db-decorators";
 import type { Constructor } from "@decaf-ts/decoration";
 import { Model } from "@decaf-ts/decorator-validation";
+import type { UIFunctionLike } from "@decaf-ts/ui-decorators";
+import { resolveHandler } from "../engine/callback-registry.js";
 import { ComponentEventNames } from "../engine/constants.js";
 import type { IRgxNode } from "../engine/interfaces.js";
 import { RgxRenderNode, RgxRenderSession } from "../engine/render-tree.js";
-import type { DecafRepository, KeyValue } from "../engine/types.js";
+import type {
+  DecafRepository,
+  HandlerLike,
+  KeyValue,
+} from "../engine/types.js";
 import {
   getTransactionHandlerClass,
 } from "../engine/providers.js";
@@ -30,6 +36,27 @@ import {
   type IRgxRepository,
   type IRgxRepositoryOptions,
 } from "./useRgxRepository.js";
+
+/**
+ * @description Resolves handler declarations into callbacks.
+ * @summary Instantiates handler classes through {@link resolveHandler} using their registry
+ * key, matching the reference resolution, so class handlers declared with `@uihandlers` or
+ * route handlers run like their function counterparts; plain functions pass through unchanged.
+ * @param {Record<string, unknown>} [handlers] - Handler declarations keyed by event name.
+ * @return {Record<string, UIFunctionLike>} Resolved callbacks keyed by event name.
+ */
+function resolveHandlerMap(
+  handlers?: Record<string, unknown>
+): Record<string, UIFunctionLike> {
+  const resolved: Record<string, UIFunctionLike> = {};
+  for (const [key, value] of Object.entries(handlers ?? {})) {
+    if (typeof value !== "function") continue;
+    const callback = resolveHandler(key, value as HandlerLike);
+    if (typeof callback === "function")
+      resolved[key] = callback as UIFunctionLike;
+  }
+  return resolved;
+}
 
 /**
  * @description Options accepted by {@link useRgxModel}.
@@ -121,8 +148,7 @@ export function useRgxModel<M extends Model = Model>(
   }, []);
 
   const getHost = useCallback((): IRgxNode => {
-    if (optionsRef.current.node) return optionsRef.current.node;
-    if (!detachedRef.current) {
+    if (!optionsRef.current.node && !detachedRef.current) {
       const session = new RgxRenderSession((event) => {
         if (event.name === "listenEvent")
           optionsRef.current.onListen?.(event.event);
@@ -135,7 +161,13 @@ export function useRgxModel<M extends Model = Model>(
         props: {},
       });
     }
-    return detachedRef.current;
+    const host = (optionsRef.current.node ?? detachedRef.current) as IRgxNode;
+    const target = host as IRgxNode & { submit?: IRgxModel<M>["submit"] };
+    if (typeof target.submit !== "function") {
+      target.submit = (event, repository, redirect = false) =>
+        apiRef.current.submit(event, repository, redirect);
+    }
+    return host;
   }, []);
 
   if (!defaultHandlerRef.current) {
@@ -170,7 +202,7 @@ export function useRgxModel<M extends Model = Model>(
         operation: currentOperationValue(),
         pk: currentRepo.pk,
         pkType: currentRepo.pkType,
-        handlers: opts.handlers || {},
+        handlers: resolveHandlerMap(opts.handlers),
         modelName,
         notification: opts.notification,
         isModalChild: opts.isModalChild,
@@ -267,8 +299,14 @@ export function useRgxModel<M extends Model = Model>(
       repository?: DecafRepository<M>,
       redirect: boolean = false
     ): Promise<IModelComponentSubmitEvent<M>> => {
+      const handlers = event.handlers
+        ? resolveHandlerMap(event.handlers)
+        : event.handlers;
+      const normalized = handlers
+        ? ({ ...event, handlers } as CrudEvent<M>)
+        : event;
       return selectedHandler().process(
-        event,
+        normalized,
         redirect,
         createTransactionContext(repository)
       );
@@ -282,8 +320,23 @@ export function useRgxModel<M extends Model = Model>(
       repository?: DecafRepository<M>,
       instance?: unknown
     ): Promise<void> => {
-      const event = evt as CrudEvent<M>;
-      const { name, handler, role } = event;
+      const raw = evt as CrudEvent<M>;
+      const handlers = raw.handlers
+        ? resolveHandlerMap(raw.handlers)
+        : raw.handlers;
+      const handler = raw.handler
+        ? ((resolveHandler(raw.name, raw.handler as HandlerLike) ??
+            raw.handler) as UIFunctionLike)
+        : undefined;
+      const event =
+        handlers || handler
+          ? ({
+              ...raw,
+              ...(handler ? { handler } : {}),
+              ...(handlers ? { handlers } : {}),
+            } as CrudEvent<M>)
+          : raw;
+      const { name, role } = event;
       if (handler && role) {
         const clazz = instance || getHost();
         return (await handler.bind(clazz)(
