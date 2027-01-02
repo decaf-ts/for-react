@@ -133,7 +133,7 @@ describe("R33 documentation consistency", () => {
   });
 
   it("reconciles every roadmap row status and records the R18 exclusion", () => {
-    const roadmap = read("workdocs", "ai/specs/features/for-react-new-pattern-program/roadmap.md");
+    const roadmap = read("workdocs", "ai/specs/.history/for-react-new-pattern-program/roadmap.md");
     const statuses = new Map<string, string>();
     for (const match of roadmap.matchAll(/^\| (R\d\d) \|.*\| ([^|]+) \|$/gm)) {
       statuses.set(match[1], match[2].trim());
@@ -172,19 +172,13 @@ describe("R33 documentation consistency", () => {
     );
     const history = readdirSync(join(root, "workdocs/ai/specs/.history"));
 
-    expect(features).toContain("for-react-new-pattern-program");
-    const allowedFeatures = [
-      "for-react-new-pattern-program",
-      "demo-and-release-close",
-      "demo-parity",
-      "angular-parity",
-    ];
+    const allowedFeatures = ["demo-parity"];
     expect(features.every((name) => allowedFeatures.includes(name))).toBe(true);
 
     const archived = [
-      "agent-removal", "barcode", "calendar", "camera", "code-editor", "cron", "crud",
-      "gantt", "kanban", "lib-close", "lists-and-tables", "math", "react-engine-core",
-      "routes-page-shell", "scanner", "scrum", "storyboard", "terminal",
+      "agent-removal", "angular-parity", "barcode", "calendar", "camera", "code-editor", "cron", "crud",
+      "for-react-new-pattern-program", "gantt", "kanban", "lib-close", "lists-and-tables", "math",
+      "react-engine-core", "routes-page-shell", "scanner", "scrum", "storyboard", "terminal",
     ];
     for (const slug of archived) {
       expect(history).toContain(slug);

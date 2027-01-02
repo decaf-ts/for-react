@@ -1,6 +1,18 @@
 {
-  "$comment": "Path prefixes owned by each roadmap row. The longest matching prefix wins, so ownership is unique. `target` = for-react paths, existing or to create; `reference` = for-angular sources to port; `contracts` = for-angular src/lib/engine/contract/<name>-contract.spec.ts closed by the row. `excluded` = the graph editor, out of the program (AD-010).",
-  "excluded": { "target": ["src/diagrams/"], "reference": ["src/diagrams/"] },
+  "$comment": "Path prefixes owned by each roadmap row. The longest matching prefix wins, so ownership is unique. `target` = for-react paths, existing or to create; `reference` = for-angular sources to port; `contracts` = for-angular src/lib/engine/contract/<name>-contract.spec.ts closed by the row. `excluded` = the graph editor, out of the program (AD-010), plus the for-react-only surfaces added outside the program (ascii entries and context-menu, dialog, dialog-section, skeleton components; TICKET-01-01-2027-01).",
+  "excluded": {
+    "target": [
+      "src/diagrams/",
+      "src/ascii/",
+      "src/ascii-core/",
+      "src/ascii-kit/",
+      "src/lib/components/context-menu/",
+      "src/lib/components/dialog/",
+      "src/lib/components/dialog-section/",
+      "src/lib/components/skeleton/"
+    ],
+    "reference": ["src/diagrams/"]
+  },
   "rows": [
     {
       "id": "R00",
