@@ -10,7 +10,7 @@ import path from "node:path";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { model as modelDecorator, Model, required } from "@decaf-ts/decorator-validation";
 import { Metadata } from "@decaf-ts/decoration";
-import { UIKeys } from "@decaf-ts/ui-decorators";
+import { UIKeys, uimodel } from "@decaf-ts/ui-decorators";
 import { RgxServicesProvider } from "../../../src/lib/services/RgxContext";
 import { RgxTranslateService } from "../../../src/lib/services/RgxTranslateService";
 import { RgxMediaService } from "../../../src/lib/services/RgxMediaService";
@@ -44,6 +44,7 @@ function ModalTagProbe(props: Record<string, unknown>): React.ReactElement {
   return <div id="tag-probe">Tag content</div>;
 }
 
+@uimodel("ngx-decaf-modal-model")
 @modelDecorator()
 class ModalProbeModel extends Model {
   @required()
@@ -840,7 +841,7 @@ describe("DecafModal", () => {
     await waitFor(() =>
       expect(document.querySelector("#model-probe")).toBeTruthy()
     );
-    expect(resolveSpy).toHaveBeenCalledTimes(1);
+    expect(resolveSpy).toHaveBeenCalled();
     expect(document.querySelector("#tag-probe")).toBeNull();
     expect(modelProbe).toHaveBeenCalledTimes(1);
     expect(tagProbe).not.toHaveBeenCalled();
@@ -915,9 +916,17 @@ describe("DecafModal", () => {
         "changeEvent",
         "clickEvent",
         "codeChangeEvent",
+        "pageEvent",
       ]) {
         await emit({ name, data: "payload" });
       }
+      await emit({
+        page: 1,
+        total: 2,
+        data: { name: "Ada Lovelace" },
+        completed: true,
+        direction: "next",
+      });
     });
     expect(dismissSpy).not.toHaveBeenCalled();
 

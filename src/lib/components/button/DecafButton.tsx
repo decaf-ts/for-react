@@ -205,8 +205,10 @@ export function DecafButton({
   const resolvedLabel = label ? translate(label) : undefined;
   const accessibleLabel =
     resolvedAriaLabel !== undefined
-      ? translate(resolvedAriaLabel)
-      : resolvedLabel;
+      ? translate(resolvedAriaLabel) || resolvedAriaLabel
+      : label
+        ? resolvedLabel || label
+        : undefined;
 
   const elementClass = ((): string => {
     if (unstyled) return className.trim();

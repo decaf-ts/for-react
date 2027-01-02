@@ -47,8 +47,9 @@ sanitized icon slots and ARIA forwarding live in the component.
 
 `ariaLabel` (and the native `aria-label` alias) is translated like `label`: a locale key becomes
 its text and raw text is kept. It overrides the translated `label`; if omitted, the label supplies
-the accessible name. Both the camelCase and kebab bindings are accepted for `aria-label`,
-`aria-expanded` and `aria-haspopup`.
+the accessible name. When a translation exists but resolves empty, the accessible name falls back
+to the raw `ariaLabel`/`label` value. Both the camelCase and kebab bindings are accepted for
+`aria-label`, `aria-expanded` and `aria-haspopup`.
 `ariaPressed` forwards its value to the rendered native `<button>`; its default `undefined` leaves
 `aria-pressed` absent. `tabIndex` forwards an optional tab order to the rendered native control.
 `ariaControls` forwards IDs to `aria-controls` on the rendered native button or anchor; its default
@@ -85,7 +86,7 @@ button semantics, disabled behavior, click callback and accessibility inputs rem
 ## Gotchas (do not regress)
 
 1. `aria-label` is mirrored onto the inner native control (`ariaLabel` or the `aria-label` alias)
-   so icon-only buttons stay named.
+   so icon-only buttons stay named; an empty translation falls back to the raw value.
 2. `type` is ignored on the anchor branch and normalized to `button` or `submit` on the native
    button so invalid metadata cannot submit an enclosing form.
 3. `buttonTheme.color.danger` must stay an alias of `color.error` (spec asserts identity).

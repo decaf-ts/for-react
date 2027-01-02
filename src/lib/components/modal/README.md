@@ -64,18 +64,28 @@ register that tag when the host has not called `registerDefaultComponents` yet.
 - **Renderer hops**: `model` wins over `tag`; the model tag resolves through the shared
   `resolveModelComponent` helper in `src/lib/engine/model-resolution.ts` (the method
   `RgxRenderingEngine.resolveModelComponent` delegates to it; the component calls the helper
-  directly to keep the engine -> modal helper -> modal component import acyclic). Both render
-  one `DecafRenderer` with
-  `globals` plus `isModalChild: true` and an `onListenEvent` callback routed to `handleEvent`;
-  `tag` renders only with truthy `globals`. Neither source, `inlineContent` nor `children`
-  renders the `loadingContainer` with `DecafSpinner`.
+  directly to keep the engine -> modal helper -> modal component import acyclic). The model hop
+  renders one `DecafRenderer` with `model`, `globals` plus `isModalChild: true`, and `onListen`
+  routed to `handleEvent` (the `listenEvent` output of the model pipeline); decorated forms and
+  wizards therefore render their model fields and submit outcomes reach the modal. The tag hop
+  renders one `DecafRenderer` with `tag`, the same `globals` and `onListen`; it renders only with
+  truthy `globals`. Both hops also keep an `onListenEvent` callback in `globals` for direct child
+  emissions. Neither source, `inlineContent` nor `children` renders the `loadingContainer` with
+  `DecafSpinner`.
 - **Inline content security channels**: `string` passes `sanitizeHtmlContent`;
   `HTMLElement` is rebuilt images-only through `extractRenderableImages` (`img`/`svg`/`canvas`
   become inert `<img>` nodes, other content is dropped with a dev warning); a `ReactNode`
   renders as a trusted React child.
-- **Events**: field events (`focusEvent`, `blurEvent`, `inputEvent`, `changeEvent`,
-  `clickEvent`, `codeChangeEvent`) are ignored by name; any other payload with truthy `data`
-  confirms with that payload, otherwise the modal cancels.
+- **Events**: child notification events (`focusEvent`, `blurEvent`, `inputEvent`,
+  `changeEvent`, `clickEvent`, `codeChangeEvent` and the wizard's `pageEvent`, matched by name
+  or by the wizard page payload shape when the raw payload carries no `name`) never dismiss the
+  modal, even when they carry `data`. Any other payload with truthy `data` confirms with that
+  payload, otherwise the modal cancels.
+- **Modal form submit**: a form or wizard that persists through submit notifies the modal
+  through the transaction pipeline's `listenEvent`: success confirms the modal with the
+  persisted record as `data`; persistence failure or a before-hook veto cancels it
+  (`data: undefined`). The wizard `pageEvent` on Next/Back is ignored, so navigation keeps the
+  modal open and only the final submit follows the outcome contract.
 - **Lifecycle**: `prepare` merges defaults, instance options and the argument, flags
   `isModalChild` in `globals` (and `globals.props`), adopts `globals.model` when unset and binds
   non-empty `handlers` through `uihandlers`. `present` blurs the active element through
@@ -99,6 +109,10 @@ register that tag when the host has not called `registerDefaultComponents` yet.
 - **Confirm composition**: never render a nested `DecafModalConfirm` modal inside the modal
   tag path; the `isModalChild`/`onListenEvent` bridge renders only the confirm body so the
   opened dialog is not empty and the title is shown once.
+- **Renderer `onListen` wiring**: never drop `onListen={handleEvent}` from either `DecafRenderer`
+  hop — without it, `listenEvent` outcomes from the transaction pipeline never reach the modal
+  and hosted forms never notify it; the model hop must also pass `model`, not only its tag,
+  or decorated forms lose their model fields.
 
 ## Testing
 

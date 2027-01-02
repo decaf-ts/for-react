@@ -85,8 +85,8 @@ describe("DecafButton", () => {
   beforeEach(() => {
     I18nLoader.enabled = true;
     I18nLoader.cache = {
-      en: { "test.button.save": "Save it" },
-      pt: { "test.button.save": "Salvar" },
+      en: { "test.button.save": "Save it", "test.button.empty": "" },
+      pt: { "test.button.save": "Salvar", "test.button.empty": "" },
     };
   });
 
@@ -374,6 +374,39 @@ describe("DecafButton", () => {
       children: "Fallback",
     });
     expect(container.querySelector("a")?.getAttribute("aria-label")).toBe("Close dialog");
+  });
+
+  it("keeps the raw aria-label when the translation resolves empty", () => {
+    const { container, rerender } = renderButton({
+      ariaLabel: "test.button.empty",
+      children: "Fallback",
+    });
+    expect(container.querySelector("button")?.getAttribute("aria-label")).toBe(
+      "test.button.empty"
+    );
+
+    rerender({
+      ariaLabel: "test.button.empty",
+      href: "/somewhere",
+      children: "Fallback",
+    });
+    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe(
+      "test.button.empty"
+    );
+
+    rerender({ label: "test.button.empty", children: "Fallback" });
+    expect(container.querySelector("button")?.getAttribute("aria-label")).toBe(
+      "test.button.empty"
+    );
+
+    rerender({
+      label: "test.button.empty",
+      href: "/somewhere",
+      children: "Fallback",
+    });
+    expect(container.querySelector("a")?.getAttribute("aria-label")).toBe(
+      "test.button.empty"
+    );
   });
 
   it("renders the translated label instead of children and omits aria-label when neither is set", () => {

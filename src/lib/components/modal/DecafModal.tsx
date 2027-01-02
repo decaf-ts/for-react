@@ -37,15 +37,28 @@ import type { KeyValue } from "../../engine/types.js";
 import type { IModalTheme } from "./theme.js";
 import { modalTheme } from "./theme.js";
 
-/** Data-less events a field emits while the user interacts with it; the modal must not dismiss on them. */
-const MODAL_FIELD_EVENTS: readonly string[] = [
+/** Child notification events that are never a dismissal request; the modal routes them by name first. */
+const MODAL_NON_DISMISS_EVENTS: readonly string[] = [
   "focusEvent",
   "blurEvent",
   "inputEvent",
   "changeEvent",
   "clickEvent",
   "codeChangeEvent",
+  "pageEvent",
 ];
+
+/** Recognizes the wizard's page-event payload by shape when it reaches the modal without a name. */
+function isWizardPageEvent(payload: KeyValue | undefined): boolean {
+  if (!payload) return false;
+  if (payload["name"] === "pageEvent") return true;
+  return (
+    typeof payload["page"] === "number" &&
+    typeof payload["total"] === "number" &&
+    typeof payload["completed"] === "boolean" &&
+    (payload["direction"] === "next" || payload["direction"] === "back")
+  );
+}
 
 /**
  * @description Dismissal detail passed to the modal lifecycle callbacks.
@@ -529,7 +542,8 @@ export function DecafModal(props: DecafModalProps): React.ReactElement {
         event.stopImmediatePropagation();
       }
       const payload = event as KeyValue | undefined;
-      if (MODAL_FIELD_EVENTS.includes(payload?.["name"] as string)) return;
+      if (MODAL_NON_DISMISS_EVENTS.includes(payload?.["name"] as string)) return;
+      if (isWizardPageEvent(payload)) return;
       if (payload?.["data"]) return controllerRef.current?.confirm(event as { data?: unknown });
       await controllerRef.current?.cancel();
     },
@@ -717,16 +731,23 @@ export function DecafModal(props: DecafModalProps): React.ReactElement {
 
   let mainContent: React.ReactNode = null;
   if (effectiveModel) {
-    const resolvedTag = resolveModelComponent(effectiveModel) as
-      | string
-      | undefined;
-    if (resolvedTag) {
+    if (resolveModelComponent(effectiveModel)) {
       mainContent = (
-        <DecafRenderer tag={resolvedTag} globals={rendererGlobals} />
+        <DecafRenderer
+          model={effectiveModel}
+          globals={rendererGlobals}
+          onListen={handleEvent}
+        />
       );
     }
   } else if (tag && (preparedGlobals || globals)) {
-    mainContent = <DecafRenderer tag={tag} globals={rendererGlobals} />;
+    mainContent = (
+      <DecafRenderer
+        tag={tag}
+        globals={rendererGlobals}
+        onListen={handleEvent}
+      />
+    );
   }
 
   const renderInlineBlock = (): React.ReactNode => {

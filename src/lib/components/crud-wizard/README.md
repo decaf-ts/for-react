@@ -53,6 +53,10 @@ guard, and emits the merged final `submitEvent`.
   page, one submit event with `Object.assign({}, ...Object.values(getFormData(root)))` (FormArray
   root) and `action || ComponentEventNames.SUBMIT`. Back moves to the previous page and emits
   `pageEvent { completed: false, direction: "back", data }`.
+- `pageEvent` is a non-dismiss notification when the wizard is hosted inside `DecafModal`: the
+  modal ignores it by name and by payload shape, so Next and Back keep the modal open even
+  though the payload carries `data`; only the final submit reaches the modal through the
+  transaction pipeline outcome.
 - Hidden children (`visibility.hidden` / `renderSatisfied: false`) are filtered unless
   `includeHidden`; the page gate key is `pageChange`, never reused as the output name.
 - `theme` replaces every slot of `crudWizardTheme` through `mergeTheme`.
