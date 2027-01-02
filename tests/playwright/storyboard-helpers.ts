@@ -7,7 +7,7 @@
  */
 import { expect, type Locator, type Page } from "@playwright/test";
 
-export const STORYBOARD_ROUTE = "/storyboard";
+export const STORYBOARD_ROUTE = "/features/storyboard";
 
 export const STATUS = {
   idle: "Idle",

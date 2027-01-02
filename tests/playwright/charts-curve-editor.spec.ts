@@ -19,7 +19,7 @@ function trackErrors(page: Page): string[] {
 test.describe("charts curve editor", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 1200 });
-    await page.goto("/charts");
+    await page.goto("/features/charts");
   });
 
   test("renders the labelled chart host, controls and canvas", async ({ page }) => {

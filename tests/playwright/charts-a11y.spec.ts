@@ -96,7 +96,7 @@ async function runAxe(page: Page): Promise<AxeResults> {
 test.describe("charts accessibility", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 1200 });
-    await page.goto("/charts");
+    await page.goto("/features/charts");
     await expect(
       page.locator('[data-testid="charts-chart"] .dcf-chart__canvas canvas')
     ).toBeVisible();

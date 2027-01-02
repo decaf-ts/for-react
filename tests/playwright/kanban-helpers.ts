@@ -6,7 +6,7 @@
  */
 import { expect, type Locator, type Page } from "@playwright/test";
 
-export const KANBAN_ROUTE = "/kanban";
+export const KANBAN_ROUTE = "/features/kanban";
 
 export async function openKanban(page: Page): Promise<void> {
   await page.goto(KANBAN_ROUTE);

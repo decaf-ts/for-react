@@ -48,7 +48,7 @@ const shellModel = new ShellModel({
  * @memberOf module:demo/App
  */
 export interface IDemoMenuItem {
-  /** @description Route path opened by the entry. Existing for-react pages keep their router path; entries without a page in for-react keep the for-angular route. */
+  /** @description Route path opened by the entry, matching the for-angular route path. */
   readonly path: string;
   /** @description Translation key of the visible label. */
   readonly label: string;
@@ -76,42 +76,41 @@ export interface IDemoMenuGroup {
  * @description Demo menu catalog mirroring the for-angular `AppRoutes.ts` metadata.
  * @summary Same entries, order, grouping, label keys and icons as
  * `../for-angular/src/app/AppRoutes.ts`: Dashboard first, then the Features (19), Builders
- * (2), Demos (8), Layouts (2) and Handlers (5) groups. Entries whose for-react page exists
- * keep the existing for-react router path; entries with no for-react page keep the
- * for-angular route verbatim.
+ * (2), Demos (8), Layouts (2) and Handlers (5) groups. Every entry uses its for-angular
+ * route path.
  */
 export const DEMO_MENU_GROUPS: ReadonlyArray<IDemoMenuGroup> = [
   {
     label: "menu.features.label",
     icon: "components",
     children: [
-      { path: "scrum", label: "menu.features.scrum", icon: "ti-layout-kanban" },
-      { path: "kanban", label: "menu.features.kanban", icon: "ti-layout-board" },
-      { path: "math", label: "menu.features.math", icon: "ti-math" },
+      { path: "features/scrum", label: "menu.features.scrum", icon: "ti-layout-kanban" },
+      { path: "features/kanban", label: "menu.features.kanban", icon: "ti-layout-board" },
+      { path: "features/math", label: "menu.features.math", icon: "ti-math" },
       {
-        path: "storyboard",
+        path: "features/storyboard",
         label: "menu.features.storyboard",
         icon: "ti-help-circle",
       },
       {
-        path: "barcode",
+        path: "features/barcode-model",
         label: "menu.features.barcode",
         icon: "ti-file-barcode",
       },
       {
-        path: "gantt",
+        path: "features/gantt",
         label: "menu.features.gantt",
         icon: "ti-chart-arrows",
       },
-      { path: "calendar", label: "menu.calendar", icon: "ti-calendar" },
-      { path: "charts", label: "menu.features.charts", icon: "ti-chart-bar" },
+      { path: "features/calendar", label: "menu.calendar", icon: "ti-calendar" },
+      { path: "features/charts", label: "menu.features.charts", icon: "ti-chart-bar" },
       {
-        path: "code-editor",
+        path: "features/code-editor",
         label: "menu.features.codeEditor",
         icon: "ti-code",
       },
       {
-        path: "cron",
+        path: "features/cron-selector",
         label: "menu.features.cronSelector",
         icon: "ti-clock-cog",
       },
@@ -121,7 +120,7 @@ export const DEMO_MENU_GROUPS: ReadonlyArray<IDemoMenuGroup> = [
         icon: "ti-pill",
       },
       {
-        path: "steps-form",
+        path: "features/steps-form",
         label: "menu.features.stepsForm",
         icon: "ti-list-numbers",
       },
@@ -152,7 +151,7 @@ export const DEMO_MENU_GROUPS: ReadonlyArray<IDemoMenuGroup> = [
     icon: "layers-union",
     children: [
       {
-        path: "dashboard-builder",
+        path: "builders/dashboard",
         label: "menu.builder",
         icon: "ti-layout-grid",
       },

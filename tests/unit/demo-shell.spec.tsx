@@ -56,7 +56,7 @@ const EXPECTED_PATHS = [
   "",
   "dashboard",
   "demos/fieldset",
-  "steps-form",
+  "features/steps-form",
   "model/:modelName",
   "model/:modelName/:operation",
   "model/:modelName/:operation/:modelId",
@@ -68,17 +68,17 @@ const EXPECTED_PATHS = [
   "demos/noOperation",
   "demos/handlerForms",
   "builders/model",
-  "dashboard-builder",
-  "code-editor",
-  "barcode",
-  "math",
-  "cron",
-  "gantt",
-  "calendar",
-  "kanban",
-  "scrum",
-  "storyboard",
-  "charts",
+  "builders/dashboard",
+  "features/code-editor",
+  "features/barcode-model",
+  "features/math",
+  "features/cron-selector",
+  "features/gantt",
+  "features/calendar",
+  "features/kanban",
+  "features/scrum",
+  "features/storyboard",
+  "features/charts",
   "features/medication-schedule",
   "features/user-request",
   "features/feature-flags",
@@ -92,7 +92,7 @@ const EXPECTED_PATHS = [
   "handlers/children",
   "handlers/visibility",
   "login",
-  "home",
+  "login-form",
   "**",
 ];
 
@@ -149,14 +149,28 @@ describe("demo shell", () => {
       [...EXPECTED_PATHS].sort()
     );
     expect(routes.some((route) => route.path === "agent")).toBe(false);
+    expect(routes.some((route) => route.path === "home")).toBe(false);
     expect(routeByPath("").element?.type).toBe(Navigate);
-    expect(routeByPath("home").element?.type).toBe(Navigate);
     expect(routeByPath("**").element?.type).toBe(DecafNotFound);
+    const loginForm = routeByPath("login-form");
+    expect(typeof loginForm.resolve?.["modelName"]).toBe("function");
+    expect(loginForm.menu).toBeUndefined();
+    expect(loginForm.data?.title).toBeUndefined();
+    expect(loginForm.data?.views).toEqual({
+      list: undefined,
+      crud: { tag: "ngx-decaf-crud-form" },
+    });
   });
 
   it("transforms the demo route table with menu title and lazy elements", () => {
+    const WITHOUT_TITLE = new Set([
+      "demos/fieldset",
+      "demos/listOnly",
+      "builders/model",
+      "builders/dashboard",
+    ]);
     for (const routePath of EXPECTED_PATHS.filter(
-      (entry) => entry !== "" && entry !== "home" && entry !== "**"
+      (entry) => entry !== "" && entry !== "**"
     )) {
       const route = routeByPath(routePath);
       const modelRoute = typeof route.resolve?.["modelName"] === "function";
@@ -186,6 +200,11 @@ describe("demo shell", () => {
           Symbol.for("react.lazy"),
         ]);
       }
+      if (routePath === "login-form") {
+        expect([routePath, route.menu]).toEqual([routePath, undefined]);
+        expect([routePath, route.data?.title]).toEqual([routePath, undefined]);
+        continue;
+      }
       expect([routePath, typeof route.menu?.label]).toEqual([
         routePath,
         "string",
@@ -194,10 +213,14 @@ describe("demo shell", () => {
         routePath,
         "string",
       ]);
-      expect([routePath, typeof route.data?.title]).toEqual([
-        routePath,
-        "string",
-      ]);
+      if (WITHOUT_TITLE.has(routePath)) {
+        expect([routePath, route.data?.title]).toEqual([routePath, undefined]);
+      } else {
+        expect([routePath, typeof route.data?.title]).toEqual([
+          routePath,
+          "string",
+        ]);
+      }
     }
     const dashboard = routeByPath("dashboard");
     expect(dashboard.menu).toEqual({
@@ -205,18 +228,16 @@ describe("demo shell", () => {
       icon: "ti-layout-dashboard",
     });
     expect(dashboard.data?.title).toBe("menu.dashboard");
-    expect(routeByPath("dashboard-builder").menu).toEqual({
-      label: "dashboard-builder.title",
+    expect(routeByPath("builders/dashboard").menu).toEqual({
+      label: "menu.builder",
       icon: "ti-layout-grid",
     });
-    expect(routeByPath("dashboard-builder").data?.title).toBe(
-      "dashboard-builder.title"
-    );
-    expect(routeByPath("gantt").menu).toEqual({
+    expect(routeByPath("builders/dashboard").data?.title).toBeUndefined();
+    expect(routeByPath("features/gantt").menu).toEqual({
       label: "menu.features.gantt",
       icon: "ti-chart-arrows",
     });
-    expect(routeByPath("steps-form").menu).toEqual({
+    expect(routeByPath("features/steps-form").menu).toEqual({
       label: "menu.steps_form",
       icon: "ti-list-numbers",
     });
@@ -228,10 +249,13 @@ describe("demo shell", () => {
       label: "menu.demos.listOnly",
       icon: "ti-list",
     });
+    expect(routeByPath("demos/fieldset").data?.title).toBeUndefined();
+    expect(routeByPath("demos/listOnly").data?.title).toBeUndefined();
     expect(routeByPath("builders/model").menu).toEqual({
       label: "menu.model_builder",
       icon: "ti-box-model",
     });
+    expect(routeByPath("builders/model").data?.title).toBeUndefined();
     const sprite = read("src/assets/icons-sprites.svg");
     for (const route of routes) {
       const icon = route.menu?.icon as string | undefined;
@@ -244,9 +268,6 @@ describe("demo shell", () => {
     expect(routeByPath("login").data?.title).toBe("menu.login");
     expect(routeByPath("").element?.props).toEqual(
       expect.objectContaining({ replace: true, to: "/login" })
-    );
-    expect(routeByPath("home").element?.props).toEqual(
-      expect.objectContaining({ replace: true, to: "/dashboard" })
     );
     expect(routeByPath("**").data?.title).toBe("menu.not_found");
     expect(renderReactRoutes(routes)).toHaveLength(41);
@@ -414,15 +435,19 @@ describe("demo shell", () => {
   it("keeps every Playwright and integration demo path", () => {
     const paths = new Set(routes.map((route) => route.path));
     for (const pathName of [
-      "charts",
-      "dashboard-builder",
-      "kanban",
-      "scrum",
-      "storyboard",
-      "cron",
-      "gantt",
-      "barcode",
-      "code-editor",
+      "features/charts",
+      "builders/dashboard",
+      "features/kanban",
+      "features/scrum",
+      "features/storyboard",
+      "features/cron-selector",
+      "features/gantt",
+      "features/barcode-model",
+      "features/code-editor",
+      "features/math",
+      "features/calendar",
+      "features/steps-form",
+      "login-form",
       "demos/listOnly",
       "demos/fieldset",
       "builders/model",
@@ -707,9 +732,6 @@ describe("demo shell", () => {
     });
     expect(typeof dashboard.resolve?.["modelName"]).toBe("function");
     expect(dashboard.loadComponent).toBeUndefined();
-    expect(routeByPath("home").element?.props).toEqual(
-      expect.objectContaining({ replace: true, to: "/dashboard" })
-    );
     expect(routeByPath("login").data?.showMenu).toBe(false);
     expect(routeByPath("login").data?.showHeader).toBe(false);
     expect(routeByPath("**").element?.type).toBe(DecafNotFound);
@@ -730,22 +752,22 @@ describe("demo shell", () => {
     const shape = (entries: typeof items[1]["children"]) =>
       entries?.map((item) => [item.label, item.url, item.icon]);
     expect(shape(items[1].children)).toEqual([
-      ["menu.features.scrum", "/scrum", "ti-layout-kanban"],
-      ["menu.features.kanban", "/kanban", "ti-layout-board"],
-      ["menu.features.math", "/math", "ti-math"],
-      ["menu.features.storyboard", "/storyboard", "ti-help-circle"],
-      ["menu.features.barcode", "/barcode", "ti-file-barcode"],
-      ["menu.features.gantt", "/gantt", "ti-chart-arrows"],
-      ["menu.calendar", "/calendar", "ti-calendar"],
-      ["menu.features.charts", "/charts", "ti-chart-bar"],
-      ["menu.features.codeEditor", "/code-editor", "ti-code"],
-      ["menu.features.cronSelector", "/cron", "ti-clock-cog"],
+      ["menu.features.scrum", "/features/scrum", "ti-layout-kanban"],
+      ["menu.features.kanban", "/features/kanban", "ti-layout-board"],
+      ["menu.features.math", "/features/math", "ti-math"],
+      ["menu.features.storyboard", "/features/storyboard", "ti-help-circle"],
+      ["menu.features.barcode", "/features/barcode-model", "ti-file-barcode"],
+      ["menu.features.gantt", "/features/gantt", "ti-chart-arrows"],
+      ["menu.calendar", "/features/calendar", "ti-calendar"],
+      ["menu.features.charts", "/features/charts", "ti-chart-bar"],
+      ["menu.features.codeEditor", "/features/code-editor", "ti-code"],
+      ["menu.features.cronSelector", "/features/cron-selector", "ti-clock-cog"],
       [
         "menu.features.medicationSchedule",
         "/features/medication-schedule",
         "ti-pill",
       ],
-      ["menu.features.stepsForm", "/steps-form", "ti-list-numbers"],
+      ["menu.features.stepsForm", "/features/steps-form", "ti-list-numbers"],
       [
         "menu.features.userRequest",
         "/features/user-request",
@@ -764,7 +786,7 @@ describe("demo shell", () => {
       ["menu.features.ascii", "/features/ascii", "ti-terminal-2"],
     ]);
     expect(shape(items[2].children)).toEqual([
-      ["menu.builder", "/dashboard-builder", "ti-layout-grid"],
+      ["menu.builder", "/builders/dashboard", "ti-layout-grid"],
       ["menu.model_builder", "/builders/model", "ti-box-model"],
     ]);
     expect(shape(items[3].children)).toEqual([

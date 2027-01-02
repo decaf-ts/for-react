@@ -18,7 +18,7 @@ function trackErrors(page: Page): string[] {
 }
 
 async function openCharts(page: Page): Promise<void> {
-  await page.goto("/charts");
+  await page.goto("/features/charts");
   await expect(
     page.locator('[data-testid="charts-chart"] .dcf-chart__canvas canvas')
   ).toBeVisible();

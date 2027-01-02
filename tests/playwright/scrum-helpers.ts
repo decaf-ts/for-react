@@ -7,7 +7,7 @@
  */
 import { expect, type Locator, type Page } from "@playwright/test";
 
-export const SCRUM_ROUTE = "/scrum";
+export const SCRUM_ROUTE = "/features/scrum";
 
 export async function openScrum(page: Page): Promise<void> {
   await page.goto(SCRUM_ROUTE);

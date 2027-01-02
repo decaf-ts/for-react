@@ -13,23 +13,23 @@ import {
 } from "./scrum-helpers";
 
 const MENU_PATHS = [
-  "scrum",
-  "kanban",
-  "math",
-  "storyboard",
-  "barcode",
-  "gantt",
-  "calendar",
-  "charts",
-  "code-editor",
-  "cron",
+  "features/scrum",
+  "features/kanban",
+  "features/math",
+  "features/storyboard",
+  "features/barcode-model",
+  "features/gantt",
+  "features/calendar",
+  "features/charts",
+  "features/code-editor",
+  "features/cron-selector",
   "features/medication-schedule",
-  "steps-form",
+  "features/steps-form",
   "features/user-request",
   "features/feature-flags",
   "features/form-elements",
   "features/ascii",
-  "dashboard-builder",
+  "builders/dashboard",
   "builders/model",
   "demos/categories",
   "demos/categoriesLazy",
@@ -112,8 +112,8 @@ test.describe("demo parity round 3", () => {
 
     await page.locator('a[href="/dashboard"]').click();
     await expect(page).toHaveURL(/\/dashboard$/);
-    await page.locator('a[href="/scrum"]').click();
-    await expect(page).toHaveURL(/\/scrum$/);
+    await page.locator('a[href="/features/scrum"]').click();
+    await expect(page).toHaveURL(/\/features\/scrum$/);
     await expect(page.locator(".dcf-scrum-backlog")).toBeVisible({
       timeout: 20_000,
     });
@@ -133,7 +133,7 @@ test.describe("demo parity round 3", () => {
   });
 
   test("Calendar autofocuses the Event color field", async ({ page }) => {
-    await page.goto("/calendar", { waitUntil: "networkidle" });
+    await page.goto("/features/calendar", { waitUntil: "networkidle" });
     await expect
       .poll(async () =>
         page.evaluate(() => {
@@ -150,7 +150,7 @@ test.describe("demo parity round 3", () => {
   test("Gantt header rows and column widths match the Angular scales", async ({
     page,
   }) => {
-    await page.goto("/gantt", { waitUntil: "networkidle" });
+    await page.goto("/features/gantt", { waitUntil: "networkidle" });
     await expect(page.locator(".gantt_scale_line").first()).toBeVisible({
       timeout: 20_000,
     });

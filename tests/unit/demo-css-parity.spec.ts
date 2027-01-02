@@ -21,7 +21,7 @@ function exists(relativePath: string): boolean {
 
 const DEMO_ROUTES = [
   {
-    route: "scrum",
+    route: "features/scrum",
     model: "demo/models/ScrumPageModel.ts",
     handler: "demo/handlers/ScrumHandler.ts",
     legacyPage: "demo/pages/ScrumPage.tsx",
@@ -29,7 +29,7 @@ const DEMO_ROUTES = [
     tag: "ngx-decaf-scrum-backlog",
   },
   {
-    route: "kanban",
+    route: "features/kanban",
     model: "demo/models/KanbanPageModel.ts",
     handler: "demo/handlers/KanbanHandler.ts",
     legacyPage: "demo/pages/KanbanPage.tsx",
@@ -37,7 +37,7 @@ const DEMO_ROUTES = [
     tag: "ngx-decaf-kanban-board",
   },
   {
-    route: "storyboard",
+    route: "features/storyboard",
     model: "demo/models/StoryboardPageModel.ts",
     handler: "demo/handlers/StoryboardHandler.ts",
     legacyPage: "demo/pages/StoryboardPage.tsx",

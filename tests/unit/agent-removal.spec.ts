@@ -313,7 +313,7 @@ describe("agent removal guard", () => {
     expect(routes).not.toContain("AgentPage");
     expect(routes).not.toContain('path: "agent"');
     expect(routes).not.toContain("menu.agent");
-    expect(routes).toContain('path: "charts"');
+    expect(routes).toContain('path: "features/charts"');
     expect(routes).toContain('label: "menu.features.charts"');
     expect(routes).toContain('path: "login"');
     expect(routes).toContain('label: "menu.login"');

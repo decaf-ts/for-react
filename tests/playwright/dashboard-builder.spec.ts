@@ -18,7 +18,7 @@ test.use({ viewport: { width: 1280, height: 1000 } });
 
 test.describe("dashboard builder", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/dashboard-builder");
+    await page.goto("/builders/dashboard");
     await page.evaluate((key) => window.localStorage.removeItem(key), STORAGE_KEY);
     await page.reload();
     await expect(page.locator(".dcf-builder-dashboard-palette")).toBeVisible();

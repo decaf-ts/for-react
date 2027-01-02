@@ -190,9 +190,9 @@ test.describe("demo layout parity", () => {
   test("menu items navigate and mark the active route", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await gotoDashboard(page);
-    await page.locator('a[href="/steps-form"]').click();
-    await expect(page).toHaveURL(/\/steps-form$/);
-    await expect(page.locator('a[href="/steps-form"]')).toHaveClass(
+    await page.locator('a[href="/features/steps-form"]').click();
+    await expect(page).toHaveURL(/\/features\/steps-form$/);
+    await expect(page.locator('a[href="/features/steps-form"]')).toHaveClass(
       /menu-item-child-active|menu-item-active/
     );
     const menuBox = await page.locator("ion-menu.dcf-imenu").boundingBox();
@@ -245,19 +245,19 @@ test.describe("demo layout parity", () => {
     const routes = [
       "dashboard",
       "demos/fieldset",
-      "steps-form",
+      "features/steps-form",
       "demos/listOnly",
-      "dashboard-builder",
-      "code-editor",
-      "barcode",
-      "math",
-      "cron",
-      "gantt",
-      "calendar",
-      "kanban",
-      "scrum",
-      "storyboard",
-      "charts",
+      "builders/dashboard",
+      "features/code-editor",
+      "features/barcode-model",
+      "features/math",
+      "features/cron-selector",
+      "features/gantt",
+      "features/calendar",
+      "features/kanban",
+      "features/scrum",
+      "features/storyboard",
+      "features/charts",
       "features/ascii",
     ];
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -460,7 +460,7 @@ test.describe("demo layout parity", () => {
       messages.push(message.text());
     });
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/steps-form");
+    await page.goto("/features/steps-form");
     await expect(page.locator("ion-content .dcf-container > .dcf-card")).toBeVisible({
       timeout: 20_000,
     });

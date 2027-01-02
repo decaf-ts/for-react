@@ -111,7 +111,7 @@ export function HandlerFormsPage(): React.ReactElement {
     const next = async (): Promise<Array<{ text: string; value: string }>> => [
       { text: `Resolved ${++resolverCalls.current}`, value: "resolved" },
     ];
-    setRegionOptions(next);
+    setRegionOptions(() => next);
   };
   const handleSubmitEvent = (event: { name?: string }): void => {
     setLastEvent(String(event?.name ?? "SubmitEvent"));
@@ -126,11 +126,11 @@ export function HandlerFormsPage(): React.ReactElement {
     <div data-testid="handler-forms-page">
       <h1
         data-testid="handler-forms-title"
-        className="text-xl font-semibold text-gray-900 dark:text-white"
+        className="mb-6 text-xl font-semibold text-gray-900 dark:text-white"
       >
         {translate("demo.handlerForms.title")}
       </h1>
-      <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
+      <p className="mt-2 mb-6 text-sm text-gray-500 dark:text-gray-400">
         {translate("demo.handlerForms.hint")}
       </p>
 
@@ -148,7 +148,7 @@ export function HandlerFormsPage(): React.ReactElement {
           {translate("demo.handlerForms.writeResolver")}
         </DecafButton>
       </div>
-      <div className="mt-3 flex items-center gap-2">
+      <div className="mt-6 flex items-center gap-2">
         <span className="text-sm text-gray-500 dark:text-gray-400">
           {translate("demo.handlerForms.lastEvent")}
         </span>
