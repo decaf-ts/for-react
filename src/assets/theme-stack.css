@@ -10408,6 +10408,9 @@ html[data-dcf-palette-transition]::view-transition {
   .h-\[calc\(var\(--dcf-control-height\)\*5\/18\)\] {
     height: calc(var(--dcf-control-height) * 5 / 18);
   }
+  .h-\[calc\(var\(--dcf-control-height\)\*7\/9\)\] {
+    height: calc(var(--dcf-control-height) * 7 / 9);
+  }
   .h-\[calc\(var\(--dcf-control-height\)\*7\/9\)\]\! {
     height: calc(var(--dcf-control-height) * 7 / 9) !important;
   }

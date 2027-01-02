@@ -123,7 +123,7 @@ describe("DecafLogo", () => {
     const { container, rerender } = renderLogo();
     const [light, dark] = fullLogo(container).querySelectorAll("img");
     for (const image of [light, dark]) {
-      expect(image.classList.contains("h-[calc(var(--dcf-control-height)*2/3)]")).toBe(true);
+      expect(image.classList.contains("h-[calc(var(--dcf-control-height)*7/9)]")).toBe(true);
       expect(image.classList.contains("w-[calc(var(--dcf-control-height)*7/3)]")).toBe(true);
     }
     expect(

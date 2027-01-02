@@ -31,7 +31,7 @@ block fades in and is revealed left to right (`clip-path`), in step with the men
 ```
 
 Dimension inputs also accept CSS lengths such as `'9.375rem'`. When omitted, the full logo
-is 2/3 of `--dcf-control-height` high and 7/3 wide and the collapsed icon is a 2/3 square.
+is 7/9 of `--dcf-control-height` high and 7/3 wide, matching the taller logo's aspect and the collapsed icon is a 2/3 square.
 The resolved widths also feed the `--dcf-logo-icon-w` and `--dcf-logo-logo-w` custom properties
 bound on the root, which size the shared stage and anchor the text block in both states.
 

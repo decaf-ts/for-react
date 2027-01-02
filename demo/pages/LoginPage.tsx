@@ -21,6 +21,13 @@ export function LoginPage() {
                   src="/assets/images/decaf-logo.svg"
                   alt="Decaf Logo"
                   width={220}
+                  className="dark:hidden"
+                />
+                <img
+                  src="/assets/images/decaf-logo-white.svg"
+                  alt="Decaf Logo"
+                  width={220}
+                  className="hidden dark:block"
                 />
               </div>
               <DecafRenderer
