@@ -78,8 +78,8 @@ export interface IRgxSessionInit {
 /**
  * @description Session owning one render tree.
  * @summary Tracks built nodes and attached views, owns the event sink and the mount lifecycle.
- * Mounting attaches the tree nodes and runs render hooks; StrictMode cleanup/remount keeps the
- * session usable and does not rerun hooks.
+ * Mounting runs the render hooks of the attached (mounted) nodes; StrictMode cleanup/remount
+ * keeps the session usable and does not rerun hooks.
  * @implements {IRgxRenderSession}
  * @memberOf module:for-react
  */
@@ -100,6 +100,8 @@ export class RgxRenderSession implements IRgxRenderSession {
 
   /**
    * @description Creates a session with an optional sink and request context.
+   * @summary The session keeps a shallow copy of the request globals so component writes
+   * (for example the form field-options registry) never mutate the caller's request snapshot.
    * @param {(event: IRgxNodeEvent) => void} [sink] - Session event sink.
    * @param {IRgxSessionInit} [init] - Operation, model and globals inherited by tree nodes.
    */
@@ -107,7 +109,7 @@ export class RgxRenderSession implements IRgxRenderSession {
     this.sink = sink;
     this.operation = init.operation;
     this.model = init.model;
-    this.globals = init.globals;
+    this.globals = init.globals ? { ...init.globals } : undefined;
     this.baseId = init.baseId;
   }
 
@@ -154,16 +156,19 @@ export class RgxRenderSession implements IRgxRenderSession {
   }
 
   /**
-   * @description Marks the session mounted and runs the render hooks of the tracked nodes.
+   * @description Marks the session mounted and runs the render hooks of the attached nodes.
    * @summary Views own attachment through `attach`; child effects run before this mount effect,
-   * so every node of the commit is attached before hooks run. Calling mount again after the
-   * cleanup (StrictMode) does not rerun hooks.
+   * so every mounted node of the commit is attached before hooks run, while built nodes whose
+   * container never rendered them do not fire. Calling mount again after the cleanup (StrictMode)
+   * does not rerun hooks.
    * @return {() => void} Cleanup that marks the session destroyed and drops attached nodes.
    */
   mount(): () => void {
     this.destroyed = false;
     this.mounted = true;
-    for (const node of this.tracked) node.runRenderHooks();
+    for (const node of this.attached) {
+      (node as RgxRenderNode).runRenderHooks();
+    }
     return () => {
       this.destroyed = true;
       this.mounted = false;

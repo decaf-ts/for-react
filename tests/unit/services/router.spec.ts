@@ -91,6 +91,20 @@ describe("RgxRouterService", () => {
     }
   });
 
+  it("backToLastPage does not leave the app on the first history entry", () => {
+    const service = new RgxRouterService();
+    const backSpy = jest
+      .spyOn(window.history, "back")
+      .mockImplementation(() => undefined);
+    window.history.replaceState({ idx: 0 }, "", "/start");
+    try {
+      service.backToLastPage();
+      expect(backSpy).not.toHaveBeenCalled();
+    } finally {
+      window.history.replaceState({}, "", "/");
+    }
+  });
+
   it("navigate pushes for forward and default and replaces for root", async () => {
     const service = new RgxRouterService();
     const pushSpy = jest

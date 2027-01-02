@@ -493,7 +493,7 @@ export function useRgxPage(options: IRgxPageOptions = {}): IRgxPage {
   }, [route, allowedOperations]);
 
   const navigateToCreate = useCallback((): void => {
-    void base.router.navigate(`${resolvePageRoute()}/${OperationKeys.CREATE}/`);
+    void base.router.navigate(`${resolvePageRoute()}/${OperationKeys.CREATE}`);
   }, [base.router, resolvePageRoute]);
 
   const navigateBack = useCallback((): void => {

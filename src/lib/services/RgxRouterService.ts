@@ -131,7 +131,9 @@ export class RgxRouterService {
   /**
    * @description Navigates to the previous history entry.
    * @summary Records the current URL, dispatches the back-button event and asks
-   * the browser history to go back. No-op outside a browser environment.
+   * the browser history to go back. Skips the history move when the current entry
+   * is the first application entry (`history.state.idx === 0`), so the app is not
+   * left on a blank page. No-op outside a browser environment.
    * @returns {void}
    * @memberOf module:for-react
    */
@@ -147,6 +149,8 @@ export class RgxRouterService {
       })
     );
     this.previousUrl = currentUrl();
+    const state = win.history?.state as { idx?: number } | null | undefined;
+    if (state?.idx === 0) return;
     win.history?.back();
   }
 

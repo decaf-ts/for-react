@@ -12,6 +12,7 @@ import { Model, model, type ModelArg } from "@decaf-ts/decorator-validation";
 import {
   uichild,
   uielement,
+  uihandlers,
   uimodel,
   uionrender,
 } from "@decaf-ts/ui-decorators";
@@ -81,6 +82,71 @@ class HookContractParent extends Model {
   }
 }
 
+/** @description Records the node names whose render hooks fired. */
+const nestedHookCalls: string[] = [];
+
+/** @description Handler recording the node name of its render hook. */
+class NestedHookHandler {
+  /**
+   * @description Records one render hook call.
+   * @param {unknown} _component - Rendered node.
+   * @param {unknown} name - Node name.
+   * @return {void}
+   */
+  render(_component: unknown, name: unknown): void {
+    nestedHookCalls.push(String(name));
+  }
+}
+
+/** @description Grandchild model rendered inside a nested fieldset. */
+@uimodel("", {})
+@uihandlers({ render: NestedHookHandler })
+@model()
+class GrandchildHookModel extends Model {
+  /** @description Grandchild text field. */
+  @uielement("ngx-decaf-empty-state", { title: "grandchildText" })
+  grandchildText!: string;
+
+  constructor(args: ModelArg<GrandchildHookModel> = {}) {
+    super(args);
+  }
+}
+
+/** @description Nested child model carrying its own fieldset child. */
+@uimodel("", {})
+@uihandlers({ render: NestedHookHandler })
+@model()
+class NestedHookModel extends Model {
+  /** @description Nested text field. */
+  @uielement("ngx-decaf-empty-state", { title: "nestedText" })
+  nestedText!: string;
+
+  /** @description Grandchild fieldset with its own render handler. */
+  @uichild(GrandchildHookModel.name, "ngx-decaf-fieldset", { required: true })
+  grandchild!: GrandchildHookModel;
+
+  constructor(args: ModelArg<NestedHookModel> = {}) {
+    super(args);
+  }
+}
+
+/** @description Parent form with a nested fieldset child. */
+@uimodel("ngx-decaf-crud-form", {})
+@model()
+class NestedHookParent extends Model {
+  /** @description Parent title field. */
+  @uielement("ngx-decaf-empty-state", { title: "title" })
+  title!: string;
+
+  /** @description Nested fieldset child rendered with its own handler. */
+  @uichild(NestedHookModel.name, "ngx-decaf-fieldset", { required: true })
+  nested!: NestedHookModel;
+
+  constructor(args: ModelArg<NestedHookParent> = {}) {
+    super(args);
+  }
+}
+
 /** @description Host exposing the renderer hook surface to the contract. */
 function HookContractHost({
   options,
@@ -120,6 +186,32 @@ describe("CRUD form render hook contract", () => {
 
   beforeEach(() => {
     renderCalls.length = 0;
+  });
+
+  it("runs nested fieldset render hooks once per rendered node", async () => {
+    nestedHookCalls.length = 0;
+    const view = render(
+      <HookContractHost
+        options={{
+          model: new NestedHookParent({}),
+          operation: OperationKeys.CREATE,
+          notification: false,
+        }}
+      />
+    );
+    await waitFor(() =>
+      expect(
+        view.container.querySelector('[data-testid="crud-form"]')
+      ).toBeTruthy()
+    );
+    await waitFor(() => expect(nestedHookCalls.length).toBeGreaterThan(0));
+    await flush();
+    await flush();
+    expect(nestedHookCalls.slice().sort()).toEqual([
+      "GrandchildHookModel",
+      "NestedHookModel",
+    ]);
+    view.unmount();
   });
 
   it("QUIRK renders a @uichild fieldset once in READ and UPDATE", async () => {

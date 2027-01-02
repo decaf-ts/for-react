@@ -165,7 +165,7 @@ export function useRgxBase(options: IRgxBaseOptions = {}): IRgxBase {
   const changeOperation = useCallback(
     async (nextOperation: string, id?: string): Promise<boolean> => {
       const trimmedRoute = (route ?? "").replace(/^\/+|\/+$/g, "");
-      let page = `/${trimmedRoute ? `${trimmedRoute}/` : ""}${nextOperation}/`;
+      let page = `/${trimmedRoute ? `${trimmedRoute}/` : ""}${nextOperation}`;
       if (nextOperation !== OperationKeys.CREATE) {
         const resolvedId = id ?? modelId;
         if (
@@ -173,7 +173,7 @@ export function useRgxBase(options: IRgxBaseOptions = {}): IRgxBase {
           resolvedId !== null &&
           resolvedId !== ""
         ) {
-          page = `${page}${resolvedId}`;
+          page = `${page}/${resolvedId}`;
         }
       }
       return router.navigate(page);

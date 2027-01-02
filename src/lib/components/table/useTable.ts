@@ -213,7 +213,7 @@ export function resolveEmptyOptions(
     context.modelSource &&
     context.operations?.includes(OperationKeys.CREATE)
   ) {
-    resolved.link = `${context.route}/create/`;
+    resolved.link = `${context.route}/create`;
   }
   return resolved;
 }

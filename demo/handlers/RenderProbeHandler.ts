@@ -53,44 +53,31 @@ export class RenderProbeHandler extends RgxEventHandler {
     RenderProbeHandler.show(`Click hook fired: ${String(prop)}`);
   }
 
-  /** @description Handles the SubmitEvent key and delegates persistence to the host model. */
-  async SubmitEvent(
-    this: unknown,
-    event: Record<string, unknown>,
-    data?: unknown,
-    instance?: unknown,
-    role?: unknown
-  ): Promise<void> {
-    RenderProbeHandler.show("Submit handler fired");
-    const host = (instance ?? this) as {
-      submit?: (event: unknown, data?: unknown, role?: unknown) => Promise<unknown>;
-    };
-    if (host && typeof host.submit === "function") {
-      await host.submit(
-        { ...event, data: event["data"] ?? data },
-        undefined,
-        role
-      );
-    }
-  }
-
-  /** @description Handles fallback event keys; SubmitEvent owns persistence. */
+  /**
+   * @description Handles the SubmitEvent key fallback and persists through the host model.
+   * @summary Mirrors the for-angular class: no `SubmitEvent` member exists, so handler
+   * resolution falls back to `handle`, which persists the submit with redirect enabled and
+   * shows no toast. Other fallback keys only show a toast.
+   */
   override async handle(
     event?: unknown,
     data?: unknown,
-    instance?: unknown,
-    ...args: unknown[]
+    instance?: unknown
   ): Promise<void> {
     const payload = (event ?? {}) as Record<string, unknown>;
     if (payload["name"] === ComponentEventNames.Submit) {
       const host = (instance ?? this) as {
-        submit?: (event: unknown, data?: unknown, role?: unknown) => Promise<unknown>;
+        submit?: (
+          event: unknown,
+          repository?: unknown,
+          redirect?: boolean
+        ) => Promise<unknown>;
       };
       if (host && typeof host.submit === "function") {
         await host.submit(
           { ...payload, data: payload["data"] ?? data },
           undefined,
-          args[0]
+          true
         );
         return;
       }

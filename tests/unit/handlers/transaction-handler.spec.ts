@@ -725,6 +725,32 @@ describe("RgxTransactionHandler", () => {
     expect(services.router.backToLastPage).toHaveBeenCalledTimes(1);
   });
 
+  it("shows the success feedback before redirecting back", async () => {
+    const order: string[] = [];
+    const orderedServices = createServices({
+      router: {
+        backToLastPage: jest.fn(() => {
+          order.push("redirect");
+        }),
+      },
+      toast: {
+        success: jest.fn(async () => {
+          order.push("toast");
+          return "ok";
+        }),
+        error: jest.fn(async () => "ok"),
+      },
+    });
+    const orderedHandler = createHandler(host.node, orderedServices);
+    const result = await orderedHandler.process(
+      event({ name: "ordered redirect" }),
+      true,
+      context()
+    );
+    expect(result.success).toBe(true);
+    expect(order).toEqual(["toast", "redirect"]);
+  });
+
   it("shows success and error feedback only when notifications are enabled", async () => {
     await handler.process(event({ name: "toast success" }), false, context());
     expect(services.toast.success).toHaveBeenCalledTimes(1);

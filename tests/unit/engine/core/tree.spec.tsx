@@ -21,6 +21,7 @@ import {
   getRgxRenderingEngine,
 } from "../../../../src/lib/engine/RgxRenderingEngine";
 import { RgxNodeView } from "../../../../src/lib/engine/RgxNodeView";
+import { RgxRenderSession } from "../../../../src/lib/engine/render-tree";
 import { useRenderTree } from "../../../../src/lib/hooks/useRenderTree";
 import type {
   IRgxNode,
@@ -270,6 +271,15 @@ function layoutDefinition(
 }
 
 describe("render tree rules", () => {
+  it("gives the session its own globals copy so session writes do not leak into the request", () => {
+    const globals = { locale: "en" };
+    const session = new RgxRenderSession(undefined, { globals });
+    (session.globals as Record<string, unknown>)["fieldOptionsRegistry"] = {
+      mutated: true,
+    };
+    expect(globals).toEqual({ locale: "en" });
+  });
+
   it("builds a tree from a component source", () => {
     const engine = getRgxRenderingEngine();
     const { root } = engine.renderRequest({

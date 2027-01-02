@@ -228,7 +228,7 @@ describe("useRgxBase", () => {
     await result.current.changeOperation("update", "7");
     expect(navigate).toHaveBeenLastCalledWith("/categories/update/7");
     await result.current.changeOperation("create", "9");
-    expect(navigate).toHaveBeenLastCalledWith("/categories/create/");
+    expect(navigate).toHaveBeenLastCalledWith("/categories/create");
     await result.current.changeOperation("read");
     expect(navigate).toHaveBeenLastCalledWith("/categories/read/42");
   });

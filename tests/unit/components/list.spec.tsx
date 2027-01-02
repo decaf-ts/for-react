@@ -552,7 +552,7 @@ describe("DecafList", () => {
     expect(createEmptyButton.textContent).toContain("Create");
     fireEvent.click(createEmptyButton);
     await waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith("/items/create/")
+      expect(navigate).toHaveBeenCalledWith("/items/create")
     );
     creatable.unmount();
 
@@ -622,7 +622,7 @@ describe("DecafList", () => {
     expect(searchWrapper.querySelector("input")).toBeTruthy();
     fireEvent.click(createButton);
     await waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith("/items/create/")
+      expect(navigate).toHaveBeenCalledWith("/items/create")
     );
     withCreate.unmount();
 
@@ -695,6 +695,35 @@ describe("DecafList", () => {
       search.container.querySelector('[data-testid="list-search-empty"]')
     ).toBeNull();
     search.unmount();
+  });
+
+  it("lets an onCreate callback own create navigation without also changing the operation", async () => {
+    const router = new RgxRouterService();
+    const navigate = jest.spyOn(router, "navigate").mockResolvedValue(true);
+    const onCreate = jest.fn();
+    const view = renderList(
+      {
+        modelName: ListFormSpecModel.name,
+        customSource: true,
+        data: [{ id: 1, name: "Row" }],
+        route: "items",
+        operations: [OperationKeys.READ, OperationKeys.CREATE],
+        createButton: true,
+        onCreate,
+      },
+      { router }
+    );
+    await waitFor(() =>
+      expect(view.container.querySelector(".dcf-list-create")).toBeTruthy()
+    );
+    fireEvent.click(view.container.querySelector(".dcf-list-create") as HTMLElement);
+    expect(onCreate).toHaveBeenCalledTimes(1);
+    expect(onCreate.mock.calls[0][0]).toMatchObject({
+      name: "createEvent",
+      component: "ngx-decaf-list",
+    });
+    expect(navigate).not.toHaveBeenCalled();
+    view.unmount();
   });
 
   it("paginates infinite scrolls refreshes searches observes rows and renders tagged items", async () => {

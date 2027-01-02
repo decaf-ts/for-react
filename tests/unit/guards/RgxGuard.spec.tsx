@@ -226,6 +226,39 @@ describe("RgxGuard", () => {
     expect(screen.queryByTestId("other-page")).toBeNull();
   });
 
+  it("keeps the rendered page mounted while a re-evaluated guard is pending", async () => {
+    let calls = 0;
+    let resolveSecond: ((value: boolean) => void) | undefined;
+    const guard: RgxGuardFn = () => {
+      calls += 1;
+      if (calls === 1) return true;
+      return new Promise<boolean>((resolve) => {
+        resolveSecond = resolve;
+      });
+    };
+    const routes = toReactRoutes(
+      [{ path: "*", component: ProtectedPage, canActivate: [guard] }] as IDcfUiRouteConfig[],
+      { pageComponent: ProtectedPage }
+    );
+
+    render(
+      <MemoryRouter initialEntries={["/first"]}>
+        <Nav />
+        <PathDisplay />
+        <Routes>{renderReactRoutes(routes)}</Routes>
+      </MemoryRouter>
+    );
+    expect(await screen.findByTestId("protected-page")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("go-other"));
+    await waitFor(() => expect(resolveSecond).toBeDefined());
+    expect(screen.getByTestId("protected-page")).toBeInTheDocument();
+    await act(async () => {
+      resolveSecond?.(true);
+    });
+    expect(screen.getByTestId("protected-page")).toBeInTheDocument();
+  });
+
   it("renders nothing when canMatch denies and runs guards before the model loader resolves", async () => {
     const order: string[] = [];
     const denyGuard: RgxGuardFn = () => {

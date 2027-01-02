@@ -419,7 +419,7 @@ describe("useRgxPage", () => {
     );
 
     result.current.navigateToCreate();
-    expect(navigate).toHaveBeenLastCalledWith("/test-page/create/");
+    expect(navigate).toHaveBeenLastCalledWith("/test-page/create");
     result.current.navigateBack();
     expect(navigate).toHaveBeenLastCalledWith("/test-page");
     unmount();
@@ -439,7 +439,7 @@ describe("useRgxPage", () => {
     fallback.result.current.navigateBack();
     expect(fallbackNavigate).toHaveBeenLastCalledWith("/test-page");
     fallback.result.current.navigateToCreate();
-    expect(fallbackNavigate).toHaveBeenLastCalledWith("/test-page/create/");
+    expect(fallbackNavigate).toHaveBeenLastCalledWith("/test-page/create");
     fallback.unmount();
     window.history.replaceState({}, "", "/");
 

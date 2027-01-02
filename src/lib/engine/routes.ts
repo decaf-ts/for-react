@@ -1000,7 +1000,8 @@ function locationUrl(location: {
  * `<Navigate replace to>` and `false` renders nothing), resolves the lazy model
  * `resolve.modelName` loader after the guards pass, and evaluates
  * `canDeactivate` when the location leaves the route, restoring the previous
- * location when denied.
+ * location when denied. Re-evaluating guards on a later location keeps the
+ * current rendered page mounted until the new outcome settles.
  * @param {IRgxGuardBoundaryProps} props - Boundary props.
  * @return {ReactElement | null} The guarded page element, redirect or nothing.
  * @function RgxRouteGuardBoundary
@@ -1037,9 +1038,6 @@ function RgxRouteGuardBoundary(
   useEffect(() => {
     if (!needsActivation) return;
     let cancelled = false;
-    setState((current) =>
-      current.status === "pending" ? current : { status: "pending" }
-    );
     const context: IRgxGuardContext = {
       route,
       params: params as Record<string, string | undefined>,

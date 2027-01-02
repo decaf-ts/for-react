@@ -352,7 +352,6 @@ export class RgxTransactionHandler<M extends Model> extends RgxEventHandler<
           (Model.pk(repository.class) as string);
         if (modelResult[pkName])
           instance.setInput("modelId", modelResult[pkName] as PrimaryKeyType);
-        if (redirect && !modal) this.router.backToLastPage();
       }
       const pk = Model.pk(repository.class) as keyof M;
       message = (await this.translations.translate(
@@ -388,6 +387,7 @@ export class RgxTransactionHandler<M extends Model> extends RgxEventHandler<
       else
         await Promise.resolve(this.toast.error(message)).catch(() => undefined);
     }
+    if (success && redirect && !modal) this.router.backToLastPage();
     const finalOutcome = {
       ...event,
       success,

@@ -64,8 +64,9 @@ registry.
   `data-testid="list-empty"` block with icon (`ti-` prefix stripped), translated title/subtitle
   and an optional create button.
 - **Create action**: the create button renders only with `createButton` and `CREATE` in the
-  effective operations; it emits `onCreate` and navigates to `/{route}/create/` through
-  `useRgxBase().changeOperation`. The empty state offers the same action only when `route` and
+  effective operations; it emits `onCreate` and, when the caller supplies no `onCreate`
+  handler, navigates to `/{route}/create` through `useRgxBase().changeOperation` (a supplied
+  handler owns the navigation). The empty state offers the same action only when `route` and
   `CREATE` are present (`empty.showButton` and a resolved link).
 - **Effective operations**: list-only models without `@uimodel` narrow operations to `READ`;
   models with `@uimodel` keep the caller operations.

@@ -364,7 +364,7 @@ export function DecafList({
       modelSource &&
       stableOperations.includes(OperationKeys.CREATE)
     ) {
-      resolved.link = `${route}/create/`;
+      resolved.link = `${route}/create`;
     }
     return resolved;
   }, [empty, route, model, modelName, stableOperations]);
@@ -380,8 +380,11 @@ export function DecafList({
       component: "ngx-decaf-list",
       data: apiRef.current.items,
     };
-    onCreate?.(payload);
     node?.emit("createEvent", payload);
+    if (onCreate) {
+      onCreate(payload);
+      return;
+    }
     void base.changeOperation(OperationKeys.CREATE);
   }, [base, node, onCreate]);
 
