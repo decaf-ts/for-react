@@ -1,6 +1,10 @@
 import { OperationKeys, type CrudOperations } from "@decaf-ts/db-decorators";
 import type { Model } from "@decaf-ts/decorator-validation";
-import type { UIFunctionLike } from "@decaf-ts/ui-decorators";
+import {
+  ComponentEventNames,
+  TransactionHooks,
+  type UIFunctionLike,
+} from "@decaf-ts/ui-decorators";
 import { getLogger } from "../for-react-common.js";
 import {
   RgxFormArray,
@@ -8,7 +12,7 @@ import {
   type RgxFormParent,
 } from "../engine/form-controls.js";
 import { RgxFormService } from "../engine/RgxFormService.js";
-import { ActionRoles, ComponentEventNames } from "../engine/constants.js";
+import { ActionRoles } from "../engine/constants.js";
 import type { ICrudFormEvent, IRgxNode } from "../engine/interfaces.js";
 import type { KeyValue } from "../engine/types.js";
 import { useRgxServices } from "../services/RgxContext.js";
@@ -69,6 +73,43 @@ export interface IRgxForm {
     componentName?: string
   ): Promise<boolean | void>;
   handleReset(): void;
+}
+
+/**
+ * @description Known non-submit event names published by `@decaf-ts/ui-decorators`.
+ * @summary Every `ComponentEventNames` and `TransactionHooks` value except the submit event;
+ * a single declared key from this set is never used as the submit event name.
+ * @memberOf module:for-react
+ */
+const NON_SUBMIT_EVENT_NAMES: ReadonlySet<string> = new Set<string>(
+  [
+    ...Object.values(ComponentEventNames),
+    ...Object.values(TransactionHooks),
+  ].filter((name) => name !== ComponentEventNames.Submit)
+);
+
+/**
+ * @description Resolves the event name a form submit emits.
+ * @summary Prefers the explicit event name, then `action`, then `login` when declared, then a
+ * sole declared handler key only when it is not a known non-submit event, and finally
+ * {@link ComponentEventNames.Submit}.
+ * @param {string} [eventName] - Explicit event name passed to the submit call.
+ * @param {string} [action] - Configured action identifier.
+ * @param {Record<string, UIFunctionLike>} [handlers] - Declared handler map.
+ * @return {string} The resolved submit event name.
+ * @memberOf module:for-react
+ */
+export function resolveSubmitEventName(
+  eventName?: string,
+  action?: string,
+  handlers?: Record<string, UIFunctionLike>
+): string {
+  if (eventName) return eventName;
+  if (action) return action;
+  const keys = Object.keys(handlers ?? {});
+  if (keys.includes("login")) return "login";
+  if (keys.length === 1 && !NON_SUBMIT_EVENT_NAMES.has(keys[0])) return keys[0];
+  return ComponentEventNames.Submit;
 }
 
 function getFormErrors(formGroup: RgxFormGroup): KeyValue {
@@ -152,8 +193,8 @@ export function useRgxForm(options: IRgxFormOptions = {}): IRgxForm {
     handlersArg?: Record<string, UIFunctionLike>,
     roleArg?: CrudOperations
   ): void => {
-    const name = eventName || action || ComponentEventNames.SUBMIT;
     const currentHandlers = handlersArg || handlers || {};
+    const name = resolveSubmitEventName(eventName, action, currentHandlers);
     const handler = currentHandlers[name] || undefined;
     const compName = componentNameArg || componentName || node?.tag || "RgxForm";
     const resolvedRole = (roleArg || operation || OperationKeys.CREATE) as

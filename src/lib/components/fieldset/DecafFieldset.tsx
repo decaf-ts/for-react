@@ -28,7 +28,7 @@ import {
   type RgxFormParent,
 } from "../../engine/form-controls.js";
 import { RgxFormService } from "../../engine/RgxFormService.js";
-import { ActionRoles, ComponentEventNames } from "../../engine/constants.js";
+import { ActionRoles } from "../../engine/constants.js";
 import type {
   IFieldSetItem,
   IRgxNode,
@@ -44,6 +44,7 @@ import type {
   ReactFieldDefinition,
 } from "../../engine/types.js";
 import { useRgxRenderable } from "../../hooks/useRgxRenderable.js";
+import { resolveSubmitEventName } from "../../hooks/useRgxForm.js";
 import { useTranslate } from "../../services/RgxContext.js";
 import { FORM_LAYOUT_GRID_GAPS } from "../../utils/constants.js";
 import {
@@ -548,11 +549,12 @@ export function DecafFieldset(
       operation === OperationKeys.UPDATE &&
       isPersisted(value)
     ) {
+      const eventName = resolveSubmitEventName(undefined, undefined, handlers);
       const payload = {
-        name: ComponentEventNames.SUBMIT,
+        name: eventName,
         role: eventOperation,
         component: name,
-        handler: handlers?.[ComponentEventNames.SUBMIT] || undefined,
+        handler: handlers?.[eventName] || undefined,
         data: value,
         context: {
           repository,

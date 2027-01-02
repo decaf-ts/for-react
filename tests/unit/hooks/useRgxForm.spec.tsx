@@ -15,6 +15,7 @@ import type { ICrudFormEvent, IRgxNode } from "../../../src/lib/engine/interface
 import { RgxServicesProvider } from "../../../src/lib/services/RgxContext";
 import { RgxRouterService } from "../../../src/lib/services/RgxRouterService";
 import {
+  resolveSubmitEventName,
   useRgxForm,
   type IRgxFormOptions,
 } from "../../../src/lib/hooks/useRgxForm";
@@ -191,6 +192,54 @@ describe("useRgxForm", () => {
       handler,
       handlers,
     });
+  });
+
+  it("resolves the submit event name and ignores known non-submit handler keys", async () => {
+    const handler = jest.fn();
+    expect(resolveSubmitEventName(undefined, undefined, { beforeCreate: handler })).toBe(
+      "SubmitEvent"
+    );
+    expect(
+      resolveSubmitEventName(undefined, undefined, { afterCreate: handler })
+    ).toBe("SubmitEvent");
+    expect(resolveSubmitEventName(undefined, undefined, { render: handler })).toBe(
+      "SubmitEvent"
+    );
+    expect(resolveSubmitEventName(undefined, undefined, { ClickEvent: handler })).toBe(
+      "SubmitEvent"
+    );
+    expect(resolveSubmitEventName(undefined, undefined, { persistDraft: handler })).toBe(
+      "persistDraft"
+    );
+    expect(
+      resolveSubmitEventName(undefined, "save", { persistDraft: handler })
+    ).toBe("save");
+    expect(
+      resolveSubmitEventName(undefined, undefined, { login: handler, other: handler })
+    ).toBe("login");
+    expect(
+      resolveSubmitEventName("explicit", "save", { persistDraft: handler })
+    ).toBe("explicit");
+    expect(resolveSubmitEventName(undefined, undefined, undefined)).toBe("SubmitEvent");
+
+    const form = new RgxFormGroup({ name: new RgxFormControl("Ada") });
+    const emit = jest.fn();
+    const node = { emit } as unknown as IRgxNode;
+    const onSubmit = jest.fn();
+    const { result } = renderHook(() =>
+      useRgxForm({
+        formGroup: form,
+        node,
+        onSubmit,
+        handlers: { beforeCreate: handler },
+      })
+    );
+    await act(async () => {
+      await result.current.submit();
+    });
+    const payload = emit.mock.calls[0][1] as ICrudFormEvent;
+    expect(payload.name).toBe("SubmitEvent");
+    expect(payload.handler).toBeUndefined();
   });
 
   it("resets an editable form and emits cancel for a modal child", () => {

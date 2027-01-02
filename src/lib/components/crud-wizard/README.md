@@ -51,7 +51,9 @@ guard, and emits the merged final `submitEvent`.
   destroyed wizard ignores a late settlement.
 - Advancing emits `pageEvent { completed: false, direction: "next", data }` and, on the last
   page, one submit event with `Object.assign({}, ...Object.values(getFormData(root)))` (FormArray
-  root) and `action || ComponentEventNames.SUBMIT`. Back moves to the previous page and emits
+  root), named by the base form hook resolver (`resolveSubmitEventName`: explicit, `action`,
+  `login`, sole non-submit handler key, else `ComponentEventNames.SUBMIT`). Back moves to the
+  previous page and emits
   `pageEvent { completed: false, direction: "back", data }`.
 - `pageEvent` is a non-dismiss notification when the wizard is hosted inside `DecafModal`: the
   modal ignores it by name and by payload shape, so Next and Back keep the modal open even

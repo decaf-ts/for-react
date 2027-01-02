@@ -415,6 +415,40 @@ describe("DecafCrudForm", () => {
     expect(resetRef.current?.getDisabled("submit")).toBeUndefined();
   });
 
+  it("resolves the submit event name through the base form hook rules", async () => {
+    const handler = jest.fn();
+    const cases: Array<{
+      handlers?: Record<string, typeof handler>;
+      action?: string;
+      expected: string;
+    }> = [
+      { handlers: { beforeCreate: handler }, expected: "SubmitEvent" },
+      { handlers: { render: handler }, expected: "SubmitEvent" },
+      { handlers: { persistDraft: handler }, expected: "persistDraft" },
+      { handlers: { persistDraft: handler }, action: "save", expected: "save" },
+      { handlers: { login: handler, other: handler }, expected: "login" },
+    ];
+    for (const entry of cases) {
+      const group = new RgxFormGroup({ name: new RgxFormControl("Ada") });
+      const onSubmit = jest.fn();
+      const rendered = renderForm({
+        formGroup: group,
+        handlers: entry.handlers,
+        action: entry.action,
+        onSubmit,
+      });
+      const form = rendered.container.querySelector("form") as HTMLFormElement;
+      await act(async () => {
+        fireEvent.submit(form);
+      });
+      expect([entry.expected, onSubmit.mock.calls[0]?.[0]?.name]).toEqual([
+        entry.expected,
+        entry.expected,
+      ]);
+      rendered.unmount();
+    }
+  });
+
   it("seeds and replaces the field options store from the fieldOptions prop", () => {
     const { session, node } = buildFormNode();
     const first = [{ value: "admin", text: "Admin" }];

@@ -16,7 +16,7 @@ import React, {
 import { OperationKeys, type CrudOperations } from "@decaf-ts/db-decorators";
 import type { Model } from "@decaf-ts/decorator-validation";
 import type { UIFunctionLike } from "@decaf-ts/ui-decorators";
-import { useRgxForm } from "../../hooks/useRgxForm.js";
+import { useRgxForm, resolveSubmitEventName } from "../../hooks/useRgxForm.js";
 import { ComponentEventNames } from "../../engine/constants.js";
 import type { RgxFormParent } from "../../engine/form-controls.js";
 import type { ICrudFormEvent, IRgxNode } from "../../engine/interfaces.js";
@@ -273,6 +273,7 @@ export function DecafCrudForm(
     modelId,
     operation,
     multiple,
+    action,
     handlers: formHandlers,
     componentName: "DecafCrudFormComponent",
     isModalChild,
@@ -285,7 +286,7 @@ export function DecafCrudForm(
     eventName: string,
     role?: CrudOperations
   ): void => {
-    const name = eventName || action || ComponentEventNames.SUBMIT;
+    const name = resolveSubmitEventName(eventName, action, formHandlers);
     const handler = formHandlers[name] || undefined;
     const resolvedRole = (role || operation || OperationKeys.CREATE) as CrudOperations;
     const payload = {
@@ -313,19 +314,7 @@ export function DecafCrudForm(
       ).stopImmediatePropagation?.();
     }
     if (submitDisabled) return;
-    const handlerKeys = Object.keys(formHandlers);
-    const resolvedEventName =
-      action ||
-      (handlerKeys.includes("login")
-        ? "login"
-        : handlerKeys.length === 1
-          ? handlerKeys[0]
-          : ComponentEventNames.SUBMIT);
-    const result = await form.submit(
-      event?.nativeEvent,
-      resolvedEventName,
-      "DecafCrudFormComponent"
-    );
+    const result = await form.submit(event?.nativeEvent);
     updateRegistry({});
     if (result === false) {
       onSubmitInvalid?.();

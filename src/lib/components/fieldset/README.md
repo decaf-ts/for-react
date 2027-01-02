@@ -56,7 +56,8 @@ import { DecafFieldset } from "@decaf-ts/for-react";
   `formControl`, `value` and `parentForm`; a child's declared `props.multiple` is never overwritten.
 - Removal: persisted rows (explicit `pk` + non-empty value + `repository`) confirm through
   `presentModalConfirm` under `delete`; a repository-backed removal during UPDATE emits one
-  DELETE `SubmitEvent` payload through `node.emit("listenEvent")`/`onListen`.
+  DELETE payload through `node.emit("listenEvent")`/`onListen`, named by the base form hook
+  resolver (`resolveSubmitEventName`: a sole non-submit handler key, else `SubmitEvent`).
 - Reorder: `IonReorderGroup` drag (`onIonReorderEnd`) and ArrowUp/ArrowDown on the
   `data-fieldset-handle` wrapper move items and FormArray controls, renumber 1-based indices,
   call `setValue` and focus the landed handle.

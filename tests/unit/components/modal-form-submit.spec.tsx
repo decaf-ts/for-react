@@ -63,6 +63,51 @@ class ModalVetoFormRecord extends Model {
   }
 }
 
+const beforeCreateCalls: string[] = [];
+
+@model()
+@uimodel("ngx-decaf-crud-form")
+@uihandlers({
+  beforeCreate: (model: Model) => {
+    beforeCreateCalls.push("beforeCreate");
+    return model;
+  },
+})
+class ModalBeforeCreateFormRecord extends Model {
+  @pk({ type: Number })
+  id!: number;
+
+  @required()
+  @uielement("ngx-decaf-crud-field", { label: "Name", type: "text" })
+  name!: string;
+
+  constructor(args: ModelArg<ModalBeforeCreateFormRecord> = {}) {
+    super(args);
+  }
+}
+
+class ModalRenderOnlyProbe {
+  render(): void {
+    // render hook only; never a submit event name
+  }
+}
+
+@model()
+@uimodel("ngx-decaf-crud-form")
+@uihandlers({ render: ModalRenderOnlyProbe })
+class ModalRenderOnlyFormRecord extends Model {
+  @pk({ type: Number })
+  id!: number;
+
+  @required()
+  @uielement("ngx-decaf-crud-field", { label: "Name", type: "text" })
+  name!: string;
+
+  constructor(args: ModelArg<ModalRenderOnlyFormRecord> = {}) {
+    super(args);
+  }
+}
+
 /** @description Class submit handler that owns persistence through the model host node. */
 class ModalSubmitProbeHandler {
   /**
@@ -265,12 +310,70 @@ describe("DecafModal form submit parity", () => {
     expect(records.map((record) => record.name)).not.toContain(name);
   });
 
+  it("persists and runs the hook when beforeCreate is the only declared handler", async () => {
+    beforeCreateCalls.length = 0;
+    const name = uniqueName("modal beforeCreate");
+    const modal = await renderAndMount({
+      uid: "modal-before-create",
+      model: new ModalBeforeCreateFormRecord({}),
+      globals: { operation: "create" },
+    });
+    const dismiss = jest.fn().mockResolvedValue(true);
+    modal.dismiss = dismiss;
+
+    fireEvent.change(fieldInput("name"), { target: { value: name } });
+    const form = document.querySelector(
+      "form[data-testid='crud-form']"
+    ) as HTMLFormElement;
+    await act(async () => {
+      fireEvent.submit(form);
+    });
+
+    await waitFor(() => expect(dismiss).toHaveBeenCalledTimes(1));
+    expect(beforeCreateCalls).toContain("beforeCreate");
+    const saved = (
+      await persistedRecords<ModalBeforeCreateFormRecord>(
+        ModalBeforeCreateFormRecord.name
+      )
+    ).find((record) => record.name === name);
+    expect(saved).toBeTruthy();
+    expect(dismiss.mock.calls[0]).toEqual([saved, "confirm"]);
+  });
+
+  it("persists when render is the only declared handler", async () => {
+    const name = uniqueName("modal render only");
+    const modal = await renderAndMount({
+      uid: "modal-render-only",
+      model: new ModalRenderOnlyFormRecord({}),
+      globals: { operation: "create" },
+    });
+    const dismiss = jest.fn().mockResolvedValue(true);
+    modal.dismiss = dismiss;
+
+    fireEvent.change(fieldInput("name"), { target: { value: name } });
+    const form = document.querySelector(
+      "form[data-testid='crud-form']"
+    ) as HTMLFormElement;
+    await act(async () => {
+      fireEvent.submit(form);
+    });
+
+    await waitFor(() => expect(dismiss).toHaveBeenCalledTimes(1));
+    const saved = (
+      await persistedRecords<ModalRenderOnlyFormRecord>(
+        ModalRenderOnlyFormRecord.name
+      )
+    ).find((record) => record.name === name);
+    expect(saved).toBeTruthy();
+    expect(dismiss.mock.calls[0]).toEqual([saved, "confirm"]);
+  });
+
   it("cancels the modal when a before-hook vetoes crud-form persistence", async () => {
     const name = uniqueName("modal form veto");
     const modal = await renderAndMount({
       uid: "modal-form-veto",
       model: new ModalVetoFormRecord({}),
-      globals: { operation: "create", action: "SubmitEvent" },
+      globals: { operation: "create" },
     });
     const dismiss = jest.fn().mockResolvedValue(true);
     modal.dismiss = dismiss;

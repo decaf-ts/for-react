@@ -308,6 +308,39 @@ describe("DecafCrudWizard", () => {
     sectioned.unmount();
   });
 
+  it("resolves the submit event name through the base form hook rules", () => {
+    const handler = jest.fn();
+    const cases: Array<{
+      handlers?: Record<string, typeof handler>;
+      action?: string;
+      expected: string;
+    }> = [
+      { handlers: { beforeCreate: handler }, expected: "SubmitEvent" },
+      { handlers: { render: handler }, expected: "SubmitEvent" },
+      { handlers: { persistDraft: handler }, expected: "persistDraft" },
+      { handlers: { persistDraft: handler }, action: "save", expected: "save" },
+    ];
+    for (const entry of cases) {
+      const formGroup = buildPageArray([[{ name: "a" }]]);
+      const onSubmit = jest.fn();
+      const ref = React.createRef<DecafCrudWizardHandle>();
+      const rendered = renderWizard({
+        formGroup,
+        pages: [TITLES[0]],
+        handlers: entry.handlers,
+        action: entry.action,
+        onSubmit,
+        ref,
+      });
+      act(() => ref.current?.handleNext(true));
+      expect([entry.expected, onSubmit.mock.calls[0]?.[0]?.name]).toEqual([
+        entry.expected,
+        entry.expected,
+      ]);
+      rendered.unmount();
+    }
+  });
+
   it("validates pages emits page events and submits the merged payload", () => {
     const formGroup = buildPageArray([
       [{ name: "a", required: true }],

@@ -45,8 +45,11 @@ handlers, and exposes a `DecafCrudFormHandle` ref plus a field-options store pub
   `action ? "block" : "default"`; clear `default`/`clear`/`default`; delete `danger`/`solid`/
   `default` with `common.delete` and icon `trash`; secondary `primary`/`solid`/`default`.
   Configured icons render before the label unless `iconSlot === "end"`.
-- Submit resolves the event name `action || login (handler) || sole handler key ||
-  ComponentEventNames.SUBMIT`. Invalid submissions return `false` and emit `onSubmitInvalid` plus
+- Submit resolves the event name through the base form hook (`resolveSubmitEventName`): explicit
+  name, `action`, `login` when declared, a sole declared handler key only when it is not a known
+  non-submit event (`ComponentEventNames` and `TransactionHooks` values from
+  `@decaf-ts/ui-decorators` except `Submit`), else `ComponentEventNames.SUBMIT`. Invalid
+  submissions return `false` and emit `onSubmitInvalid` plus
   `node.emit("submitInvalidEvent", payload)`. A registry-disabled submit is a hard gate. The
   disabled registry resets after submit completes and on operation change. Delete emits one
   submit event with role `delete`; secondary emits one named `buttons.secondary.event ||

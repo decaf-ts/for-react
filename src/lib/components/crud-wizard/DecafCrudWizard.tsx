@@ -35,7 +35,7 @@ import type {
 } from "../../engine/interfaces.js";
 import type { KeyValue } from "../../engine/types.js";
 import { RgxNodeView } from "../../engine/RgxNodeView.js";
-import { useRgxForm } from "../../hooks/useRgxForm.js";
+import { useRgxForm, resolveSubmitEventName } from "../../hooks/useRgxForm.js";
 import { useTranslate } from "../../services/RgxContext.js";
 import { FORM_LAYOUT_GRID_GAPS } from "../../utils/constants.js";
 import {
@@ -307,6 +307,7 @@ export function DecafCrudWizard(
     modelId,
     operation,
     multiple: paginated,
+    action,
     handlers: formHandlers,
     componentName: "CrudWizardComponent",
     isModalChild,
@@ -352,8 +353,8 @@ export function DecafCrudWizard(
     eventName?: string,
     handlersArg?: Record<string, UIFunctionLike>
   ): void => {
-    const name = eventName || action || ComponentEventNames.SUBMIT;
     const currentHandlers = handlersArg || formHandlers;
+    const name = resolveSubmitEventName(eventName, action, currentHandlers);
     const handler = currentHandlers[name] || undefined;
     const payload: ICrudFormEvent = {
       data,
@@ -397,7 +398,7 @@ export function DecafCrudWizard(
       submitEventEmit(
         {},
         "CrudWizardComponent",
-        action || ComponentEventNames.SUBMIT,
+        undefined,
         formHandlers
       );
       return;
@@ -413,7 +414,7 @@ export function DecafCrudWizard(
     submitEventEmit(
       data,
       "CrudWizardComponent",
-      action || ComponentEventNames.SUBMIT,
+      undefined,
       formHandlers
     );
   };
